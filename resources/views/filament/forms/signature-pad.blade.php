@@ -52,14 +52,19 @@
             },
         }"
     >
+        @php($readOnly = $isDisabled())
         <canvas
             x-ref="canvas"
-            x-on:pointerdown.prevent="start($event)"
-            x-on:pointermove.prevent="move($event)"
-            x-on:pointerup="end()"
-            x-on:pointercancel="end()"
-            style="width: 100%; height: 140px; touch-action: none; border: 1px dashed #9ca3af; border-radius: 0.5rem; background: #fff; cursor: crosshair;"
+            @unless ($readOnly)
+                x-on:pointerdown.prevent="start($event)"
+                x-on:pointermove.prevent="move($event)"
+                x-on:pointerup="end()"
+                x-on:pointercancel="end()"
+            @endunless
+            style="width: 100%; height: 140px; touch-action: none; border: 1px dashed #9ca3af; border-radius: 0.5rem; background: #fff; cursor: {{ $readOnly ? 'default' : 'crosshair' }};"
         ></canvas>
-        <button type="button" x-on:click="clear()" class="mt-1 text-sm text-gray-500 underline">Hapus tanda tangan</button>
+        @unless ($readOnly)
+            <button type="button" x-on:click="clear()" class="mt-1 text-sm text-gray-500 underline">Hapus tanda tangan</button>
+        @endunless
     </div>
 </x-dynamic-component>

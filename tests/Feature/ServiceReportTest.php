@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\ServiceReportResource\Pages\EditServiceReport;
 use App\Filament\Resources\ServiceReportResource\Pages\ListServiceReports;
+use App\Filament\Resources\ServiceReportResource\Pages\ViewServiceReport;
 use App\Filament\Resources\UserResource\Pages\ManageUsers;
 use App\Models\ServiceReport;
 use App\Models\User;
@@ -172,6 +173,61 @@ class ServiceReportTest extends TestCase
         $this->actingAs($this->user(User::ROLE_ADMIN));
         Livewire::test(EditServiceReport::class, ['record' => $report->id])->callAction('delete');
         $this->assertModelMissing($report);
+    }
+
+    public function test_done_report_is_locked_for_everyone_but_can_still_be_viewed_and_printed(): void
+    {
+        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $report = ServiceReport::factory()->create(['technician_id' => $tech->id, 'status' => 'done', 'completed_at' => now()]);
+
+        foreach ([$tech, $this->user(User::ROLE_SERVICE_ADMIN), $this->user(User::ROLE_ADMIN)] as $user) {
+            $this->actingAs($user);
+            $this->get("/admin/service-reports/{$report->id}/edit")->assertForbidden();
+            $this->get("/admin/service-reports/{$report->id}")->assertOk();
+            Livewire::test(ListServiceReports::class)
+                ->assertActionHidden(TestAction::make('assign')->table($report))
+                ->assertActionHidden(TestAction::make('progress')->table($report));
+        }
+    }
+
+    public function test_only_admins_can_reopen_a_done_report_and_it_needs_a_reason(): void
+    {
+        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $report = ServiceReport::factory()->create(['technician_id' => $tech->id, 'status' => 'done', 'completed_at' => now()]);
+
+        $this->actingAs($tech);
+        Livewire::test(ViewServiceReport::class, ['record' => $report->id])->assertActionHidden('reopen');
+
+        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
+        $this->actingAs($admin);
+        Livewire::test(ViewServiceReport::class, ['record' => $report->id])
+            ->callAction('reopen', ['note' => ''])->assertHasActionErrors(['note' => 'required']);
+        $this->assertSame('done', $report->fresh()->status);
+
+        Livewire::test(ViewServiceReport::class, ['record' => $report->id])
+            ->callAction('reopen', ['note' => 'Foto sesudah belum lengkap'])->assertHasNoActionErrors();
+
+        $report->refresh();
+        $this->assertSame('progress', $report->status);
+        $this->assertNull($report->completed_at);
+        $this->assertSame('Dibuka kembali: Foto sesudah belum lengkap', $report->logs()->first()->note);
+        $this->assertSame($admin->id, $report->logs()->first()->user_id);
+
+        $this->actingAs($tech)->get("/admin/service-reports/{$report->id}/edit")->assertOk();
+    }
+
+    public function test_reopen_is_refused_directly_for_technicians_and_for_reports_not_done(): void
+    {
+        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $done = ServiceReport::factory()->create(['status' => 'done']);
+        $open = ServiceReport::factory()->create();
+
+        $this->expectException(\LogicException::class);
+        try {
+            $open->reopen($this->user(User::ROLE_SERVICE_ADMIN), 'x');
+        } catch (\LogicException) {
+            $done->reopen($tech, 'x');
+        }
     }
 
     public function test_service_admin_manages_only_technician_accounts(): void

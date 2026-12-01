@@ -60,6 +60,12 @@ class ServiceReportResource extends Resource
         return self::user()->canManageService();
     }
 
+    /** Laporan Selesai terkunci untuk semua orang; admin harus membukanya kembali (tercatat di riwayat). */
+    public static function canEdit(Model $record): bool
+    {
+        return $record instanceof ServiceReport && $record->status !== 'done';
+    }
+
     public static function canDelete(Model $record): bool
     {
         return self::user()->isAdmin();
@@ -199,13 +205,13 @@ class ServiceReportResource extends Resource
                     ->visible(fn () => self::user()->canManageService()),
             ])
             // Baris bisa diketuk untuk membuka laporan; aksi berupa ikon supaya muat di layar HP.
-            ->recordActions([self::assignAction()->iconButton(), self::progressAction()->iconButton(), self::pdfAction()->iconButton()]);
+            ->recordActions([self::assignAction()->iconButton(), self::progressAction()->iconButton(), self::reopenAction()->iconButton(), self::pdfAction()->iconButton()]);
     }
 
     public static function assignAction(): Action
     {
         return Action::make('assign')->label('Tugaskan')->tooltip('Tugaskan')->icon(Heroicon::OutlinedUserPlus)
-            ->visible(fn () => self::user()->canManageService())
+            ->visible(fn (ServiceReport $record) => $record->status !== 'done' && self::user()->canManageService())
             ->schema([
                 Select::make('technician_id')->label('Teknisi')->required()
                     ->options(fn () => User::where('role', User::ROLE_TECHNICIAN)->where('is_active', true)->orderBy('name')->pluck('name', 'id'))
@@ -229,6 +235,7 @@ class ServiceReportResource extends Resource
     public static function progressAction(): Action
     {
         return Action::make('progress')->label('Update status')->tooltip('Update status')->icon(Heroicon::OutlinedArrowPath)
+            ->visible(fn (ServiceReport $record) => $record->status !== 'done')
             ->schema([
                 Select::make('status')->label('Status')->required()->options(['progress' => 'Dikerjakan', 'done' => 'Selesai']),
                 Textarea::make('job_summary')->label('Ringkasan pekerjaan')->required()->rows(3),
@@ -241,6 +248,16 @@ class ServiceReportResource extends Resource
             });
     }
 
+    /** Hanya admin/admin servis; teknisi tidak bisa membuka kembali laporan yang sudah dinyatakan selesai. */
+    public static function reopenAction(): Action
+    {
+        return Action::make('reopen')->label('Buka kembali')->tooltip('Buka kembali')->icon(Heroicon::OutlinedLockOpen)->color('warning')
+            ->visible(fn (ServiceReport $record) => $record->status === 'done' && self::user()->canManageService())
+            ->modalDescription('Laporan akan kembali ke status Dikerjakan dan bisa diubah lagi. Alasannya dicatat di riwayat.')
+            ->schema([Textarea::make('note')->label('Alasan membuka kembali')->required()->rows(3)])
+            ->action(fn (ServiceReport $record, array $data) => $record->reopen(self::user(), $data['note']));
+    }
+
     public static function getRelations(): array
     {
         return [LogsRelationManager::class];
@@ -251,6 +268,7 @@ class ServiceReportResource extends Resource
         return [
             'index' => Pages\ListServiceReports::route('/'),
             'create' => Pages\CreateServiceReport::route('/create'),
+            'view' => Pages\ViewServiceReport::route('/{record}'),
             'edit' => Pages\EditServiceReport::route('/{record}/edit'),
         ];
     }

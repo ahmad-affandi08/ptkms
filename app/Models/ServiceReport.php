@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use LogicException;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -90,6 +91,14 @@ class ServiceReport extends Model implements HasMedia
             $this->update(['status' => $status, 'completed_at' => $status === 'done' ? now() : null]);
             $this->log($from, $status, $by, $note);
         });
+    }
+
+    /** Membuka kembali laporan Selesai; hanya admin/admin servis dan wajib ada alasan. */
+    public function reopen(User $by, string $note): void
+    {
+        $this->status === 'done' && $by->canManageService() && filled($note) || throw new LogicException('Laporan tidak bisa dibuka kembali.');
+
+        $this->moveTo('progress', $by, "Dibuka kembali: {$note}");
     }
 
     public function assignTo(User $technician, ?User $by = null): void
