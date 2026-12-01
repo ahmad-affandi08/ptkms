@@ -41,6 +41,12 @@ php artisan optimize && php artisan filament:optimize
 
 `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://kmsidn.com`, `MAIL_*` (SMTP untuk notifikasi pesan masuk), opsional `INQUIRY_NOTIFY_EMAIL` dan `TURNSTILE_SITE_KEY`/`TURNSTILE_SECRET_KEY` (anti-spam Cloudflare).
 
+Panel admin di subdomain: isi `ADMIN_DOMAIN=dashboard.kmsidn.com` di `.env` (lalu `php artisan optimize`) untuk memindahkan panel ke akar subdomain itu; situs publik otomatis tidak terbuka di sana. Kosongkan untuk tetap di `/admin`. Butuh: record DNS `A` untuk subdomain, blok Nginx sendiri (akar web dan PHP sama dengan situs utama; `noindex`; `/storage/` dengan fallback PHP; sertifikat lewat `certbot --nginx -d dashboard.kmsidn.com`), dan pengalihan di blok situs utama supaya alamat lama tetap hidup:
+
+```nginx
+location ~ ^/admin(/.*)?$ { return 301 https://dashboard.kmsidn.com$1$is_args$args; }
+```
+
 Proses yang harus selalu jalan (supervisor/systemd):
 
 ```ini
