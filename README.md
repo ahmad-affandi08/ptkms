@@ -50,6 +50,17 @@ autorestart=true
 user=www-data
 ```
 
+Nginx: foto laporan servis ada di disk privat dan dilayani Laravel lewat URL bertanda tangan di `/storage/...`, jadi `/storage/` tidak boleh dijawab 404 oleh Nginx. Berkas publik (gambar situs) tetap dilayani statis; yang tidak ditemukan diteruskan ke PHP:
+
+```nginx
+location ~* ^/(build|images)/ { expires 30d; add_header Cache-Control "public"; try_files $uri =404; }
+location ^~ /storage/ { expires 30d; add_header Cache-Control "public"; try_files $uri /index.php?$query_string; }
+```
+
+Aktifkan juga kompresi di `nginx.conf` (`gzip_types text/css application/javascript application/json image/svg+xml ...`); tanpa itu JS/CSS admin (±1,3 MB) terkirim tanpa kompresi.
+
+Cetak PDF butuh Chrome/Chromium dan `pdfunite` (`poppler-utils`): `apt install poppler-utils fonts-liberation` dan paket Google Chrome. Chrome dijalankan dengan `HOME` sendiri karena di PHP-FPM `HOME` tidak bisa ditulis.
+
 Setiap deploy: jalankan ulang `npm run build:ssr` lalu `php artisan inertia:stop-ssr` (supervisor menyalakannya lagi dengan bundle baru).
 
 URL lama Hostinger (`/about`, `/services`, `/contact`) sudah di-redirect 301. Setelah domain pindah, kirim `https://kmsidn.com/sitemap.xml` ke Google Search Console.

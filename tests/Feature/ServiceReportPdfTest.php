@@ -9,6 +9,7 @@ use App\Support\ServiceReportPdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Symfony\Component\Process\ExecutableFinder;
 use Tests\TestCase;
@@ -141,6 +142,24 @@ class ServiceReportPdfTest extends TestCase
 
         $this->assertSame(2, $this->pages($pdf));
         $this->assertLessThan(1_500_000, strlen($pdf), 'foto diperkecil sebelum masuk PDF');
+        unlink($file);
+    }
+
+    public function test_private_report_photos_are_served_only_through_signed_urls(): void
+    {
+        // Form laporan menampilkan foto lewat URL bertanda tangan di /storage/...; di server, Nginx harus meneruskan
+        // alamat itu ke Laravel (lihat README), kalau tidak foto tampil sebagai "berkas 6 KB" (halaman 404).
+        $report = ServiceReport::factory()->create();
+        $file = tempnam(sys_get_temp_dir(), 'photo').'.jpg';
+        file_put_contents($file, $this->jpeg(300, 200));
+        $media = $report->addMedia($file)->preservingOriginal()->toMediaCollection('before');
+        $path = $media->id.'/'.$media->file_name;
+        // Sama seperti disk lokal asli (disk palsu di tes membuat bentuk URL lain).
+        $signed = fn ($expires) => URL::temporarySignedRoute('storage.local', $expires, ['path' => $path], absolute: false);
+
+        $this->get($signed(now()->addMinutes(5)))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->assertContains($this->get("/storage/{$path}")->status(), [403, 404], 'tanpa tanda tangan tidak boleh bisa dibuka');
+        $this->assertContains($this->get($signed(now()->subMinute()))->status(), [403, 404], 'tanda tangan kedaluwarsa ditolak');
         unlink($file);
     }
 
