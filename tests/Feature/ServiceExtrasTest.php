@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\EditProfile;
 use App\Filament\Resources\ServiceReportResource\Pages\CreateServiceReport;
+use App\Filament\Resources\ServiceReportResource\Pages\EditServiceReport;
 use App\Filament\Resources\ServiceReportResource\Pages\ListServiceReports;
 use App\Filament\Resources\ServiceReportResource\Pages\ViewServiceReport;
 use App\Filament\Widgets\LatestReports;
@@ -130,6 +131,53 @@ class ServiceExtrasTest extends TestCase
             ->assertActionVisible('share_survey_whatsapp')->assertActionVisible('share_report_email')->assertActionVisible('survey_qr');
         Livewire::test(ViewServiceReport::class, ['record' => $without->id])
             ->assertActionHidden('share_survey_whatsapp')->assertActionHidden('share_report_email')->assertActionVisible('survey_qr');
+    }
+
+    public function test_fse_name_and_notif_open_are_admin_fields_that_technicians_cannot_change(): void
+    {
+        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
+        $tech = $this->user(User::ROLE_TECHNICIAN);
+
+        $this->actingAs($admin);
+        Livewire::test(CreateServiceReport::class)
+            ->fillForm(['customer_name' => 'RS FSE', 'device_name' => 'USG', 'complaint' => 'Mati', 'details.fse_name' => 'Tirta', 'details.notif_open' => '2026-12-01'])
+            ->call('create')->assertHasNoFormErrors();
+        $report = ServiceReport::firstOrFail();
+        $report->update(['technician_id' => $tech->id]);
+        $this->assertSame(['Tirta', '2026-12-01'], [$report->details['fse_name'], substr((string) $report->details['notif_open'], 0, 10)]);
+
+        $this->actingAs($tech);
+        Livewire::test(EditServiceReport::class, ['record' => $report->id])
+            ->fillForm(['details.fse_name' => 'Diubah Teknisi', 'details.notif_open' => '2020-01-01', 'details.conclusion' => 'Normal'])
+            ->call('save')->assertHasNoFormErrors();
+        $after = $report->fresh()->details;
+        $this->assertSame('Tirta', $after['fse_name']);
+        $this->assertSame('Normal', $after['conclusion']);
+    }
+
+    public function test_assigning_fills_fse_name_only_when_it_is_empty(): void
+    {
+        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
+        $tech = User::factory()->create(['role' => User::ROLE_TECHNICIAN, 'is_active' => true, 'name' => 'Wahyu Ramadhan']);
+
+        $empty = ServiceReport::factory()->create();
+        $empty->assignTo($tech, $admin);
+        $this->assertSame('Wahyu Ramadhan', $empty->fresh()->details['fse_name']);
+
+        $filled = ServiceReport::factory()->create(['details' => ['fse_name' => 'Nama Manual', 'customer_person' => 'dr. A']]);
+        $filled->assignTo($tech, $admin);
+        $this->assertSame('Nama Manual', $filled->fresh()->details['fse_name']);
+        $this->assertSame('dr. A', $filled->fresh()->details['customer_person'], 'isian lain tidak hilang');
+    }
+
+    public function test_report_email_is_signed_by_the_fse_name_like_the_old_app(): void
+    {
+        $r = ServiceReport::factory()->create(['details' => ['email' => 'cs@rs.test', 'fse_name' => 'Rendi', 'carried_by' => 'Andi']]);
+
+        $body = rawurldecode(explode('&body=', (string) ShareLinks::reportEmail($r))[1]);
+
+        $this->assertStringContainsString("Best regards,\nRendi\n", $body);
+        $this->assertStringNotContainsString('Best regards,\nAndi', $body);
     }
 
     // --- 3. Notifikasi lonceng, filter tanggal, tugaskan saat membuat -----------------------------------------------

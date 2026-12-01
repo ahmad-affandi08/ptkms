@@ -147,16 +147,17 @@ class ImportLegacyData extends Command
     private function importReports(): void
     {
         foreach ($this->legacy->table('service_reports')->orderBy('id')->cursor() as $row) {
-            if (ServiceReport::where('dispatch_no', $row->dispatch_no)->exists()) {
-                $this->bump('reports_skipped');
-
-                continue;
-            }
-
             $form = $this->json($row->form_payload);
             $tech = $this->json($row->teknisi_payload);
             // Isian teknisi menimpa isian admin hanya bila terisi, seperti form lama.
             $p = array_replace($form, array_filter($tech, fn ($v) => $v !== null && $v !== '' && $v !== []));
+
+            if ($existing = ServiceReport::where('dispatch_no', $row->dispatch_no)->first()) {
+                $this->bump('reports_skipped');
+                $this->backfill($existing, $p);
+
+                continue;
+            }
 
             $report = ServiceReport::create([
                 'dispatch_no' => $row->dispatch_no,
@@ -210,6 +211,7 @@ class ImportLegacyData extends Command
 
         $details = [
             'customer_person' => $p['customerPerson'] ?? null, 'department' => $p['department'] ?? null, 'email' => $p['email'] ?? null,
+            'fse_name' => $this->clean($p['fseName'] ?? null), 'notif_open' => $this->date($p['notifOpen'] ?? null),
             'equipment_status' => $p['equipmentStatus'] ?? null,
             'job_info' => array_map(fn ($l) => $jobKeys[strtolower((string) $l)] ?? $l, (array) ($p['jobInfo'] ?? [])),
             'job_other_note' => $p['jobOtherNote'] ?? null,
@@ -233,6 +235,29 @@ class ImportLegacyData extends Command
         ];
 
         return array_filter($details, fn ($v) => $v !== null && $v !== '' && $v !== []);
+    }
+
+    /**
+     * Laporan yang sudah diimpor sebelum FSE Name dan Notif Open ada: lengkapi dua isian itu saja, hanya yang masih kosong.
+     * updated_at tidak disentuh supaya urutan "Laporan terbaru" tidak berubah.
+     *
+     * @param  array<string, mixed>  $p
+     */
+    private function backfill(ServiceReport $report, array $p): void
+    {
+        $details = $report->details ?? [];
+        $missing = array_filter(
+            ['fse_name' => $this->clean($p['fseName'] ?? null), 'notif_open' => $this->date($p['notifOpen'] ?? null)],
+            fn ($value, $key) => $value !== null && blank($details[$key] ?? null),
+            ARRAY_FILTER_USE_BOTH,
+        );
+        if (! $missing) {
+            return;
+        }
+
+        $report->timestamps = false;
+        $report->update(['details' => [...$details, ...$missing]]);
+        $this->bump('reports_backfilled');
     }
 
     /** @param array<string, mixed> $p */
@@ -478,7 +503,7 @@ class ImportLegacyData extends Command
         $this->newLine();
         $this->info($this->dryRun ? 'SIMULASI (dry-run): tidak ada yang disimpan.' : 'Impor selesai.');
         $labels = [
-            'users' => 'Pengguna baru', 'users_existing' => 'Pengguna sudah ada (dipakai ulang)', 'reports' => 'Laporan servis diimpor', 'reports_skipped' => 'Laporan sudah ada (dilewati)',
+            'users' => 'Pengguna baru', 'users_existing' => 'Pengguna sudah ada (dipakai ulang)', 'reports' => 'Laporan servis diimpor', 'reports_skipped' => 'Laporan sudah ada (dilewati)', 'reports_backfilled' => 'Laporan lama dilengkapi (FSE Name / Notif Open)',
             'report_logs' => 'Riwayat status laporan', 'vouchers' => 'Voucher diimpor', 'vouchers_skipped' => 'Voucher sudah ada (dilewati)',
             'partners' => 'Mitra rumah sakit diimpor', 'partners_skipped' => 'Mitra sudah ada (dilewati)', 'files' => 'File disalin', 'files_planned' => 'File yang akan disalin',
         ];

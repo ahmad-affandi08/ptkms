@@ -106,6 +106,9 @@ class ServiceReportResource extends Resource
                         ->helperText('Opsional. Teknisi langsung diberi tahu lewat email dan notifikasi.'),
                     TextInput::make('dispatch_no')->label('No. dispatch')->disabled()->dehydrated(false)->placeholder('Dibuat otomatis'),
                     DateTimePicker::make('opened_at')->label('Tanggal dispatch')->default(now())->seconds(false)->required(),
+                    TextInput::make('details.fse_name')->label('FSE Name')->maxLength(120)
+                        ->helperText('Nama teknisi lapangan; terisi otomatis dari teknisi yang ditugaskan bila dikosongkan.'),
+                    DatePicker::make('details.notif_open')->label('Notif Open'),
                     TextInput::make('customer_name')->label('Pelanggan / RS')->required()->maxLength(120),
                     TextInput::make('details.customer_person')->label('Nama kontak')->maxLength(120),
                     TextInput::make('details.department')->label('Departemen / unit')->maxLength(120),

@@ -90,7 +90,7 @@ class ShareLinks
             '',
             'Thank you for your trust in us.',
             'Best regards,',
-            ($d['carried_by'] ?? null) ?: 'FSE',
+            ($d['fse_name'] ?? null) ?: ($d['carried_by'] ?? null) ?: 'FSE',
             '',
             'Attachment: Service Report (PDF)',
         ]);

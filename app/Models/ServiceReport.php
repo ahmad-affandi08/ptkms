@@ -116,7 +116,11 @@ class ServiceReport extends Model implements HasMedia
     public function assignTo(User $technician, ?User $by = null): void
     {
         DB::transaction(function () use ($technician, $by) {
-            $this->update(['technician_id' => $technician->id]);
+            $details = $this->details ?? [];
+            $this->update([
+                'technician_id' => $technician->id,
+                'details' => blank($details['fse_name'] ?? null) ? [...$details, 'fse_name' => $technician->name] : $details,
+            ]);
             $note = "Ditugaskan ke {$technician->name}";
             $this->status === 'open' ? $this->moveTo('progress', $by, $note) : $this->log($this->status, $this->status, $by, $note);
         });

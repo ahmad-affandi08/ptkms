@@ -203,7 +203,8 @@ class ImportLegacyDataTest extends TestCase
         })());
 
         $form = ['customerName' => 'RS Lama', 'customerPerson' => 'dr. Lama', 'department' => 'ICU', 'phone' => '+62811', 'email' => 'icu@lama.test',
-            'jobInfo' => ['Repair', 'PPM/Maintenance', 'Test & Comm.'], 'equipmentStatus' => 'Warranty', 'problemDescription' => 'Mati total'];
+            'jobInfo' => ['Repair', 'PPM/Maintenance', 'Test & Comm.'], 'equipmentStatus' => 'Warranty', 'problemDescription' => 'Mati total',
+            'fseName' => 'Teknisi Lama', 'notifOpen' => '2025-03-01'];
         $tech = ['deviceRows' => [['description' => 'Monitor', 'serialNo' => 'SN9', 'swVersion' => '1.2', 'location' => 'ICU', 'workStart' => '09:05', 'workFinish' => '11:35']],
             'tools' => [['code' => 'T1', 'description' => 'Multimeter', 'usableLimit' => '2027']], 'spareparts' => [['qty' => '2', 'partNo' => 'P1', 'description' => 'Fan', 'status' => 'Implemented']],
             'serviceDescription' => 'PSU rusak', 'conclusion' => 'Diganti', 'recommendation' => 'PPM berkala', 'carriedBy' => 'Teknisi Lama', 'carriedDate' => '2025-03-02',
@@ -294,6 +295,8 @@ class ImportLegacyDataTest extends TestCase
         $this->assertSame('P1', $d['spareparts'][0]['part_no']);
         $this->assertSame('2025-03-02 07:30:00', $d['travel_start']);
         $this->assertSame('dr. Lama', $d['customer_person']);
+        $this->assertSame('Teknisi Lama', $d['fse_name']);
+        $this->assertSame('2025-03-01', $d['notif_open']);
         $this->assertStringStartsWith('data:image/png;base64,', $d['carried_signature'], 'tanda tangan JPEG dikonversi ke PNG');
         $this->assertStringNotContainsString('data:image', json_encode($d['legacy']), 'arsip tidak menyimpan data URL besar');
         $this->assertSame('Mati total', $d['legacy']['form']['problemDescription']);
@@ -338,6 +341,32 @@ class ImportLegacyDataTest extends TestCase
             ['province_code' => '18', 'province_name' => 'Lampung', 'hospital_name' => 'RS Contoh Lampung', 'maintenance_count' => 6],
             ['province_code' => '35', 'province_name' => 'Jawa Timur', 'hospital_name' => 'RS Contoh Jatim', 'maintenance_count' => 2],
         ], $rows);
+    }
+
+    public function test_reports_imported_earlier_get_fse_name_and_notif_open_without_other_changes(): void
+    {
+        $this->runImport()->assertSuccessful();
+        $report = ServiceReport::where('dispatch_no', '20250301-101010-123')->firstOrFail();
+
+        // Meniru laporan yang diimpor sebelum kedua isian itu ada.
+        $details = $report->details;
+        unset($details['fse_name'], $details['notif_open']);
+        DB::table('service_reports')->where('id', $report->id)->update(['details' => json_encode($details), 'updated_at' => '2025-04-01 10:00:00']);
+
+        $this->runImport()->expectsOutputToContain('Laporan lama dilengkapi')->assertSuccessful();
+
+        $after = $report->fresh();
+        $this->assertSame('Teknisi Lama', $after->details['fse_name']);
+        $this->assertSame('2025-03-01', $after->details['notif_open']);
+        $this->assertSame('dr. Lama', $after->details['customer_person'], 'isian lain tidak berubah');
+        $this->assertSame('2025-04-01 10:00:00', $after->updated_at->format('Y-m-d H:i:s'), 'updated_at tidak disentuh');
+
+        // Isian yang sudah diisi manual setelah impor tidak boleh ditimpa.
+        $manual = $after->details;
+        $manual['fse_name'] = 'Diubah Admin';
+        DB::table('service_reports')->where('id', $report->id)->update(['details' => json_encode($manual)]);
+        $this->runImport()->assertSuccessful();
+        $this->assertSame('Diubah Admin', $report->fresh()->details['fse_name']);
     }
 
     public function test_import_can_be_repeated_without_duplicates(): void
