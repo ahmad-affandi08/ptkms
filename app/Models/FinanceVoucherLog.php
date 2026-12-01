@@ -9,7 +9,7 @@ class FinanceVoucherLog extends Model
 {
     public const UPDATED_AT = null;
 
-    public const ACTIONS = ['submit' => 'Diajukan', 'approve' => 'Disetujui', 'reject' => 'Ditolak', 'sign' => 'Ditandatangani'];
+    public const ACTIONS = ['create' => 'Dibuat', 'upload' => 'Unggah QR', 'submit' => 'Diajukan', 'approve' => 'Disetujui', 'reject' => 'Ditolak', 'sign' => 'Ditandatangani'];
 
     protected $guarded = [];
 
