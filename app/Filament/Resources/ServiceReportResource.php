@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\SignaturePad;
 use App\Filament\Resources\ServiceReportResource\Pages;
 use App\Filament\Resources\ServiceReportResource\RelationManagers\LogsRelationManager;
 use App\Models\ServiceReport;
@@ -16,6 +17,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -114,8 +116,8 @@ class ServiceReportResource extends Resource
                     TextInput::make('serial_no')->label('Serial number'),
                     TextInput::make('sw_version')->label('Versi SW'),
                     TextInput::make('location')->label('Lokasi'),
-                    DateTimePicker::make('work_start')->label('Mulai')->seconds(false),
-                    DateTimePicker::make('work_finish')->label('Selesai')->seconds(false),
+                    TimePicker::make('work_start')->label('Mulai')->seconds(false),
+                    TimePicker::make('work_finish')->label('Selesai')->seconds(false),
                 ]),
                 Repeater::make('details.tools')->label('Alat bantu')->columns(['default' => 1, 'md' => 3])->defaultItems(0)->addActionLabel('Tambah alat bantu')->schema([
                     TextInput::make('code')->label('Kode'),
@@ -145,19 +147,21 @@ class ServiceReportResource extends Resource
             ]),
 
             Section::make('Foto & lampiran')->hiddenOn('create')->columns($cols)->schema([
-                self::photos('before', 'Foto sebelum'),
-                self::photos('after', 'Foto sesudah'),
+                self::photos('before', 'Foto sebelum (maks. 6)', 6),
+                self::photos('after', 'Foto sesudah (maks. 6)', 6),
                 self::photos('problem', 'Foto masalah (maks. 4)'),
                 self::upload('attachments', 'Lampiran (PDF/dokumen)')->acceptedFileTypes([
                     'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                 ]),
             ]),
 
-            Section::make('Pengesahan')->hiddenOn('create')->columns($cols)->collapsible()->schema([
-                TextInput::make('details.carried_by')->label('Dikerjakan oleh'),
-                DatePicker::make('details.carried_date')->label('Tanggal'),
+            Section::make('Pengesahan')->hiddenOn('create')->columns($cols)->schema([
+                TextInput::make('details.carried_by')->label('Dikerjakan oleh (engineer)'),
                 TextInput::make('details.approved_by')->label('Disetujui oleh (pelanggan)'),
-                DatePicker::make('details.approved_date')->label('Tanggal'),
+                DatePicker::make('details.carried_date')->label('Tanggal engineer'),
+                DatePicker::make('details.approved_date')->label('Tanggal pelanggan'),
+                SignaturePad::make('details.carried_signature')->label('Tanda tangan engineer'),
+                SignaturePad::make('details.approved_signature')->label('Tanda tangan pelanggan'),
             ]),
         ]);
     }
@@ -169,9 +173,9 @@ class ServiceReportResource extends Resource
     }
 
     /** Kamera HP menghasilkan 5-12 MB per foto; dikecilkan di browser sebelum diunggah supaya cepat di sinyal lapangan. */
-    private static function photos(string $collection, string $label): SpatieMediaLibraryFileUpload
+    private static function photos(string $collection, string $label, int $max = 4): SpatieMediaLibraryFileUpload
     {
-        return self::upload($collection, $label)->image()->maxFiles(4)
+        return self::upload($collection, $label)->image()->maxFiles($max)
             ->imageResizeMode('contain')->imageResizeTargetWidth('1600')->imageResizeTargetHeight('1600');
     }
 
@@ -195,7 +199,7 @@ class ServiceReportResource extends Resource
                     ->visible(fn () => self::user()->canManageService()),
             ])
             // Baris bisa diketuk untuk membuka laporan; aksi berupa ikon supaya muat di layar HP.
-            ->recordActions([self::assignAction()->iconButton(), self::progressAction()->iconButton()]);
+            ->recordActions([self::assignAction()->iconButton(), self::progressAction()->iconButton(), self::pdfAction()->iconButton()]);
     }
 
     public static function assignAction(): Action
@@ -211,6 +215,15 @@ class ServiceReportResource extends Resource
                 User::where('role', User::ROLE_TECHNICIAN)->whereKey($data['technician_id'])->firstOrFail(),
                 self::user(),
             ));
+    }
+
+    /** Cetak (buka di tab baru) atau unduh PDF; aksi ini hanya tautan ke route PDF. */
+    public static function pdfAction(bool $download = false): Action
+    {
+        return Action::make($download ? 'download' : 'print')
+            ->label($download ? 'Unduh PDF' : 'Cetak PDF')->tooltip($download ? 'Unduh PDF' : 'Cetak PDF')
+            ->icon($download ? Heroicon::OutlinedArrowDownTray : Heroicon::OutlinedPrinter)
+            ->url(fn (ServiceReport $record) => route('service-reports.pdf', ['report' => $record, 'download' => $download ?: null]), shouldOpenInNewTab: true);
     }
 
     public static function progressAction(): Action

@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
+/**
+ * @property array<string, mixed>|null $details
+ */
 class ServiceReport extends Model implements HasMedia
 {
     /** @use HasFactory<ServiceReportFactory> */
@@ -21,10 +24,10 @@ class ServiceReport extends Model implements HasMedia
 
     public const JOB_TYPES = [
         'inspection' => 'Inspection',
-        'ppm' => 'PPM / Maintenance',
+        'ppm' => 'PPM/Maintenance',
         'repair' => 'Repair',
         'sales_support' => 'Sales Support',
-        'test_comm' => 'Test & Commissioning',
+        'test_comm' => 'Test & Comm.',
         'training' => 'Training',
         'installation' => 'Installation',
         'others' => 'Others',

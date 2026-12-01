@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\ServiceReportPdfController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\SetLocale;
+use Filament\Http\Middleware\Authenticate;
 use Illuminate\Support\Facades\Route;
 
 // Bahasa Indonesia di root, English di /en. Slug sama untuk kedua bahasa.
@@ -30,6 +32,10 @@ foreach (['id' => '', 'en' => 'en'] as $locale => $prefix) {
 
 Route::post('kontak', [InquiryController::class, 'store'])->middleware('throttle:5,1')->name('inquiry.store');
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+
+// PDF laporan servis; login panel admin dipakai sebagai gerbang, hak akses dicek di controller.
+Route::get('admin/service-reports/{report}/pdf', ServiceReportPdfController::class)
+    ->whereNumber('report')->middleware(['web', Authenticate::class])->name('service-reports.pdf');
 
 // URL situs lama (Hostinger) supaya peringkat Google tidak hilang.
 Route::permanentRedirect('about', '/tentang');

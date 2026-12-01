@@ -12,7 +12,7 @@ class EditServiceReport extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [ServiceReportResource::assignAction(), ServiceReportResource::progressAction(), DeleteAction::make()->visible(fn () => ServiceReportResource::canDelete($this->getRecord()))];
+        return [ServiceReportResource::pdfAction(), ServiceReportResource::pdfAction(download: true), ServiceReportResource::assignAction(), ServiceReportResource::progressAction(), DeleteAction::make()->visible(fn () => ServiceReportResource::canDelete($this->getRecord()))];
     }
 
     /** Kolom disabled tidak ikut dikirim; tanpa merge, simpan oleh teknisi akan menghapus isian admin di `details`. */

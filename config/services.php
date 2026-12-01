@@ -43,4 +43,7 @@ return [
     // Alamat penerima notifikasi pesan masuk; kosong = email kontak di Pengaturan Situs.
     'inquiry_notify_email' => env('INQUIRY_NOTIFY_EMAIL'),
 
+    // Chrome/Chromium untuk mencetak PDF laporan servis; kosong = dicari otomatis di PATH.
+    'chrome_path' => env('CHROME_PATH'),
+
 ];
