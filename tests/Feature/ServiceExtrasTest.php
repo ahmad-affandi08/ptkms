@@ -7,7 +7,10 @@ use App\Filament\Resources\ServiceReportResource\Pages\CreateServiceReport;
 use App\Filament\Resources\ServiceReportResource\Pages\EditServiceReport;
 use App\Filament\Resources\ServiceReportResource\Pages\ListServiceReports;
 use App\Filament\Resources\ServiceReportResource\Pages\ViewServiceReport;
+use App\Filament\Widgets\FinanceStats;
 use App\Filament\Widgets\LatestReports;
+use App\Filament\Widgets\MonthlyVouchers;
+use App\Filament\Widgets\PartnerMap;
 use App\Filament\Widgets\ServiceStats;
 use App\Models\ServiceReport;
 use App\Models\User;
@@ -269,6 +272,18 @@ class ServiceExtrasTest extends TestCase
     }
 
     // --- 4. Dasbor admin servis ------------------------------------------------------------------------------------
+
+    public function test_dashboard_widgets_are_rendered_with_the_page_not_lazy_loaded(): void
+    {
+        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
+
+        // Tanpa lazy, isi widget sudah ada di HTML halaman; dengan lazy hanya tersisa penanda "Memuat...".
+        $this->get('/admin')->assertOk()->assertSee('Belum dikerjakan')->assertSee('Laporan terbaru')->assertSee('Peta mitra rumah sakit');
+
+        foreach ([ServiceStats::class, LatestReports::class, PartnerMap::class, FinanceStats::class, MonthlyVouchers::class] as $widget) {
+            $this->assertFalse($widget::isLazyLoaded(), $widget);
+        }
+    }
 
     public function test_service_dashboard_widgets_show_counts_for_service_admins_only(): void
     {

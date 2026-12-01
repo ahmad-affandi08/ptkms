@@ -80,6 +80,70 @@ class ServiceReportPdfTest extends TestCase
         $this->assertSame(2, $this->pages($pdf));
     }
 
+    private function jpeg(int $w, int $h, int $quality = 90): string
+    {
+        $im = imagecreatetruecolor($w, $h);
+        imagefill($im, 0, 0, (int) imagecolorallocate($im, 30, 120, 200));
+        imagefilledellipse($im, intdiv($w, 2), intdiv($h, 2), intdiv($w, 2), intdiv($h, 2), (int) imagecolorallocate($im, 240, 200, 30));
+        ob_start();
+        imagejpeg($im, null, $quality);
+
+        return (string) ob_get_clean();
+    }
+
+    public function test_evidence_photos_are_shrunk_for_the_pdf_but_never_enlarged(): void
+    {
+        $big = ServiceReportPdf::thumbnail($this->jpeg(2400, 1600));
+        $this->assertNotNull($big);
+        $this->assertSame([600, 400], array_slice(getimagesizefromstring($big), 0, 2));
+
+        $small = ServiceReportPdf::thumbnail($this->jpeg(120, 80));
+        $this->assertSame([120, 80], array_slice(getimagesizefromstring((string) $small), 0, 2), 'foto kecil tidak diperbesar');
+
+        $this->assertNull(ServiceReportPdf::thumbnail('bukan gambar'), 'bukan gambar -> pakai berkas asli');
+    }
+
+    public function test_photo_orientation_from_exif_is_kept_when_shrinking(): void
+    {
+        if (! function_exists('exif_read_data')) {
+            $this->markTestSkipped('Butuh ekstensi exif.');
+        }
+        // Foto 400x200 dengan EXIF Orientation=6 (harus diputar 90 derajat -> 200x400 sebelum diperkecil).
+        $jpeg = $this->jpeg(400, 200);
+        $tiff = "II*\x00\x08\x00\x00\x00".pack('v', 1).pack('vvVv', 0x0112, 3, 1, 6)."\x00\x00".pack('V', 0);
+        $app1 = "\xFF\xE1".pack('n', 2 + 6 + strlen($tiff))."Exif\x00\x00".$tiff;
+        $withExif = substr($jpeg, 0, 2).$app1.substr($jpeg, 2);
+
+        $out = ServiceReportPdf::thumbnail($withExif, 1000);
+
+        $this->assertSame([200, 400], array_slice(getimagesizefromstring((string) $out), 0, 2));
+    }
+
+    public function test_pdf_with_a_large_photo_is_made_and_stays_small(): void
+    {
+        $this->requireChrome();
+        // Foto berisik tidak terkompresi baik, seperti foto kamera sungguhan (jutaan piksel, beberapa MB).
+        $im = imagecreatetruecolor(1800, 1200);
+        mt_srand(7);
+        for ($x = 0; $x < 1800; $x++) {
+            for ($y = 0; $y < 1200; $y++) {
+                imagesetpixel($im, $x, $y, mt_rand(0, 0xFFFFFF));
+            }
+        }
+        $file = tempnam(sys_get_temp_dir(), 'photo').'.jpg';
+        imagejpeg($im, $file, 95);
+        $this->assertGreaterThan(2_000_000, filesize($file), 'premis tes: foto asli besar');
+
+        $report = ServiceReport::factory()->create();
+        $report->addMedia($file)->preservingOriginal()->toMediaCollection('before');
+
+        $pdf = (new ServiceReportPdf($report->fresh()))->render();
+
+        $this->assertSame(2, $this->pages($pdf));
+        $this->assertLessThan(1_500_000, strlen($pdf), 'foto diperkecil sebelum masuk PDF');
+        unlink($file);
+    }
+
     public function test_pdf_attachments_are_appended_after_the_report(): void
     {
         $this->requireChrome();

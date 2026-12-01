@@ -10,6 +10,9 @@ use Filament\Widgets\TableWidget;
 
 class LatestReports extends TableWidget
 {
+    // Tanpa lazy: widget ikut dirender di permintaan halaman. Lazy = satu permintaan + boot framework per widget di server 1 core.
+    protected static ?bool $isLazyLoaded = false;
+
     protected static ?int $sort = -1;
 
     protected int|string|array $columnSpan = 'full';

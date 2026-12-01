@@ -7,6 +7,9 @@ use Filament\Widgets\ChartWidget;
 
 class MonthlyVouchers extends ChartWidget
 {
+    // Tanpa lazy: widget ikut dirender di permintaan halaman. Lazy = satu permintaan + boot framework per widget di server 1 core.
+    protected static ?bool $isLazyLoaded = false;
+
     protected ?string $heading = 'Pengajuan voucher per bulan';
 
     public static function canView(): bool

@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\File;
 /** Peta Indonesia rumah sakit mitra per provinsi (pengganti "Partner Map" di dasbor aplikasi lama). */
 class PartnerMap extends Widget
 {
+    // Tanpa lazy: widget ikut dirender di permintaan halaman. Lazy = satu permintaan + boot framework per widget di server 1 core.
+    protected static ?bool $isLazyLoaded = false;
+
     protected string $view = 'filament.widgets.partner-map';
 
     protected int|string|array $columnSpan = 'full';

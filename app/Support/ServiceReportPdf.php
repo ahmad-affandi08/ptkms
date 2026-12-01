@@ -64,11 +64,14 @@ class ServiceReportPdf
         $binary = config('services.chrome_path') ?: $this->findChrome();
         $home = "$dir/home";
         File::makeDirectory($home, 0700, true);
+        // Cache font Chrome dipertahankan antar cetak; membangunnya ulang tiap kali memakan ±1,5 detik.
+        $cache = storage_path('framework/cache/chrome');
+        File::ensureDirectoryExists($cache, 0700);
 
         try {
             $run = Process::timeout(90)->env([
                 // Di PHP-FPM HOME=/var/www tidak bisa ditulis: crash handler Chrome gagal start dan Chrome mati (SIGTRAP).
-                'HOME' => $home, 'XDG_CONFIG_HOME' => "$home/.config", 'XDG_CACHE_HOME' => "$home/.cache", 'PATH' => '/usr/local/bin:/usr/bin:/bin',
+                'HOME' => $home, 'XDG_CONFIG_HOME' => "$home/.config", 'XDG_CACHE_HOME' => $cache, 'PATH' => '/usr/local/bin:/usr/bin:/bin',
             ])->run([
                 $binary, '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer',
                 '--run-all-compositor-stages-before-draw', "--user-data-dir=$dir/profile",
@@ -212,8 +215,57 @@ class ServiceReportPdf
     /** @return array<int, string> data URL foto bukti, maksimal enam seperti halaman cetak lama. */
     private function evidence(string $collection): array
     {
-        return $this->report->getMedia($collection)->take(self::MAX_EVIDENCE)
-            ->map(fn (Media $m) => "data:{$m->mime_type};base64,".base64_encode(File::get($m->getPath())))
-            ->values()->all();
+        return $this->report->getMedia($collection)->take(self::MAX_EVIDENCE)->map(function (Media $m) {
+            $bytes = File::get($m->getPath());
+            $thumb = self::thumbnail($bytes);
+
+            return $thumb !== null ? 'data:image/jpeg;base64,'.base64_encode($thumb) : "data:{$m->mime_type};base64,".base64_encode($bytes);
+        })->values()->all();
+    }
+
+    /**
+     * Foto bukti tampil sebagai gambar kecil di PDF, jadi Chrome cukup diberi versi 600 px (JPEG) alih-alih foto kamera
+     * 3-5 MB: cetak 3x lebih cepat dan PDF ±8x lebih kecil. null = jangan perkecil (bukan gambar, atau terlalu besar
+     * untuk dimuat GD dalam memory_limit); pemanggil memakai berkas aslinya, hanya lebih lambat.
+     */
+    public static function thumbnail(string $bytes, int $max = 600): ?string
+    {
+        $info = @getimagesizefromstring($bytes);
+        if (! $info || ($info[0] * $info[1] * 5 + memory_get_usage()) > self::memoryLimit() * 0.8) {
+            return null;
+        }
+        $image = @imagecreatefromstring($bytes);
+        if (! $image) {
+            return null;
+        }
+
+        // Foto kamera menyimpan arah putar di EXIF; JPEG hasil GD tidak, jadi putar dulu.
+        $exif = $info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data') ? @exif_read_data('data://image/jpeg;base64,'.base64_encode($bytes)) : false;
+        $orientation = is_array($exif) ? ($exif['Orientation'] ?? 1) : 1;
+        $angle = [3 => 180, 6 => -90, 8 => 90][$orientation] ?? 0;
+        $angle && ($image = imagerotate($image, $angle, 0) ?: $image);
+
+        [$w, $h] = [imagesx($image), imagesy($image)];
+        $scale = min(1, $max / max($w, $h));
+        $small = imagescale($image, max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))) ?: $image;
+
+        // JPEG tidak punya alpha: PNG transparan dialasi putih.
+        $canvas = imagecreatetruecolor(imagesx($small), imagesy($small));
+        imagefill($canvas, 0, 0, (int) imagecolorallocate($canvas, 255, 255, 255));
+        imagecopy($canvas, $small, 0, 0, 0, 0, imagesx($small), imagesy($small));
+
+        ob_start();
+        imagejpeg($canvas, null, 80);
+
+        return (string) ob_get_clean();
+    }
+
+    private static function memoryLimit(): int
+    {
+        $limit = trim((string) ini_get('memory_limit'));
+
+        return $limit === '-1' ? PHP_INT_MAX : (int) $limit * match (strtoupper(substr($limit, -1))) {
+            'G' => 1 << 30, 'M' => 1 << 20, 'K' => 1 << 10, default => 1,
+        };
     }
 }

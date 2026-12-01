@@ -8,6 +8,9 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class ServiceStats extends StatsOverviewWidget
 {
+    // Tanpa lazy: widget ikut dirender di permintaan halaman. Lazy = satu permintaan + boot framework per widget di server 1 core.
+    protected static ?bool $isLazyLoaded = false;
+
     protected static ?int $sort = -2;
 
     public static function canView(): bool
