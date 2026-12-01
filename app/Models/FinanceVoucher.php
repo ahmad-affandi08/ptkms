@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Database\Factories\FinanceVoucherFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,8 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  */
 class FinanceVoucher extends Model implements HasMedia
 {
+    use Audited;
+
     /** @use HasFactory<FinanceVoucherFactory> */
     use HasFactory, InteractsWithMedia;
 

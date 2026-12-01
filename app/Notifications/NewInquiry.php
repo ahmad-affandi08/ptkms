@@ -4,11 +4,15 @@ namespace App\Notifications;
 
 use App\Filament\Resources\InquiryResource;
 use App\Models\Inquiry;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class NewInquiry extends Notification
+class NewInquiry extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     public function __construct(public Inquiry $inquiry) {}
 
     /** @return list<string> */

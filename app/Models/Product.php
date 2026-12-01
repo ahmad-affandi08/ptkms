@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\AutoFills;
 use App\Models\Concerns\HasImages;
 use App\Models\Concerns\HasLocalized;
@@ -12,6 +13,7 @@ use Spatie\MediaLibrary\HasMedia;
 
 class Product extends Model implements HasMedia
 {
+    use Audited;
     use AutoFills, HasImages, HasLocalized, Listable;
 
     public const SLUG_FROM = 'name';

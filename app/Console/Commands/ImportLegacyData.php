@@ -79,6 +79,8 @@ class ImportLegacyData extends Command
             return self::SUCCESS;
         }
 
+        // Impor massal bukan perubahan oleh pengguna; jangan membanjiri log audit.
+        activity()->disableLogging();
         DB::beginTransaction();
         try {
             Access::sync();
@@ -92,6 +94,8 @@ class ImportLegacyData extends Command
             $this->error('Impor dibatalkan, tidak ada data yang tersimpan: '.$e->getMessage());
 
             return self::FAILURE;
+        } finally {
+            activity()->enableLogging();
         }
 
         $this->summary();

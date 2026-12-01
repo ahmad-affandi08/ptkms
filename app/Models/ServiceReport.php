@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Filament\Resources\ServiceReportResource;
+use App\Models\Concerns\Audited;
 use App\Notifications\ReportAssigned;
 use Database\Factories\ServiceReportFactory;
 use Filament\Actions\Action as NotificationAction;
@@ -25,6 +26,8 @@ use Throwable;
  */
 class ServiceReport extends Model implements HasMedia
 {
+    use Audited;
+
     /** @use HasFactory<ServiceReportFactory> */
     use HasFactory, InteractsWithMedia;
 
@@ -135,7 +138,7 @@ class ServiceReport extends Model implements HasMedia
         }
     }
 
-    /** Notifikasi lonceng di panel; gagal mengirim tidak boleh membatalkan aksi utamanya. */
+    /** Notifikasi lonceng di panel (lewat antrean, jadi worker harus jalan); gagal memasukkan ke antrean tidak boleh membatalkan aksi utamanya. */
     private function tell(?User $user, string $title, string $body): void
     {
         if (! $user) {
@@ -143,8 +146,7 @@ class ServiceReport extends Model implements HasMedia
         }
 
         try {
-            // notifyNow: notifikasi Filament bersifat antrean, sedangkan server ini tidak menjalankan worker antrean.
-            $user->notifyNow(FilamentNotification::make()->title($title)->body($body)
+            $user->notify(FilamentNotification::make()->title($title)->body($body)
                 ->actions([NotificationAction::make('open')->label('Buka laporan')->url(ServiceReportResource::getUrl($this->status === 'done' ? 'view' : 'edit', ['record' => $this]))])
                 ->toDatabase());
         } catch (Throwable $e) {

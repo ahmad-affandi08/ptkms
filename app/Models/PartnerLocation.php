@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Support\Provinces;
 use Illuminate\Database\Eloquent\Model;
 
 class PartnerLocation extends Model
 {
+    use Audited;
+
     protected $guarded = [];
 
     protected static function booted(): void

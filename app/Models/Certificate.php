@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\HasLocalized;
 use App\Models\Concerns\Listable;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 /** Legalitas: izin distribusi alkes, sertifikat CDAKB, ISO, dsb. */
 class Certificate extends Model implements HasMedia
 {
+    use Audited;
     use HasLocalized, InteractsWithMedia, Listable;
 
     protected $guarded = [];

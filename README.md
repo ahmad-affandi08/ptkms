@@ -32,6 +32,8 @@ Test memakai database MySQL `ptkms_test` (lihat `phpunit.xml`): `php artisan tes
 
 Daftar izin (`modul.aksi`, mis. `voucher.periksa`) ada di katalog `app/Support/Access.php`; peran dan isinya ada di database dan diatur dari **Sistem › Peran & Hak Akses**. `php artisan access:sync` (dijalankan migrasi, seeder, dan sebaiknya setiap deploy) menambah izin baru dan membuat peran bawaan yang belum ada, tanpa menimpa peran yang sudah diubah di dashboard; Direktur selalu memegang semua izin. Aturan yang dijaga kode: tidak ada yang bisa memberi/mengurus hak akses yang tidak dimilikinya, pembuat voucher tidak bisa memeriksa/menandatangani vouchernya sendiri, dan selalu ada minimal satu Direktur aktif. Menambah izin baru: tambahkan ke `Access::PERMISSIONS`, pakai di kode dengan `$user->can('modul.aksi')`, lalu `access:sync`.
 
+Log audit (Sistem › Log audit, izin `audit.lihat`, bawaan hanya Direktur): setiap tambah/ubah/hapus pada pengguna, laporan servis, voucher, mitra, pengaturan, dan semua konten situs tercatat dengan pelaku, waktu, serta nilai lama dan baru; pemberian dan pencabutan peran atau hak akses, serta login dan login gagal, juga tercatat. Kata sandi tidak pernah ikut. Log hanya bisa dibaca dari aplikasi dan disimpan 10 tahun. Pesan masuk (Inquiry) dan unggahan berkas belum diaudit.
+
 ## Deploy ke VPS
 
 Butuh PHP ≥ 8.3 (ext: gd, intl, pdo_mysql, zip, exif), MySQL 8, Node ≥ 22, Nginx.
@@ -60,6 +62,16 @@ Proses yang harus selalu jalan (supervisor/systemd):
 command=php /var/www/kms/artisan inertia:start-ssr
 autorestart=true
 user=www-data
+```
+
+Antrean kerja: email (penugasan servis, pesan masuk) dan notifikasi lonceng dikirim lewat antrean `database`, jadi worker harus selalu jalan; tanpanya semuanya menumpuk di tabel `jobs`. Setelah setiap deploy jalankan `php artisan queue:restart` supaya worker memuat kode baru. Pekerjaan yang gagal tersimpan di `failed_jobs` (`php artisan queue:failed`, ulangi dengan `queue:retry all`).
+
+```ini
+[program:kms-queue]
+command=php /var/www/kms/artisan queue:work --sleep=3 --tries=3 --backoff=30 --max-time=3600
+autorestart=true
+user=www-data
+stopwaitsecs=3600
 ```
 
 Nginx: foto laporan servis ada di disk privat dan dilayani Laravel lewat URL bertanda tangan di `/storage/...`, jadi `/storage/` tidak boleh dijawab 404 oleh Nginx. Berkas publik (gambar situs) tetap dilayani statis; yang tidak ditemukan diteruskan ke PHP:

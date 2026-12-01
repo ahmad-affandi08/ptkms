@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\HasLocalized;
 use App\Models\Concerns\Listable;
 use Illuminate\Database\Eloquent\Model;
 
 class Faq extends Model
 {
+    use Audited;
     use HasLocalized, Listable;
 
     protected $guarded = [];

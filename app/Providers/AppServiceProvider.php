@@ -16,8 +16,12 @@ use App\Models\Testimonial;
 use App\Policies\ContentPolicy;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -43,6 +47,11 @@ class AppServiceProvider extends ServiceProvider
             ProductCategory::class, Project::class, Service::class, Testimonial::class] as $model) {
             Gate::policy($model, ContentPolicy::class);
         }
+
+        Event::listen(Login::class, fn (Login $e) => activity('auth')->causedBy($e->user instanceof Model ? $e->user : null)->event('login')
+            ->withProperties(['ip' => request()->ip()])->log('Masuk'));
+        Event::listen(Failed::class, fn (Failed $e) => activity('auth')->event('login_failed')
+            ->withProperties(['email' => $e->credentials['email'] ?? null, 'ip' => request()->ip()])->log('Gagal masuk'));
     }
 
     /**

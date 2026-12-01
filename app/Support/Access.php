@@ -61,6 +61,7 @@ final class Access
             'pengguna.kelola-teknisi' => 'Mengelola akun yang hanya berperan Teknisi',
             'peran.kelola' => 'Mengatur peran dan hak akses',
             'pengaturan.kelola' => 'Mengubah pengaturan situs',
+            'audit.lihat' => 'Melihat log audit: siapa mengubah apa dan kapan',
         ],
     ];
 
@@ -102,7 +103,7 @@ final class Access
             $role ??= Role::create(['name' => $name, 'guard_name' => 'web']);
 
             if ($name === self::DIREKTUR) {
-                $role->syncPermissions($permissions);
+                $role->givePermissionTo(array_diff($permissions, $role->permissions->pluck('name')->all()));
             } elseif ($fresh) {
                 $role->syncPermissions($grant);
             }

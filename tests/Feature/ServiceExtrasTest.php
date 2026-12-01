@@ -188,21 +188,25 @@ class ServiceExtrasTest extends TestCase
 
     public function test_assignment_finish_and_reopen_notify_the_right_people_in_the_bell(): void
     {
-        // Seperti server produksi: antrean di database tanpa worker. Notifikasi harus tetap langsung tersimpan.
+        // Seperti produksi: antrean di database; notifikasi baru tersimpan setelah worker memprosesnya.
         config(['queue.default' => 'database']);
         $admin = $this->user('service_admin');
         $tech = $this->user('technician');
         $report = ServiceReport::factory()->create(['created_by' => $admin->id]);
 
         $report->assignTo($tech, $admin);
-        $this->assertSame(['Penugasan baru'], $tech->notifications->pluck('data.title')->all());
+        $this->assertCount(0, $tech->notifications, 'belum ada yang memproses antrean');
+        $this->artisan('queue:work', ['--stop-when-empty' => true, '--quiet' => true]);
+        $this->assertSame(['Penugasan baru'], $tech->fresh()->notifications->pluck('data.title')->all());
         $this->assertCount(0, $admin->notifications, 'admin tidak diberi tahu tentang penugasan buatannya sendiri');
 
         $report->fresh()->moveTo('done', $tech, 'Selesai');
+        $this->artisan('queue:work', ['--stop-when-empty' => true, '--quiet' => true]);
         $this->assertSame(['Laporan selesai'], $admin->fresh()->notifications->pluck('data.title')->all());
         $this->assertStringContainsString($tech->name, $admin->fresh()->notifications->first()->data['body']);
 
         $report->fresh()->reopen($admin, 'Foto kurang');
+        $this->artisan('queue:work', ['--stop-when-empty' => true, '--quiet' => true]);
         $this->assertSame(['Laporan dibuka kembali', 'Penugasan baru'], $tech->fresh()->notifications->pluck('data.title')->sort()->values()->all());
     }
 

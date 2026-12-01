@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use App\Models\Concerns\HasImages;
 use App\Models\Concerns\HasLocalized;
 use App\Models\Concerns\Listable;
@@ -10,6 +11,7 @@ use Spatie\MediaLibrary\HasMedia;
 
 class GalleryItem extends Model implements HasMedia
 {
+    use Audited;
     use HasImages, HasLocalized, Listable;
 
     protected $guarded = [];
