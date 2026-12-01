@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\UserResource\Pages\ManageUsers;
+use App\Models\FinanceVoucher;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -72,7 +73,8 @@ class UserResource extends Resource
             ])
             ->recordActions([
                 EditAction::make(),
-                DeleteAction::make()->hidden(fn (User $record) => $record->is(auth()->user())),
+                // Pengguna yang pernah mengisi alur voucher tidak boleh dihapus (jejak audit keuangan); nonaktifkan saja.
+                DeleteAction::make()->hidden(fn (User $record) => $record->is(auth()->user()) || FinanceVoucher::where('maker_id', $record->id)->orWhere('checker_id', $record->id)->orWhere('signer_id', $record->id)->exists()),
             ]);
     }
 

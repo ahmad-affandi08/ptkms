@@ -26,11 +26,20 @@ class User extends Authenticatable implements FilamentUser
 
     public const ROLE_TECHNICIAN = 'technician';
 
+    public const ROLE_FINANCE_MAKER = 'finance_maker';
+
+    public const ROLE_FINANCE_CHECKER = 'finance_checker';
+
+    public const ROLE_FINANCE_SIGNER = 'finance_signer';
+
     public const ROLES = [
         self::ROLE_ADMIN => 'Admin (semua akses)',
         self::ROLE_EDITOR => 'Editor (konten & pesan)',
         self::ROLE_SERVICE_ADMIN => 'Admin servis (laporan & teknisi)',
         self::ROLE_TECHNICIAN => 'Teknisi (laporan yang ditugaskan)',
+        self::ROLE_FINANCE_MAKER => 'Finance - Maker (membuat voucher)',
+        self::ROLE_FINANCE_CHECKER => 'Finance - Checker (menyetujui voucher)',
+        self::ROLE_FINANCE_SIGNER => 'Finance - Signer (menandatangani voucher)',
     ];
 
     protected function casts(): array
@@ -67,5 +76,11 @@ class User extends Authenticatable implements FilamentUser
     public function isTechnician(): bool
     {
         return $this->role === self::ROLE_TECHNICIAN;
+    }
+
+    /** Boleh membuka menu Keuangan: tiga peran finance, plus admin untuk melihat (tanpa wewenang alur persetujuan). */
+    public function canViewFinance(): bool
+    {
+        return $this->isAdmin() || in_array($this->role, [self::ROLE_FINANCE_MAKER, self::ROLE_FINANCE_CHECKER, self::ROLE_FINANCE_SIGNER], true);
     }
 }

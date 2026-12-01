@@ -33,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.25rem')
             ->favicon(asset('favicon.ico'))
             ->colors(['primary' => Color::hex('#b83336')])
-            ->navigationGroups(['Servis', 'Inbox', 'Konten', 'Perusahaan', 'Sistem'])
+            ->navigationGroups(['Servis', 'Keuangan', 'Inbox', 'Konten', 'Perusahaan', 'Sistem'])
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
