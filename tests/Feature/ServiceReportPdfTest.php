@@ -64,6 +64,22 @@ class ServiceReportPdfTest extends TestCase
         $this->assertStringContainsString("Service Report {$report->dispatch_no}.pdf", $download->headers->get('Content-Disposition'));
     }
 
+    public function test_pdf_is_made_when_home_is_not_writable_like_inside_php_fpm(): void
+    {
+        $this->requireChrome();
+        // Di PHP-FPM, HOME = /var/www (tidak bisa ditulis): crash handler Chrome gagal start dan Chrome mati (SIGTRAP).
+        $before = getenv('HOME');
+        putenv('HOME=/nonexistent/fpm');
+
+        try {
+            $pdf = (new ServiceReportPdf(ServiceReport::factory()->create()))->render();
+        } finally {
+            putenv($before === false ? 'HOME' : "HOME={$before}");
+        }
+
+        $this->assertSame(2, $this->pages($pdf));
+    }
+
     public function test_pdf_attachments_are_appended_after_the_report(): void
     {
         $this->requireChrome();

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\ExecutableFinder;
 
 /**
@@ -61,12 +62,21 @@ class ServiceReportPdf
     private function chrome(string $dir): void
     {
         $binary = config('services.chrome_path') ?: $this->findChrome();
+        $home = "$dir/home";
+        File::makeDirectory($home, 0700, true);
 
-        $run = Process::timeout(90)->run([
-            $binary, '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer',
-            '--run-all-compositor-stages-before-draw', "--user-data-dir=$dir/profile",
-            "--print-to-pdf=$dir/report.pdf", "file://$dir/report.html",
-        ]);
+        try {
+            $run = Process::timeout(90)->env([
+                // Di PHP-FPM HOME=/var/www tidak bisa ditulis: crash handler Chrome gagal start dan Chrome mati (SIGTRAP).
+                'HOME' => $home, 'XDG_CONFIG_HOME' => "$home/.config", 'XDG_CACHE_HOME' => "$home/.cache", 'PATH' => '/usr/local/bin:/usr/bin:/bin',
+            ])->run([
+                $binary, '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer',
+                '--run-all-compositor-stages-before-draw', "--user-data-dir=$dir/profile",
+                "--print-to-pdf=$dir/report.pdf", "file://$dir/report.html",
+            ]);
+        } catch (ProcessSignaledException $e) {
+            throw new RuntimeException("Chrome mati (signal {$e->getSignal()}): ".trim($e->getProcess()->getErrorOutput()), 0, $e);
+        }
 
         if (! is_file("$dir/report.pdf")) {
             throw new RuntimeException('Chrome gagal membuat PDF: '.trim($run->errorOutput()));
