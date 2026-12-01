@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Models;
+
+use App\Notifications\ReportAssigned;
+use Database\Factories\ServiceReportFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+
+class ServiceReport extends Model implements HasMedia
+{
+    /** @use HasFactory<ServiceReportFactory> */
+    use HasFactory, InteractsWithMedia;
+
+    public const STATUSES = ['open' => 'Baru', 'progress' => 'Dikerjakan', 'done' => 'Selesai'];
+
+    public const JOB_TYPES = [
+        'inspection' => 'Inspection',
+        'ppm' => 'PPM / Maintenance',
+        'repair' => 'Repair',
+        'sales_support' => 'Sales Support',
+        'test_comm' => 'Test & Commissioning',
+        'training' => 'Training',
+        'installation' => 'Installation',
+        'others' => 'Others',
+    ];
+
+    /** Foto dan lampiran servis adalah data pelanggan, jadi disimpan di disk privat (bukan `public`). */
+    public const MEDIA_DISK = 'local';
+
+    protected $guarded = [];
+
+    protected $attributes = ['status' => 'open'];
+
+    protected function casts(): array
+    {
+        return ['details' => 'array', 'opened_at' => 'datetime', 'completed_at' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $report) {
+            $report->opened_at ??= now();
+            $report->created_by ??= auth()->user()?->id;
+            if (blank($report->dispatch_no)) {
+                do {
+                    $report->dispatch_no = now()->format('Ymd-His').'-'.random_int(100, 999);
+                } while (static::where('dispatch_no', $report->dispatch_no)->exists());
+            }
+        });
+    }
+
+    public function registerMediaCollections(): void
+    {
+        foreach (['before', 'after', 'problem', 'attachments'] as $collection) {
+            $this->addMediaCollection($collection)->useDisk(self::MEDIA_DISK);
+        }
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function technician(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'technician_id');
+    }
+
+    /** @return HasMany<ServiceReportLog, $this> */
+    public function logs(): HasMany
+    {
+        return $this->hasMany(ServiceReportLog::class)->latest('id');
+    }
+
+    public function moveTo(string $status, ?User $by = null, ?string $note = null): void
+    {
+        DB::transaction(function () use ($status, $by, $note) {
+            $from = $this->status;
+            $this->update(['status' => $status, 'completed_at' => $status === 'done' ? now() : null]);
+            $this->log($from, $status, $by, $note);
+        });
+    }
+
+    public function assignTo(User $technician, ?User $by = null): void
+    {
+        DB::transaction(function () use ($technician, $by) {
+            $this->update(['technician_id' => $technician->id]);
+            $note = "Ditugaskan ke {$technician->name}";
+            $this->status === 'open' ? $this->moveTo('progress', $by, $note) : $this->log($this->status, $this->status, $by, $note);
+        });
+
+        // Email gagal tidak boleh membatalkan penugasan yang sudah tersimpan.
+        try {
+            $technician->notify(new ReportAssigned($this));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    private function log(?string $from, string $to, ?User $by, ?string $note): void
+    {
+        $this->logs()->create(['user_id' => $by?->id, 'from_status' => $from, 'to_status' => $to, 'note' => $note]);
+    }
+}

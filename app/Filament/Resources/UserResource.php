@@ -16,6 +16,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class UserResource extends Resource
@@ -32,7 +33,15 @@ class UserResource extends Resource
 
     public static function canAccess(): bool
     {
-        return auth()->user() instanceof User && auth()->user()->isAdmin();
+        return auth()->user() instanceof User && auth()->user()->canManageService();
+    }
+
+    /** Admin servis hanya mengelola akun teknisi; akun lain bukan wewenangnya. */
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+
+        return auth()->user()->isAdmin() ? $query : $query->where('role', User::ROLE_TECHNICIAN);
     }
 
     public static function form(Schema $schema): Schema
@@ -40,10 +49,9 @@ class UserResource extends Resource
         return $schema->columns(2)->components([
             TextInput::make('name')->label('Nama')->required(),
             TextInput::make('email')->email()->required()->unique(ignoreRecord: true),
-            Select::make('role')->label('Peran')->required()->default(User::ROLE_EDITOR)->options([
-                User::ROLE_ADMIN => 'Admin (semua akses)',
-                User::ROLE_EDITOR => 'Editor (konten & pesan)',
-            ]),
+            Select::make('role')->label('Peran')->required()
+                ->default(fn () => auth()->user()->isAdmin() ? User::ROLE_EDITOR : User::ROLE_TECHNICIAN)
+                ->options(fn () => auth()->user()->isAdmin() ? User::ROLES : [User::ROLE_TECHNICIAN => User::ROLES[User::ROLE_TECHNICIAN]]),
             TextInput::make('password')->password()->revealable()
                 ->required(fn (string $operation) => $operation === 'create')
                 ->dehydrated(fn (?string $state) => filled($state))
@@ -59,7 +67,7 @@ class UserResource extends Resource
             ->columns([
                 TextColumn::make('name')->label('Nama')->searchable(),
                 TextColumn::make('email')->searchable(),
-                TextColumn::make('role')->label('Peran')->badge(),
+                TextColumn::make('role')->label('Peran')->badge()->formatStateUsing(fn ($state) => User::ROLES[$state] ?? $state),
                 IconColumn::make('is_active')->label('Aktif')->boolean(),
             ])
             ->recordActions([

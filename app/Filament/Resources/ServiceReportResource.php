@@ -1,0 +1,234 @@
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Filament\Resources\ServiceReportResource\Pages;
+use App\Filament\Resources\ServiceReportResource\RelationManagers\LogsRelationManager;
+use App\Models\ServiceReport;
+use App\Models\User;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use UnitEnum;
+
+class ServiceReportResource extends Resource
+{
+    protected static ?string $model = ServiceReport::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedWrenchScrewdriver;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Servis';
+
+    protected static ?string $modelLabel = 'Laporan Servis';
+
+    protected static ?string $pluralModelLabel = 'Laporan Servis';
+
+    protected static ?string $recordTitleAttribute = 'dispatch_no';
+
+    private static function user(): User
+    {
+        return auth()->user();
+    }
+
+    public static function canAccess(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && ($user->canManageService() || $user->isTechnician());
+    }
+
+    public static function canCreate(): bool
+    {
+        return self::user()->canManageService();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return self::user()->isAdmin();
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+
+        // Teknisi hanya melihat laporan yang ditugaskan kepadanya; peran lain melihat semuanya.
+        return self::user()->isTechnician() ? $query->where('technician_id', self::user()->id) : $query;
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $user = self::user();
+        $open = static::getEloquentQuery()->where('status', $user->isTechnician() ? 'progress' : 'open')->count();
+
+        return $open ? (string) $open : null;
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        // Bagian permintaan diisi admin servis; bagian hasil kerja diisi teknisi (admin juga boleh).
+        // Kolom yang disabled tidak ikut tersimpan, jadi teknisi tidak bisa mengubah data permintaan.
+        $canManage = fn () => self::user()->canManageService();
+
+        return $schema->columns(1)->components([
+            Section::make('Permintaan servis')->columns(2)->disabled(fn () => ! $canManage())->schema([
+                TextInput::make('dispatch_no')->label('No. dispatch')->disabled()->dehydrated(false)->placeholder('Dibuat otomatis'),
+                DateTimePicker::make('opened_at')->label('Tanggal dispatch')->default(now())->seconds(false)->required(),
+                TextInput::make('customer_name')->label('Pelanggan / RS')->required()->maxLength(120),
+                TextInput::make('details.customer_person')->label('Nama kontak')->maxLength(120),
+                TextInput::make('details.department')->label('Departemen / unit')->maxLength(120),
+                TextInput::make('customer_phone')->label('Telepon')->tel()->maxLength(40),
+                TextInput::make('details.email')->label('Email')->email(),
+                TextInput::make('customer_address')->label('Alamat')->maxLength(255),
+                TextInput::make('device_name')->label('Alat')->required()->maxLength(100),
+                TextInput::make('serial_number')->label('Serial number')->maxLength(100),
+                TextInput::make('device_location')->label('Lokasi alat')->maxLength(120),
+                Select::make('details.equipment_status')->label('Status alat')
+                    ->options(['Warranty' => 'Warranty', 'Contract service' => 'Contract service', 'Non Contract' => 'Non Contract']),
+                CheckboxList::make('details.job_info')->label('Jenis pekerjaan')->options(ServiceReport::JOB_TYPES)->columns(4)->columnSpanFull(),
+                TextInput::make('details.job_other_note')->label('Catatan jenis lain')->columnSpanFull(),
+                Textarea::make('complaint')->label('Keluhan')->required()->rows(3)->columnSpanFull(),
+            ]),
+
+            Section::make('Hasil pekerjaan')->hiddenOn('create')->schema([
+                Repeater::make('details.device_rows')->label('Alat yang dikerjakan')->columns(3)->defaultItems(0)->addActionLabel('Tambah alat')->schema([
+                    TextInput::make('description')->label('Deskripsi'),
+                    TextInput::make('serial_no')->label('Serial number'),
+                    TextInput::make('sw_version')->label('Versi SW'),
+                    TextInput::make('location')->label('Lokasi'),
+                    DateTimePicker::make('work_start')->label('Mulai')->seconds(false),
+                    DateTimePicker::make('work_finish')->label('Selesai')->seconds(false),
+                ]),
+                Repeater::make('details.tools')->label('Alat bantu')->columns(3)->defaultItems(0)->addActionLabel('Tambah alat bantu')->schema([
+                    TextInput::make('code')->label('Kode'),
+                    TextInput::make('description')->label('Deskripsi'),
+                    TextInput::make('usable_limit')->label('Batas pakai'),
+                ]),
+                Repeater::make('details.spareparts')->label('Sparepart')->columns(4)->defaultItems(0)->addActionLabel('Tambah sparepart')->schema([
+                    TextInput::make('qty')->label('Qty'),
+                    TextInput::make('part_no')->label('No. part'),
+                    TextInput::make('description')->label('Deskripsi')->required(),
+                    Select::make('status')->options(['Implemented' => 'Implemented', 'Recommendation' => 'Recommendation']),
+                ]),
+                Textarea::make('details.service_description')->label('Uraian servis')->rows(4),
+                Textarea::make('action_taken')->label('Tindakan')->rows(3),
+                Textarea::make('details.conclusion')->label('Kesimpulan')->rows(3),
+                Textarea::make('details.recommendation')->label('Rekomendasi')->rows(3),
+                Textarea::make('details.changed_note')->label('Catatan perubahan')->rows(2),
+            ]),
+
+            Section::make('Waktu')->hiddenOn('create')->columns(3)->collapsible()->schema([
+                DateTimePicker::make('details.travel_start')->label('Berangkat')->seconds(false),
+                DateTimePicker::make('details.travel_finish')->label('Tiba')->seconds(false),
+                DateTimePicker::make('details.waiting_start')->label('Mulai menunggu')->seconds(false),
+                DateTimePicker::make('details.waiting_finish')->label('Selesai menunggu')->seconds(false),
+                DateTimePicker::make('details.return_start')->label('Mulai pulang')->seconds(false),
+                DateTimePicker::make('details.return_finish')->label('Tiba kembali')->seconds(false),
+            ]),
+
+            Section::make('Foto & lampiran')->hiddenOn('create')->columns(2)->schema([
+                self::upload('before', 'Foto sebelum')->image()->maxFiles(4),
+                self::upload('after', 'Foto sesudah')->image()->maxFiles(4),
+                self::upload('problem', 'Foto masalah (maks. 4)')->image()->maxFiles(4),
+                self::upload('attachments', 'Lampiran (PDF/dokumen)')->acceptedFileTypes([
+                    'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                ]),
+            ]),
+
+            Section::make('Pengesahan')->hiddenOn('create')->columns(2)->collapsible()->schema([
+                TextInput::make('details.carried_by')->label('Dikerjakan oleh'),
+                DatePicker::make('details.carried_date')->label('Tanggal'),
+                TextInput::make('details.approved_by')->label('Disetujui oleh (pelanggan)'),
+                DatePicker::make('details.approved_date')->label('Tanggal'),
+            ]),
+        ]);
+    }
+
+    private static function upload(string $collection, string $label): SpatieMediaLibraryFileUpload
+    {
+        return SpatieMediaLibraryFileUpload::make($collection)->label($label)->collection($collection)
+            ->disk(ServiceReport::MEDIA_DISK)->visibility('private')->multiple()->downloadable()->openable()->maxSize(8192);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->defaultSort('opened_at', 'desc')
+            ->columns([
+                TextColumn::make('dispatch_no')->label('No. dispatch')->searchable()->copyable(),
+                TextColumn::make('opened_at')->label('Tanggal')->date('d M Y')->sortable(),
+                TextColumn::make('customer_name')->label('Pelanggan')->searchable()->description(fn (ServiceReport $r) => $r->customer_address),
+                TextColumn::make('device_name')->label('Alat')->searchable()->description(fn (ServiceReport $r) => $r->serial_number),
+                TextColumn::make('technician.name')->label('Teknisi')->placeholder('Belum ditugaskan'),
+                TextColumn::make('status')->badge()
+                    ->formatStateUsing(fn ($state) => ServiceReport::STATUSES[$state] ?? $state)
+                    ->color(fn ($state) => ['open' => 'danger', 'progress' => 'warning', 'done' => 'success'][$state] ?? 'gray'),
+            ])
+            ->filters([
+                SelectFilter::make('status')->options(ServiceReport::STATUSES),
+                SelectFilter::make('technician_id')->label('Teknisi')->relationship('technician', 'name')
+                    ->visible(fn () => self::user()->canManageService()),
+            ])
+            ->recordActions([self::assignAction(), self::progressAction(), EditAction::make()->label('Buka')]);
+    }
+
+    public static function assignAction(): Action
+    {
+        return Action::make('assign')->label('Tugaskan')->icon(Heroicon::OutlinedUserPlus)
+            ->visible(fn () => self::user()->canManageService())
+            ->schema([
+                Select::make('technician_id')->label('Teknisi')->required()
+                    ->options(fn () => User::where('role', User::ROLE_TECHNICIAN)->where('is_active', true)->orderBy('name')->pluck('name', 'id'))
+                    ->default(fn (ServiceReport $record) => $record->technician_id),
+            ])
+            ->action(fn (ServiceReport $record, array $data) => $record->assignTo(
+                User::where('role', User::ROLE_TECHNICIAN)->whereKey($data['technician_id'])->firstOrFail(),
+                self::user(),
+            ));
+    }
+
+    public static function progressAction(): Action
+    {
+        return Action::make('progress')->label('Update status')->icon(Heroicon::OutlinedArrowPath)
+            ->schema([
+                Select::make('status')->label('Status')->required()->options(['progress' => 'Dikerjakan', 'done' => 'Selesai']),
+                Textarea::make('job_summary')->label('Ringkasan pekerjaan')->required()->rows(3),
+                Textarea::make('action_taken')->label('Tindakan')->required()->rows(3)
+                    ->default(fn (ServiceReport $record) => $record->action_taken),
+            ])
+            ->action(function (ServiceReport $record, array $data) {
+                $record->fill(['action_taken' => $data['action_taken']]);
+                $record->moveTo($data['status'], self::user(), "Ringkasan: {$data['job_summary']}");
+            });
+    }
+
+    public static function getRelations(): array
+    {
+        return [LogsRelationManager::class];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListServiceReports::route('/'),
+            'create' => Pages\CreateServiceReport::route('/create'),
+            'edit' => Pages\EditServiceReport::route('/{record}/edit'),
+        ];
+    }
+}

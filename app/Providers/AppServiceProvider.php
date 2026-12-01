@@ -2,10 +2,23 @@
 
 namespace App\Providers;
 
+use App\Models\Certificate;
+use App\Models\Faq;
+use App\Models\GalleryItem;
+use App\Models\Inquiry;
+use App\Models\Partner;
+use App\Models\Post;
+use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Models\Project;
+use App\Models\Service;
+use App\Models\Testimonial;
+use App\Policies\ContentPolicy;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -25,6 +38,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        foreach ([Certificate::class, Faq::class, GalleryItem::class, Inquiry::class, Partner::class, Post::class, Product::class,
+            ProductCategory::class, Project::class, Service::class, Testimonial::class] as $model) {
+            Gate::policy($model, ContentPolicy::class);
+        }
     }
 
     /**
