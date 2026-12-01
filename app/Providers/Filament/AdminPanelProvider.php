@@ -37,7 +37,16 @@ class AdminPanelProvider extends PanelProvider
             ->darkMode(false)
             ->brandLogoHeight('2.25rem')
             ->favicon(asset('favicon.ico'))
-            ->colors(['primary' => Color::hex('#b83336')])
+            ->colors([
+                // Palet manual: 600 persis warna logo (#b83336) supaya tombol utama solid dengan teks putih.
+                'primary' => [50 => '#fdf3f3', 100 => '#fbe6e6', 200 => '#f6cccd', 300 => '#ee9fa1', 400 => '#e06a6d', 500 => '#cd4549', 600 => '#b83336', 700 => '#982a2d', 800 => '#7d2629', 900 => '#682427', 950 => '#3a1113'],
+                'gray' => Color::Stone,
+                'warning' => Color::Orange,
+            ])
+            ->font('Barlow')
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->spa()
+            ->unsavedChangesAlerts()
             ->navigationGroups(['Servis', 'Keuangan', 'Inbox', 'Konten', 'Perusahaan', 'Sistem'])
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
