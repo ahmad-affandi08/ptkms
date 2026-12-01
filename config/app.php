@@ -68,6 +68,11 @@ return [
     'timezone' => 'UTC',
 
     /*
+     * Domain khusus panel admin (mis. dashboard.kmsidn.com). Kosong = panel tetap di /admin pada domain situs.
+     */
+    'admin_domain' => env('ADMIN_DOMAIN'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

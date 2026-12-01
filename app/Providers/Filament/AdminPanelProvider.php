@@ -26,7 +26,9 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            // Dengan ADMIN_DOMAIN panel berdiri sendiri di akar subdomain; tanpa itu tetap di /admin (lokal, tes).
+            ->domain(config('app.admin_domain'))
+            ->path(config('app.admin_domain') ? '' : 'admin')
             ->login()
             ->passwordReset()
             ->profile(EditProfile::class, isSimple: false)
