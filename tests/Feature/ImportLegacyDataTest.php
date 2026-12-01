@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\FinanceVoucher;
+use App\Models\PartnerLocation;
 use App\Models\ServiceReport;
 use App\Models\User;
 use Illuminate\Database\Connection;
@@ -23,7 +24,7 @@ class ImportLegacyDataTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const TABLES = ['users', 'service_reports', 'report_photos', 'report_attachments', 'status_logs', 'finance_activities', 'finance_activity_items', 'finance_activity_logs'];
+    private const TABLES = ['users', 'service_reports', 'report_photos', 'report_attachments', 'status_logs', 'finance_activities', 'finance_activity_items', 'finance_activity_logs', 'partner_locations'];
 
     private Connection $legacy;
 
@@ -150,6 +151,16 @@ class ImportLegacyDataTest extends TestCase
             $t->double('amount');
             $t->dateTime('created_at');
         });
+        $s->create('partner_locations', function (Blueprint $t) {
+            $t->id();
+            $t->string('province_code', 10);
+            $t->string('province_name', 120);
+            $t->string('hospital_name', 150);
+            $t->string('address');
+            $t->integer('maintenance_count')->default(0);
+            $t->dateTime('created_at')->nullable();
+            $t->dateTime('updated_at')->nullable();
+        });
         $s->create('finance_activity_logs', function (Blueprint $t) {
             $t->id();
             $t->unsignedBigInteger('activity_id');
@@ -230,6 +241,10 @@ class ImportLegacyDataTest extends TestCase
             ['activity_id' => 1, 'acc_no' => '5-1', 'account_name' => 'Sparepart', 'description' => 'PSU', 'amount' => 600, 'created_at' => '2025-02-01 08:00:00'],
             ['activity_id' => 1, 'acc_no' => '5-2', 'account_name' => 'Ongkir', 'description' => null, 'amount' => 400, 'created_at' => '2025-02-01 08:00:00'],
             ['activity_id' => 2, 'acc_no' => '5-3', 'account_name' => 'Lain', 'description' => null, 'amount' => 500, 'created_at' => '2025-02-04 08:00:00'],
+        ]);
+        $this->legacy->table('partner_locations')->insert([
+            ['province_code' => '18', 'province_name' => 'Lampung', 'hospital_name' => 'RS Contoh Lampung', 'address' => 'Jl. A 1', 'maintenance_count' => 6],
+            ['province_code' => '35', 'province_name' => 'East Java', 'hospital_name' => 'RS Contoh Jatim', 'address' => 'Jl. B 2', 'maintenance_count' => 2],
         ]);
         $this->legacy->table('finance_activity_logs')->insert([
             ['activity_id' => 1, 'actor_id' => 4, 'action' => 'CREATE', 'from_status' => '', 'to_status' => 'DRAFT', 'created_at' => '2025-02-01 08:00:00'],
@@ -314,14 +329,25 @@ class ImportLegacyDataTest extends TestCase
         $this->assertSame('rejected', FinanceVoucher::where('voucher_no', 'VCH-LAMA-2')->value('status'));
     }
 
+    public function test_partner_hospitals_are_imported_with_modern_province_names(): void
+    {
+        $this->runImport()->assertSuccessful();
+
+        $rows = PartnerLocation::orderBy('province_code')->get(['province_code', 'province_name', 'hospital_name', 'maintenance_count'])->toArray();
+        $this->assertSame([
+            ['province_code' => '18', 'province_name' => 'Lampung', 'hospital_name' => 'RS Contoh Lampung', 'maintenance_count' => 6],
+            ['province_code' => '35', 'province_name' => 'Jawa Timur', 'hospital_name' => 'RS Contoh Jatim', 'maintenance_count' => 2],
+        ], $rows);
+    }
+
     public function test_import_can_be_repeated_without_duplicates(): void
     {
         $this->runImport()->assertSuccessful();
-        $counts = [User::count(), ServiceReport::count(), FinanceVoucher::count(), DB::table('media')->count()];
+        $counts = [User::count(), ServiceReport::count(), FinanceVoucher::count(), DB::table('media')->count(), PartnerLocation::count()];
 
         $this->runImport()->assertSuccessful();
 
-        $this->assertSame($counts, [User::count(), ServiceReport::count(), FinanceVoucher::count(), DB::table('media')->count()]);
+        $this->assertSame($counts, [User::count(), ServiceReport::count(), FinanceVoucher::count(), DB::table('media')->count(), PartnerLocation::count()]);
     }
 
     public function test_dry_run_saves_nothing(): void

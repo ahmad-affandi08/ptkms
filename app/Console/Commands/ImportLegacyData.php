@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\FinanceVoucher;
+use App\Models\PartnerLocation;
 use App\Models\ServiceReport;
 use App\Models\User;
 use Illuminate\Console\Command;
@@ -82,6 +83,7 @@ class ImportLegacyData extends Command
             $this->importUsers();
             $this->importReports();
             $this->importVouchers();
+            $this->importPartners();
             $this->dryRun ? DB::rollBack() : DB::commit();
         } catch (Throwable $e) {
             DB::rollBack();
@@ -314,6 +316,26 @@ class ImportLegacyData extends Command
         }
     }
 
+    // --- Mitra rumah sakit (peta) -----------------------------------------------------------------------------------
+
+    private function importPartners(): void
+    {
+        foreach ($this->legacy->table('partner_locations')->orderBy('id')->cursor() as $row) {
+            $exists = PartnerLocation::where('province_code', $row->province_code)->where('hospital_name', $row->hospital_name)->exists();
+            if ($exists) {
+                $this->bump('partners_skipped');
+
+                continue;
+            }
+            // province_name dinormalkan model dari kode provinsi (nama lama berbahasa Inggris).
+            PartnerLocation::create([
+                'province_code' => $row->province_code, 'province_name' => $row->province_name, 'hospital_name' => $row->hospital_name,
+                'address' => $row->address, 'maintenance_count' => (int) $row->maintenance_count,
+            ]);
+            $this->bump('partners');
+        }
+    }
+
     // --- File ----------------------------------------------------------------------------------------------------
 
     /** Salin file (path lama, URL /uploads/..., atau data URL) ke media library; hilang/tak terbaca hanya jadi peringatan. */
@@ -458,7 +480,7 @@ class ImportLegacyData extends Command
         $labels = [
             'users' => 'Pengguna baru', 'users_existing' => 'Pengguna sudah ada (dipakai ulang)', 'reports' => 'Laporan servis diimpor', 'reports_skipped' => 'Laporan sudah ada (dilewati)',
             'report_logs' => 'Riwayat status laporan', 'vouchers' => 'Voucher diimpor', 'vouchers_skipped' => 'Voucher sudah ada (dilewati)',
-            'files' => 'File disalin', 'files_planned' => 'File yang akan disalin',
+            'partners' => 'Mitra rumah sakit diimpor', 'partners_skipped' => 'Mitra sudah ada (dilewati)', 'files' => 'File disalin', 'files_planned' => 'File yang akan disalin',
         ];
         $this->table(['Item', 'Jumlah'], collect($labels)->map(fn ($label, $key) => [$label, $this->count[$key] ?? 0])->values()->all());
 
