@@ -42,7 +42,7 @@ class SiteSettings extends Page
 
     public static function canAccess(): bool
     {
-        return auth()->user() instanceof User && auth()->user()->isAdmin();
+        return auth()->user() instanceof User && auth()->user()->can('pengaturan.kelola');
     }
 
     public function mount(): void

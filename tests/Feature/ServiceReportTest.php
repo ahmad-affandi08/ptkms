@@ -21,42 +21,42 @@ class ServiceReportTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::factory()->create(['role' => $role, 'is_active' => true]);
+        return $this->userWith($role, true);
     }
 
     public function test_each_role_reaches_only_its_own_areas(): void
     {
         $content = ['/admin/products', '/admin/inquiries', '/admin/posts'];
 
-        $this->actingAs($this->user(User::ROLE_ADMIN));
+        $this->actingAs($this->user('admin'));
         foreach ([...$content, '/admin/service-reports', '/admin/users'] as $url) {
             $this->get($url)->assertOk();
         }
 
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
-        foreach (['/admin/service-reports', '/admin/service-reports/create', '/admin/users'] as $url) {
+        $this->actingAs($this->user('service_admin'));
+        foreach (['/admin/service-reports', '/admin/service-reports/create', '/admin/users', ...$content] as $url) {
             $this->get($url)->assertOk();
         }
-        foreach ([...$content, '/admin/site-settings'] as $url) {
+        foreach (['/admin/site-settings', '/admin/roles'] as $url) {
             $this->get($url)->assertForbidden();
         }
 
-        $this->actingAs($this->user(User::ROLE_TECHNICIAN));
+        $this->actingAs($this->user('technician'));
         $this->get('/admin/service-reports')->assertOk();
         foreach ([...$content, '/admin/users', '/admin/service-reports/create'] as $url) {
             $this->get($url)->assertForbidden();
         }
 
-        $this->actingAs($this->user(User::ROLE_EDITOR));
+        $this->actingAs($this->user('editor'));
         $this->get('/admin/products')->assertOk();
         $this->get('/admin/service-reports')->assertForbidden();
     }
 
     public function test_technician_only_sees_and_opens_assigned_reports(): void
     {
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
         $mine = ServiceReport::factory()->create(['technician_id' => $tech->id]);
-        $other = ServiceReport::factory()->create(['technician_id' => $this->user(User::ROLE_TECHNICIAN)->id]);
+        $other = ServiceReport::factory()->create(['technician_id' => $this->user('technician')->id]);
         $unassigned = ServiceReport::factory()->create();
 
         $this->actingAs($tech);
@@ -70,7 +70,7 @@ class ServiceReportTest extends TestCase
 
     public function test_new_report_gets_unique_dispatch_number_and_creator(): void
     {
-        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
+        $admin = $this->user('service_admin');
         $this->actingAs($admin);
         $a = ServiceReport::factory()->create();
         $b = ServiceReport::factory()->create();
@@ -84,8 +84,8 @@ class ServiceReportTest extends TestCase
     public function test_assigning_moves_open_report_to_progress_logs_it_and_emails_technician(): void
     {
         Notification::fake();
-        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $admin = $this->user('service_admin');
+        $tech = $this->user('technician');
         $report = ServiceReport::factory()->create();
 
         $this->actingAs($admin);
@@ -103,9 +103,9 @@ class ServiceReportTest extends TestCase
     public function test_only_active_technicians_can_be_assigned(): void
     {
         $report = ServiceReport::factory()->create();
-        $editor = $this->user(User::ROLE_EDITOR);
+        $editor = $this->user('editor');
 
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
+        $this->actingAs($this->user('service_admin'));
         Livewire::test(ListServiceReports::class)
             ->callAction(TestAction::make('assign')->table($report), ['technician_id' => $editor->id])
             ->assertHasActionErrors();
@@ -115,7 +115,7 @@ class ServiceReportTest extends TestCase
 
     public function test_technician_can_finish_own_report_and_completion_is_logged(): void
     {
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
         $report = ServiceReport::factory()->create(['technician_id' => $tech->id, 'status' => 'progress']);
 
         $this->actingAs($tech);
@@ -134,7 +134,7 @@ class ServiceReportTest extends TestCase
 
     public function test_technician_saving_the_form_keeps_request_details_and_cannot_change_them(): void
     {
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
         $report = ServiceReport::factory()->create([
             'technician_id' => $tech->id,
             'details' => ['customer_person' => 'dr. Budi', 'job_info' => ['repair']],
@@ -155,32 +155,32 @@ class ServiceReportTest extends TestCase
 
     public function test_technician_lands_on_reports_while_others_keep_the_dashboard(): void
     {
-        $this->actingAs($this->user(User::ROLE_TECHNICIAN))->get('/admin')->assertRedirect('/admin/service-reports');
+        $this->actingAs($this->user('technician'))->get('/admin')->assertRedirect('/admin/service-reports');
 
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN))->get('/admin')->assertOk();
+        $this->actingAs($this->user('service_admin'))->get('/admin')->assertOk();
     }
 
     public function test_only_admin_can_delete_a_report(): void
     {
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
         $report = ServiceReport::factory()->create(['technician_id' => $tech->id]);
 
-        foreach ([$tech, $this->user(User::ROLE_SERVICE_ADMIN)] as $user) {
+        foreach ([$tech, $this->user('service_admin')] as $user) {
             $this->actingAs($user);
             Livewire::test(EditServiceReport::class, ['record' => $report->id])->assertActionHidden('delete');
         }
 
-        $this->actingAs($this->user(User::ROLE_ADMIN));
+        $this->actingAs($this->user('admin'));
         Livewire::test(EditServiceReport::class, ['record' => $report->id])->callAction('delete');
         $this->assertModelMissing($report);
     }
 
     public function test_done_report_is_locked_for_everyone_but_can_still_be_viewed_and_printed(): void
     {
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
         $report = ServiceReport::factory()->create(['technician_id' => $tech->id, 'status' => 'done', 'completed_at' => now()]);
 
-        foreach ([$tech, $this->user(User::ROLE_SERVICE_ADMIN), $this->user(User::ROLE_ADMIN)] as $user) {
+        foreach ([$tech, $this->user('service_admin'), $this->user('admin')] as $user) {
             $this->actingAs($user);
             $this->get("/admin/service-reports/{$report->id}/edit")->assertForbidden();
             $this->get("/admin/service-reports/{$report->id}")->assertOk();
@@ -192,13 +192,13 @@ class ServiceReportTest extends TestCase
 
     public function test_only_admins_can_reopen_a_done_report_and_it_needs_a_reason(): void
     {
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
         $report = ServiceReport::factory()->create(['technician_id' => $tech->id, 'status' => 'done', 'completed_at' => now()]);
 
         $this->actingAs($tech);
         Livewire::test(ViewServiceReport::class, ['record' => $report->id])->assertActionHidden('reopen');
 
-        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
+        $admin = $this->user('service_admin');
         $this->actingAs($admin);
         Livewire::test(ViewServiceReport::class, ['record' => $report->id])
             ->callAction('reopen', ['note' => ''])->assertHasActionErrors(['note' => 'required']);
@@ -218,13 +218,13 @@ class ServiceReportTest extends TestCase
 
     public function test_reopen_is_refused_directly_for_technicians_and_for_reports_not_done(): void
     {
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
         $done = ServiceReport::factory()->create(['status' => 'done']);
         $open = ServiceReport::factory()->create();
 
         $this->expectException(\LogicException::class);
         try {
-            $open->reopen($this->user(User::ROLE_SERVICE_ADMIN), 'x');
+            $open->reopen($this->user('service_admin'), 'x');
         } catch (\LogicException) {
             $done->reopen($tech, 'x');
         }
@@ -232,9 +232,9 @@ class ServiceReportTest extends TestCase
 
     public function test_service_admin_manages_only_technician_accounts(): void
     {
-        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
-        $tech = $this->user(User::ROLE_TECHNICIAN);
-        $boss = $this->user(User::ROLE_ADMIN);
+        $admin = $this->user('service_admin');
+        $tech = $this->user('technician');
+        $boss = $this->user('admin');
 
         $this->actingAs($admin);
         Livewire::test(ManageUsers::class)

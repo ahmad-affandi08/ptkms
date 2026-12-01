@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\FinanceVoucher;
 use App\Models\User;
+use App\Support\Access;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -15,7 +16,7 @@ class FinanceVoucherFactory extends Factory
     public function definition(): array
     {
         return [
-            'maker_id' => User::factory()->state(['role' => User::ROLE_FINANCE_MAKER]),
+            'maker_id' => User::factory()->withRole(Access::KEUANGAN),
             'pay_to' => 'PT Pemasok '.fake()->company(),
             'voucher_date' => today(),
             'amount_in_words' => 'Satu juta rupiah',

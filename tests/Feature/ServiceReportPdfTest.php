@@ -26,7 +26,7 @@ class ServiceReportPdfTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::factory()->create(['role' => $role, 'is_active' => true]);
+        return $this->userWith($role, true);
     }
 
     private function requireChrome(): void
@@ -54,7 +54,7 @@ class ServiceReportPdfTest extends TestCase
         $this->requireChrome();
         $report = ServiceReport::factory()->create(['details' => ['carried_by' => 'Andi', 'job_info' => ['repair']]]);
 
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
+        $this->actingAs($this->user('service_admin'));
         $inline = $this->get(route('service-reports.pdf', $report))->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->assertStringStartsWith('%PDF', $inline->getContent());
         $this->assertSame(2, $this->pages($inline->getContent()));
@@ -180,13 +180,13 @@ class ServiceReportPdfTest extends TestCase
 
     public function test_access_follows_the_same_rules_as_the_panel(): void
     {
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
         $mine = ServiceReport::factory()->create(['technician_id' => $tech->id]);
         $other = ServiceReport::factory()->create();
 
         $this->get(route('service-reports.pdf', $mine))->assertRedirect('/admin/login');
 
-        $this->actingAs($this->user(User::ROLE_EDITOR))->get(route('service-reports.pdf', $mine))->assertForbidden();
+        $this->actingAs($this->user('editor'))->get(route('service-reports.pdf', $mine))->assertForbidden();
 
         $this->actingAs($tech)->get(route('service-reports.pdf', $other))->assertNotFound();
     }
@@ -194,7 +194,7 @@ class ServiceReportPdfTest extends TestCase
     public function test_technician_can_print_own_report(): void
     {
         $this->requireChrome();
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
         $mine = ServiceReport::factory()->create(['technician_id' => $tech->id]);
 
         $this->actingAs($tech)->get(route('service-reports.pdf', $mine))->assertOk()->assertHeader('Content-Type', 'application/pdf');
@@ -203,7 +203,7 @@ class ServiceReportPdfTest extends TestCase
     public function test_only_png_signatures_are_accepted(): void
     {
         $report = ServiceReport::factory()->create();
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
+        $this->actingAs($this->user('service_admin'));
 
         Livewire::test(EditServiceReport::class, ['record' => $report->id])
             ->fillForm(['details.carried_signature' => 'javascript:alert(1)'])

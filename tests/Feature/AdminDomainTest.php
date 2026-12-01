@@ -44,7 +44,7 @@ class AdminDomainTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::factory()->create(['role' => $role, 'is_active' => true]);
+        return $this->userWith($role, true);
     }
 
     public function test_panel_lives_at_the_root_of_the_admin_domain(): void
@@ -52,7 +52,7 @@ class AdminDomainTest extends TestCase
         $this->get('http://'.self::ADMIN.'/login')->assertOk();
         $this->get('http://'.self::ADMIN.'/')->assertRedirect('http://'.self::ADMIN.'/login');
 
-        $this->actingAs($this->user(User::ROLE_ADMIN));
+        $this->actingAs($this->user('admin'));
         $this->get('http://'.self::ADMIN.'/')->assertOk()->assertSee('Dasbor');
         $this->get('http://'.self::ADMIN.'/service-reports')->assertOk();
         $this->get('http://'.self::ADMIN.'/users')->assertOk();
@@ -84,7 +84,7 @@ class AdminDomainTest extends TestCase
 
     public function test_technician_lands_on_the_reports_after_login_and_roles_are_still_enforced(): void
     {
-        $this->actingAs($this->user(User::ROLE_TECHNICIAN))->get('http://'.self::ADMIN.'/')->assertRedirect('http://'.self::ADMIN.'/service-reports');
+        $this->actingAs($this->user('technician'))->get('http://'.self::ADMIN.'/')->assertRedirect('http://'.self::ADMIN.'/service-reports');
         $this->get('http://'.self::ADMIN.'/users')->assertForbidden();
         $this->get('http://'.self::ADMIN.'/products')->assertForbidden();
     }
@@ -94,14 +94,14 @@ class AdminDomainTest extends TestCase
         $report = ServiceReport::factory()->create();
 
         $this->get('http://'.self::ADMIN."/service-reports/{$report->id}/pdf")->assertRedirect('http://'.self::ADMIN.'/login');
-        $this->actingAs($this->user(User::ROLE_EDITOR))->get('http://'.self::ADMIN."/service-reports/{$report->id}/pdf")->assertForbidden();
+        $this->actingAs($this->user('editor'))->get('http://'.self::ADMIN."/service-reports/{$report->id}/pdf")->assertForbidden();
         $this->get(self::SITE."/admin/service-reports/{$report->id}/pdf")->assertNotFound();
     }
 
     public function test_password_reset_email_links_to_the_admin_domain(): void
     {
         Notification::fake();
-        $user = $this->user(User::ROLE_TECHNICIAN);
+        $user = $this->user('technician');
 
         Livewire::test(RequestPasswordReset::class)->fillForm(['email' => $user->email])->call('request')->assertHasNoFormErrors();
 

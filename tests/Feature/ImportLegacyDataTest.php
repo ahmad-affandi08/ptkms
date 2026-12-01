@@ -6,6 +6,7 @@ use App\Models\FinanceVoucher;
 use App\Models\PartnerLocation;
 use App\Models\ServiceReport;
 use App\Models\User;
+use App\Support\Access;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -261,20 +262,21 @@ class ImportLegacyDataTest extends TestCase
 
     public function test_users_keep_working_passwords_and_get_mapped_roles(): void
     {
-        $existing = User::factory()->create(['email' => 'legacy3@example.test', 'role' => User::ROLE_EDITOR]);
+        $existing = User::factory()->withRole(Access::SDM)->create(['email' => 'legacy3@example.test']);
 
         $this->runImport()->expectsOutputToContain('Pengguna legacy3@example.test sudah ada')->assertSuccessful();
 
-        $roles = User::whereLike('email', 'legacy%@example.test')->orderBy('email')->pluck('role', 'email')->all();
+        $roles = User::with('roles')->whereLike('email', 'legacy%@example.test')->orderBy('email')->get()
+            ->mapWithKeys(fn (User $u) => [$u->email => $u->getRoleNames()->sort()->implode(', ')])->all();
         $this->assertSame([
-            'legacy1@example.test' => 'admin', 'legacy2@example.test' => 'service_admin', 'legacy3@example.test' => 'editor',
-            'legacy4@example.test' => 'finance_maker', 'legacy5@example.test' => 'finance_checker', 'legacy6@example.test' => 'finance_signer',
+            'legacy1@example.test' => 'Direktur', 'legacy2@example.test' => 'Admin Operasional', 'legacy3@example.test' => 'SDM',
+            'legacy4@example.test' => 'Keuangan', 'legacy5@example.test' => 'Keuangan, Manajer', 'legacy6@example.test' => 'Direktur',
         ], $roles);
 
         $maker = User::where('email', 'legacy4@example.test')->firstOrFail();
         $this->assertTrue(Hash::check('legacy-pass-1', $maker->password), 'password lama harus tetap bisa dipakai login');
         $this->assertTrue((bool) $maker->is_active);
-        $this->assertSame('editor', $existing->fresh()->role, 'pengguna yang sudah ada tidak boleh diubah perannya');
+        $this->assertSame(['SDM'], $existing->fresh()->getRoleNames()->all(), 'pengguna yang sudah ada tidak boleh diubah perannya');
     }
 
     public function test_report_is_mapped_with_files_logs_and_original_payload_kept(): void

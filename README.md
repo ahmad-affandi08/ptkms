@@ -14,7 +14,8 @@ Situs company profile + katalog alat kesehatan dengan dashboard konten.
 | Konten › Layanan, Produk, Kategori Produk, Proyek, Galeri, Artikel | Konten halaman publik (dua bahasa, SEO per item)                                |
 | Perusahaan › Brand & Klien, Testimoni, FAQ, Legalitas              | Kepercayaan: logo prinsipal/klien, izin & sertifikat                            |
 | Sistem › Pengaturan Situs                                          | Logo, hero beranda, profil, kontak, WA, sosial media, SEO per halaman           |
-| Sistem › Pengguna                                                  | Akun admin/editor                                                               |
+| Sistem › Pengguna                                                  | Akun dan peran tiap orang (satu orang boleh banyak peran)                       |
+| Sistem › Peran & Hak Akses                                         | Mengatur isi tiap peran lewat centang hak akses; tanpa batas jumlah pengguna    |
 
 ## Lokal
 
@@ -27,6 +28,10 @@ composer run dev
 
 Test memakai database MySQL `ptkms_test` (lihat `phpunit.xml`): `php artisan test`.
 
+## Peran dan hak akses
+
+Daftar izin (`modul.aksi`, mis. `voucher.periksa`) ada di katalog `app/Support/Access.php`; peran dan isinya ada di database dan diatur dari **Sistem › Peran & Hak Akses**. `php artisan access:sync` (dijalankan migrasi, seeder, dan sebaiknya setiap deploy) menambah izin baru dan membuat peran bawaan yang belum ada, tanpa menimpa peran yang sudah diubah di dashboard; Direktur selalu memegang semua izin. Aturan yang dijaga kode: tidak ada yang bisa memberi/mengurus hak akses yang tidak dimilikinya, pembuat voucher tidak bisa memeriksa/menandatangani vouchernya sendiri, dan selalu ada minimal satu Direktur aktif. Menambah izin baru: tambahkan ke `Access::PERMISSIONS`, pakai di kode dengan `$user->can('modul.aksi')`, lalu `access:sync`.
+
 ## Deploy ke VPS
 
 Butuh PHP ≥ 8.3 (ext: gd, intl, pdo_mysql, zip, exif), MySQL 8, Node ≥ 22, Nginx.
@@ -35,6 +40,7 @@ Butuh PHP ≥ 8.3 (ext: gd, intl, pdo_mysql, zip, exif), MySQL 8, Node ≥ 22, N
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build:ssr
 php artisan migrate --force --seed      # seed sekali di awal: admin + konten dasar
+php artisan access:sync                 # setiap deploy: izin baru dari katalog
 php artisan storage:link
 php artisan optimize && php artisan filament:optimize
 ```

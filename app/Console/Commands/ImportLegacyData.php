@@ -6,6 +6,7 @@ use App\Models\FinanceVoucher;
 use App\Models\PartnerLocation;
 use App\Models\ServiceReport;
 use App\Models\User;
+use App\Support\Access;
 use Illuminate\Console\Command;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
@@ -33,8 +34,8 @@ class ImportLegacyData extends Command
 
     /** role_id lama -> peran baru. */
     private const ROLES = [
-        1 => User::ROLE_ADMIN, 2 => User::ROLE_SERVICE_ADMIN, 3 => User::ROLE_TECHNICIAN,
-        4 => User::ROLE_FINANCE_MAKER, 5 => User::ROLE_FINANCE_CHECKER, 6 => User::ROLE_FINANCE_SIGNER,
+        1 => [Access::DIREKTUR], 2 => [Access::ADMIN_OPERASIONAL], 3 => [Access::TEKNISI],
+        4 => [Access::KEUANGAN], 5 => [Access::KEUANGAN, Access::MANAJER], 6 => [Access::DIREKTUR],
     ];
 
     private const VOUCHER_STATUS = ['DRAFT' => 'draft', 'SUBMITTED' => 'submitted', 'REVIEWED' => 'submitted', 'APPROVED' => 'approved', 'REJECTED' => 'rejected', 'SIGNED' => 'signed'];
@@ -80,6 +81,7 @@ class ImportLegacyData extends Command
 
         DB::beginTransaction();
         try {
+            Access::sync();
             $this->importUsers();
             $this->importReports();
             $this->importVouchers();
@@ -121,7 +123,7 @@ class ImportLegacyData extends Command
             if ($existing = User::where('email', $email)->first()) {
                 $this->users[(int) $row->id] = $existing->id;
                 $this->bump('users_existing');
-                $existing->role !== $role && $this->warn_("Pengguna $email sudah ada di sistem baru dengan peran '{$existing->role}'; peran lama '$role' tidak dipakai.");
+                $role && ! $existing->hasAllRoles($role) && $this->warn_("Pengguna $email sudah ada di sistem baru dengan peran '{$existing->getRoleNames()->implode(', ')}'; peran lama '".implode(', ', $role)."' tidak dipakai.");
 
                 continue;
             }
@@ -134,10 +136,11 @@ class ImportLegacyData extends Command
             // Lewat query builder: cast `hashed` di model akan meng-hash ulang hash bcrypt lama yang biayanya berbeda,
             // sehingga password tidak bisa dipakai login. Go menulis $2a$, PHP mengenali $2y$ (algoritma sama).
             $this->users[(int) $row->id] = DB::table('users')->insertGetId([
-                'name' => $row->full_name, 'email' => $email, 'role' => $role,
+                'name' => $row->full_name, 'email' => $email,
                 'password' => $this->bcrypt((string) $row->password_hash),
                 'is_active' => $row->status === 'active', 'created_at' => $row->created_at ?? now(), 'updated_at' => $row->updated_at ?? now(),
             ]);
+            User::find($this->users[(int) $row->id])->assignRole($role);
             $this->bump('users');
         }
     }

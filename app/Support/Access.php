@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Support;
+
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+
+/**
+ * Katalog hak akses. Izin ditulis di sini (kode yang memeriksanya ada di kode juga), sedangkan peran dan
+ * isinya disimpan di database sehingga bisa diubah dari dashboard (Sistem → Peran).
+ *
+ * `access:sync` menambah izin baru dan membuat peran bawaan yang belum ada; peran yang sudah ada TIDAK ditimpa.
+ */
+final class Access
+{
+    public const DIREKTUR = 'Direktur';
+
+    public const ADMIN_SISTEM = 'Admin Sistem';
+
+    public const MANAJER = 'Manajer';
+
+    public const SALES = 'Sales';
+
+    public const ADMIN_OPERASIONAL = 'Admin Operasional';
+
+    public const TEKNISI = 'Teknisi';
+
+    public const GUDANG = 'Gudang & Pembelian';
+
+    public const KEUANGAN = 'Keuangan';
+
+    public const SDM = 'SDM';
+
+    public const KARYAWAN = 'Karyawan';
+
+    /** Peran bawaan: tidak bisa dihapus atau diganti namanya. Direktur selalu memegang semua izin. */
+    public const SYSTEM_ROLES = [
+        self::DIREKTUR, self::ADMIN_SISTEM, self::MANAJER, self::SALES, self::ADMIN_OPERASIONAL,
+        self::TEKNISI, self::GUDANG, self::KEUANGAN, self::SDM, self::KARYAWAN,
+    ];
+
+    /** @var array<string, array<string, string>> modul => [izin => penjelasan] */
+    public const PERMISSIONS = [
+        'Konten situs' => [
+            'konten.kelola' => 'Mengelola konten situs publik dan pesan masuk',
+        ],
+        'Servis' => [
+            'servis.kerjakan' => 'Membuka dan mengisi laporan servis yang ditugaskan kepadanya',
+            'servis.kelola' => 'Membuat, menugaskan, dan melihat semua laporan servis; membuka kembali laporan selesai; mitra rumah sakit',
+            'servis.hapus' => 'Menghapus laporan servis',
+        ],
+        'Keuangan' => [
+            'voucher.buat' => 'Membuat dan mengajukan voucher (miliknya sendiri)',
+            'voucher.periksa' => 'Memeriksa voucher: menyetujui atau menolak',
+            'voucher.tandatangan' => 'Menandatangani voucher yang sudah disetujui',
+            'voucher.lihat-semua' => 'Melihat semua voucher tanpa wewenang apa pun atasnya',
+        ],
+        'Sistem' => [
+            'pengguna.kelola' => 'Mengelola semua akun pengguna',
+            'pengguna.kelola-teknisi' => 'Mengelola akun yang hanya berperan Teknisi',
+            'peran.kelola' => 'Mengatur peran dan hak akses',
+            'pengaturan.kelola' => 'Mengubah pengaturan situs',
+        ],
+    ];
+
+    /** @return array<string, list<string>> nama peran => izin bawaan */
+    public static function defaults(): array
+    {
+        return [
+            self::DIREKTUR => self::all(),
+            self::ADMIN_SISTEM => ['pengguna.kelola', 'pengaturan.kelola'],
+            self::MANAJER => ['voucher.periksa'],
+            self::SALES => [],
+            self::ADMIN_OPERASIONAL => ['konten.kelola', 'servis.kelola', 'pengguna.kelola-teknisi'],
+            self::TEKNISI => ['servis.kerjakan'],
+            self::GUDANG => [],
+            self::KEUANGAN => ['voucher.buat'],
+            self::SDM => [],
+            self::KARYAWAN => [],
+        ];
+    }
+
+    /** @return list<string> */
+    public static function all(): array
+    {
+        return array_merge(...array_map('array_keys', array_values(self::PERMISSIONS)));
+    }
+
+    /** Menyelaraskan tabel dengan katalog; aman dijalankan berulang kali (saat deploy dan di tes). */
+    public static function sync(): void
+    {
+        $permissions = self::all();
+        foreach ($permissions as $name) {
+            Permission::findOrCreate($name, 'web');
+        }
+        Permission::whereNotIn('name', $permissions)->get()->each->delete();
+
+        foreach (self::defaults() as $name => $grant) {
+            $role = Role::where('name', $name)->where('guard_name', 'web')->first();
+            $fresh = ! $role;
+            $role ??= Role::create(['name' => $name, 'guard_name' => 'web']);
+
+            if ($name === self::DIREKTUR) {
+                $role->syncPermissions($permissions);
+            } elseif ($fresh) {
+                $role->syncPermissions($grant);
+            }
+        }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+}

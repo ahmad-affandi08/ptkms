@@ -108,7 +108,7 @@ class FinanceVoucher extends Model implements HasMedia
 
     private function isMaker(User $user): bool
     {
-        return $user->role === User::ROLE_FINANCE_MAKER && $this->maker_id === $user->id;
+        return $user->can('voucher.buat') && $this->maker_id === $user->id;
     }
 
     /** Maker boleh mengubah vouchernya sendiri selama masih draft atau dikembalikan (ditolak). */
@@ -124,12 +124,14 @@ class FinanceVoucher extends Model implements HasMedia
 
     public function canReviewBy(User $user): bool
     {
-        return $user->role === User::ROLE_FINANCE_CHECKER && $this->status === 'submitted';
+        // Pemisahan tugas: pembuat tidak boleh memeriksa vouchernya sendiri, walau memegang kedua izin.
+        return $user->can('voucher.periksa') && $this->maker_id !== $user->id && $this->status === 'submitted';
     }
 
     public function canSignBy(User $user): bool
     {
-        return $user->role === User::ROLE_FINANCE_SIGNER && $this->status === 'approved';
+        // Pemisahan tugas: penandatangan bukan pembuat dan bukan pemeriksa voucher ini.
+        return $user->can('voucher.tandatangan') && ! in_array($user->id, [$this->maker_id, $this->checker_id], true) && $this->status === 'approved';
     }
 
     // --- Perpindahan status --------------------------------------------------------------------------------------

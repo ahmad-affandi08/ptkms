@@ -17,22 +17,22 @@ class PartnerMapTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::factory()->create(['role' => $role, 'is_active' => true]);
+        return $this->userWith($role, true);
     }
 
     public function test_only_admins_manage_partner_hospitals(): void
     {
-        foreach ([User::ROLE_ADMIN, User::ROLE_SERVICE_ADMIN] as $role) {
+        foreach (['admin', 'service_admin'] as $role) {
             $this->actingAs($this->user($role))->get('/admin/partner-locations')->assertOk();
         }
-        foreach ([User::ROLE_TECHNICIAN, User::ROLE_EDITOR, User::ROLE_FINANCE_MAKER] as $role) {
+        foreach (['technician', 'editor', 'finance_maker'] as $role) {
             $this->actingAs($this->user($role))->get('/admin/partner-locations')->assertForbidden();
         }
     }
 
     public function test_adding_a_hospital_fills_the_province_name_from_the_code_and_rejects_duplicates(): void
     {
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
+        $this->actingAs($this->user('service_admin'));
 
         Livewire::test(ManagePartnerLocations::class)
             ->callAction('create', ['province_code' => '35', 'hospital_name' => 'RS Soetomo', 'address' => 'Jl. Mayjen Prof. Dr. Moestopo 6-8', 'maintenance_count' => 4])
@@ -50,7 +50,7 @@ class PartnerMapTest extends TestCase
         foreach ([['18', 'RS A'], ['18', 'RS B'], ['35', 'RS C'], ['65', 'RS Utara']] as [$code, $name]) {
             PartnerLocation::create(['province_code' => $code, 'province_name' => '', 'hospital_name' => $name, 'address' => 'Jl. Uji', 'maintenance_count' => 2]);
         }
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
+        $this->actingAs($this->user('service_admin'));
 
         $this->assertTrue(PartnerMap::canView());
         Livewire::test(PartnerMap::class)
@@ -59,7 +59,7 @@ class PartnerMapTest extends TestCase
             ->assertViewHas('shapes', fn (array $shapes) => count($shapes) === 32 && collect($shapes)->every(fn ($s) => $s['path'] !== ''))
             ->assertViewHas('provinces', fn (array $p) => collect($p)->firstWhere('code', '18')['count'] === 2);
 
-        $this->actingAs($this->user(User::ROLE_TECHNICIAN));
+        $this->actingAs($this->user('technician'));
         $this->assertFalse(PartnerMap::canView());
     }
 

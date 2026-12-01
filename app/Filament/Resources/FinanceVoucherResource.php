@@ -58,7 +58,7 @@ class FinanceVoucherResource extends Resource
 
     public static function canCreate(): bool
     {
-        return self::user()->role === User::ROLE_FINANCE_MAKER;
+        return self::user()->can('voucher.buat');
     }
 
     public static function canEdit(Model $record): bool
@@ -77,23 +77,19 @@ class FinanceVoucherResource extends Resource
         return false;
     }
 
-    /** Maker hanya melihat voucher buatannya; checker, signer dan admin melihat semuanya. */
+    /** Pembuat murni hanya melihat voucher buatannya; pemeriksa, penandatangan, dan pemegang izin lihat-semua melihat semuanya. */
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery();
 
-        return self::user()->role === User::ROLE_FINANCE_MAKER ? $query->where('maker_id', self::user()->id) : $query;
+        return self::user()->seesAllVouchers() ? $query : $query->where('maker_id', self::user()->id);
     }
 
     public static function getNavigationBadge(): ?string
     {
         $user = self::user();
-        $status = match ($user->role) {
-            User::ROLE_FINANCE_CHECKER => 'submitted',
-            User::ROLE_FINANCE_SIGNER => 'approved',
-            default => null,
-        };
-        $count = $status ? static::getEloquentQuery()->where('status', $status)->count() : 0;
+        $waiting = array_keys(array_filter(['submitted' => $user->can('voucher.periksa'), 'approved' => $user->can('voucher.tandatangan')]));
+        $count = $waiting ? static::getEloquentQuery()->whereIn('status', $waiting)->count() : 0;
 
         return $count ? (string) $count : null;
     }
@@ -150,7 +146,7 @@ class FinanceVoucherResource extends Resource
                 TextColumn::make('voucher_date')->label('Tanggal')->date('d M Y')->sortable()->visibleFrom('md'),
                 TextColumn::make('pay_to')->label('Pay To')->searchable(),
                 TextColumn::make('total_amount')->label('Jumlah')->money('IDR', locale: 'id', decimalPlaces: 0)->sortable()->alignEnd(),
-                TextColumn::make('maker.name')->label('Maker')->visibleFrom('lg')->visible(fn () => self::user()->role !== User::ROLE_FINANCE_MAKER),
+                TextColumn::make('maker.name')->label('Maker')->visibleFrom('lg')->visible(fn () => self::user()->seesAllVouchers()),
                 TextColumn::make('status')->badge()
                     ->formatStateUsing(fn ($state) => FinanceVoucher::STATUSES[$state] ?? $state)
                     ->color(fn ($state) => ['draft' => 'gray', 'submitted' => 'warning', 'approved' => 'info', 'rejected' => 'danger', 'signed' => 'success'][$state] ?? 'gray'),

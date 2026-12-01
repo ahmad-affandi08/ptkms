@@ -7,40 +7,20 @@ use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'role', 'is_active'])]
+#[Fillable(['name', 'email', 'password', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
-
-    public const ROLE_ADMIN = 'admin';
-
-    public const ROLE_EDITOR = 'editor';
-
-    public const ROLE_SERVICE_ADMIN = 'service_admin';
-
-    public const ROLE_TECHNICIAN = 'technician';
-
-    public const ROLE_FINANCE_MAKER = 'finance_maker';
-
-    public const ROLE_FINANCE_CHECKER = 'finance_checker';
-
-    public const ROLE_FINANCE_SIGNER = 'finance_signer';
-
-    public const ROLES = [
-        self::ROLE_ADMIN => 'Admin (semua akses)',
-        self::ROLE_EDITOR => 'Editor (konten & pesan)',
-        self::ROLE_SERVICE_ADMIN => 'Admin servis (laporan & teknisi)',
-        self::ROLE_TECHNICIAN => 'Teknisi (laporan yang ditugaskan)',
-        self::ROLE_FINANCE_MAKER => 'Finance - Maker (membuat voucher)',
-        self::ROLE_FINANCE_CHECKER => 'Finance - Checker (menyetujui voucher)',
-        self::ROLE_FINANCE_SIGNER => 'Finance - Signer (menandatangani voucher)',
-    ];
+    use HasFactory, HasRoles, Notifiable;
 
     protected function casts(): array
     {
@@ -56,31 +36,63 @@ class User extends Authenticatable implements FilamentUser
         return $this->is_active;
     }
 
-    public function isAdmin(): bool
+    /**
+     * Akun aktif yang bisa diberi laporan servis.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeTechnicians(Builder $query): Builder
     {
-        return $this->role === self::ROLE_ADMIN;
+        return $query->permission('servis.kerjakan')->where('is_active', true);
     }
 
     /** Konten situs dan pesan masuk. */
     public function canManageContent(): bool
     {
-        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_EDITOR], true);
+        return $this->can('konten.kelola');
     }
 
     /** Membuat dan menugaskan laporan servis, serta mengelola teknisi. */
     public function canManageService(): bool
     {
-        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_SERVICE_ADMIN], true);
+        return $this->can('servis.kelola');
     }
 
+    /** Hanya mengerjakan laporan yang ditugaskan kepadanya (tidak mengelola servis). */
     public function isTechnician(): bool
     {
-        return $this->role === self::ROLE_TECHNICIAN;
+        return ! $this->canManageService() && $this->can('servis.kerjakan');
     }
 
-    /** Boleh membuka menu Keuangan: tiga peran finance, plus admin untuk melihat (tanpa wewenang alur persetujuan). */
+    /** Boleh membuka menu Keuangan: salah satu izin voucher cukup. */
     public function canViewFinance(): bool
     {
-        return $this->isAdmin() || in_array($this->role, [self::ROLE_FINANCE_MAKER, self::ROLE_FINANCE_CHECKER, self::ROLE_FINANCE_SIGNER], true);
+        return $this->canAny(['voucher.buat', 'voucher.periksa', 'voucher.tandatangan', 'voucher.lihat-semua']);
+    }
+
+    /** Melihat semua voucher, bukan hanya miliknya; pembuat murni hanya melihat vouchernya sendiri. */
+    public function seesAllVouchers(): bool
+    {
+        return $this->canAny(['voucher.lihat-semua', 'voucher.periksa', 'voucher.tandatangan']);
+    }
+
+    /**
+     * Hak akses yang dipegang pengguna ini (gabungan semua perannya).
+     *
+     * @return Collection<int, string>
+     */
+    public function permissionNames(): Collection
+    {
+        return $this->getAllPermissions()->pluck('name');
+    }
+
+    /** Boleh mengurus akun/peran lain hanya bila semua hak akses target juga dimilikinya (mencegah menaikkan diri sendiri). */
+    public function outranks(User|Role $target): bool
+    {
+        $mine = $this->permissionNames();
+        $theirs = $target instanceof Role ? $target->permissions->pluck('name') : $target->permissionNames();
+
+        return $theirs->diff($mine)->isEmpty();
     }
 }

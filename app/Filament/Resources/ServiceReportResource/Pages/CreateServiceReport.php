@@ -25,7 +25,7 @@ class CreateServiceReport extends CreateRecord
     protected function afterCreate(): void
     {
         $report = $this->record;
-        $technician = $this->assignTo ? User::where('role', User::ROLE_TECHNICIAN)->where('is_active', true)->find($this->assignTo) : null;
+        $technician = $this->assignTo ? User::technicians()->find($this->assignTo) : null;
         $by = auth()->user();
 
         if ($report instanceof ServiceReport && $technician && $by instanceof User) {

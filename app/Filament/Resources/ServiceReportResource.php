@@ -72,7 +72,7 @@ class ServiceReportResource extends Resource
 
     public static function canDelete(Model $record): bool
     {
-        return self::user()->isAdmin();
+        return self::user()->can('servis.hapus');
     }
 
     public static function getEloquentQuery(): Builder
@@ -237,7 +237,7 @@ class ServiceReportResource extends Resource
                     ->default(fn (ServiceReport $record) => $record->technician_id),
             ])
             ->action(fn (ServiceReport $record, array $data) => $record->assignTo(
-                User::where('role', User::ROLE_TECHNICIAN)->whereKey($data['technician_id'])->firstOrFail(),
+                User::technicians()->whereKey($data['technician_id'])->firstOrFail(),
                 self::user(),
             ));
     }
@@ -245,7 +245,7 @@ class ServiceReportResource extends Resource
     /** @return array<int, string> teknisi aktif untuk pilihan penugasan */
     public static function technicianOptions(): array
     {
-        return User::where('role', User::ROLE_TECHNICIAN)->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all();
+        return User::technicians()->orderBy('name')->pluck('name', 'id')->all();
     }
 
     /** Kirim laporan atau survei ke pelanggan lewat WhatsApp/email (membuka aplikasinya; pengguna yang menekan kirim). */

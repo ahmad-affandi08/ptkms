@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Access;
 use Illuminate\Database\Seeder;
 
 /**
@@ -20,12 +21,12 @@ class DatabaseSeeder extends Seeder
     {
         $admin = config('app.admin');
         if (filled($admin['email']) && filled($admin['password'])) {
+            Access::sync();
             User::updateOrCreate(['email' => $admin['email']], [
                 'name' => 'Administrator',
                 'password' => $admin['password'],
-                'role' => User::ROLE_ADMIN,
                 'is_active' => true,
-            ]);
+            ])->syncRoles(Access::DIREKTUR);
         } else {
             $this->command?->warn('ADMIN_EMAIL / ADMIN_PASSWORD kosong di .env, akun admin tidak dibuat.');
         }

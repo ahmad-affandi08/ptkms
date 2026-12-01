@@ -15,6 +15,7 @@ use App\Filament\Widgets\ServiceStats;
 use App\Models\ServiceReport;
 use App\Models\User;
 use App\Notifications\ReportAssigned;
+use App\Support\Access;
 use App\Support\ShareLinks;
 use Filament\Auth\Notifications\ResetPassword;
 use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;
@@ -38,18 +39,18 @@ class ServiceExtrasTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::factory()->create(['role' => $role, 'is_active' => true]);
+        return $this->userWith($role, true);
     }
 
     // --- 1. Ganti password sendiri dan lupa password --------------------------------------------------------------
 
     public function test_every_role_can_open_the_profile_page_and_change_only_the_password(): void
     {
-        foreach ([User::ROLE_ADMIN, User::ROLE_SERVICE_ADMIN, User::ROLE_TECHNICIAN, User::ROLE_FINANCE_MAKER] as $role) {
+        foreach (['admin', 'service_admin', 'technician', 'finance_maker'] as $role) {
             $this->actingAs($this->user($role))->get('/admin/profile')->assertOk();
         }
 
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
         $name = $tech->name;
         $email = $tech->email;
         $this->actingAs($tech);
@@ -66,7 +67,7 @@ class ServiceExtrasTest extends TestCase
 
     public function test_changing_the_password_needs_the_current_password(): void
     {
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
         $this->actingAs($tech);
 
         Livewire::test(EditProfile::class)
@@ -80,7 +81,7 @@ class ServiceExtrasTest extends TestCase
     public function test_forgot_password_sends_a_reset_email(): void
     {
         Notification::fake();
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $tech = $this->user('technician');
 
         $this->get('/admin/login')->assertOk()->assertSee('/admin/password-reset/request', false);
         Livewire::test(RequestPasswordReset::class)->fillForm(['email' => $tech->email])->call('request')->assertHasNoFormErrors();
@@ -126,7 +127,7 @@ class ServiceExtrasTest extends TestCase
 
     public function test_share_actions_only_appear_when_the_customer_contact_exists(): void
     {
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
+        $this->actingAs($this->user('service_admin'));
         $withContact = ServiceReport::factory()->create(['status' => 'done', 'customer_phone' => '08123456789', 'details' => ['email' => 'cs@rs.test']]);
         $without = ServiceReport::factory()->create(['status' => 'done', 'customer_phone' => null]);
 
@@ -138,8 +139,8 @@ class ServiceExtrasTest extends TestCase
 
     public function test_fse_name_and_notif_open_are_admin_fields_that_technicians_cannot_change(): void
     {
-        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $admin = $this->user('service_admin');
+        $tech = $this->user('technician');
 
         $this->actingAs($admin);
         Livewire::test(CreateServiceReport::class)
@@ -160,8 +161,8 @@ class ServiceExtrasTest extends TestCase
 
     public function test_assigning_fills_fse_name_only_when_it_is_empty(): void
     {
-        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
-        $tech = User::factory()->create(['role' => User::ROLE_TECHNICIAN, 'is_active' => true, 'name' => 'Wahyu Ramadhan']);
+        $admin = $this->user('service_admin');
+        $tech = User::factory()->withRole(Access::TEKNISI)->create(['is_active' => true, 'name' => 'Wahyu Ramadhan']);
 
         $empty = ServiceReport::factory()->create();
         $empty->assignTo($tech, $admin);
@@ -189,8 +190,8 @@ class ServiceExtrasTest extends TestCase
     {
         // Seperti server produksi: antrean di database tanpa worker. Notifikasi harus tetap langsung tersimpan.
         config(['queue.default' => 'database']);
-        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $admin = $this->user('service_admin');
+        $tech = $this->user('technician');
         $report = ServiceReport::factory()->create(['created_by' => $admin->id]);
 
         $report->assignTo($tech, $admin);
@@ -207,7 +208,7 @@ class ServiceExtrasTest extends TestCase
 
     public function test_finishing_your_own_report_does_not_notify_yourself(): void
     {
-        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
+        $admin = $this->user('service_admin');
         $report = ServiceReport::factory()->create(['created_by' => $admin->id]);
 
         $report->moveTo('done', $admin, 'Selesai sendiri');
@@ -217,7 +218,7 @@ class ServiceExtrasTest extends TestCase
 
     public function test_the_bell_is_enabled_in_the_panel(): void
     {
-        $this->actingAs($this->user(User::ROLE_TECHNICIAN))->get('/admin/service-reports')->assertOk()->assertSee('database-notifications', false);
+        $this->actingAs($this->user('technician'))->get('/admin/service-reports')->assertOk()->assertSee('database-notifications', false);
     }
 
     public function test_date_range_filter_limits_the_list(): void
@@ -225,7 +226,7 @@ class ServiceExtrasTest extends TestCase
         $old = ServiceReport::factory()->create(['opened_at' => '2026-01-10 09:00:00']);
         $mid = ServiceReport::factory()->create(['opened_at' => '2026-02-15 09:00:00']);
         $new = ServiceReport::factory()->create(['opened_at' => '2026-03-20 09:00:00']);
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
+        $this->actingAs($this->user('service_admin'));
 
         Livewire::test(ListServiceReports::class)
             ->filterTable('opened', ['from' => '2026-02-01', 'until' => '2026-02-28'])
@@ -239,8 +240,8 @@ class ServiceExtrasTest extends TestCase
     public function test_a_technician_can_be_assigned_while_creating_the_report(): void
     {
         Notification::fake();
-        $admin = $this->user(User::ROLE_SERVICE_ADMIN);
-        $tech = $this->user(User::ROLE_TECHNICIAN);
+        $admin = $this->user('service_admin');
+        $tech = $this->user('technician');
         $this->actingAs($admin);
 
         Livewire::test(CreateServiceReport::class)
@@ -258,8 +259,8 @@ class ServiceExtrasTest extends TestCase
 
     public function test_creating_without_a_technician_still_works_and_an_editor_cannot_be_picked(): void
     {
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
-        $editor = $this->user(User::ROLE_EDITOR);
+        $this->actingAs($this->user('service_admin'));
+        $editor = $this->user('editor');
 
         Livewire::test(CreateServiceReport::class)
             ->fillForm(['customer_name' => 'RS Lain', 'device_name' => 'ECG', 'complaint' => 'Mati'])
@@ -275,7 +276,7 @@ class ServiceExtrasTest extends TestCase
 
     public function test_dashboard_widgets_are_rendered_with_the_page_not_lazy_loaded(): void
     {
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
+        $this->actingAs($this->user('service_admin'));
 
         // Tanpa lazy, isi widget sudah ada di HTML halaman; dengan lazy hanya tersisa penanda "Memuat...".
         $this->get('/admin')->assertOk()->assertSee('Belum dikerjakan')->assertSee('Laporan terbaru')->assertSee('Peta mitra rumah sakit');
@@ -291,12 +292,12 @@ class ServiceExtrasTest extends TestCase
         ServiceReport::factory()->create(['status' => 'progress']);
         $done = ServiceReport::factory()->create(['status' => 'done', 'completed_at' => now()]);
 
-        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN));
+        $this->actingAs($this->user('service_admin'));
         $this->assertTrue(ServiceStats::canView());
         Livewire::test(ServiceStats::class)->assertSee('Belum dikerjakan')->assertSee('Sedang dikerjakan')->assertSee('1 selesai minggu ini');
         Livewire::test(LatestReports::class)->assertCanSeeTableRecords([$done]);
 
-        foreach ([User::ROLE_TECHNICIAN, User::ROLE_EDITOR, User::ROLE_FINANCE_CHECKER] as $role) {
+        foreach (['technician', 'editor', 'finance_checker'] as $role) {
             $this->actingAs($this->user($role));
             $this->assertFalse(ServiceStats::canView());
             $this->assertFalse(LatestReports::canView());

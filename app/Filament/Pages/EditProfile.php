@@ -14,7 +14,7 @@ class EditProfile extends BaseEditProfile
 {
     private function isAdmin(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->can('pengguna.kelola') ?? false;
     }
 
     protected function getNameFormComponent(): Component
