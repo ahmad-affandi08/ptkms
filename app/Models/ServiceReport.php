@@ -139,9 +139,10 @@ class ServiceReport extends Model implements HasMedia
         }
 
         try {
-            FilamentNotification::make()->title($title)->body($body)
+            // notifyNow: notifikasi Filament bersifat antrean, sedangkan server ini tidak menjalankan worker antrean.
+            $user->notifyNow(FilamentNotification::make()->title($title)->body($body)
                 ->actions([NotificationAction::make('open')->label('Buka laporan')->url(ServiceReportResource::getUrl($this->status === 'done' ? 'view' : 'edit', ['record' => $this]))])
-                ->sendToDatabase($user);
+                ->toDatabase());
         } catch (Throwable $e) {
             report($e);
         }

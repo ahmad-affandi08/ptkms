@@ -136,6 +136,8 @@ class ServiceExtrasTest extends TestCase
 
     public function test_assignment_finish_and_reopen_notify_the_right_people_in_the_bell(): void
     {
+        // Seperti server produksi: antrean di database tanpa worker. Notifikasi harus tetap langsung tersimpan.
+        config(['queue.default' => 'database']);
         $admin = $this->user(User::ROLE_SERVICE_ADMIN);
         $tech = $this->user(User::ROLE_TECHNICIAN);
         $report = ServiceReport::factory()->create(['created_by' => $admin->id]);
