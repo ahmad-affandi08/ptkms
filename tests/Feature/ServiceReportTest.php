@@ -152,6 +152,13 @@ class ServiceReportTest extends TestCase
         $this->assertNotSame('DIUBAH TEKNISI', $report->customer_name);
     }
 
+    public function test_technician_lands_on_reports_while_others_keep_the_dashboard(): void
+    {
+        $this->actingAs($this->user(User::ROLE_TECHNICIAN))->get('/admin')->assertRedirect('/admin/service-reports');
+
+        $this->actingAs($this->user(User::ROLE_SERVICE_ADMIN))->get('/admin')->assertOk();
+    }
+
     public function test_only_admin_can_delete_a_report(): void
     {
         $tech = $this->user(User::ROLE_TECHNICIAN);

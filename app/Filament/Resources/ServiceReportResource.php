@@ -8,7 +8,6 @@ use App\Models\ServiceReport;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
@@ -85,29 +84,32 @@ class ServiceReportResource extends Resource
         // Bagian permintaan diisi admin servis; bagian hasil kerja diisi teknisi (admin juga boleh).
         // Kolom yang disabled tidak ikut tersimpan, jadi teknisi tidak bisa mengubah data permintaan.
         $canManage = fn () => self::user()->canManageService();
+        $cols = ['default' => 1, 'sm' => 2]; // satu kolom di HP
 
         return $schema->columns(1)->components([
-            Section::make('Permintaan servis')->columns(2)->disabled(fn () => ! $canManage())->schema([
-                TextInput::make('dispatch_no')->label('No. dispatch')->disabled()->dehydrated(false)->placeholder('Dibuat otomatis'),
-                DateTimePicker::make('opened_at')->label('Tanggal dispatch')->default(now())->seconds(false)->required(),
-                TextInput::make('customer_name')->label('Pelanggan / RS')->required()->maxLength(120),
-                TextInput::make('details.customer_person')->label('Nama kontak')->maxLength(120),
-                TextInput::make('details.department')->label('Departemen / unit')->maxLength(120),
-                TextInput::make('customer_phone')->label('Telepon')->tel()->maxLength(40),
-                TextInput::make('details.email')->label('Email')->email(),
-                TextInput::make('customer_address')->label('Alamat')->maxLength(255),
-                TextInput::make('device_name')->label('Alat')->required()->maxLength(100),
-                TextInput::make('serial_number')->label('Serial number')->maxLength(100),
-                TextInput::make('device_location')->label('Lokasi alat')->maxLength(120),
-                Select::make('details.equipment_status')->label('Status alat')
-                    ->options(['Warranty' => 'Warranty', 'Contract service' => 'Contract service', 'Non Contract' => 'Non Contract']),
-                CheckboxList::make('details.job_info')->label('Jenis pekerjaan')->options(ServiceReport::JOB_TYPES)->columns(4)->columnSpanFull(),
-                TextInput::make('details.job_other_note')->label('Catatan jenis lain')->columnSpanFull(),
-                Textarea::make('complaint')->label('Keluhan')->required()->rows(3)->columnSpanFull(),
-            ]),
+            Section::make('Permintaan servis')->columns($cols)->disabled(fn () => ! $canManage())
+                // Teknisi sudah tahu data permintaan; lipat supaya isian hasil kerja langsung terlihat di layar HP.
+                ->collapsible()->collapsed(fn (string $operation) => $operation === 'edit' && self::user()->isTechnician())->schema([
+                    TextInput::make('dispatch_no')->label('No. dispatch')->disabled()->dehydrated(false)->placeholder('Dibuat otomatis'),
+                    DateTimePicker::make('opened_at')->label('Tanggal dispatch')->default(now())->seconds(false)->required(),
+                    TextInput::make('customer_name')->label('Pelanggan / RS')->required()->maxLength(120),
+                    TextInput::make('details.customer_person')->label('Nama kontak')->maxLength(120),
+                    TextInput::make('details.department')->label('Departemen / unit')->maxLength(120),
+                    TextInput::make('customer_phone')->label('Telepon')->tel()->maxLength(40),
+                    TextInput::make('details.email')->label('Email')->email(),
+                    TextInput::make('customer_address')->label('Alamat')->maxLength(255),
+                    TextInput::make('device_name')->label('Alat')->required()->maxLength(100),
+                    TextInput::make('serial_number')->label('Serial number')->maxLength(100),
+                    TextInput::make('device_location')->label('Lokasi alat')->maxLength(120),
+                    Select::make('details.equipment_status')->label('Status alat')
+                        ->options(['Warranty' => 'Warranty', 'Contract service' => 'Contract service', 'Non Contract' => 'Non Contract']),
+                    CheckboxList::make('details.job_info')->label('Jenis pekerjaan')->options(ServiceReport::JOB_TYPES)->columns(4)->columnSpanFull(),
+                    TextInput::make('details.job_other_note')->label('Catatan jenis lain')->columnSpanFull(),
+                    Textarea::make('complaint')->label('Keluhan')->required()->rows(3)->columnSpanFull(),
+                ]),
 
             Section::make('Hasil pekerjaan')->hiddenOn('create')->schema([
-                Repeater::make('details.device_rows')->label('Alat yang dikerjakan')->columns(3)->defaultItems(0)->addActionLabel('Tambah alat')->schema([
+                Repeater::make('details.device_rows')->label('Alat yang dikerjakan')->columns(['default' => 1, 'md' => 3])->defaultItems(0)->addActionLabel('Tambah alat')->schema([
                     TextInput::make('description')->label('Deskripsi'),
                     TextInput::make('serial_no')->label('Serial number'),
                     TextInput::make('sw_version')->label('Versi SW'),
@@ -115,12 +117,12 @@ class ServiceReportResource extends Resource
                     DateTimePicker::make('work_start')->label('Mulai')->seconds(false),
                     DateTimePicker::make('work_finish')->label('Selesai')->seconds(false),
                 ]),
-                Repeater::make('details.tools')->label('Alat bantu')->columns(3)->defaultItems(0)->addActionLabel('Tambah alat bantu')->schema([
+                Repeater::make('details.tools')->label('Alat bantu')->columns(['default' => 1, 'md' => 3])->defaultItems(0)->addActionLabel('Tambah alat bantu')->schema([
                     TextInput::make('code')->label('Kode'),
                     TextInput::make('description')->label('Deskripsi'),
                     TextInput::make('usable_limit')->label('Batas pakai'),
                 ]),
-                Repeater::make('details.spareparts')->label('Sparepart')->columns(4)->defaultItems(0)->addActionLabel('Tambah sparepart')->schema([
+                Repeater::make('details.spareparts')->label('Sparepart')->columns(['default' => 2, 'md' => 4])->defaultItems(0)->addActionLabel('Tambah sparepart')->schema([
                     TextInput::make('qty')->label('Qty'),
                     TextInput::make('part_no')->label('No. part'),
                     TextInput::make('description')->label('Deskripsi')->required(),
@@ -133,7 +135,7 @@ class ServiceReportResource extends Resource
                 Textarea::make('details.changed_note')->label('Catatan perubahan')->rows(2),
             ]),
 
-            Section::make('Waktu')->hiddenOn('create')->columns(3)->collapsible()->schema([
+            Section::make('Waktu')->hiddenOn('create')->columns(['default' => 1, 'sm' => 2, 'lg' => 3])->collapsible()->schema([
                 DateTimePicker::make('details.travel_start')->label('Berangkat')->seconds(false),
                 DateTimePicker::make('details.travel_finish')->label('Tiba')->seconds(false),
                 DateTimePicker::make('details.waiting_start')->label('Mulai menunggu')->seconds(false),
@@ -142,16 +144,16 @@ class ServiceReportResource extends Resource
                 DateTimePicker::make('details.return_finish')->label('Tiba kembali')->seconds(false),
             ]),
 
-            Section::make('Foto & lampiran')->hiddenOn('create')->columns(2)->schema([
-                self::upload('before', 'Foto sebelum')->image()->maxFiles(4),
-                self::upload('after', 'Foto sesudah')->image()->maxFiles(4),
-                self::upload('problem', 'Foto masalah (maks. 4)')->image()->maxFiles(4),
+            Section::make('Foto & lampiran')->hiddenOn('create')->columns($cols)->schema([
+                self::photos('before', 'Foto sebelum'),
+                self::photos('after', 'Foto sesudah'),
+                self::photos('problem', 'Foto masalah (maks. 4)'),
                 self::upload('attachments', 'Lampiran (PDF/dokumen)')->acceptedFileTypes([
                     'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                 ]),
             ]),
 
-            Section::make('Pengesahan')->hiddenOn('create')->columns(2)->collapsible()->schema([
+            Section::make('Pengesahan')->hiddenOn('create')->columns($cols)->collapsible()->schema([
                 TextInput::make('details.carried_by')->label('Dikerjakan oleh'),
                 DatePicker::make('details.carried_date')->label('Tanggal'),
                 TextInput::make('details.approved_by')->label('Disetujui oleh (pelanggan)'),
@@ -166,16 +168,23 @@ class ServiceReportResource extends Resource
             ->disk(ServiceReport::MEDIA_DISK)->visibility('private')->multiple()->downloadable()->openable()->maxSize(8192);
     }
 
+    /** Kamera HP menghasilkan 5-12 MB per foto; dikecilkan di browser sebelum diunggah supaya cepat di sinyal lapangan. */
+    private static function photos(string $collection, string $label): SpatieMediaLibraryFileUpload
+    {
+        return self::upload($collection, $label)->image()->maxFiles(4)
+            ->imageResizeMode('contain')->imageResizeTargetWidth('1600')->imageResizeTargetHeight('1600');
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->defaultSort('opened_at', 'desc')
             ->columns([
-                TextColumn::make('dispatch_no')->label('No. dispatch')->searchable()->copyable(),
-                TextColumn::make('opened_at')->label('Tanggal')->date('d M Y')->sortable(),
-                TextColumn::make('customer_name')->label('Pelanggan')->searchable()->description(fn (ServiceReport $r) => $r->customer_address),
-                TextColumn::make('device_name')->label('Alat')->searchable()->description(fn (ServiceReport $r) => $r->serial_number),
-                TextColumn::make('technician.name')->label('Teknisi')->placeholder('Belum ditugaskan'),
+                TextColumn::make('dispatch_no')->label('No. dispatch')->searchable()->copyable()->visibleFrom('md'),
+                TextColumn::make('opened_at')->label('Tanggal')->date('d M Y')->sortable()->visibleFrom('md'),
+                TextColumn::make('customer_name')->label('Pelanggan')->searchable()
+                    ->description(fn (ServiceReport $r) => trim($r->device_name.($r->serial_number ? " · {$r->serial_number}" : ''))),
+                TextColumn::make('technician.name')->label('Teknisi')->placeholder('Belum ditugaskan')->visibleFrom('md'),
                 TextColumn::make('status')->badge()
                     ->formatStateUsing(fn ($state) => ServiceReport::STATUSES[$state] ?? $state)
                     ->color(fn ($state) => ['open' => 'danger', 'progress' => 'warning', 'done' => 'success'][$state] ?? 'gray'),
@@ -185,12 +194,13 @@ class ServiceReportResource extends Resource
                 SelectFilter::make('technician_id')->label('Teknisi')->relationship('technician', 'name')
                     ->visible(fn () => self::user()->canManageService()),
             ])
-            ->recordActions([self::assignAction(), self::progressAction(), EditAction::make()->label('Buka')]);
+            // Baris bisa diketuk untuk membuka laporan; aksi berupa ikon supaya muat di layar HP.
+            ->recordActions([self::assignAction()->iconButton(), self::progressAction()->iconButton()]);
     }
 
     public static function assignAction(): Action
     {
-        return Action::make('assign')->label('Tugaskan')->icon(Heroicon::OutlinedUserPlus)
+        return Action::make('assign')->label('Tugaskan')->tooltip('Tugaskan')->icon(Heroicon::OutlinedUserPlus)
             ->visible(fn () => self::user()->canManageService())
             ->schema([
                 Select::make('technician_id')->label('Teknisi')->required()
@@ -205,7 +215,7 @@ class ServiceReportResource extends Resource
 
     public static function progressAction(): Action
     {
-        return Action::make('progress')->label('Update status')->icon(Heroicon::OutlinedArrowPath)
+        return Action::make('progress')->label('Update status')->tooltip('Update status')->icon(Heroicon::OutlinedArrowPath)
             ->schema([
                 Select::make('status')->label('Status')->required()->options(['progress' => 'Dikerjakan', 'done' => 'Selesai']),
                 Textarea::make('job_summary')->label('Ringkasan pekerjaan')->required()->rows(3),
