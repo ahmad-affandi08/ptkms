@@ -7,8 +7,11 @@ use App\Filament\Resources\ServiceReportResource\Pages;
 use App\Filament\Resources\ServiceReportResource\RelationManagers\LogsRelationManager;
 use App\Models\ServiceReport;
 use App\Models\User;
+use App\Support\ServiceReportPdf;
+use App\Support\ShareLinks;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
@@ -23,6 +26,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -98,6 +102,8 @@ class ServiceReportResource extends Resource
             Section::make('Permintaan servis')->columns($cols)->disabled(fn () => ! $canManage())
                 // Teknisi sudah tahu data permintaan; lipat supaya isian hasil kerja langsung terlihat di layar HP.
                 ->collapsible()->collapsed(fn (string $operation) => $operation === 'edit' && self::user()->isTechnician())->schema([
+                    Select::make('assign_to')->label('Tugaskan ke teknisi')->options(fn () => self::technicianOptions())->visibleOn('create')
+                        ->helperText('Opsional. Teknisi langsung diberi tahu lewat email dan notifikasi.'),
                     TextInput::make('dispatch_no')->label('No. dispatch')->disabled()->dehydrated(false)->placeholder('Dibuat otomatis'),
                     DateTimePicker::make('opened_at')->label('Tanggal dispatch')->default(now())->seconds(false)->required(),
                     TextInput::make('customer_name')->label('Pelanggan / RS')->required()->maxLength(120),
@@ -201,6 +207,16 @@ class ServiceReportResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('status')->options(ServiceReport::STATUSES),
+                Filter::make('opened')->label('Tanggal dispatch')->schema([
+                    DatePicker::make('from')->label('Dari tanggal'),
+                    DatePicker::make('until')->label('Sampai tanggal'),
+                ])->query(fn (Builder $query, array $data) => $query
+                    ->when($data['from'] ?? null, fn (Builder $q, $date) => $q->whereDate('opened_at', '>=', $date))
+                    ->when($data['until'] ?? null, fn (Builder $q, $date) => $q->whereDate('opened_at', '<=', $date)))
+                    ->indicateUsing(fn (array $data) => array_values(array_filter([
+                        ($data['from'] ?? null) ? 'Dari '.$data['from'] : null,
+                        ($data['until'] ?? null) ? 'Sampai '.$data['until'] : null,
+                    ]))),
                 SelectFilter::make('technician_id')->label('Teknisi')->relationship('technician', 'name')
                     ->visible(fn () => self::user()->canManageService()),
             ])
@@ -214,13 +230,40 @@ class ServiceReportResource extends Resource
             ->visible(fn (ServiceReport $record) => $record->status !== 'done' && self::user()->canManageService())
             ->schema([
                 Select::make('technician_id')->label('Teknisi')->required()
-                    ->options(fn () => User::where('role', User::ROLE_TECHNICIAN)->where('is_active', true)->orderBy('name')->pluck('name', 'id'))
+                    ->options(fn () => self::technicianOptions())
                     ->default(fn (ServiceReport $record) => $record->technician_id),
             ])
             ->action(fn (ServiceReport $record, array $data) => $record->assignTo(
                 User::where('role', User::ROLE_TECHNICIAN)->whereKey($data['technician_id'])->firstOrFail(),
                 self::user(),
             ));
+    }
+
+    /** @return array<int, string> teknisi aktif untuk pilihan penugasan */
+    public static function technicianOptions(): array
+    {
+        return User::where('role', User::ROLE_TECHNICIAN)->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all();
+    }
+
+    /** Kirim laporan atau survei ke pelanggan lewat WhatsApp/email (membuka aplikasinya; pengguna yang menekan kirim). */
+    public static function shareActions(): ActionGroup
+    {
+        $link = fn (string $name, string $label, string $icon, string $method) => Action::make($name)->label($label)->icon($icon)
+            ->visible(fn (ServiceReport $record) => ShareLinks::$method($record) !== null)
+            ->url(fn (ServiceReport $record) => ShareLinks::$method($record), shouldOpenInNewTab: true);
+
+        return ActionGroup::make([
+            $link('share_report_whatsapp', 'Laporan via WhatsApp', 'heroicon-o-chat-bubble-left-right', 'reportWhatsApp'),
+            $link('share_report_email', 'Laporan via Email', 'heroicon-o-envelope', 'reportEmail'),
+            $link('share_survey_whatsapp', 'Survei via WhatsApp', 'heroicon-o-chat-bubble-left-ellipsis', 'surveyWhatsApp'),
+            $link('share_survey_email', 'Survei via Email', 'heroicon-o-envelope-open', 'surveyEmail'),
+            Action::make('survey_qr')->label('Tampilkan QR survei')->icon('heroicon-o-qr-code')
+                ->modalHeading('QR survei kepuasan pelanggan')->modalSubmitAction(false)->modalCancelActionLabel('Tutup')
+                ->modalContent(fn () => view('filament.service-report.survey-qr', [
+                    'qr' => 'data:image/png;base64,'.base64_encode((string) file_get_contents(resource_path('report/survey-qr.png'))),
+                    'url' => ServiceReportPdf::SURVEY_URL,
+                ])),
+        ])->label('Bagikan')->icon(Heroicon::OutlinedShare)->button()->color('gray');
     }
 
     /** Cetak (buka di tab baru) atau unduh PDF; aksi ini hanya tautan ke route PDF. */

@@ -2,19 +2,26 @@
 
 namespace App\Models;
 
+use App\Filament\Resources\ServiceReportResource;
 use App\Notifications\ReportAssigned;
 use Database\Factories\ServiceReportFactory;
+use Filament\Actions\Action as NotificationAction;
+use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Throwable;
 
 /**
  * @property array<string, mixed>|null $details
+ * @property Carbon $opened_at
+ * @property Carbon|null $completed_at
  */
 class ServiceReport extends Model implements HasMedia
 {
@@ -49,7 +56,7 @@ class ServiceReport extends Model implements HasMedia
     protected static function booted(): void
     {
         static::creating(function (self $report) {
-            $report->opened_at ??= now();
+            $report->opened_at ?? $report->setAttribute('opened_at', now());
             $report->created_by ??= auth()->user()?->id;
             if (blank($report->dispatch_no)) {
                 do {
@@ -91,6 +98,10 @@ class ServiceReport extends Model implements HasMedia
             $this->update(['status' => $status, 'completed_at' => $status === 'done' ? now() : null]);
             $this->log($from, $status, $by, $note);
         });
+
+        if ($status === 'done' && $this->creator && ! $this->creator->is($by)) {
+            $this->tell($this->creator, 'Laporan selesai', "{$this->dispatch_no} ({$this->customer_name}) diselesaikan oleh ".($by instanceof User ? $by->name : 'teknisi').'.');
+        }
     }
 
     /** Membuka kembali laporan Selesai; hanya admin/admin servis dan wajib ada alasan. */
@@ -99,6 +110,7 @@ class ServiceReport extends Model implements HasMedia
         $this->status === 'done' && $by->canManageService() && filled($note) || throw new LogicException('Laporan tidak bisa dibuka kembali.');
 
         $this->moveTo('progress', $by, "Dibuka kembali: {$note}");
+        $this->tell($this->technician, 'Laporan dibuka kembali', "{$this->dispatch_no} dibuka kembali oleh {$by->name}: {$note}");
     }
 
     public function assignTo(User $technician, ?User $by = null): void
@@ -109,10 +121,28 @@ class ServiceReport extends Model implements HasMedia
             $this->status === 'open' ? $this->moveTo('progress', $by, $note) : $this->log($this->status, $this->status, $by, $note);
         });
 
+        $this->tell($technician, 'Penugasan baru', "{$this->dispatch_no} - {$this->customer_name} ditugaskan kepada Anda.");
+
         // Email gagal tidak boleh membatalkan penugasan yang sudah tersimpan.
         try {
             $technician->notify(new ReportAssigned($this));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    /** Notifikasi lonceng di panel; gagal mengirim tidak boleh membatalkan aksi utamanya. */
+    private function tell(?User $user, string $title, string $body): void
+    {
+        if (! $user) {
+            return;
+        }
+
+        try {
+            FilamentNotification::make()->title($title)->body($body)
+                ->actions([NotificationAction::make('open')->label('Buka laporan')->url(ServiceReportResource::getUrl($this->status === 'done' ? 'view' : 'edit', ['record' => $this]))])
+                ->sendToDatabase($user);
+        } catch (Throwable $e) {
             report($e);
         }
     }

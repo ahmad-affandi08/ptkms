@@ -15,6 +15,7 @@ class ViewServiceReport extends ViewRecord
         return [
             ServiceReportResource::pdfAction(),
             ServiceReportResource::pdfAction(download: true),
+            ServiceReportResource::shareActions(),
             ServiceReportResource::reopenAction(),
         ];
     }

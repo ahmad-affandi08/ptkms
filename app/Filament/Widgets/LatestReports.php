@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use App\Filament\Resources\ServiceReportResource;
+use App\Models\ServiceReport;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Filament\Widgets\TableWidget;
+
+class LatestReports extends TableWidget
+{
+    protected static ?int $sort = -1;
+
+    protected int|string|array $columnSpan = 'full';
+
+    public static function canView(): bool
+    {
+        return auth()->user()?->canManageService() ?? false;
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->heading('Laporan terbaru')
+            ->query(ServiceReportResource::getEloquentQuery()->latest('updated_at')->limit(8))
+            ->paginated(false)
+            ->columns([
+                TextColumn::make('dispatch_no')->label('No. dispatch'),
+                TextColumn::make('customer_name')->label('Pelanggan')->description(fn (ServiceReport $r) => $r->device_name),
+                TextColumn::make('technician.name')->label('Teknisi')->placeholder('Belum ditugaskan'),
+                TextColumn::make('status')->badge()
+                    ->formatStateUsing(fn ($state) => ServiceReport::STATUSES[$state] ?? $state)
+                    ->color(fn ($state) => ['open' => 'danger', 'progress' => 'warning', 'done' => 'success'][$state] ?? 'gray'),
+                TextColumn::make('updated_at')->label('Diperbarui')->since(),
+            ])
+            ->recordUrl(fn (ServiceReport $r) => ServiceReportResource::getUrl($r->status === 'done' ? 'view' : 'edit', ['record' => $r]));
+    }
+}
