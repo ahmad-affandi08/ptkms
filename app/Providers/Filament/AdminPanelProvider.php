@@ -49,7 +49,7 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->spa()
             ->unsavedChangesAlerts()
-            ->navigationGroups(['Servis', 'Penjualan', 'Stok & Pengiriman', 'Piutang', 'Keuangan', 'SDM', 'Pengaturan SDM', 'Inbox', 'Konten', 'Perusahaan', 'Sistem'])
+            ->navigationGroups(['Servis', 'Penjualan', 'Stok & Pengiriman', 'Pembelian', 'Piutang', 'Utang Usaha', 'Keuangan', 'SDM', 'Pengaturan SDM', 'Inbox', 'Konten', 'Perusahaan', 'Sistem'])
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

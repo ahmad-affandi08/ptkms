@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Filament\Resources\DeliveryOrderResource;
 use App\Filament\Resources\InvoiceResource;
+use App\Filament\Resources\PurchaseOrderResource;
 use App\Filament\Resources\QuotationResource;
 use App\Support\Sales\DocumentPdf;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ class DocumentPdfController extends Controller
             'quotation' => QuotationResource::class,
             'delivery' => DeliveryOrderResource::class,
             'invoice' => InvoiceResource::class,
+            'purchase' => PurchaseOrderResource::class,
             default => abort(404),
         };
         abort_unless($resource::canAccess(), 403);

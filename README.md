@@ -63,7 +63,21 @@ Aturan yang dijaga kode (angkanya diatur di Penjualan › Aturan Penjualan, bawa
 - Nomor dokumen gaya Indonesia: `001/QT/KMS/XII/2026` (QT, SO, SJ, INV, GR, ADJ), urutan per jenis dan tahun.
 - Pengingat harian 08.00 WIB (`sales:remind`): penawaran lewat masa berlaku menjadi kedaluwarsa, dan sales diingatkan tindak lanjut pelanggan.
 
-Belum ada: pembelian dari pemasok (Fase 3), jurnal akuntansi otomatis dari faktur dan pembayaran (Fase 4), e-Faktur/Coretax (Fase 6), transfer stok antar gudang, retur penjualan, dan penagihan bertahap (DP/termin) per pesanan.
+Belum ada: jurnal akuntansi otomatis dari faktur dan pembayaran (Fase 4), e-Faktur/Coretax (Fase 6), transfer stok antar gudang, retur penjualan, dan penagihan bertahap (DP/termin) per pesanan.
+
+## Pembelian dan utang usaha (Fase 3)
+
+Alur: **Pemasok** → **Pesanan Pembelian** (PDF) → **Terima barang** (masuk stok lewat Penerimaan Barang) → **Tagihan Pemasok** → **Pembayaran Pemasok** → **Umur Utang**. Menu: grup Pembelian (Pemasok, Pesanan Pembelian, Aturan Pembelian) dan Utang Usaha (Tagihan Pemasok, Pembayaran Pemasok, Umur Utang). Penerimaan Barang yang sudah ada tetap dipakai: tombol "Terima barang" di pesanan membuat drafnya berisi sisa pesanan, lalu gudang mengisi batch/nomor seri dan memposting.
+
+Aturan yang dijaga kode (angkanya di Pembelian › Aturan Pembelian):
+- **Persetujuan pesanan**: di bawah Rp 10.000.000 (termasuk PPN) langsung disetujui saat diajukan; di atasnya menunggu pemegang `pembelian.setujui` selain pembuatnya (pembuat yang berwenang disetujui saat mengajukan). Pesanan hanya berisi barang berstok; jasa dan biaya langsung dicatat sebagai tagihan tanpa pesanan.
+- **Penerimaan**: jumlah diterima tidak boleh melebihi sisa pesanan; satu draf penerimaan terbuka per pesanan; pesanan diterima sebagian bisa ditutup bila sisanya batal dikirim. Harga pokok barang memakai harga beli bersih (setelah diskon, tanpa PPN).
+- **Pencocokan tiga arah**: tagihan hanya bisa menagih yang sudah diterima dan belum ditagih. Selisih harga terhadap pesanan lebih dari 2% menahan tagihan (status Ditahan, tidak bisa dibayar) sampai pemegang `hutang.setujui` yang BUKAN pemostingnya melepasnya dengan alasan. Nomor faktur pemasok tidak boleh ganda untuk pemasok yang sama.
+- **Pembayaran**: diajukan satu orang (`hutang.kelola`), disetujui orang lain (`hutang.setujui`); pembuat tidak menyetujui sendiri. Satu pembayaran bisa melunasi beberapa tagihan; saat disetujui semuanya diperiksa ulang (milik pemasok yang sama, terbuka, tidak melebihi sisa) dan gagal satu berarti gagal semua. Tagihan dalam pengajuan tidak bisa dibatalkan; tagihan yang sudah dibayar tidak bisa dibatalkan.
+- Rekening bank pemasok disimpan terenkripsi. Nomor dokumen `PO`, `BILL`, `PAY` mengikuti format yang sama. Pengingat harian 08.05 WIB (`purchasing:remind`): tagihan jatuh tempo dalam 3 hari atau terlewat, dan pesanan yang terlambat tiba.
+- Peran bawaan: Gudang & Pembelian memesan dan menerima barang; Keuangan mencatat tagihan dan mengajukan pembayaran; Manajer menyetujui pesanan dan pembayaran. Semua bisa diubah di Sistem › Peran.
+
+Belum ada: retur pembelian dan nota debit/kredit pemasok, uang muka pemasok, pembelian impor atau mata uang asing, PPh 22/23 yang dipotong saat membayar (Fase 6), dan jurnal otomatis (Fase 4). Nilai di atas (batas Rp 10 juta, toleransi 2%) adalah asumsi awal.
 
 ## Deploy ke VPS
 

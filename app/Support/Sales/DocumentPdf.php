@@ -4,6 +4,7 @@ namespace App\Support\Sales;
 
 use App\Models\DeliveryOrder;
 use App\Models\Invoice;
+use App\Models\PurchaseOrder;
 use App\Models\Quotation;
 use App\Models\Setting;
 use App\Support\ChromePdf;
@@ -13,13 +14,14 @@ use Illuminate\Support\Facades\File;
 /** Penawaran, surat jalan, dan faktur dalam PDF A4 (Chrome headless, seperti laporan servis). */
 final class DocumentPdf
 {
-    public const TYPES = ['quotation' => Quotation::class, 'delivery' => DeliveryOrder::class, 'invoice' => Invoice::class];
+    public const TYPES = ['quotation' => Quotation::class, 'delivery' => DeliveryOrder::class, 'invoice' => Invoice::class, 'purchase' => PurchaseOrder::class];
 
     public static function filename(Model $doc): string
     {
         $label = match (true) {
             $doc instanceof Quotation => 'Penawaran',
             $doc instanceof DeliveryOrder => 'Surat Jalan',
+            $doc instanceof PurchaseOrder => 'Pesanan Pembelian',
             default => 'Faktur',
         };
 
@@ -38,6 +40,9 @@ final class DocumentPdf
             ]],
             $doc instanceof Invoice => ['pdf.invoice', 'FAKTUR PENJUALAN', [
                 'No.' => $doc->number, 'Tanggal' => $doc->invoice_date->translatedFormat('d F Y'), 'Jatuh tempo' => $doc->due_date->translatedFormat('d F Y'), 'No. faktur pajak' => $doc->tax_invoice_no,
+            ]],
+            $doc instanceof PurchaseOrder => ['pdf.purchase-order', 'PESANAN PEMBELIAN', [
+                'No.' => $doc->number, 'Tanggal' => $doc->order_date->translatedFormat('d F Y'), 'Perkiraan tiba' => $doc->expected_date?->translatedFormat('d F Y'),
             ]],
             default => throw new \InvalidArgumentException('Jenis dokumen tidak dikenal.'),
         };

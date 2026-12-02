@@ -72,6 +72,15 @@ final class Access
             'stok.kelola' => 'Mengelola barang, gudang, penerimaan barang, dan penyesuaian stok',
             'pengiriman.kelola' => 'Membuat surat jalan dan mengirim barang pesanan',
         ],
+        'Pembelian' => [
+            'pembelian.lihat' => 'Melihat pemasok, pesanan pembelian, tagihan pemasok, dan pembayarannya',
+            'pemasok.kelola' => 'Menambah dan mengubah pemasok (termasuk rekening bank)',
+            'pembelian.kelola' => 'Membuat pesanan pembelian dan menerima barangnya',
+            'pembelian.setujui' => 'Menyetujui pesanan pembelian di atas batas persetujuan',
+            'pembelian.pengaturan' => 'Mengatur batas persetujuan pembelian dan toleransi selisih harga',
+            'hutang.kelola' => 'Mencatat tagihan pemasok dan mengajukan pembayaran',
+            'hutang.setujui' => 'Melepas tagihan yang ditahan dan menyetujui pembayaran ke pemasok',
+        ],
         'Piutang' => [
             'faktur.kelola' => 'Membuat faktur penjualan dan mencatat pembayaran pelanggan',
         ],
@@ -102,12 +111,12 @@ final class Access
         return [
             self::DIREKTUR => self::all(),
             self::ADMIN_SISTEM => ['pengguna.kelola', 'pengaturan.kelola'],
-            self::MANAJER => ['voucher.periksa', 'absensi.lihat-tim', 'cuti.setujui-tim', 'lembur.setujui-tim', 'penjualan.lihat-tim', 'penjualan.setujui-diskon', 'harga-beli.lihat'],
+            self::MANAJER => ['voucher.periksa', 'absensi.lihat-tim', 'cuti.setujui-tim', 'lembur.setujui-tim', 'penjualan.lihat-tim', 'penjualan.setujui-diskon', 'harga-beli.lihat', 'pembelian.lihat', 'pembelian.setujui', 'hutang.setujui'],
             self::SALES => ['pelanggan.kelola', 'penjualan.kelola'],
             self::ADMIN_OPERASIONAL => ['konten.kelola', 'servis.kelola', 'pengguna.kelola-teknisi', 'pelanggan.kelola', 'pelanggan.lihat-semua', 'penjualan.kelola', 'penjualan.lihat-semua', 'stok.lihat', 'pengiriman.kelola'],
             self::TEKNISI => ['servis.kerjakan'],
-            self::GUDANG => ['stok.lihat', 'stok.kelola', 'pengiriman.kelola'],
-            self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat'],
+            self::GUDANG => ['stok.lihat', 'stok.kelola', 'pengiriman.kelola', 'pembelian.lihat', 'pemasok.kelola', 'pembelian.kelola'],
+            self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat', 'pembelian.lihat', 'hutang.kelola'],
             self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'sdm.pengaturan'],
             self::KARYAWAN => [],
         ];

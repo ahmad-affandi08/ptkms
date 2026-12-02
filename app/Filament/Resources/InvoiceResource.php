@@ -125,8 +125,8 @@ class InvoiceResource extends Resource
                     ->formatStateUsing(fn ($state) => ['unpaid' => 'Belum dibayar', 'partial' => 'Dibayar sebagian', 'paid' => 'Lunas', 'overdue' => 'Lewat jatuh tempo', 'void' => 'Dibatalkan'][$state]),
             ])
             ->filters([
-                Filter::make('open')->label('Belum lunas')->toggle()->default()->query(fn (Builder $q) => $q->where('status', 'issued')->whereColumn('paid_total', '<', 'total')),
-                Filter::make('overdue')->label('Lewat jatuh tempo')->toggle()->query(fn (Builder $q) => $q->where('status', 'issued')->whereColumn('paid_total', '<', 'total')->whereDate('due_date', '<', today())),
+                Filter::make('open')->label('Belum lunas')->toggle()->default()->query(fn (Builder $query) => $query->where('status', 'issued')->whereColumn('paid_total', '<', 'total')),
+                Filter::make('overdue')->label('Lewat jatuh tempo')->toggle()->query(fn (Builder $query) => $query->where('status', 'issued')->whereColumn('paid_total', '<', 'total')->whereDate('due_date', '<', today())),
                 SelectFilter::make('customer_id')->label('Pelanggan')->searchable()->relationship('customer', 'name'),
             ])
             ->recordActions([ViewAction::make()]);

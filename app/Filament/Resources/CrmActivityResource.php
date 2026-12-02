@@ -99,7 +99,7 @@ class CrmActivityResource extends Resource
                     ->color(fn (CrmActivity $r) => ! $r->follow_up_done && $r->next_follow_up?->lte(today()) ? 'danger' : null)->description(fn (CrmActivity $r) => $r->follow_up_done ? 'selesai' : null),
                 TextColumn::make('user.name')->label('Oleh')->placeholder('—')->toggleable(),
             ])
-            ->filters([Filter::make('due')->label('Perlu tindak lanjut')->toggle()->query(fn (Builder $q) => $q->where('follow_up_done', false)->whereDate('next_follow_up', '<=', today()->addDays(7)))])
+            ->filters([Filter::make('due')->label('Perlu tindak lanjut')->toggle()->query(fn (Builder $query) => $query->where('follow_up_done', false)->whereDate('next_follow_up', '<=', today()->addDays(7)))])
             ->recordActions([
                 Action::make('done')->label('Selesai')->icon('heroicon-o-check')->color('success')
                     ->visible(fn (CrmActivity $r) => $r->next_follow_up && ! $r->follow_up_done && ($r->user_id === auth()->id() || auth()->user()->can('penjualan.lihat-semua')))

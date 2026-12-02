@@ -117,8 +117,8 @@ class ItemResource extends Resource
             ->filters([
                 SelectFilter::make('kind')->label('Jenis')->options(Item::KINDS),
                 Filter::make('low')->label('Di bawah stok minimum')->toggle()
-                    ->query(fn (Builder $q) => $q->where('kind', '!=', 'service')->whereRaw('COALESCE((select sum(qty) from stock_movements where stock_movements.item_id = items.id), 0) < items.min_stock')),
-                Filter::make('active')->label('Hanya yang aktif')->toggle()->default()->query(fn (Builder $q) => $q->where('is_active', true)),
+                    ->query(fn (Builder $query) => $query->where('kind', '!=', 'service')->whereRaw('COALESCE((select sum(qty) from stock_movements where stock_movements.item_id = items.id), 0) < items.min_stock')),
+                Filter::make('active')->label('Hanya yang aktif')->toggle()->default()->query(fn (Builder $query) => $query->where('is_active', true)),
             ])
             ->recordActions([EditAction::make()->label(fn () => auth()->user()->can('stok.kelola') ? 'Ubah' : 'Lihat')]);
     }

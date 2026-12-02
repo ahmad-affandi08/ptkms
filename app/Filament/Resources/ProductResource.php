@@ -55,7 +55,7 @@ class ProductResource extends Resource
                     ->options(fn () => ProductCategory::orderBy('sort')->get()->mapWithKeys(fn (ProductCategory $c) => [$c->id => $c->tr('name')]))
                     ->searchable(),
                 Select::make('brand_id')->label('Brand')
-                    ->relationship('brand', 'name', fn (Builder $q) => $q->where('type', 'brand'))
+                    ->relationship('brand', 'name', fn (Builder $query) => $query->where('type', 'brand'))
                     ->searchable()->preload()->visible(fn (Get $get) => $get('type') !== 'software'),
                 Localized::tabs(fn ($l) => [
                     Localized::excerpt($l),

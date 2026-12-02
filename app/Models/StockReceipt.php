@@ -35,6 +35,12 @@ class StockReceipt extends Model
         return $this->belongsTo(Warehouse::class);
     }
 
+    /** @return BelongsTo<PurchaseOrder, $this> */
+    public function purchaseOrder(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseOrder::class);
+    }
+
     /** @return HasMany<StockReceiptLine, $this> */
     public function lines(): HasMany
     {
@@ -52,6 +58,7 @@ class StockReceipt extends Model
                 $item->tracksStock() || throw new DomainException("{$item->name} adalah jasa dan tidak punya stok.");
                 $qty = (float) $line->qty;
                 $qty > 0 || throw new DomainException("Jumlah {$item->name} harus lebih dari nol.");
+                $this->countAgainstOrder($line, $item, $qty);
                 Stock::receiveCost($item, $qty, (float) $line->unit_cost);
 
                 if ($item->tracking === 'serial') {
@@ -74,6 +81,21 @@ class StockReceipt extends Model
                 Stock::move($item, $this->warehouse_id, $qty, 'receipt', $by, $this, (float) $line->unit_cost, $batchId);
             }
             $this->update(['status' => 'posted']);
+            $this->purchaseOrder?->refreshStatus();
         });
+    }
+
+    /** Barang dari pesanan pembelian: jumlah diterima tidak boleh melebihi sisa pesanan, dan hanya pesanan yang disetujui yang bisa menerima. */
+    private function countAgainstOrder(StockReceiptLine $line, Item $item, float $qty): void
+    {
+        if (! $line->purchase_order_line_id) {
+            return;
+        }
+        $order = $this->purchaseOrder;
+        ($order && in_array($order->status, ['approved', 'partial'], true)) || throw new DomainException("Pesanan pembelian {$order?->number} tidak menerima barang (status: ".(PurchaseOrder::STATUSES[$order?->status] ?? '—').').');
+        $orderLine = PurchaseOrderLine::lockForUpdate()->findOrFail($line->purchase_order_line_id);
+        ($orderLine->purchase_order_id === $order->id && $orderLine->item_id === $item->id) || throw new DomainException("{$item->name} tidak ada di pesanan {$order->number}.");
+        $qty - $orderLine->remainingToReceive() > 0.005 && throw new DomainException("{$item->name}: jumlah melebihi sisa pesanan ({$orderLine->remainingToReceive()}).");
+        $orderLine->update(['qty_received' => $orderLine->qty_received + $qty]);
     }
 }

@@ -87,8 +87,8 @@ class AttendanceResource extends Resource
                 Filter::make('period')->label('Periode')->schema([DatePicker::make('from')->label('Dari'), DatePicker::make('until')->label('Sampai')])
                     ->query(fn (Builder $query, array $data) => $query->when($data['from'] ?? null, fn ($q, $d) => $q->whereDate('date', '>=', $d))->when($data['until'] ?? null, fn ($q, $d) => $q->whereDate('date', '<=', $d))),
                 SelectFilter::make('employee_id')->label('Karyawan')->searchable()->options(fn () => Employee::whereIn('id', auth()->user()->employeeIdsFor('absensi.kelola', 'absensi.lihat-tim') ?? Employee::pluck('id'))->orderBy('full_name')->pluck('full_name', 'id')->all()),
-                Filter::make('no_checkout')->label('Belum absen pulang')->toggle()->query(fn (Builder $q) => $q->whereNotNull('clock_in_at')->whereNull('clock_out_at')),
-                TernaryFilter::make('late')->label('Terlambat')->queries(true: fn (Builder $q) => $q->where('late_minutes', '>', 0), false: fn (Builder $q) => $q->where('late_minutes', 0), blank: fn (Builder $q) => $q),
+                Filter::make('no_checkout')->label('Belum absen pulang')->toggle()->query(fn (Builder $query) => $query->whereNotNull('clock_in_at')->whereNull('clock_out_at')),
+                TernaryFilter::make('late')->label('Terlambat')->queries(true: fn (Builder $query) => $query->where('late_minutes', '>', 0), false: fn (Builder $query) => $query->where('late_minutes', 0), blank: fn (Builder $query) => $query),
             ])
             ->recordActions([
                 Action::make('detail')->label('Detail')->icon('heroicon-o-map-pin')->modalSubmitAction(false)->modalCancelActionLabel('Tutup')

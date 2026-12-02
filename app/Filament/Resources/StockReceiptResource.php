@@ -14,6 +14,8 @@ use DomainException;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -76,10 +78,12 @@ class StockReceiptResource extends Resource
         return $schema->columns(['default' => 1, 'sm' => 2])->components([
             Select::make('warehouse_id')->label('Gudang')->options(fn () => Warehouse::orderBy('name')->pluck('name', 'id')->all())->required()->default(fn () => Warehouse::default()?->id),
             DatePicker::make('received_on')->label('Tanggal terima')->default(now())->required(),
+            Placeholder::make('po')->label('Pesanan pembelian')->content(fn (?StockReceipt $record) => $record?->purchase_order_id ? $record->purchaseOrder->number : '—')->visible(fn (?StockReceipt $record) => (bool) $record?->purchase_order_id),
             TextInput::make('supplier_name')->label('Pemasok'),
             TextInput::make('supplier_doc_no')->label('No. surat jalan / faktur pemasok'),
             Textarea::make('notes')->label('Catatan')->rows(2)->columnSpanFull(),
             Repeater::make('lines')->relationship()->label('Barang diterima')->columnSpanFull()->defaultItems(1)->addActionLabel('Tambah barang')->columns(['default' => 1, 'sm' => 4])->schema([
+                Hidden::make('purchase_order_line_id'),
                 Select::make('item_id')->label('Barang')->required()->searchable()->live()->columnSpan(['sm' => 2])
                     ->options(fn () => Item::where('is_active', true)->where('kind', '!=', 'service')->orderBy('name')->pluck('name', 'id')->all())
                     ->afterStateUpdated(fn (Set $set, ?string $state) => $set('unit_cost', (float) Item::whereKey($state)->value('avg_cost'))),
@@ -95,11 +99,11 @@ class StockReceiptResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('id', 'desc')->modifyQueryUsing(fn ($query) => $query->with('warehouse')->withCount('lines'))->columns([
+        return $table->defaultSort('id', 'desc')->modifyQueryUsing(fn ($query) => $query->with(['warehouse', 'purchaseOrder'])->withCount('lines'))->columns([
             TextColumn::make('number')->label('Nomor')->searchable(),
             TextColumn::make('received_on')->label('Tanggal')->date('d M Y')->sortable(),
             TextColumn::make('warehouse.name')->label('Gudang'),
-            TextColumn::make('supplier_name')->label('Pemasok')->placeholder('—')->description(fn (StockReceipt $r) => $r->supplier_doc_no),
+            TextColumn::make('supplier_name')->label('Pemasok')->placeholder('—')->description(fn (StockReceipt $r) => collect([$r->purchaseOrder?->number, $r->supplier_doc_no])->filter()->implode(' · ')),
             TextColumn::make('lines_count')->label('Baris'),
             TextColumn::make('status')->label('Status')->badge()->color(fn ($state) => $state === 'posted' ? 'success' : 'gray')->formatStateUsing(fn ($state) => StockReceipt::STATUSES[$state] ?? $state),
         ])->recordActions([self::postAction(), EditAction::make()]);
