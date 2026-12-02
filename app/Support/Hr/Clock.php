@@ -16,6 +16,12 @@ use Illuminate\Support\Carbon;
  */
 final class Clock
 {
+    /** Absen masuk yang belum pulang tetap dianggap berjalan selama sekian jam (shift malam); lewat itu dianggap lupa pulang. */
+    private const OPEN_HOURS = 20;
+
+    /** Toleransi atas akurasi GPS: titik sebenarnya bisa sejauh akurasi dari titik terbaca, tapi paling banyak ini (meter). */
+    private const MAX_FORGIVEN_METERS = 50;
+
     public static function timezone(Employee $employee): string
     {
         return $employee->location()->value('timezone') ?? 'Asia/Jakarta';
@@ -31,12 +37,25 @@ final class Clock
         return Attendance::where('employee_id', $employee->id)->whereDate('date', self::today($employee)->toDateString())->first();
     }
 
+    /** Catatan yang sedang berjalan: hari ini, atau kemarin yang belum pulang (shift malam, pulang lewat tengah malam). */
+    public static function current(Employee $employee): ?Attendance
+    {
+        return self::openRecord($employee) ?? self::todayRecord($employee);
+    }
+
+    private static function openRecord(Employee $employee): ?Attendance
+    {
+        return Attendance::where('employee_id', $employee->id)->whereNotNull('clock_in_at')->whereNull('clock_out_at')
+            ->where('clock_in_at', '>=', now()->subHours(self::OPEN_HOURS))->latest('clock_in_at')->first();
+    }
+
     public static function in(Employee $employee, ?float $lat, ?float $lng, ?int $accuracy, ?string $photo = null, ?string $note = null): Attendance
     {
         [$distance] = self::check($employee, $lat, $lng, $accuracy, $photo, $note);
         $day = self::today($employee);
 
         self::todayRecord($employee)?->clock_in_at && throw new DomainException('Anda sudah absen masuk hari ini.');
+        ($open = self::openRecord($employee)) && throw new DomainException('Absen pulang untuk '.$open->date->translatedFormat('d M').' belum dilakukan. Absen pulang dulu, atau ajukan koreksi absen bila sudah lewat.');
         LeaveRequest::where('employee_id', $employee->id)->where('status', 'approved')->whereDate('start_date', '<=', $day)->whereDate('end_date', '>=', $day)->exists()
             && throw new DomainException('Hari ini Anda sedang cuti. Batalkan cuti dulu bila ingin masuk kerja.');
 
@@ -57,7 +76,7 @@ final class Clock
     public static function out(Employee $employee, ?float $lat, ?float $lng, ?int $accuracy, ?string $photo = null): Attendance
     {
         [$distance] = self::check($employee, $lat, $lng, $accuracy, $photo, null, requireNote: false);
-        $attendance = self::todayRecord($employee);
+        $attendance = self::current($employee);
 
         (! $attendance || ! $attendance->clock_in_at) && throw new DomainException('Anda belum absen masuk hari ini.');
         $attendance->clock_out_at && throw new DomainException('Anda sudah absen pulang hari ini.');
@@ -84,7 +103,7 @@ final class Clock
 
         if ($employee->attendance_mode === 'office') {
             ! $location && throw new DomainException('Lokasi kerja Anda belum diatur. Hubungi SDM.');
-            $distance > $location->radius_m && throw new DomainException("Anda berada {$distance} m dari {$location->name}; absen hanya bisa dalam radius {$location->radius_m} m.");
+            ($distance - min($accuracy ?? 0, self::MAX_FORGIVEN_METERS)) > $location->radius_m && throw new DomainException("Anda berada {$distance} m dari {$location->name}; absen hanya bisa dalam radius {$location->radius_m} m.");
         }
 
         return [$distance];

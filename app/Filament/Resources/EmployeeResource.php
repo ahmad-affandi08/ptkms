@@ -9,10 +9,13 @@ use App\Filament\Resources\EmployeeResource\Pages\ViewEmployee;
 use App\Filament\Resources\EmployeeResource\RelationManagers\ContractsRelationManager;
 use App\Models\Employee;
 use App\Models\User;
+use App\Support\Access;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Auth\Notifications\ResetPassword as ResetPasswordNotification;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -30,6 +33,9 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 class EmployeeResource extends Resource
@@ -169,7 +175,35 @@ class EmployeeResource extends Resource
                 SelectFilter::make('department_id')->label('Departemen')->relationship('department', 'name'),
                 SelectFilter::make('employment_status')->label('Status kerja')->options(Employee::EMPLOYMENT),
             ])
-            ->recordActions([ViewAction::make(), EditAction::make(), self::offboardAction()]);
+            ->recordActions([ViewAction::make(), EditAction::make(), self::accountAction(), self::offboardAction()]);
+    }
+
+    /**
+     * SDM membuat akun login untuk karyawan baru. Akun ini tanpa hak akses apa pun (hanya layanan mandiri karyawan), jadi aman
+     * dibuat tanpa Admin Sistem; kata sandinya diatur sendiri lewat tautan email.
+     */
+    public static function accountAction(): Action
+    {
+        return Action::make('account')->label('Buat akun')->icon('heroicon-o-key')->color('gray')
+            ->visible(fn (Employee $record) => ! $record->user_id && $record->status === 'active' && auth()->user()->can('karyawan.kelola'))
+            ->modalDescription('Karyawan menerima email berisi tautan untuk membuat kata sandi, lalu bisa absen dan mengajukan cuti. Hak akses lain diberikan Admin Sistem.')
+            ->schema([TextInput::make('email')->label('Email kerja')->email()->required()->rule('unique:users,email')->default(fn (Employee $record) => $record->personal_email)])
+            ->action(function (Employee $record, array $data) {
+                $user = DB::transaction(function () use ($record, $data) {
+                    $user = User::create(['name' => $record->full_name, 'email' => $data['email'], 'password' => Str::random(40), 'is_active' => true]);
+                    $user->assignRole(Access::KARYAWAN);
+                    $record->update(['user_id' => $user->id]);
+
+                    return $user;
+                });
+
+                $token = Password::broker(Filament::getAuthPasswordBroker())->createToken($user);
+                $mail = app(ResetPasswordNotification::class, ['token' => $token]);
+                $mail->url = Filament::getResetPasswordUrl($token, $user);
+                $user->notify($mail);
+
+                Notification::make()->success()->title('Akun dibuat')->body("Tautan pembuatan kata sandi dikirim ke {$data['email']}.")->send();
+            });
     }
 
     /** Karyawan berhenti: status dan tanggalnya dicatat, akun login langsung dinonaktifkan. */

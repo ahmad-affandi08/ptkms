@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\Hr\HrSettings;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -57,6 +58,7 @@ class HrSettingsPage extends Page
             Section::make('Absensi')->columns(2)->schema([
                 Toggle::make('require_selfie')->label('Wajib foto selfie saat absen')->columnSpanFull(),
                 TextInput::make('max_accuracy_m')->label('Akurasi GPS terburuk yang diterima (meter)')->numeric()->minValue(20)->maxValue(1000)->required(),
+                DatePicker::make('attendance_start')->label('Mulai wajib absen sejak')->helperText('Hari sebelum tanggal ini tidak dihitung alfa di rekap. Kosong = tanggal absen pertama yang tercatat.'),
                 TextInput::make('correction_window_days')->label('Koreksi absen paling lama (hari setelah kejadian)')->numeric()->minValue(1)->maxValue(90)->required(),
             ]),
             Section::make('Lembur')->columns(2)->schema([

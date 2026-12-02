@@ -14,7 +14,7 @@ final class Recap
 {
     public const COLUMNS = [
         'workdays' => 'Hari kerja', 'present' => 'Hadir', 'late_count' => 'Terlambat (kali)', 'late_minutes' => 'Terlambat (menit)',
-        'early_count' => 'Pulang cepat (kali)', 'sick' => 'Sakit', 'leave' => 'Cuti', 'permit' => 'Izin', 'absent' => 'Alfa',
+        'early_count' => 'Pulang cepat (kali)', 'no_checkout' => 'Lupa absen pulang', 'sick' => 'Sakit', 'leave' => 'Cuti', 'permit' => 'Izin', 'absent' => 'Alfa',
         'work_hours' => 'Jam kerja', 'overtime_hours' => 'Lembur (jam)', 'overtime_weighted' => 'Lembur (jam setara)',
     ];
 
@@ -28,6 +28,8 @@ final class Recap
         $to = $month->copy()->endOfMonth();
         $yesterday = today()->subDay();
         $holidays = Holiday::between($from, $to);
+        // Alfa hanya dihitung sejak absensi dipakai; tanpa ini bulan sebelum sistem berjalan tampak alfa semua.
+        $since = HrSettings::get('attendance_start') ?: Attendance::min('date');
 
         $employees = Employee::with(['department', 'schedule'])->when($employeeIds !== null, fn ($q) => $q->whereIn('id', $employeeIds))
             ->when($departmentId, fn ($q) => $q->where('department_id', $departmentId))
@@ -39,7 +41,7 @@ final class Recap
         $leaves = LeaveRequest::with('type')->whereIn('employee_id', $ids)->where('status', 'approved')->whereDate('start_date', '<=', $to)->whereDate('end_date', '>=', $from)->get()->groupBy('employee_id');
         $overtime = OvertimeRequest::whereIn('employee_id', $ids)->where('status', 'approved')->whereBetween('date', [$from->toDateString(), $to->toDateString()])->get()->groupBy('employee_id');
 
-        return $employees->map(function (Employee $employee) use ($from, $to, $yesterday, $holidays, $attendances, $leaves, $overtime) {
+        return $employees->map(function (Employee $employee) use ($from, $to, $yesterday, $since, $holidays, $attendances, $leaves, $overtime) {
             $row = array_fill_keys(array_keys(self::COLUMNS), 0);
             $byDate = ($attendances[$employee->id] ?? collect())->keyBy(fn (Attendance $a) => $a->date->toDateString());
             $schedule = $employee->workSchedule();
@@ -62,13 +64,14 @@ final class Recap
                     $row[$bucket] += $weight;
                 } elseif ($attendance) {
                     $row['present']++;
+                    $row['no_checkout'] += ! $attendance->clock_out_at && $day->lt(today()) ? 1 : 0;
                     $row['late_count'] += $attendance->late_minutes > 0 ? 1 : 0;
                     $row['late_minutes'] += $attendance->late_minutes;
                     $row['early_count'] += $attendance->early_leave_minutes > 0 ? 1 : 0;
                     $row['work_hours'] += $attendance->work_minutes / 60;
                 } elseif ($exempt) {
                     $row['present']++;
-                } elseif ($day->lte($yesterday)) {
+                } elseif ($since && $day->gte($since) && $day->lte($yesterday)) {
                     $row['absent']++;
                 }
             }

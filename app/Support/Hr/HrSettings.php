@@ -13,6 +13,7 @@ final class HrSettings
         'require_selfie' => true,
         'max_accuracy_m' => 200,       // lokasi GPS dengan akurasi lebih buruk ditolak
         'correction_window_days' => 14,
+        'attendance_start' => null,    // tanggal mulai wajib absen; hari sebelumnya tidak dihitung alfa. Kosong = tanggal absensi pertama
         'overtime_back_days' => 7,     // lembur boleh diajukan paling lama sekian hari setelah kejadian
     ];
 

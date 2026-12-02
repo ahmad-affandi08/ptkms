@@ -3,16 +3,20 @@
 namespace App\Filament\Widgets;
 
 use App\Filament\Pages\MyAttendance;
+use App\Filament\Resources\AttendanceResource;
 use App\Filament\Resources\EmployeeResource;
 use App\Models\Attendance;
 use App\Models\AttendanceCorrection;
 use App\Models\Employee;
+use App\Models\Holiday;
 use App\Models\LeaveRequest;
 use App\Models\OvertimeRequest;
 use App\Support\Hr\Clock;
 use App\Support\Hr\LeaveLedger;
+use App\Support\Hr\Workdays;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Collection;
 
 class HrStats extends StatsOverviewWidget
 {
@@ -38,6 +42,26 @@ class HrStats extends StatsOverviewWidget
             + AttendanceCorrection::with('employee')->where('status', 'pending')->get()->filter(fn ($r) => $r->canDecideBy($user))->count();
     }
 
+    /**
+     * Karyawan wajib absen yang hari ini hari kerjanya, jam masuknya sudah lewat, belum absen, dan tidak sedang cuti.
+     *
+     * @return Collection<int, string>
+     */
+    private function notYetIn(): Collection
+    {
+        $holidays = Holiday::between(today(), today());
+        $present = Attendance::whereDate('date', today())->pluck('employee_id')->all();
+        $onLeave = LeaveRequest::where('status', 'approved')->whereDate('start_date', '<=', today())->whereDate('end_date', '>=', today())->pluck('employee_id')->all();
+
+        return Employee::with(['schedule', 'location'])->active()->where('attendance_mode', '!=', 'exempt')->whereNotIn('id', [...$present, ...$onLeave])->orderBy('full_name')->get()
+            ->filter(function (Employee $e) use ($holidays) {
+                $schedule = $e->workSchedule();
+                $now = now(Clock::timezone($e));
+
+                return Workdays::isWorkday($schedule, $now, $holidays) && $schedule && $now->format('H:i:s') > $schedule->start_time;
+            })->pluck('full_name');
+    }
+
     /** @return array<int, Stat> */
     protected function getStats(): array
     {
@@ -46,7 +70,7 @@ class HrStats extends StatsOverviewWidget
         $stats = [];
 
         if ($me && $me->attendance_mode !== 'exempt') {
-            $today = Clock::todayRecord($me);
+            $today = Clock::current($me);
             $stats[] = Stat::make('Absen hari ini', $today?->clock_in_at ? $today->localIn()->format('H:i').($today->clock_out_at ? ' – '.$today->localOut()->format('H:i') : '') : 'Belum absen')
                 ->description($today?->late_minutes ? "Terlambat {$today->late_minutes} menit" : 'Buka Absensi Saya')->color($today?->clock_in_at ? 'success' : 'warning')
                 ->url(MyAttendance::getUrl());
@@ -64,6 +88,8 @@ class HrStats extends StatsOverviewWidget
             $in = Attendance::whereDate('date', today())->whereNotNull('clock_in_at')->count();
             $onLeave = LeaveRequest::where('status', 'approved')->whereDate('start_date', '<=', today())->whereDate('end_date', '>=', today())->count();
             $stats[] = Stat::make('Hadir hari ini', "$in / $active")->description("$onLeave sedang cuti/izin")->color('success');
+            $missing = $this->notYetIn();
+            $missing->isNotEmpty() && $stats[] = Stat::make('Belum absen masuk', $missing->count())->description($missing->take(3)->implode(', ').($missing->count() > 3 ? ' dan lainnya' : ''))->color('warning')->url(AttendanceResource::getUrl());
         }
         if ($user->can('karyawan.kelola')) {
             $soon = Employee::active()->whereNotNull('contract_end_date')->whereBetween('contract_end_date', [today(), today()->addDays(30)])->count();

@@ -36,7 +36,7 @@
                             @endforeach
                         </tr>
                     @empty
-                        <tr><td colspan="13" style="padding: 1rem; color: #6b7280;">Belum ada karyawan.</td></tr>
+                        <tr><td colspan="14" style="padding: 1rem; color: #6b7280;">Belum ada karyawan.</td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -46,6 +46,8 @@ Aturan yang dipakai (semua sebagai bawaan, bisa diubah di dashboard bila peratur
 - Lembur menurut PP 35/2021 dan Kepmenakertrans 102/2004: paling banyak 4 jam sehari dan 18 jam seminggu; jam setara upah dihitung (hari kerja 1,5x lalu 2x; hari libur 2x, 3x, 4x) dan disimpan untuk penggajian nanti.
 - Karyawan tidak dihapus; "Berhenti" mengisi status dan tanggal serta langsung menonaktifkan akun login. NIK, NPWP, BPJS, dan rekening terenkripsi, hanya terlihat dengan izin `karyawan.data-sensitif`, dan tidak masuk log audit.
 
+Penyempurnaan pemakaian nyata: akurasi GPS dimaafkan sampai 50 m (titik sebenarnya bisa sejauh akurasi), absen pulang setelah tengah malam diterima untuk shift malam, alfa hanya dihitung sejak absensi dipakai (Aturan Cuti & Absensi › Mulai wajib absen), rekap menghitung "lupa absen pulang", dan pengingat lewat `hr:remind` tiap 30 menit (lupa absen pulang; kontrak berakhir 30 dan 7 hari lagi). Pengingat butuh scheduler: cron `* * * * * www-data cd /var/www/kms-website && php artisan schedule:run`. Hari Libur punya "Tempel daftar" untuk memasukkan SKB 3 Menteri sekaligus dan "Potong cuti" untuk cuti bersama; Lokasi Kerja punya "Tambah dari lokasi saya" (berdiri di kantor, klik, simpan); SDM bisa membuatkan akun login karyawan baru (tanpa hak akses apa pun) dari daftar Karyawan.
+
 Belum ada: penggajian (PPh 21, BPJS, THR), jadwal shift bergilir, shift lewat tengah malam (lembur dan absen dihitung per hari kalender), pengenalan wajah, dan pemotongan cuti bersama otomatis (pakai Saldo Cuti › Sesuaikan saldo).
 
 ## Deploy ke VPS

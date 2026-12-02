@@ -12,6 +12,6 @@ class ViewEmployee extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [EditAction::make(), EmployeeResource::offboardAction()];
+        return [EditAction::make(), EmployeeResource::accountAction(), EmployeeResource::offboardAction()];
     }
 }

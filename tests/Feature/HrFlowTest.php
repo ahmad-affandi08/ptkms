@@ -8,10 +8,12 @@ use App\Filament\Resources\AttendanceCorrectionResource\Pages\CreateAttendanceCo
 use App\Filament\Resources\AttendanceCorrectionResource\Pages\ListAttendanceCorrections;
 use App\Filament\Resources\EmployeeResource\Pages\CreateEmployee;
 use App\Filament\Resources\EmployeeResource\Pages\ListEmployees;
+use App\Filament\Resources\HolidayResource\Pages\ManageHolidays;
 use App\Filament\Resources\LeaveRequestResource\Pages\CreateLeaveRequest;
 use App\Filament\Resources\LeaveRequestResource\Pages\ListLeaveRequests;
 use App\Filament\Resources\OvertimeRequestResource\Pages\CreateOvertimeRequest;
 use App\Filament\Resources\OvertimeRequestResource\Pages\ListOvertimeRequests;
+use App\Filament\Resources\WorkLocationResource\Pages\ManageWorkLocations;
 use App\Models\Attendance;
 use App\Models\AttendanceCorrection;
 use App\Models\Employee;
@@ -24,12 +26,15 @@ use App\Models\User;
 use App\Models\WorkLocation;
 use App\Support\Access;
 use App\Support\Hr\Clock;
+use App\Support\Hr\LeaveLedger;
 use App\Support\Hr\Recap;
 use DomainException;
 use Filament\Actions\Testing\TestAction;
+use Filament\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
@@ -416,5 +421,141 @@ class HrFlowTest extends TestCase
 
         $this->assertEqualsCanonicalizing([$b->id, $c->id], $a->subordinateIds());
         $this->assertTrue($a->isSubordinate($c));
+    }
+
+    public function test_gps_accuracy_is_forgiven_a_little_but_never_a_lot(): void
+    {
+        Carbon::setTestNow('2026-12-02 01:00:00');
+        $employee = $this->staff('', ['work_location_id' => $this->office()->id]);
+        $photo = $this->photo();
+
+        // ±133 m dari kantor (radius 100) dengan akurasi 40 m: bisa saja sebenarnya di dalam, jadi diterima.
+        $this->assertNotNull(Clock::in($employee, -6.2012, 106.8, 40, $photo)->clock_in_at);
+        Attendance::query()->delete();
+
+        // ±222 m dengan akurasi 40 m tetap ditolak (maksimal 50 m yang dimaafkan).
+        $this->expectException(DomainException::class);
+        Clock::in($employee, -6.202, 106.8, 40, $photo);
+    }
+
+    public function test_the_work_location_form_can_start_from_the_phones_position(): void
+    {
+        $this->actingAs($this->staff(Access::SDM)->user);
+
+        Livewire::test(ManageWorkLocations::class)
+            ->call('useHere', -6.2, 106.8)
+            ->assertActionMounted('create')
+            ->assertActionDataSet(['latitude' => -6.2, 'longitude' => 106.8, 'radius_m' => 100]);
+    }
+
+    public function test_a_night_shift_can_clock_out_after_midnight_and_cannot_clock_in_twice(): void
+    {
+        Carbon::setTestNow('2026-12-02 14:00:00'); // 21:00 WIB
+        $employee = $this->staff(Access::TEKNISI, ['attendance_mode' => 'field']);
+        $photo = $this->photo();
+        $in = Clock::in($employee, -6.2, 106.8, 10, $photo);
+
+        Carbon::setTestNow('2026-12-02 22:30:00'); // 05:30 WIB hari berikutnya
+        $this->assertTrue(Clock::current($employee)->is($in), 'catatan kemarin masih berjalan');
+        $this->assertSame('2026-12-03', Clock::today($employee)->toDateString());
+        $out = Clock::out($employee, -6.2, 106.8, 10, $photo);
+        $this->assertTrue($out->is($in));
+        $this->assertSame(450, $out->work_minutes, '21:00 sampai 05:30 dikurangi istirahat 60 menit');
+
+        $other = $this->staff(Access::TEKNISI, ['attendance_mode' => 'field']);
+        Carbon::setTestNow('2026-12-02 14:00:00');
+        Clock::in($other, -6.2, 106.8, 10, $photo);
+        Carbon::setTestNow('2026-12-02 22:30:00');
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('belum dilakukan');
+        Clock::in($other, -6.2, 106.8, 10, $photo);
+    }
+
+    public function test_recap_does_not_mark_absent_before_attendance_started_and_counts_missing_checkouts(): void
+    {
+        Carbon::setTestNow('2026-12-11 12:00:00');
+        $employee = $this->staff('', ['join_date' => '2020-01-01']);
+
+        $before = Recap::month(Carbon::parse('2026-12-01'), [$employee->id]);
+        $this->assertSame(0, $before[0]['absent'], 'belum ada absensi sama sekali: tidak ada yang dihitung alfa');
+
+        Attendance::create(['employee_id' => $employee->id, 'date' => '2026-12-07', 'timezone' => 'Asia/Jakarta', 'clock_in_at' => Carbon::parse('2026-12-07 01:00:00', 'UTC'), 'scheduled_start' => '08:00:00', 'scheduled_end' => '17:00:00']);
+        $after = Recap::month(Carbon::parse('2026-12-01'), [$employee->id]);
+        $this->assertSame(3, $after[0]['absent'], 'alfa dihitung sejak 7 Des: 8, 9, 10 Des');
+        $this->assertSame(1, $after[0]['no_checkout']);
+        Carbon::setTestNow();
+    }
+
+    public function test_reminders_are_sent_once_for_forgotten_checkout_and_ending_contracts(): void
+    {
+        Carbon::setTestNow('2026-12-02 11:00:00'); // 18:00 WIB
+        $hr = $this->staff(Access::SDM);
+        $worker = $this->staff('', ['contract_end_date' => '2027-01-01', 'employment_status' => 'pkwt']);
+        Attendance::create(['employee_id' => $worker->id, 'date' => '2026-12-02', 'timezone' => 'Asia/Jakarta', 'clock_in_at' => Carbon::parse('2026-12-02 01:00:00', 'UTC'), 'scheduled_start' => '08:00:00', 'scheduled_end' => '17:00:00']);
+
+        $this->artisan('hr:remind')->assertSuccessful();
+        $this->artisan('hr:remind')->assertSuccessful();
+
+        $this->assertSame(['Jangan lupa absen pulang'], $worker->user->fresh()->notifications->pluck('data.title')->all());
+        $this->assertSame(['Kontrak berakhir 30 hari lagi'], $hr->user->fresh()->notifications->pluck('data.title')->all());
+        Carbon::setTestNow();
+    }
+
+    public function test_pasting_a_holiday_list_adds_valid_rows_and_reports_the_bad_ones(): void
+    {
+        [$rows, $errors] = Holiday::parse("2027-03-10; Idul Fitri 1448 H; nasional\n2027-03-09; Cuti Bersama Idul Fitri; bersama\n\n2027-02-30; Salah tanggal\nbukan tanggal; X");
+
+        $this->assertCount(2, $rows);
+        $this->assertSame('collective', $rows[1]['type']);
+        $this->assertCount(2, $errors);
+        $this->assertStringContainsString('Baris 4', $errors[0]);
+    }
+
+    public function test_the_paste_action_adds_holidays_and_skips_existing_dates(): void
+    {
+        $this->actingAs($this->staff(Access::SDM)->user);
+        Holiday::create(['date' => '2027-03-10', 'name' => 'Sudah ada', 'type' => 'national']);
+
+        Livewire::test(ManageHolidays::class)
+            ->callAction('paste', ['list' => "2027-03-10; Idul Fitri; nasional\n2027-03-11; Idul Fitri hari kedua; nasional"])->assertHasNoActionErrors();
+
+        $this->assertSame(['Sudah ada', 'Idul Fitri hari kedua'], Holiday::whereBetween('date', ['2027-03-10', '2027-03-11'])->orderBy('date')->pluck('name')->all());
+    }
+
+    public function test_a_collective_leave_day_deducts_one_annual_day_once_and_skips_empty_balances(): void
+    {
+        Carbon::setTestNow('2026-12-02');
+        $rich = $this->staff('', ['join_date' => '2024-01-01']);
+        $newbie = $this->staff('', ['join_date' => '2026-09-01']);
+        $holiday = Holiday::create(['date' => '2026-12-24', 'name' => 'Cuti Bersama Natal', 'type' => 'collective']);
+        $annual = LeaveType::where('code', 'ANNUAL')->firstOrFail();
+
+        $this->assertSame(['applied' => 1, 'skipped' => 1 + Employee::count() - 2], $holiday->deductAnnualLeave());
+        $this->assertSame(11.0, LeaveLedger::balance($rich, $annual, Carbon::parse('2026-12-24')));
+        $this->assertSame(0.0, LeaveLedger::balance($newbie, $annual, Carbon::parse('2026-12-24')));
+
+        $holiday->deductAnnualLeave();
+        $this->assertSame(11.0, LeaveLedger::balance($rich, $annual, Carbon::parse('2026-12-24')), 'tidak dipotong dua kali');
+        Carbon::setTestNow();
+    }
+
+    public function test_hr_creates_a_login_for_an_employee_with_no_special_rights(): void
+    {
+        Notification::fake();
+        $hr = $this->staff(Access::SDM);
+        $newHire = Employee::factory()->create(['full_name' => 'Sari Baru', 'user_id' => null]);
+        $this->actingAs($hr->user);
+
+        Livewire::test(ListEmployees::class)->callAction(TestAction::make('account')->table($newHire), ['email' => 'sari@example.test'])->assertHasNoActionErrors();
+        Livewire::test(ListEmployees::class)->assertTableActionHidden('account', $newHire->fresh());
+
+        $user = User::where('email', 'sari@example.test')->firstOrFail();
+        $this->assertSame($user->id, $newHire->fresh()->user_id);
+        $this->assertSame([Access::KARYAWAN], $user->getRoleNames()->all());
+        $this->assertCount(0, $user->getAllPermissions());
+        Notification::assertSentTo($user, ResetPassword::class);
+
+        $another = Employee::factory()->create(['user_id' => null]);
+        Livewire::test(ListEmployees::class)->callAction(TestAction::make('account')->table($another), ['email' => 'sari@example.test'])->assertHasActionErrors(['email']);
     }
 }

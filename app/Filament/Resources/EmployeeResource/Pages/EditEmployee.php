@@ -11,6 +11,6 @@ class EditEmployee extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [EmployeeResource::offboardAction()];
+        return [EmployeeResource::accountAction(), EmployeeResource::offboardAction()];
     }
 }

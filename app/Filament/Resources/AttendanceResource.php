@@ -78,7 +78,7 @@ class AttendanceResource extends Resource
                 TextColumn::make('date')->label('Tanggal')->date('D, d M Y')->sortable(),
                 TextColumn::make('employee.full_name')->label('Karyawan')->searchable()->visible(fn () => auth()->user()->employeeIdsFor('absensi.kelola', 'absensi.lihat-tim') !== []),
                 TextColumn::make('clock_in_at')->label('Masuk')->formatStateUsing(fn (Attendance $r) => $r->localIn()?->format('H:i') ?? '—')->description(fn (Attendance $r) => $r->late_minutes ? "terlambat {$r->late_minutes} mnt" : null),
-                TextColumn::make('clock_out_at')->label('Pulang')->formatStateUsing(fn (Attendance $r) => $r->localOut()?->format('H:i') ?? '—')->description(fn (Attendance $r) => $r->early_leave_minutes ? "lebih cepat {$r->early_leave_minutes} mnt" : null),
+                TextColumn::make('clock_out_at')->label('Pulang')->formatStateUsing(fn (Attendance $r) => $r->localOut()?->format('H:i') ?? '—')->description(fn (Attendance $r) => $r->early_leave_minutes ? "lebih cepat {$r->early_leave_minutes} mnt" : ($r->clock_in_at && ! $r->clock_out_at && $r->date->lt(today()) ? 'lupa absen pulang' : null)),
                 TextColumn::make('work_minutes')->label('Jam kerja')->formatStateUsing(fn ($state) => $state ? intdiv($state, 60).'j '.($state % 60).'m' : '—'),
                 TextColumn::make('mode')->label('Tipe')->badge()->formatStateUsing(fn ($state) => $state === 'field' ? 'Lapangan' : 'Kantor'),
                 TextColumn::make('source')->label('Sumber')->formatStateUsing(fn ($state) => Attendance::SOURCES[$state] ?? $state)->toggleable(isToggledHiddenByDefault: true),
@@ -87,6 +87,7 @@ class AttendanceResource extends Resource
                 Filter::make('period')->label('Periode')->schema([DatePicker::make('from')->label('Dari'), DatePicker::make('until')->label('Sampai')])
                     ->query(fn (Builder $query, array $data) => $query->when($data['from'] ?? null, fn ($q, $d) => $q->whereDate('date', '>=', $d))->when($data['until'] ?? null, fn ($q, $d) => $q->whereDate('date', '<=', $d))),
                 SelectFilter::make('employee_id')->label('Karyawan')->searchable()->options(fn () => Employee::whereIn('id', auth()->user()->employeeIdsFor('absensi.kelola', 'absensi.lihat-tim') ?? Employee::pluck('id'))->orderBy('full_name')->pluck('full_name', 'id')->all()),
+                Filter::make('no_checkout')->label('Belum absen pulang')->toggle()->query(fn (Builder $q) => $q->whereNotNull('clock_in_at')->whereNull('clock_out_at')),
                 TernaryFilter::make('late')->label('Terlambat')->queries(true: fn (Builder $q) => $q->where('late_minutes', '>', 0), false: fn (Builder $q) => $q->where('late_minutes', 0), blank: fn (Builder $q) => $q),
             ])
             ->recordActions([

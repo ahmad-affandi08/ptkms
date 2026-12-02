@@ -17,6 +17,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 /**
  * @property CarbonInterface|null $join_date
  * @property CarbonInterface|null $end_date
+ * @property CarbonInterface|null $contract_end_date
  */
 class Employee extends Model implements HasMedia
 {

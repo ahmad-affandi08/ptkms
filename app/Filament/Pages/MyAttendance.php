@@ -82,7 +82,7 @@ class MyAttendance extends Page
 
         return [
             'employee' => $employee,
-            'today' => Clock::todayRecord($employee),
+            'today' => Clock::current($employee),
             'now' => now(Clock::timezone($employee)),
             'schedule' => $employee->workSchedule(),
             'recent' => Attendance::where('employee_id', $employee->id)->orderByDesc('date')->limit(14)->get(),
