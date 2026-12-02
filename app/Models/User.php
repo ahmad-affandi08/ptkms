@@ -62,6 +62,22 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
+     * Pemilik data penjualan (sales) yang boleh dilihat: semua (null) bila punya izin penuh, selain itu diri sendiri plus bawahan.
+     *
+     * @return list<int>|null
+     */
+    public function ownerIdsFor(string $allPermission): ?array
+    {
+        if ($this->can($allPermission) || $this->can('penjualan.lihat-semua')) {
+            return null;
+        }
+        $team = $this->can('penjualan.lihat-tim') && $this->employee
+            ? Employee::whereIn('id', $this->employee->subordinateIds())->whereNotNull('user_id')->pluck('user_id')->map(fn ($id) => (int) $id)->all() : [];
+
+        return [$this->id, ...array_values($team)];
+    }
+
+    /**
      * Akun aktif yang bisa diberi laporan servis.
      *
      * @param  Builder<User>  $query

@@ -56,6 +56,25 @@ final class Access
             'voucher.tandatangan' => 'Menandatangani voucher yang sudah disetujui',
             'voucher.lihat-semua' => 'Melihat semua voucher tanpa wewenang apa pun atasnya',
         ],
+        'Penjualan' => [
+            'pelanggan.kelola' => 'Menambah dan mengubah pelanggan dan prospek (miliknya sendiri)',
+            'pelanggan.lihat-semua' => 'Melihat semua pelanggan dan prospek, termasuk milik sales lain',
+            'penjualan.kelola' => 'Membuat penawaran dan pesanan penjualan (miliknya sendiri)',
+            'penjualan.lihat-tim' => 'Melihat prospek, penawaran, dan pesanan milik bawahan',
+            'penjualan.lihat-semua' => 'Melihat semua prospek, penawaran, dan pesanan',
+            'penjualan.setujui-diskon' => 'Menyetujui penawaran dengan diskon di atas batas sales sampai batas manajer',
+            'penjualan.diskon-bebas' => 'Menyetujui diskon di atas batas manajer dan harga di bawah harga pokok',
+            'harga-beli.lihat' => 'Melihat harga pokok dan margin barang',
+            'penjualan.pengaturan' => 'Mengatur batas diskon, PPN, dan syarat penawaran',
+        ],
+        'Stok & Pengiriman' => [
+            'stok.lihat' => 'Melihat barang, stok, dan pergerakannya',
+            'stok.kelola' => 'Mengelola barang, gudang, penerimaan barang, dan penyesuaian stok',
+            'pengiriman.kelola' => 'Membuat surat jalan dan mengirim barang pesanan',
+        ],
+        'Piutang' => [
+            'faktur.kelola' => 'Membuat faktur penjualan dan mencatat pembayaran pelanggan',
+        ],
         'SDM' => [
             'karyawan.lihat' => 'Melihat daftar dan profil karyawan (tanpa data sensitif)',
             'karyawan.kelola' => 'Menambah dan mengubah karyawan, kontrak, dan dokumen; menonaktifkan karyawan',
@@ -83,12 +102,12 @@ final class Access
         return [
             self::DIREKTUR => self::all(),
             self::ADMIN_SISTEM => ['pengguna.kelola', 'pengaturan.kelola'],
-            self::MANAJER => ['voucher.periksa', 'absensi.lihat-tim', 'cuti.setujui-tim', 'lembur.setujui-tim'],
-            self::SALES => [],
-            self::ADMIN_OPERASIONAL => ['konten.kelola', 'servis.kelola', 'pengguna.kelola-teknisi'],
+            self::MANAJER => ['voucher.periksa', 'absensi.lihat-tim', 'cuti.setujui-tim', 'lembur.setujui-tim', 'penjualan.lihat-tim', 'penjualan.setujui-diskon', 'harga-beli.lihat'],
+            self::SALES => ['pelanggan.kelola', 'penjualan.kelola'],
+            self::ADMIN_OPERASIONAL => ['konten.kelola', 'servis.kelola', 'pengguna.kelola-teknisi', 'pelanggan.kelola', 'pelanggan.lihat-semua', 'penjualan.kelola', 'penjualan.lihat-semua', 'stok.lihat', 'pengiriman.kelola'],
             self::TEKNISI => ['servis.kerjakan'],
-            self::GUDANG => [],
-            self::KEUANGAN => ['voucher.buat'],
+            self::GUDANG => ['stok.lihat', 'stok.kelola', 'pengiriman.kelola'],
+            self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat'],
             self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'sdm.pengaturan'],
             self::KARYAWAN => [],
         ];

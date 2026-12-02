@@ -196,17 +196,17 @@ class ServiceExtrasTest extends TestCase
 
         $report->assignTo($tech, $admin);
         $this->assertCount(0, $tech->notifications, 'belum ada yang memproses antrean');
-        $this->artisan('queue:work', ['--stop-when-empty' => true, '--quiet' => true]);
+        $this->artisan('queue:work', ['--stop-when-empty' => true, '--memory' => 4096, '--quiet' => true]);
         $this->assertSame(['Penugasan baru'], $tech->fresh()->notifications->pluck('data.title')->all());
         $this->assertCount(0, $admin->notifications, 'admin tidak diberi tahu tentang penugasan buatannya sendiri');
 
         $report->fresh()->moveTo('done', $tech, 'Selesai');
-        $this->artisan('queue:work', ['--stop-when-empty' => true, '--quiet' => true]);
+        $this->artisan('queue:work', ['--stop-when-empty' => true, '--memory' => 4096, '--quiet' => true]);
         $this->assertSame(['Laporan selesai'], $admin->fresh()->notifications->pluck('data.title')->all());
         $this->assertStringContainsString($tech->name, $admin->fresh()->notifications->first()->data['body']);
 
         $report->fresh()->reopen($admin, 'Foto kurang');
-        $this->artisan('queue:work', ['--stop-when-empty' => true, '--quiet' => true]);
+        $this->artisan('queue:work', ['--stop-when-empty' => true, '--memory' => 4096, '--quiet' => true]);
         $this->assertSame(['Laporan dibuka kembali', 'Penugasan baru'], $tech->fresh()->notifications->pluck('data.title')->sort()->values()->all());
     }
 

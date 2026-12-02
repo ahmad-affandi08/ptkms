@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DocumentPdfController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\ServiceReportPdfController;
 use App\Http\Controllers\SiteController;
@@ -47,3 +48,7 @@ $adminDomain = config('app.admin_domain');
 $pdfRoute = Route::get(($adminDomain ? '' : 'admin/').'service-reports/{report}/pdf', ServiceReportPdfController::class)
     ->whereNumber('report')->middleware(['web', Authenticate::class])->name('service-reports.pdf');
 $adminDomain && $pdfRoute->domain($adminDomain);
+
+$documentRoute = Route::get(($adminDomain ? '' : 'admin/').'documents/{type}/{id}/pdf', DocumentPdfController::class)
+    ->whereNumber('id')->middleware(['web', Authenticate::class])->name('documents.pdf');
+$adminDomain && $documentRoute->domain($adminDomain);

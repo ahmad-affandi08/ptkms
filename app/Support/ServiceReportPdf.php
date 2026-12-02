@@ -9,8 +9,6 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use Symfony\Component\Process\Exception\ProcessSignaledException;
-use Symfony\Component\Process\ExecutableFinder;
 
 /**
  * Cetak laporan servis ke PDF A4 dua halaman lewat Chrome headless, lalu menggabungkan lampiran PDF di belakangnya
@@ -61,41 +59,7 @@ class ServiceReportPdf
 
     private function chrome(string $dir): void
     {
-        $binary = config('services.chrome_path') ?: $this->findChrome();
-        $home = "$dir/home";
-        File::makeDirectory($home, 0700, true);
-        // Cache font Chrome dipertahankan antar cetak; membangunnya ulang tiap kali memakan ±1,5 detik.
-        $cache = storage_path('framework/cache/chrome');
-        File::ensureDirectoryExists($cache, 0700);
-
-        try {
-            $run = Process::timeout(90)->env([
-                // Di PHP-FPM HOME=/var/www tidak bisa ditulis: crash handler Chrome gagal start dan Chrome mati (SIGTRAP).
-                'HOME' => $home, 'XDG_CONFIG_HOME' => "$home/.config", 'XDG_CACHE_HOME' => $cache, 'PATH' => '/usr/local/bin:/usr/bin:/bin',
-            ])->run([
-                $binary, '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer',
-                '--run-all-compositor-stages-before-draw', "--user-data-dir=$dir/profile",
-                "--print-to-pdf=$dir/report.pdf", "file://$dir/report.html",
-            ]);
-        } catch (ProcessSignaledException $e) {
-            throw new RuntimeException("Chrome mati (signal {$e->getSignal()}): ".trim($e->getProcess()->getErrorOutput()), 0, $e);
-        }
-
-        if (! is_file("$dir/report.pdf")) {
-            throw new RuntimeException('Chrome gagal membuat PDF: '.trim($run->errorOutput()));
-        }
-    }
-
-    private function findChrome(): string
-    {
-        $finder = new ExecutableFinder;
-        foreach (['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable'] as $name) {
-            if ($path = $finder->find($name)) {
-                return $path;
-            }
-        }
-
-        throw new RuntimeException('Chrome/Chromium tidak ditemukan. Pasang atau isi CHROME_PATH di .env.');
+        ChromePdf::print("$dir/report.html", "$dir/report.pdf", $dir);
     }
 
     /** @return array<int, string> */

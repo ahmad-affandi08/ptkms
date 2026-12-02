@@ -5,10 +5,19 @@ namespace Tests;
 use App\Models\User;
 use App\Support\Access;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Carbon;
 use Laravel\Fortify\Features;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function tearDown(): void
+    {
+        // Tes yang berakhir dengan expectException tidak sempat mengembalikan waktu; jangan biarkan bocor ke tes berikutnya.
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
+
     /** Pengguna dengan peran setara peran lama (alias) supaya tes alur kerja tetap terbaca. */
     protected function userWith(string $alias, bool $active = true): User
     {

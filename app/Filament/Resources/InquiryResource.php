@@ -3,20 +3,25 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\InquiryResource\Pages\ManageInquiries;
+use App\Models\Customer;
 use App\Models\Inquiry;
+use App\Models\Opportunity;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 class InquiryResource extends Resource
@@ -41,6 +46,27 @@ class InquiryResource extends Resource
     public static function canCreate(): bool
     {
         return false;
+    }
+
+    /** Pesan dari situs menjadi prospek: pelanggan dibuat (status Prospek) bila belum ada, lalu peluang di pipeline. */
+    public static function leadAction(): Action
+    {
+        return Action::make('lead')->label('Jadikan prospek')->icon('heroicon-o-funnel')->color('gray')
+            ->visible(fn (Inquiry $record) => auth()->user()->can('penjualan.kelola') && ! Opportunity::where('inquiry_id', $record->id)->exists())
+            ->requiresConfirmation()->modalDescription('Membuat pelanggan (bila belum terdaftar) dan prospek atas nama Anda.')
+            ->action(function (Inquiry $record) {
+                $name = filled($record->institution) ? $record->institution : $record->name;
+                $customer = Customer::where('name_key', Customer::key($name))->first() ?? Customer::create([
+                    'name' => $name, 'status' => 'prospect', 'type' => 'other', 'phone' => $record->phone, 'email' => $record->email, 'owner_id' => auth()->id(),
+                ]);
+                $customer->contacts()->firstOrCreate(['name' => $record->name], ['phone' => $record->phone, 'email' => $record->email, 'is_primary' => true]);
+                Opportunity::create([
+                    'customer_id' => $customer->id, 'title' => (Inquiry::TOPICS[$record->topic] ?? 'Pesan dari situs').': '.Str::limit((string) $record->message, 80), 'source' => 'website',
+                    'owner_id' => auth()->id(), 'inquiry_id' => $record->id,
+                ]);
+                $record->status === 'new' && $record->update(['status' => 'in_progress']);
+                Notification::make()->success()->title('Prospek dibuat')->body("Pelanggan: {$customer->name}")->send();
+            });
     }
 
     public static function form(Schema $schema): Schema
@@ -75,7 +101,7 @@ class InquiryResource extends Resource
                     ->color(fn ($state) => ['new' => 'danger', 'in_progress' => 'warning', 'done' => 'success'][$state] ?? 'gray'),
             ])
             ->filters([SelectFilter::make('status')->options(Inquiry::STATUSES)])
-            ->recordActions([EditAction::make()->label('Buka'), DeleteAction::make()])
+            ->recordActions([self::leadAction(), EditAction::make()->label('Buka'), DeleteAction::make()])
             ->toolbarActions([DeleteBulkAction::make()]);
     }
 

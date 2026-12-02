@@ -9,3 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('hr:remind')->everyThirtyMinutes()->withoutOverlapping();
+
+Schedule::command('sales:remind')->dailyAt('01:00')->withoutOverlapping(); // 08:00 WIB

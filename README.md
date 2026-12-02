@@ -50,6 +50,21 @@ Penyempurnaan pemakaian nyata: akurasi GPS dimaafkan sampai 50 m (titik sebenarn
 
 Belum ada: penggajian (PPh 21, BPJS, THR), jadwal shift bergilir, shift lewat tengah malam (lembur dan absen dihitung per hari kalender), pengenalan wajah, dan pemotongan cuti bersama otomatis (pakai Saldo Cuti › Sesuaikan saldo).
 
+## Penjualan, stok, dan piutang (Fase 2)
+
+Alur: **Prospek** (pipeline) → **Penawaran** (PDF) → **Pesanan** (dari penawaran yang diterima) → **Surat Jalan** (stok keluar) → **Faktur** (PDF, pembayaran) → **Umur Piutang**. Menu: grup Penjualan (Pelanggan, Prospek & Pipeline, Aktivitas & Tindak Lanjut, Penawaran, Pesanan, Aturan Penjualan), Stok & Pengiriman (Barang & Stok, Penerimaan Barang, Penyesuaian Stok, Surat Jalan, Pergerakan Stok, Gudang), dan Piutang (Faktur, Umur Piutang). Pesan dari situs bisa dijadikan prospek lewat tombol "Jadikan prospek" di Pesan Masuk.
+
+Aturan yang dijaga kode (angkanya diatur di Penjualan › Aturan Penjualan, bawaan bisa diubah):
+- **Pelanggan**: sales hanya melihat miliknya (manajer: plus bawahannya; admin operasional dan keuangan: semua). Nama yang sama dengan pelanggan sales lain ditolak walau ditulis berbeda ("RS. Abdi" = "rs abdi"), dan pemiliknya disebut supaya bisa berkoordinasi.
+- **Diskon**: sampai 5% sales sendiri; sampai 10% perlu manajer; lebih dari itu, atau harga di bawah harga pokok, perlu Direktur. Yang berwenang menyetujui sendiri sesuai batasnya; tidak ada yang menyetujui penawaran yang butuh orang lain atas namanya. Harga pokok diambil server dan hanya terlihat dengan izin `harga-beli.lihat`.
+- **PPN**: bawaan 11% (tarif efektif barang/jasa kena pajak umum), bisa 0% per baris atau per barang (bebas PPN). Periksa ketentuan terbaru dengan konsultan pajak; nomor faktur pajak diisi manual sampai Fase 6.
+- **Stok**: buku besar yang hanya bertambah (tidak bisa diubah atau dihapus); stok = jumlah pergerakan. Alat bernomor seri dicatat per unit dengan garansi sejak tanggal kirim (dasar riwayat servis); barang habis pakai per batch dengan kedaluwarsa dan keluar menurut kedaluwarsa terdekat (FEFO). Harga pokok rata-rata bergerak dihitung dari penerimaan. Surat jalan semua-atau-tidak-sama-sekali: gagal di satu baris, tidak ada stok yang bergerak.
+- **Faktur** dibuat dari surat jalan terkirim sebanyak yang belum difakturkan; pembayaran tidak boleh melebihi sisa; faktur yang sudah dibayar tidak bisa dibatalkan. Batas kredit pelanggan diperingatkan saat pesanan dibuat. Izin edar alat kesehatan dan kedaluwarsa batch muncul sebagai peringatan di dasbor.
+- Nomor dokumen gaya Indonesia: `001/QT/KMS/XII/2026` (QT, SO, SJ, INV, GR, ADJ), urutan per jenis dan tahun.
+- Pengingat harian 08.00 WIB (`sales:remind`): penawaran lewat masa berlaku menjadi kedaluwarsa, dan sales diingatkan tindak lanjut pelanggan.
+
+Belum ada: pembelian dari pemasok (Fase 3), jurnal akuntansi otomatis dari faktur dan pembayaran (Fase 4), e-Faktur/Coretax (Fase 6), transfer stok antar gudang, retur penjualan, dan penagihan bertahap (DP/termin) per pesanan.
+
 ## Deploy ke VPS
 
 Butuh PHP ≥ 8.3 (ext: gd, intl, pdo_mysql, zip, exif), MySQL 8, Node ≥ 22, Nginx.
