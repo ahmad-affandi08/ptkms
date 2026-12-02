@@ -5,9 +5,8 @@ namespace App\Models;
 use App\Filament\Resources\ServiceReportResource;
 use App\Models\Concerns\Audited;
 use App\Notifications\ReportAssigned;
+use App\Support\Bell;
 use Database\Factories\ServiceReportFactory;
-use Filament\Actions\Action as NotificationAction;
-use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -138,20 +137,9 @@ class ServiceReport extends Model implements HasMedia
         }
     }
 
-    /** Notifikasi lonceng di panel (lewat antrean, jadi worker harus jalan); gagal memasukkan ke antrean tidak boleh membatalkan aksi utamanya. */
     private function tell(?User $user, string $title, string $body): void
     {
-        if (! $user) {
-            return;
-        }
-
-        try {
-            $user->notify(FilamentNotification::make()->title($title)->body($body)
-                ->actions([NotificationAction::make('open')->label('Buka laporan')->url(ServiceReportResource::getUrl($this->status === 'done' ? 'view' : 'edit', ['record' => $this]))])
-                ->toDatabase());
-        } catch (Throwable $e) {
-            report($e);
-        }
+        Bell::send($user, $title, $body, ServiceReportResource::getUrl($this->status === 'done' ? 'view' : 'edit', ['record' => $this]), 'Buka laporan');
     }
 
     private function log(?string $from, string $to, ?User $by, ?string $note): void

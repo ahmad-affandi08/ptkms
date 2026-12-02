@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Models;
+
+use App\Filament\Resources\OvertimeRequestResource;
+use App\Models\Concerns\Audited;
+use App\Support\Bell;
+use App\Support\Hr\HrSettings;
+use App\Support\Hr\Overtime;
+use App\Support\Hr\Workdays;
+use Carbon\CarbonInterface;
+use DomainException;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use LogicException;
+
+/**
+ * @property CarbonInterface $date
+ */
+class OvertimeRequest extends Model
+{
+    use Audited;
+
+    public const STATUSES = ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan'];
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return ['date' => 'date', 'hours' => 'float', 'weighted_hours' => 'float', 'decided_at' => 'datetime'];
+    }
+
+    /** @return BelongsTo<Employee, $this> */
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function decider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decided_by');
+    }
+
+    /** Lembur dalam satu hari (jam mulai sampai jam selesai di hari yang sama); lewat tengah malam diajukan sebagai dua hari. */
+    public static function hoursBetween(string $start, string $end): float
+    {
+        $minutes = Carbon::parse($start)->diffInMinutes(Carbon::parse($end), false);
+
+        return $minutes > 0 ? round($minutes / 60, 2) : 0.0;
+    }
+
+    /** Jam lembur yang sudah diajukan/disetujui pada minggu (Senin–Minggu) tanggal itu, selain pengajuan ini. */
+    private static function weekHours(Employee $employee, CarbonInterface $date, ?int $except = null): float
+    {
+        return (float) static::where('employee_id', $employee->id)->whereIn('status', ['pending', 'approved'])
+            ->whereBetween('date', [$date->copy()->startOfWeek()->toDateString(), $date->copy()->endOfWeek()->toDateString()])
+            ->when($except, fn ($q) => $q->whereKeyNot($except))->sum('hours');
+    }
+
+    public static function problem(Employee $employee, CarbonInterface $date, string $start, string $end): ?string
+    {
+        $hours = self::hoursBetween($start, $end);
+        $dayHours = (float) static::where('employee_id', $employee->id)->whereIn('status', ['pending', 'approved'])->whereDate('date', $date)->sum('hours');
+        $back = (int) HrSettings::get('overtime_back_days');
+
+        return match (true) {
+            $hours <= 0 => 'Jam selesai harus setelah jam mulai (lembur melewati tengah malam diajukan terpisah per hari).',
+            $date->gt(today()->addDays(14)) => 'Lembur hanya bisa diajukan paling jauh 14 hari ke depan.',
+            $date->lt(today()->subDays($back)) => "Lembur hanya bisa diajukan paling lama $back hari setelah kejadian.",
+            $dayHours + $hours > Overtime::MAX_DAILY_HOURS => 'Lembur paling banyak '.Overtime::MAX_DAILY_HOURS.' jam sehari (PP 35/2021 Pasal 26); sudah ada '.$dayHours.' jam pada tanggal itu.',
+            self::weekHours($employee, $date) + $hours > Overtime::MAX_WEEKLY_HOURS => 'Lembur paling banyak '.Overtime::MAX_WEEKLY_HOURS.' jam seminggu (PP 35/2021 Pasal 26).',
+            default => null,
+        };
+    }
+
+    public static function file(Employee $employee, CarbonInterface $date, string $start, string $end, string $reason): self
+    {
+        ($problem = self::problem($employee, $date, $start, $end)) && throw new DomainException($problem);
+
+        $schedule = $employee->workSchedule();
+        $hours = self::hoursBetween($start, $end);
+        $dayType = Workdays::dayType($schedule, $date);
+
+        $request = static::create([
+            'employee_id' => $employee->id, 'date' => $date, 'start_time' => $start, 'end_time' => $end, 'hours' => $hours, 'day_type' => $dayType,
+            'weighted_hours' => Overtime::weighted($hours, $dayType, count($schedule->work_days ?? [1, 2, 3, 4, 5])), 'reason' => $reason,
+        ]);
+
+        $text = "{$employee->full_name}: {$request->hours} jam pada {$date->translatedFormat('d M Y')}";
+        Bell::send($employee->manager?->user, 'Pengajuan lembur baru', $text, OvertimeRequestResource::getUrl());
+        User::permission('lembur.kelola')->where('is_active', true)->get()->each(fn (User $hr) => Bell::send($hr, 'Pengajuan lembur baru', $text, OvertimeRequestResource::getUrl()));
+
+        return $request;
+    }
+
+    public function canDecideBy(User $user): bool
+    {
+        $mine = $user->employee;
+        if ($this->status !== 'pending' || ($mine && $mine->is($this->employee))) {
+            return false;
+        }
+
+        return $user->can('lembur.kelola') || ($user->can('lembur.setujui-tim') && $mine?->isSubordinate($this->employee));
+    }
+
+    public function canCancelBy(User $user): bool
+    {
+        return $this->status === 'pending' && ($user->employee?->is($this->employee) || $user->can('lembur.kelola'));
+    }
+
+    public function approve(User $by, ?string $note = null): void
+    {
+        $this->canDecideBy($by) || throw new LogicException('Pengajuan tidak bisa disetujui oleh Anda.');
+        $this->update(['status' => 'approved', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
+        Bell::send($this->employee->user, 'Lembur disetujui', "{$this->hours} jam pada {$this->date->translatedFormat('d M Y')} disetujui.", OvertimeRequestResource::getUrl());
+    }
+
+    public function reject(User $by, string $note): void
+    {
+        ($this->canDecideBy($by) && filled($note)) || throw new LogicException('Pengajuan tidak bisa ditolak.');
+        $this->update(['status' => 'rejected', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
+        Bell::send($this->employee->user, 'Lembur ditolak', "{$this->date->translatedFormat('d M Y')}: $note", OvertimeRequestResource::getUrl());
+    }
+
+    public function cancel(User $by): void
+    {
+        $this->canCancelBy($by) || throw new LogicException('Pengajuan tidak bisa dibatalkan.');
+        $this->update(['status' => 'cancelled']);
+    }
+}

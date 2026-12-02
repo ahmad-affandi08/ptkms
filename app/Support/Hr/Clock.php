@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Support\Hr;
+
+use App\Models\Attendance;
+use App\Models\Employee;
+use App\Models\LeaveRequest;
+use App\Support\ServiceReportPdf;
+use DomainException;
+use Illuminate\Support\Carbon;
+
+/**
+ * Absen masuk dan pulang. Jam yang dipakai selalu jam server, bukan jam HP; lokasi dicek terhadap radius lokasi kerja
+ * (tipe Kantor), atau hanya dicatat (tipe Lapangan). Akurasi GPS dicatat; pemalsuan lokasi tidak bisa dideteksi penuh,
+ * jadi foto selfie, jarak, dan akurasi disimpan sebagai bukti yang bisa ditinjau SDM.
+ */
+final class Clock
+{
+    public static function timezone(Employee $employee): string
+    {
+        return $employee->location()->value('timezone') ?? 'Asia/Jakarta';
+    }
+
+    public static function today(Employee $employee): Carbon
+    {
+        return Carbon::now(self::timezone($employee))->startOfDay();
+    }
+
+    public static function todayRecord(Employee $employee): ?Attendance
+    {
+        return Attendance::where('employee_id', $employee->id)->whereDate('date', self::today($employee)->toDateString())->first();
+    }
+
+    public static function in(Employee $employee, ?float $lat, ?float $lng, ?int $accuracy, ?string $photo = null, ?string $note = null): Attendance
+    {
+        [$distance] = self::check($employee, $lat, $lng, $accuracy, $photo, $note);
+        $day = self::today($employee);
+
+        self::todayRecord($employee)?->clock_in_at && throw new DomainException('Anda sudah absen masuk hari ini.');
+        LeaveRequest::where('employee_id', $employee->id)->where('status', 'approved')->whereDate('start_date', '<=', $day)->whereDate('end_date', '>=', $day)->exists()
+            && throw new DomainException('Hari ini Anda sedang cuti. Batalkan cuti dulu bila ingin masuk kerja.');
+
+        $schedule = $employee->workSchedule();
+        $attendance = Attendance::create([
+            'employee_id' => $employee->id, 'date' => $day->toDateString(), 'timezone' => self::timezone($employee), 'clock_in_at' => now(),
+            'in_latitude' => $lat, 'in_longitude' => $lng, 'in_accuracy_m' => $accuracy, 'in_distance_m' => $distance,
+            'scheduled_start' => $schedule?->start_time, 'scheduled_end' => $schedule?->end_time, 'break_minutes' => $schedule->break_minutes ?? 0,
+            'tolerance_minutes' => $schedule->late_tolerance_minutes ?? 0, 'mode' => $employee->attendance_mode, 'source' => 'self', 'note' => $note,
+        ]);
+        $attendance->recalculate();
+        $attendance->save();
+        self::keepPhoto($attendance, 'in_photo', $photo);
+
+        return $attendance;
+    }
+
+    public static function out(Employee $employee, ?float $lat, ?float $lng, ?int $accuracy, ?string $photo = null): Attendance
+    {
+        [$distance] = self::check($employee, $lat, $lng, $accuracy, $photo, null, requireNote: false);
+        $attendance = self::todayRecord($employee);
+
+        (! $attendance || ! $attendance->clock_in_at) && throw new DomainException('Anda belum absen masuk hari ini.');
+        $attendance->clock_out_at && throw new DomainException('Anda sudah absen pulang hari ini.');
+
+        $attendance->fill(['clock_out_at' => now(), 'out_latitude' => $lat, 'out_longitude' => $lng, 'out_accuracy_m' => $accuracy, 'out_distance_m' => $distance]);
+        $attendance->recalculate();
+        $attendance->save();
+        self::keepPhoto($attendance, 'out_photo', $photo);
+
+        return $attendance;
+    }
+
+    /** @return array{0: int|null} jarak ke lokasi kerja dalam meter bila lokasinya diketahui */
+    private static function check(Employee $employee, ?float $lat, ?float $lng, ?int $accuracy, ?string $photo, ?string $note, bool $requireNote = false): array
+    {
+        $employee->status !== 'active' && throw new DomainException('Karyawan tidak aktif.');
+        $employee->attendance_mode === 'exempt' && throw new DomainException('Anda tidak diwajibkan absen.');
+        ($lat === null || $lng === null) && throw new DomainException('Lokasi belum terbaca. Izinkan akses lokasi di browser lalu coba lagi.');
+        $accuracy !== null && $accuracy > (int) HrSettings::get('max_accuracy_m') && throw new DomainException("Sinyal GPS kurang akurat (±{$accuracy} m). Pindah ke tempat terbuka lalu coba lagi.");
+        HrSettings::get('require_selfie') && blank($photo) && throw new DomainException('Foto selfie wajib dilampirkan.');
+
+        $location = $employee->location;
+        $distance = $location ? Geo::distanceMeters($lat, $lng, $location->latitude, $location->longitude) : null;
+
+        if ($employee->attendance_mode === 'office') {
+            ! $location && throw new DomainException('Lokasi kerja Anda belum diatur. Hubungi SDM.');
+            $distance > $location->radius_m && throw new DomainException("Anda berada {$distance} m dari {$location->name}; absen hanya bisa dalam radius {$location->radius_m} m.");
+        }
+
+        return [$distance];
+    }
+
+    private static function keepPhoto(Attendance $attendance, string $collection, ?string $photo): void
+    {
+        if (blank($photo)) {
+            return;
+        }
+
+        // Selfie dikecilkan: HP menghasilkan 5-12 MB, cukup 800 px untuk bukti kehadiran.
+        $attendance->addMediaFromString(ServiceReportPdf::thumbnail($photo, 800) ?? $photo)->usingFileName("{$collection}.jpg")->toMediaCollection($collection);
+    }
+}

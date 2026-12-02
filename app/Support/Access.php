@@ -34,7 +34,7 @@ final class Access
 
     public const KARYAWAN = 'Karyawan';
 
-    /** Peran bawaan: tidak bisa dihapus atau diganti namanya. Direktur selalu memegang semua izin. */
+    /** Peran bawaan: tidak bisa dihapus atau diganti namanya. Direktur selalu memegang semua izin. Layanan mandiri karyawan (absen, cuti, lembur sendiri) tidak butuh izin: cukup punya data karyawan aktif. */
     public const SYSTEM_ROLES = [
         self::DIREKTUR, self::ADMIN_SISTEM, self::MANAJER, self::SALES, self::ADMIN_OPERASIONAL,
         self::TEKNISI, self::GUDANG, self::KEUANGAN, self::SDM, self::KARYAWAN,
@@ -56,6 +56,18 @@ final class Access
             'voucher.tandatangan' => 'Menandatangani voucher yang sudah disetujui',
             'voucher.lihat-semua' => 'Melihat semua voucher tanpa wewenang apa pun atasnya',
         ],
+        'SDM' => [
+            'karyawan.lihat' => 'Melihat daftar dan profil karyawan (tanpa data sensitif)',
+            'karyawan.kelola' => 'Menambah dan mengubah karyawan, kontrak, dan dokumen; menonaktifkan karyawan',
+            'karyawan.data-sensitif' => 'Melihat dan mengubah NIK, NPWP, nomor BPJS, dan rekening bank karyawan',
+            'absensi.lihat-tim' => 'Melihat absensi bawahan dan menyetujui koreksi absen mereka',
+            'absensi.kelola' => 'Melihat semua absensi, mengoreksi, dan mengunduh rekap',
+            'cuti.setujui-tim' => 'Menyetujui cuti dan izin bawahan (tahap atasan)',
+            'cuti.kelola' => 'Melihat semua pengajuan cuti, menyetujui (tahap SDM), mengatur saldo dan jenis cuti',
+            'lembur.setujui-tim' => 'Menyetujui lembur bawahan',
+            'lembur.kelola' => 'Melihat dan menyetujui semua pengajuan lembur',
+            'sdm.pengaturan' => 'Mengatur data induk SDM: departemen, lokasi kerja, jadwal, hari libur, dan aturan cuti',
+        ],
         'Sistem' => [
             'pengguna.kelola' => 'Mengelola semua akun pengguna',
             'pengguna.kelola-teknisi' => 'Mengelola akun yang hanya berperan Teknisi',
@@ -71,13 +83,13 @@ final class Access
         return [
             self::DIREKTUR => self::all(),
             self::ADMIN_SISTEM => ['pengguna.kelola', 'pengaturan.kelola'],
-            self::MANAJER => ['voucher.periksa'],
+            self::MANAJER => ['voucher.periksa', 'absensi.lihat-tim', 'cuti.setujui-tim', 'lembur.setujui-tim'],
             self::SALES => [],
             self::ADMIN_OPERASIONAL => ['konten.kelola', 'servis.kelola', 'pengguna.kelola-teknisi'],
             self::TEKNISI => ['servis.kerjakan'],
             self::GUDANG => [],
             self::KEUANGAN => ['voucher.buat'],
-            self::SDM => [],
+            self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'sdm.pengaturan'],
             self::KARYAWAN => [],
         ];
     }
@@ -92,8 +104,9 @@ final class Access
     public static function sync(): void
     {
         $permissions = self::all();
+        $added = [];
         foreach ($permissions as $name) {
-            Permission::findOrCreate($name, 'web');
+            Permission::findOrCreate($name, 'web')->wasRecentlyCreated && $added[] = $name;
         }
         Permission::whereNotIn('name', $permissions)->get()->each->delete();
 
@@ -106,6 +119,9 @@ final class Access
                 $role->givePermissionTo(array_diff($permissions, $role->permissions->pluck('name')->all()));
             } elseif ($fresh) {
                 $role->syncPermissions($grant);
+            } else {
+                // Izin yang baru masuk katalog ikut diberikan ke peran bawaan yang memuatnya; izin lama tidak diutak-atik.
+                $role->givePermissionTo(array_intersect($grant, $added));
             }
         }
 

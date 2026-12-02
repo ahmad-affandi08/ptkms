@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
@@ -37,6 +38,27 @@ class User extends Authenticatable implements FilamentUser
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_active;
+    }
+
+    /** @return HasOne<Employee, $this> */
+    public function employee(): HasOne
+    {
+        return $this->hasOne(Employee::class);
+    }
+
+    /**
+     * Karyawan yang datanya boleh dilihat: semua (null) bila punya izin penuh, selain itu diri sendiri plus bawahan bila punya izin tim.
+     *
+     * @return list<int>|null
+     */
+    public function employeeIdsFor(string $allPermission, ?string $teamPermission = null): ?array
+    {
+        if ($this->can($allPermission)) {
+            return null;
+        }
+        $me = $this->employee;
+
+        return ! $me ? [] : [$me->id, ...($teamPermission && $this->can($teamPermission) ? $me->subordinateIds() : [])];
     }
 
     /**
