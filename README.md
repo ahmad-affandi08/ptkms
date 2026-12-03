@@ -79,6 +79,26 @@ Aturan yang dijaga kode (angkanya di Pembelian › Aturan Pembelian):
 
 Belum ada: retur pembelian dan nota debit/kredit pemasok, uang muka pemasok, pembelian impor atau mata uang asing, PPh 22/23 yang dipotong saat membayar (Fase 6), dan jurnal otomatis (Fase 4). Nilai di atas (batas Rp 10 juta, toleransi 2%) adalah asumsi awal.
 
+## Akuntansi (Fase 4)
+
+Buku besar berganda yang diisi **otomatis** dari dokumen, plus jurnal manual. Menu grup Akuntansi: Jurnal, Buku Besar, Neraca Saldo, Laba Rugi, Neraca, Bagan Akun, Pemeriksaan Buku, Aturan Akuntansi. Laporan bisa diunduh CSV (pemisah titik koma, buka dengan Excel).
+
+Jurnal otomatis (satu dokumen satu jurnal, di transaksi yang sama dengan dokumennya):
+- **Faktur penjualan**: Dr Piutang usaha; Cr Penjualan (DPP) dan PPN keluaran. Pembayaran pelanggan: Dr Kas/Bank (akun bisa dipilih, bawaan menurut cara bayar); Cr Piutang. Faktur dibatalkan: jurnal dibalik.
+- **Surat jalan terkirim**: Dr Harga pokok penjualan; Cr Persediaan (jumlah keluar x harga pokok rata-rata saat itu).
+- **Penerimaan barang**: Dr Persediaan; Cr Barang diterima belum ditagih. **Tagihan pemasok** dari pesanan: Dr Barang diterima belum ditagih (nilai pesanan), Dr/Cr Selisih harga pembelian, Dr PPN masukan; Cr Utang usaha. Tagihan langsung (jasa, biaya): Dr akun biaya yang dipilih per baris (bawaan Beban Umum). Pembayaran pemasok disetujui: Dr Utang usaha; Cr Kas/Bank.
+- **Penyesuaian stok**: selisih x harga pokok ke Persediaan dan Selisih Persediaan. **Voucher pembayaran bank** yang ditandatangani: tiap item ke akun dengan kode sama dengan nomor akun item (bila ada di bagan akun, selain itu Beban Umum); Cr Bank.
+
+Aturan yang dijaga kode:
+- Jurnal harus seimbang, minimal dua baris, satu sisi per baris, akun aktif. Jurnal dan barisnya **tidak bisa diubah atau dihapus**; salah catat dikoreksi dengan jurnal pembalik (jurnal manual dari layar jurnal, jurnal otomatis lewat pembatalan dokumennya).
+- **Tutup buku**: Aturan Akuntansi › "Buku ditutup sampai" menolak jurnal bertanggal sampai tanggal itu, termasuk dari dokumen (dokumen bertanggal di periode tertutup tidak bisa diposting; pembatalan memakai tanggal hari ini).
+- **Tanggal mulai pencatatan**: dokumen bertanggal sebelumnya tidak dijurnalkan; saldonya dimasukkan sebagai jurnal manual saldo awal. `php artisan accounting:backfill` (atau tombol di Pemeriksaan Buku) menjurnalkan dokumen aktif yang belum berjurnal; aman diulang.
+- **Pemeriksaan Buku** membandingkan buku besar dengan buku pembantu: piutang vs faktur, utang vs tagihan, persediaan vs nilai stok; selisih berarti ada yang belum dijurnalkan atau saldo awal belum dimasukkan.
+- Bagan akun bawaan (perusahaan dagang alat kesehatan) dipasang sekali bila tabel akun kosong; ganti lewat Bagan Akun ("Tempel daftar" menerima ekspor dari Accurate: `kode; nama; jenis; kas`). Akun yang pernah dipakai jurnal hanya bisa dinonaktifkan.
+- Izin: `akuntansi.lihat` (laporan), `akuntansi.jurnal` (jurnal manual), `akuntansi.pengaturan` (bagan akun, akun otomatis, tanggal mulai dan tutup buku). Keuangan: lihat dan jurnal; Manajer: lihat.
+
+Belum ada, dan perlu dibicarakan dengan akuntan: penutupan tahun (laba tahun lalu tampil sebagai "laba berjalan" di neraca sampai ditutup manual), rekonsiliasi bank, penyusutan aset tetap, pencatatan PPh, jurnal per proyek atau departemen, dan mata uang asing. Jurnal gaji menunggu Fase 5. Laporan belum dibandingkan dengan Accurate: jalankan paralel beberapa bulan dan cocokkan neraca saldo tiap akhir bulan sebelum meninggalkan Accurate.
+
 ## Deploy ke VPS
 
 Butuh PHP ≥ 8.3 (ext: gd, intl, pdo_mysql, zip, exif), MySQL 8, Node ≥ 22, Nginx.

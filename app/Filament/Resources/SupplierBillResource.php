@@ -6,6 +6,7 @@ use App\Filament\Resources\SupplierBillResource\Pages\CreateSupplierBill;
 use App\Filament\Resources\SupplierBillResource\Pages\EditSupplierBill;
 use App\Filament\Resources\SupplierBillResource\Pages\ListSupplierBills;
 use App\Filament\Resources\SupplierBillResource\Pages\ViewSupplierBill;
+use App\Models\Account;
 use App\Models\Supplier;
 use App\Models\SupplierBill;
 use App\Models\User;
@@ -113,6 +114,9 @@ class SupplierBillResource extends Resource
             DatePicker::make('due_date')->label('Jatuh tempo')->afterOrEqual('bill_date')->helperText('Kosongkan: mengikuti termin pemasok.'),
             Repeater::make('lines')->relationship()->label('Rincian tagihan')->columnSpanFull()->defaultItems(1)->addActionLabel('Tambah baris')->orderColumn('sort')->columns(['default' => 2, 'sm' => 6])->schema([
                 Hidden::make('purchase_order_line_id'),
+                Select::make('account_id')->label('Akun biaya')->placeholder('Biaya bawaan')->searchable()->columnSpan(['default' => 2, 'sm' => 2])->hidden(fn (Get $get) => filled($get('purchase_order_line_id')))
+                    ->options(fn () => Account::usable()->whereIn('type', ['expense', 'cogs', 'asset'])->get()->mapWithKeys(fn (Account $a) => [$a->id => $a->label()])->all())
+                    ->helperText('Tagihan langsung: pilih akun yang dibebani. Baris dari pesanan otomatis ke persediaan.'),
                 TextInput::make('description')->label('Deskripsi')->required()->maxLength(255)->columnSpan(['default' => 2, 'sm' => 2]),
                 TextInput::make('qty')->label('Jumlah')->numeric()->minValue(0.01)->required()->default(1),
                 TextInput::make('unit')->label('Satuan')->default('unit')->required(),

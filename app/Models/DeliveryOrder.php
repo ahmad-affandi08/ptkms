@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Audited;
+use App\Support\Accounting\Ledger;
 use App\Support\Sales\DocumentNumber;
 use App\Support\Stock\Stock;
 use Carbon\CarbonInterface;
@@ -81,6 +82,7 @@ class DeliveryOrder extends Model
             }
             $this->update(['status' => 'shipped']);
             $this->order->refreshStatus();
+            Ledger::delivery($this);
         });
     }
 

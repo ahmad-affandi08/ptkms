@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Filament\Resources\SupplierBillResource;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\PricedDocument;
+use App\Support\Accounting\Ledger;
 use App\Support\Bell;
 use App\Support\Purchasing\PurchaseSettings;
 use App\Support\Sales\DocumentNumber;
@@ -142,6 +143,8 @@ class SupplierBill extends Model
                 'hold_reason' => $held ? sprintf('Harga berbeda %s%s dari pesanan %s.', $variance > 0 ? '+' : '', number_format($variance / $baseline * 100, 1, ',', '.').'%', $this->order?->number) : null,
             ]);
 
+            Ledger::bill($this);
+
             $held && User::permission('hutang.setujui')->where('is_active', true)->whereKeyNot($by->id)->get()->each(
                 fn (User $user) => Bell::send($user, 'Tagihan pemasok ditahan', "{$this->number} ({$this->supplier->name}): {$this->hold_reason}", SupplierBillResource::getUrl('view', ['record' => $this])),
             );
@@ -171,6 +174,7 @@ class SupplierBill extends Model
                 PurchaseOrderLine::whereKey($line->purchase_order_line_id)->decrement('qty_billed', $line->qty);
             }
             $this->update(['status' => 'void', 'void_reason' => $reason]);
+            Ledger::billVoid($this);
         });
     }
 

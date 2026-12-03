@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\PricedDocument;
+use App\Support\Accounting\Ledger;
 use App\Support\Sales\DocumentNumber;
 use App\Support\Sales\Money;
 use Carbon\CarbonInterface;
@@ -127,19 +128,22 @@ class Invoice extends Model
                 $orderLine->update(['qty_invoiced' => $orderLine->qty_invoiced + $qty]);
             }
             $order->refreshStatus();
+            $invoice->refresh();
+            Ledger::invoice($invoice);
 
-            return $invoice->refresh();
+            return $invoice;
         });
     }
 
-    public function recordPayment(float $amount, CarbonInterface $paidOn, string $method, ?string $reference, User $by): InvoicePayment
+    public function recordPayment(float $amount, CarbonInterface $paidOn, string $method, ?string $reference, User $by, ?int $accountId = null): InvoicePayment
     {
         $this->status === 'issued' || throw new DomainException('Faktur dibatalkan.');
         ($amount > 0 && $amount - $this->outstanding() <= 0.005) || throw new DomainException('Jumlah harus lebih dari nol dan tidak melebihi sisa tagihan ('.Money::rp($this->outstanding()).').');
 
-        return DB::transaction(function () use ($amount, $paidOn, $method, $reference, $by) {
-            $payment = $this->payments()->create(['paid_on' => $paidOn, 'amount' => $amount, 'method' => $method, 'reference' => $reference, 'created_by' => $by->id]);
+        return DB::transaction(function () use ($amount, $paidOn, $method, $reference, $by, $accountId) {
+            $payment = $this->payments()->create(['paid_on' => $paidOn, 'amount' => $amount, 'method' => $method, 'reference' => $reference, 'account_id' => $accountId, 'created_by' => $by->id]);
             $this->update(['paid_total' => round((float) $this->payments()->sum('amount'), 2)]);
+            Ledger::invoicePayment($payment);
 
             return $payment;
         });
@@ -156,6 +160,7 @@ class Invoice extends Model
                 $line->sales_order_line_id && SalesOrderLine::whereKey($line->sales_order_line_id)->decrement('qty_invoiced', $line->qty);
             }
             $this->update(['status' => 'void', 'void_reason' => $reason]);
+            Ledger::invoiceVoid($this);
             $this->order?->refreshStatus();
         });
     }

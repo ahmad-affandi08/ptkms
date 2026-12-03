@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\InvoiceResource\RelationManagers;
 
+use App\Models\Account;
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Support\Sales\Money;
@@ -52,12 +53,13 @@ class PaymentsRelationManager extends RelationManager
                     TextInput::make('amount')->label('Jumlah (Rp)')->numeric()->required()->default($this->invoice()->outstanding())->minValue(1),
                     DatePicker::make('paid_on')->label('Tanggal bayar')->default(now())->required()->maxDate(now()),
                     Select::make('method')->label('Cara')->options(InvoicePayment::METHODS)->default('transfer')->required(),
+                    Select::make('account_id')->label('Masuk ke akun kas/bank')->placeholder('Otomatis menurut cara bayar')->options(fn () => Account::usable()->where('is_bank', true)->get()->mapWithKeys(fn (Account $a) => [$a->id => $a->label()])->all()),
                     TextInput::make('reference')->label('Referensi (no. transfer / giro)'),
                 ])
                 ->action(function (array $data) {
                     $invoice = $this->invoice();
                     try {
-                        $invoice->recordPayment((float) $data['amount'], Carbon::parse($data['paid_on']), $data['method'], $data['reference'] ?? null, auth()->user());
+                        $invoice->recordPayment((float) $data['amount'], Carbon::parse($data['paid_on']), $data['method'], $data['reference'] ?? null, auth()->user(), $data['account_id'] ?? null);
                     } catch (DomainException $e) {
                         Notification::make()->danger()->title('Pembayaran ditolak')->body($e->getMessage())->persistent()->send();
 

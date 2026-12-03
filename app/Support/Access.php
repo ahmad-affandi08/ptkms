@@ -81,6 +81,11 @@ final class Access
             'hutang.kelola' => 'Mencatat tagihan pemasok dan mengajukan pembayaran',
             'hutang.setujui' => 'Melepas tagihan yang ditahan dan menyetujui pembayaran ke pemasok',
         ],
+        'Akuntansi' => [
+            'akuntansi.lihat' => 'Melihat jurnal, buku besar, neraca saldo, laba rugi, dan neraca',
+            'akuntansi.jurnal' => 'Membuat jurnal manual (saldo awal, penyesuaian) dan membalik jurnal',
+            'akuntansi.pengaturan' => 'Mengatur bagan akun, akun jurnal otomatis, tanggal mulai, dan tutup buku',
+        ],
         'Piutang' => [
             'faktur.kelola' => 'Membuat faktur penjualan dan mencatat pembayaran pelanggan',
         ],
@@ -111,12 +116,12 @@ final class Access
         return [
             self::DIREKTUR => self::all(),
             self::ADMIN_SISTEM => ['pengguna.kelola', 'pengaturan.kelola'],
-            self::MANAJER => ['voucher.periksa', 'absensi.lihat-tim', 'cuti.setujui-tim', 'lembur.setujui-tim', 'penjualan.lihat-tim', 'penjualan.setujui-diskon', 'harga-beli.lihat', 'pembelian.lihat', 'pembelian.setujui', 'hutang.setujui'],
+            self::MANAJER => ['voucher.periksa', 'absensi.lihat-tim', 'cuti.setujui-tim', 'lembur.setujui-tim', 'penjualan.lihat-tim', 'penjualan.setujui-diskon', 'harga-beli.lihat', 'pembelian.lihat', 'pembelian.setujui', 'hutang.setujui', 'akuntansi.lihat'],
             self::SALES => ['pelanggan.kelola', 'penjualan.kelola'],
             self::ADMIN_OPERASIONAL => ['konten.kelola', 'servis.kelola', 'pengguna.kelola-teknisi', 'pelanggan.kelola', 'pelanggan.lihat-semua', 'penjualan.kelola', 'penjualan.lihat-semua', 'stok.lihat', 'pengiriman.kelola'],
             self::TEKNISI => ['servis.kerjakan'],
             self::GUDANG => ['stok.lihat', 'stok.kelola', 'pengiriman.kelola', 'pembelian.lihat', 'pemasok.kelola', 'pembelian.kelola'],
-            self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat', 'pembelian.lihat', 'hutang.kelola'],
+            self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat', 'pembelian.lihat', 'hutang.kelola', 'akuntansi.lihat', 'akuntansi.jurnal'],
             self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'sdm.pengaturan'],
             self::KARYAWAN => [],
         ];

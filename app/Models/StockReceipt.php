@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Audited;
+use App\Support\Accounting\Ledger;
 use App\Support\Stock\Stock;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -82,6 +83,7 @@ class StockReceipt extends Model
             }
             $this->update(['status' => 'posted']);
             $this->purchaseOrder?->refreshStatus();
+            Ledger::receipt($this);
         });
     }
 

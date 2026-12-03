@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Filament\Resources\SupplierPaymentResource;
 use App\Models\Concerns\Audited;
+use App\Support\Accounting\Ledger;
 use App\Support\Bell;
 use App\Support\Sales\DocumentNumber;
 use App\Support\Sales\Money;
@@ -85,6 +86,7 @@ class SupplierPayment extends Model
     {
         $this->canDecideBy($by) || throw new DomainException('Anda tidak berwenang menyetujui pembayaran ini (pembuat pembayaran tidak boleh menyetujuinya sendiri).');
         $this->allocations()->exists() || throw new DomainException('Pembayaran belum memuat tagihan.');
+        $this->refreshTotal();
 
         DB::transaction(function () use ($by) {
             foreach ($this->allocations()->get() as $allocation) {
@@ -95,6 +97,7 @@ class SupplierPayment extends Model
                 $bill->update(['paid_total' => round($bill->paid_total + $allocation->amount, 2)]);
             }
             $this->update(['status' => 'paid', 'approved_by' => $by->id, 'approved_at' => now()]);
+            Ledger::supplierPayment($this);
         });
         Bell::send($this->creator, 'Pembayaran pemasok disetujui', "{$this->number} dibayarkan.", SupplierPaymentResource::getUrl('view', ['record' => $this]));
     }

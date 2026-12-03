@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Audited;
+use App\Support\Accounting\Ledger;
 use App\Support\Stock\Stock;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -56,6 +57,7 @@ class StockAdjustment extends Model
                 Stock::move($item, $this->warehouse_id, $diff, 'adjustment', $by, $this, null, $line->batch_id, null, $this->reason);
             }
             $this->update(['status' => 'posted']);
+            Ledger::adjustment($this);
         });
     }
 }

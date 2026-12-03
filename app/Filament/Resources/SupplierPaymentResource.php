@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\SupplierPaymentResource\Pages\CreateSupplierPayment;
 use App\Filament\Resources\SupplierPaymentResource\Pages\ListSupplierPayments;
 use App\Filament\Resources\SupplierPaymentResource\Pages\ViewSupplierPayment;
+use App\Models\Account;
 use App\Models\InvoicePayment;
 use App\Models\Supplier;
 use App\Models\SupplierBill;
@@ -98,6 +99,7 @@ class SupplierPaymentResource extends Resource
                 ->options(fn () => Supplier::orderBy('name')->pluck('name', 'id')->all())->afterStateUpdated(fn (Set $set) => $set('allocations', [])),
             DatePicker::make('paid_on')->label('Tanggal bayar')->default(now())->required(),
             Select::make('method')->label('Cara bayar')->options(InvoicePayment::METHODS)->default('transfer')->required(),
+            Select::make('account_id')->label('Dibayar dari akun kas/bank')->placeholder('Otomatis menurut cara bayar')->options(fn () => Account::usable()->where('is_bank', true)->get()->mapWithKeys(fn (Account $a) => [$a->id => $a->label()])->all()),
             TextInput::make('reference')->label('Referensi (no. transfer / giro)'),
             Repeater::make('allocations')->relationship()->label('Tagihan yang dibayar')->columnSpanFull()->minItems(1)->defaultItems(1)->addActionLabel('Tambah tagihan')->columns(['default' => 1, 'sm' => 3])->schema([
                 Select::make('supplier_bill_id')->label('Tagihan')->required()->live()->columnSpan(['sm' => 2])->disableOptionsWhenSelectedInSiblingRepeaterItems()

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Audited;
+use App\Support\Accounting\Ledger;
 use Database\Factories\FinanceVoucherFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -166,6 +167,7 @@ class FinanceVoucher extends Model implements HasMedia
         DB::transaction(function () use ($by, $qr) {
             $this->addMedia($qr)->toMediaCollection('received');
             $this->move('sign', 'signed', $by, ['signer_id' => $by->id, 'signed_at' => now()]);
+            Ledger::voucher($this->refresh());
         });
     }
 
