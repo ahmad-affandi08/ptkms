@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Site\Models\Testimonial;
 use App\Filament\Localized;
 use App\Filament\Resources\TestimonialResource\Pages\ManageTestimonials;
-use App\Models\Testimonial;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

@@ -2,9 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Domain\Sales\Support\SalesSettings;
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Sales\SalesSettings;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;

@@ -2,10 +2,10 @@
 
 namespace App\Filament\Widgets;
 
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Inventory\Models\StockBatch;
+use App\Domain\Sales\Support\SalesSettings;
 use App\Filament\Resources\ItemResource;
-use App\Models\Item;
-use App\Models\StockBatch;
-use App\Support\Sales\SalesSettings;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Collection;

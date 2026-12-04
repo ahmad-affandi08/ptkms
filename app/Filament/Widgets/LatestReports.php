@@ -2,8 +2,8 @@
 
 namespace App\Filament\Widgets;
 
+use App\Domain\FieldService\Models\ServiceReport;
 use App\Filament\Resources\ServiceReportResource;
-use App\Models\ServiceReport;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;

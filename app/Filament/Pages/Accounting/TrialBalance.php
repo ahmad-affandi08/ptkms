@@ -2,8 +2,8 @@
 
 namespace App\Filament\Pages\Accounting;
 
-use App\Models\Account;
-use App\Support\Accounting\Reports;
+use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Support\Reports;
 
 class TrialBalance extends ReportPage
 {

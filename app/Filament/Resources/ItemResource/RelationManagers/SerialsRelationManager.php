@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\ItemResource\RelationManagers;
 
-use App\Models\Item;
-use App\Models\StockSerial;
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Inventory\Models\StockSerial;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;

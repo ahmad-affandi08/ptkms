@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\FinanceVoucherResource\RelationManagers;
 
-use App\Models\FinanceVoucher;
-use App\Models\FinanceVoucherLog;
+use App\Domain\Accounting\Models\FinanceVoucher;
+use App\Domain\Accounting\Models\FinanceVoucherLog;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;

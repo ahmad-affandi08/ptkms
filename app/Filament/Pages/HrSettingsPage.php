@@ -2,9 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Domain\Hr\Support\HrSettings;
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Hr\HrSettings;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;

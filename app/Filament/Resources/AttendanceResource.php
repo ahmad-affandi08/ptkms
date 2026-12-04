@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Hr\Models\Attendance;
+use App\Domain\Hr\Models\Employee;
 use App\Filament\Resources\AttendanceResource\Pages\ListAttendances;
-use App\Models\Attendance;
-use App\Models\Employee;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;

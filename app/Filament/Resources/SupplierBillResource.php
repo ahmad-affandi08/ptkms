@@ -2,17 +2,17 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Accounting\Models\Account;
+use App\Domain\Purchasing\Models\Supplier;
+use App\Domain\Purchasing\Models\SupplierBill;
+use App\Domain\Purchasing\Support\PurchaseSettings;
+use App\Domain\Sales\Support\SalesSettings;
 use App\Filament\Resources\SupplierBillResource\Pages\CreateSupplierBill;
 use App\Filament\Resources\SupplierBillResource\Pages\EditSupplierBill;
 use App\Filament\Resources\SupplierBillResource\Pages\ListSupplierBills;
 use App\Filament\Resources\SupplierBillResource\Pages\ViewSupplierBill;
-use App\Models\Account;
-use App\Models\Supplier;
-use App\Models\SupplierBill;
 use App\Models\User;
-use App\Support\Purchasing\PurchaseSettings;
-use App\Support\Sales\Money;
-use App\Support\Sales\SalesSettings;
+use App\Support\Money;
 use BackedEnum;
 use DomainException;
 use Filament\Actions\Action;

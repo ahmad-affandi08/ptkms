@@ -2,13 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Domain\FieldService\Models\ServiceReport;
+use App\Domain\FieldService\Notifications\ReportAssigned;
 use App\Filament\Resources\ServiceReportResource\Pages\EditServiceReport;
 use App\Filament\Resources\ServiceReportResource\Pages\ListServiceReports;
 use App\Filament\Resources\ServiceReportResource\Pages\ViewServiceReport;
 use App\Filament\Resources\UserResource\Pages\ManageUsers;
-use App\Models\ServiceReport;
 use App\Models\User;
-use App\Notifications\ReportAssigned;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;

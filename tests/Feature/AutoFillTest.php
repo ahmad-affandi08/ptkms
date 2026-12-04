@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Post;
-use App\Models\Product;
+use App\Domain\Site\Models\Post;
+use App\Domain\Site\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

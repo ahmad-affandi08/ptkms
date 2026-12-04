@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\StockReceiptResource\Pages;
 
 use App\Filament\Resources\StockReceiptResource;
-use App\Support\Sales\DocumentNumber;
+use App\Support\DocumentNumber;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateStockReceipt extends CreateRecord

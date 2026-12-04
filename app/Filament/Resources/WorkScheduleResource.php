@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\WorkSchedule;
 use App\Filament\Resources\WorkScheduleResource\Pages\ManageWorkSchedules;
-use App\Models\Employee;
 use App\Models\User;
-use App\Models\WorkSchedule;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

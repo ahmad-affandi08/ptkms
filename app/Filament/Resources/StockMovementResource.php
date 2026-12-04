@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Inventory\Models\StockMovement;
+use App\Domain\Inventory\Models\Warehouse;
 use App\Filament\Resources\StockMovementResource\Pages\ListStockMovements;
-use App\Models\Item;
-use App\Models\StockMovement;
 use App\Models\User;
-use App\Models\Warehouse;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;

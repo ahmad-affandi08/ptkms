@@ -7,7 +7,6 @@ use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\PublicSiteOnly;
 use App\Http\Middleware\SetLocale;
-use Filament\Http\Middleware\Authenticate;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(PublicSiteOnly::class)->group(function () {
@@ -46,9 +45,9 @@ Route::middleware(PublicSiteOnly::class)->group(function () {
 // Mengikuti letak panel: di subdomain admin tanpa awalan /admin.
 $adminDomain = config('app.admin_domain');
 $pdfRoute = Route::get(($adminDomain ? '' : 'admin/').'service-reports/{report}/pdf', ServiceReportPdfController::class)
-    ->whereNumber('report')->middleware(['web', Authenticate::class])->name('service-reports.pdf');
+    ->whereNumber('report')->middleware(['web', 'auth', 'admin'])->name('service-reports.pdf');
 $adminDomain && $pdfRoute->domain($adminDomain);
 
 $documentRoute = Route::get(($adminDomain ? '' : 'admin/').'documents/{type}/{id}/pdf', DocumentPdfController::class)
-    ->whereNumber('id')->middleware(['web', Authenticate::class])->name('documents.pdf');
+    ->whereNumber('id')->middleware(['web', 'auth', 'admin'])->name('documents.pdf');
 $adminDomain && $documentRoute->domain($adminDomain);

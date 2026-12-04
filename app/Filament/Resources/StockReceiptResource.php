@@ -2,13 +2,13 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Inventory\Models\StockReceipt;
+use App\Domain\Inventory\Models\Warehouse;
 use App\Filament\Resources\StockReceiptResource\Pages\CreateStockReceipt;
 use App\Filament\Resources\StockReceiptResource\Pages\EditStockReceipt;
 use App\Filament\Resources\StockReceiptResource\Pages\ListStockReceipts;
-use App\Models\Item;
-use App\Models\StockReceipt;
 use App\Models\User;
-use App\Models\Warehouse;
 use BackedEnum;
 use DomainException;
 use Filament\Actions\Action;

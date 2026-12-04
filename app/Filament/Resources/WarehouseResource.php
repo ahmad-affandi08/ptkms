@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Inventory\Models\Warehouse;
 use App\Filament\Resources\WarehouseResource\Pages\ManageWarehouses;
 use App\Models\User;
-use App\Models\Warehouse;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;

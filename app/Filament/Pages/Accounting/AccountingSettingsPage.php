@@ -2,11 +2,11 @@
 
 namespace App\Filament\Pages\Accounting;
 
-use App\Models\Account;
+use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Support\AccountingSettings;
+use App\Domain\Accounting\Support\Chart;
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Accounting\AccountingSettings;
-use App\Support\Accounting\Chart;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;

@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\SupplierPaymentResource\Pages;
 
+use App\Domain\Purchasing\Models\SupplierPayment;
 use App\Filament\Resources\SupplierPaymentResource;
-use App\Models\SupplierPayment;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateSupplierPayment extends CreateRecord

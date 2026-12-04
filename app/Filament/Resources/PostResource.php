@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Site\Models\Post;
 use App\Filament\Localized;
 use App\Filament\Resources\PostResource\Pages;
 use App\Filament\SeoFields;
-use App\Models\Post;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;

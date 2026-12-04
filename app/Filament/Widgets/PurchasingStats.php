@@ -2,14 +2,14 @@
 
 namespace App\Filament\Widgets;
 
+use App\Domain\Purchasing\Models\PurchaseOrder;
+use App\Domain\Purchasing\Models\SupplierBill;
+use App\Domain\Purchasing\Models\SupplierPayment;
 use App\Filament\Pages\PayablesAging;
 use App\Filament\Resources\PurchaseOrderResource;
 use App\Filament\Resources\SupplierBillResource;
 use App\Filament\Resources\SupplierPaymentResource;
-use App\Models\PurchaseOrder;
-use App\Models\SupplierBill;
-use App\Models\SupplierPayment;
-use App\Support\Sales\Money;
+use App\Support\Money;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 

@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Site\Models\ProductCategory;
 use App\Filament\Localized;
 use App\Filament\Resources\ProductCategoryResource\Pages\ManageProductCategories;
-use App\Models\ProductCategory;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

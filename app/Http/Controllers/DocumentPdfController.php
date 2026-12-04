@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Sales\Support\DocumentPdf;
 use App\Filament\Resources\DeliveryOrderResource;
 use App\Filament\Resources\InvoiceResource;
 use App\Filament\Resources\PurchaseOrderResource;
 use App\Filament\Resources\QuotationResource;
-use App\Support\Sales\DocumentPdf;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;

@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Site\Models\GalleryItem;
 use App\Filament\Localized;
 use App\Filament\Resources\GalleryItemResource\Pages\ManageGalleryItems;
-use App\Models\GalleryItem;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

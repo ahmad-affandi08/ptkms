@@ -2,17 +2,17 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Inventory\Models\StockBatch;
+use App\Domain\Inventory\Models\Warehouse;
+use App\Domain\Sales\Models\DeliveryOrder;
+use App\Domain\Sales\Models\Invoice;
+use App\Domain\Sales\Models\SalesOrder;
+use App\Domain\Sales\Models\SalesOrderLine;
 use App\Filament\Resources\DeliveryOrderResource\Pages\CreateDeliveryOrder;
 use App\Filament\Resources\DeliveryOrderResource\Pages\EditDeliveryOrder;
 use App\Filament\Resources\DeliveryOrderResource\Pages\ListDeliveryOrders;
 use App\Filament\Resources\DeliveryOrderResource\Pages\ViewDeliveryOrder;
-use App\Models\DeliveryOrder;
-use App\Models\Invoice;
-use App\Models\SalesOrder;
-use App\Models\SalesOrderLine;
-use App\Models\StockBatch;
 use App\Models\User;
-use App\Models\Warehouse;
 use BackedEnum;
 use DomainException;
 use Filament\Actions\Action;

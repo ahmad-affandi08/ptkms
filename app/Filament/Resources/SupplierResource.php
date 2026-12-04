@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Purchasing\Models\Supplier;
 use App\Filament\Resources\SupplierResource\Pages\ManageSuppliers;
-use App\Models\Supplier;
 use App\Models\User;
-use App\Support\Sales\Money;
+use App\Support\Money;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;

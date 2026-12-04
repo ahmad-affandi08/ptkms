@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Domain\Accounting\Support;
+
+use App\Domain\Accounting\Models\Account;
+use App\Models\Setting;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use DomainException;
+
+/** Pengaturan akuntansi: akun mana yang dipakai tiap jurnal otomatis, tanggal mulai pencatatan, dan tanggal tutup buku. */
+final class AccountingSettings
+{
+    /** @var array<string, array{0: string, 1: string}> kunci => [kode bawaan, keterangan] */
+    public const ACCOUNTS = [
+        'receivable' => ['1200', 'Piutang usaha (faktur penjualan)'],
+        'payable' => ['2000', 'Utang usaha (tagihan pemasok)'],
+        'inventory' => ['1300', 'Persediaan barang dagang'],
+        'grni' => ['2100', 'Barang diterima belum ditagih'],
+        'revenue' => ['4000', 'Penjualan'],
+        'cogs' => ['5000', 'Harga pokok penjualan'],
+        'vat_out' => ['2200', 'PPN keluaran'],
+        'vat_in' => ['1400', 'PPN masukan'],
+        'ppv' => ['5100', 'Selisih harga pembelian'],
+        'stock_diff' => ['5200', 'Selisih persediaan (penyesuaian stok)'],
+        'cash' => ['1000', 'Kas bawaan (pembayaran tunai)'],
+        'bank' => ['1100', 'Bank bawaan (transfer, giro, voucher)'],
+        'expense' => ['6500', 'Beban bawaan (tagihan langsung dan voucher tanpa akun)'],
+    ];
+
+    /** Akun untuk satu kunci; bagan akun bawaan dipasang otomatis bila belum ada. */
+    public static function account(string $key): Account
+    {
+        Chart::ensure();
+        $code = Setting::get('accounting')[$key] ?? self::ACCOUNTS[$key][0];
+
+        return Account::where('code', $code)->first() ?? throw new DomainException('Akun '.self::ACCOUNTS[$key][1]." (kode $code) tidak ada; atur di Akuntansi › Aturan Akuntansi.");
+    }
+
+    /** Dokumen bertanggal sebelum ini tidak dijurnalkan (saldonya masuk lewat saldo awal). */
+    public static function startDate(): ?CarbonInterface
+    {
+        $date = Setting::get('accounting')['start_date'] ?? null;
+
+        return $date ? CarbonImmutable::parse($date) : null;
+    }
+
+    /** Jurnal bertanggal sampai tanggal ini ditolak (buku sudah ditutup). */
+    public static function lockedUntil(): ?CarbonInterface
+    {
+        $date = Setting::get('accounting')['locked_until'] ?? null;
+
+        return $date ? CarbonImmutable::parse($date) : null;
+    }
+}

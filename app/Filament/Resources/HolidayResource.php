@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Hr\Models\Holiday;
 use App\Filament\Resources\HolidayResource\Pages\ManageHolidays;
-use App\Models\Holiday;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;

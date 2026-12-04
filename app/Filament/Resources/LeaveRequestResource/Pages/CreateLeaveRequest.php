@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\LeaveRequestResource\Pages;
 
+use App\Domain\Hr\Models\LeaveRequest;
+use App\Domain\Hr\Models\LeaveType;
 use App\Filament\Resources\LeaveRequestResource;
-use App\Models\LeaveRequest;
-use App\Models\LeaveType;
 use DomainException;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;

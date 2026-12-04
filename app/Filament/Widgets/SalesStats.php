@@ -2,16 +2,16 @@
 
 namespace App\Filament\Widgets;
 
+use App\Domain\Sales\Models\Invoice;
+use App\Domain\Sales\Models\Opportunity;
+use App\Domain\Sales\Models\Quotation;
+use App\Domain\Sales\Models\SalesOrder;
 use App\Filament\Pages\ReceivablesAging;
 use App\Filament\Resources\CrmActivityResource;
 use App\Filament\Resources\OpportunityResource;
 use App\Filament\Resources\QuotationResource;
 use App\Filament\Resources\SalesOrderResource;
-use App\Models\Invoice;
-use App\Models\Opportunity;
-use App\Models\Quotation;
-use App\Models\SalesOrder;
-use App\Support\Sales\Money;
+use App\Support\Money;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 

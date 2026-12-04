@@ -16,7 +16,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
-use Spatie\Permission\Models\Role;
 use UnitEnum;
 
 /** Log audit: hanya dibaca. Tidak ada tombol ubah atau hapus, karena jejak ini tidak boleh bisa diedit dari aplikasi. */
@@ -37,11 +36,12 @@ class ActivityResource extends Resource
         'detached' => 'Hak dicabut', 'login' => 'Masuk', 'login_failed' => 'Gagal masuk',
     ];
 
+    /** Alias morph (activity_log.subject_type) => nama yang dibaca orang. */
     private const SUBJECTS = [
-        'User' => 'Pengguna', 'ServiceReport' => 'Laporan servis', 'FinanceVoucher' => 'Voucher', 'FinanceVoucherItem' => 'Item voucher',
-        'PartnerLocation' => 'Mitra RS', 'Setting' => 'Pengaturan', 'Role' => 'Peran', 'Certificate' => 'Legalitas', 'Faq' => 'FAQ',
-        'GalleryItem' => 'Galeri', 'Partner' => 'Brand & klien', 'Post' => 'Artikel', 'Product' => 'Produk', 'ProductCategory' => 'Kategori produk',
-        'Project' => 'Proyek', 'Service' => 'Layanan', 'Testimonial' => 'Testimoni',
+        'user' => 'Pengguna', 'service_report' => 'Laporan servis', 'finance_voucher' => 'Voucher', 'finance_voucher_item' => 'Item voucher',
+        'partner_location' => 'Mitra RS', 'setting' => 'Pengaturan', 'role' => 'Peran', 'certificate' => 'Legalitas', 'faq' => 'FAQ',
+        'gallery_item' => 'Galeri', 'partner' => 'Brand & klien', 'post' => 'Artikel', 'product' => 'Produk', 'product_category' => 'Kategori produk',
+        'project' => 'Proyek', 'service' => 'Layanan', 'testimonial' => 'Testimoni',
     ];
 
     public static function canAccess(): bool
@@ -110,7 +110,7 @@ class ActivityResource extends Resource
                 TextColumn::make('causer.name')->label('Oleh')->placeholder('Sistem / pengunjung')->searchable(),
                 TextColumn::make('event')->label('Aksi')->badge()->formatStateUsing(fn (?string $state) => self::EVENTS[$state] ?? $state),
                 TextColumn::make('subject_type')->label('Objek')
-                    ->formatStateUsing(fn (Activity $record) => $record->subject_type ? (self::SUBJECTS[class_basename($record->subject_type)] ?? class_basename($record->subject_type)).' #'.$record->subject_id : '—')
+                    ->formatStateUsing(fn (Activity $record) => $record->subject_type ? (self::SUBJECTS[$record->subject_type] ?? Str::headline($record->subject_type)).' #'.$record->subject_id : '—')
                     ->description(fn (Activity $record) => self::subjectName($record->subject)),
                 TextColumn::make('description')->label('Keterangan')->wrap()->searchable()
                     ->description(fn (Activity $record) => self::changes($record), position: 'below')
@@ -118,7 +118,7 @@ class ActivityResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('event')->label('Aksi')->options(self::EVENTS),
-                SelectFilter::make('subject_type')->label('Objek')->options(collect(self::SUBJECTS)->mapWithKeys(fn ($label, $class) => [self::modelClass($class) => $label])->all()),
+                SelectFilter::make('subject_type')->label('Objek')->options(self::SUBJECTS),
                 SelectFilter::make('causer_id')->label('Oleh')->options(fn () => User::orderBy('name')->pluck('name', 'id')->all())->searchable(),
                 Filter::make('period')->label('Periode')->schema([DatePicker::make('from')->label('Dari'), DatePicker::make('until')->label('Sampai')])
                     ->query(fn (Builder $query, array $data) => $query
@@ -126,11 +126,6 @@ class ActivityResource extends Resource
                         ->when($data['until'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))),
             ])
             ->paginated([25, 50, 100]);
-    }
-
-    private static function modelClass(string $basename): string
-    {
-        return $basename === 'Role' ? Role::class : 'App\\Models\\'.$basename;
     }
 
     public static function getPages(): array

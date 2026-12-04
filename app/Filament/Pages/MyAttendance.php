@@ -2,11 +2,11 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\Attendance;
-use App\Models\Employee;
+use App\Domain\Hr\Models\Attendance;
+use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Support\Clock;
+use App\Domain\Hr\Support\HrSettings;
 use App\Models\User;
-use App\Support\Hr\Clock;
-use App\Support\Hr\HrSettings;
 use BackedEnum;
 use DomainException;
 use Filament\Notifications\Notification;

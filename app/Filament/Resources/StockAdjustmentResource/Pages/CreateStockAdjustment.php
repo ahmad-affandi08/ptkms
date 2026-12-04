@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\StockAdjustmentResource\Pages;
 
 use App\Filament\Resources\StockAdjustmentResource;
-use App\Support\Sales\DocumentNumber;
+use App\Support\DocumentNumber;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateStockAdjustment extends CreateRecord

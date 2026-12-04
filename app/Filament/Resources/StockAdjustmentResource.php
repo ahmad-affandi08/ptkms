@@ -2,14 +2,14 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Inventory\Models\StockAdjustment;
+use App\Domain\Inventory\Models\StockBatch;
+use App\Domain\Inventory\Models\Warehouse;
 use App\Filament\Resources\StockAdjustmentResource\Pages\CreateStockAdjustment;
 use App\Filament\Resources\StockAdjustmentResource\Pages\EditStockAdjustment;
 use App\Filament\Resources\StockAdjustmentResource\Pages\ListStockAdjustments;
-use App\Models\Item;
-use App\Models\StockAdjustment;
-use App\Models\StockBatch;
 use App\Models\User;
-use App\Models\Warehouse;
 use BackedEnum;
 use DomainException;
 use Filament\Actions\Action;

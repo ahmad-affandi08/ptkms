@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Filament\Resources\UserResource\Pages\ManageUsers;
-use App\Models\FinanceVoucher;
 use App\Models\User;
 use App\Support\Access;
 use BackedEnum;

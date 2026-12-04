@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Accounting\Models\Account;
 use App\Filament\Resources\AccountResource\Pages\ManageAccounts;
-use App\Models\Account;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\DeleteAction;

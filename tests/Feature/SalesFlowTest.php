@@ -2,6 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Hr\Models\Employee;
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Inventory\Models\StockReceipt;
+use App\Domain\Inventory\Models\Warehouse;
+use App\Domain\Sales\Models\CrmActivity;
+use App\Domain\Sales\Models\Customer;
+use App\Domain\Sales\Models\DeliveryOrder;
+use App\Domain\Sales\Models\Invoice;
+use App\Domain\Sales\Models\Opportunity;
+use App\Domain\Sales\Models\Quotation;
+use App\Domain\Sales\Models\SalesOrder;
+use App\Domain\Site\Models\Inquiry;
 use App\Filament\Resources\CustomerResource\Pages\CreateCustomer;
 use App\Filament\Resources\CustomerResource\Pages\ListCustomers;
 use App\Filament\Resources\DeliveryOrderResource\Pages\ListDeliveryOrders;
@@ -11,19 +23,7 @@ use App\Filament\Resources\QuotationResource\Pages\CreateQuotation;
 use App\Filament\Resources\QuotationResource\Pages\ViewQuotation;
 use App\Filament\Resources\StockReceiptResource\Pages\CreateStockReceipt;
 use App\Filament\Resources\StockReceiptResource\Pages\ListStockReceipts;
-use App\Models\CrmActivity;
-use App\Models\Customer;
-use App\Models\DeliveryOrder;
-use App\Models\Employee;
-use App\Models\Inquiry;
-use App\Models\Invoice;
-use App\Models\Item;
-use App\Models\Opportunity;
-use App\Models\Quotation;
-use App\Models\SalesOrder;
-use App\Models\StockReceipt;
 use App\Models\User;
-use App\Models\Warehouse;
 use App\Support\Access;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;

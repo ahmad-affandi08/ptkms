@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Inquiry;
+use App\Domain\Site\Models\Inquiry;
+use App\Domain\Site\Notifications\NewInquiry;
 use App\Models\Setting;
-use App\Notifications\NewInquiry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;

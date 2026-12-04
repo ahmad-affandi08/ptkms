@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Site\Models\Faq;
 use App\Filament\Localized;
 use App\Filament\Resources\FaqResource\Pages\ManageFaqs;
-use App\Models\Faq;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

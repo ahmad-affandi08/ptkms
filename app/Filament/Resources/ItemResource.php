@@ -2,15 +2,15 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Inventory\Models\Item;
 use App\Filament\Resources\ItemResource\Pages\CreateItem;
 use App\Filament\Resources\ItemResource\Pages\EditItem;
 use App\Filament\Resources\ItemResource\Pages\ListItems;
 use App\Filament\Resources\ItemResource\RelationManagers\BatchesRelationManager;
 use App\Filament\Resources\ItemResource\RelationManagers\MovementsRelationManager;
 use App\Filament\Resources\ItemResource\RelationManagers\SerialsRelationManager;
-use App\Models\Item;
 use App\Models\User;
-use App\Support\Sales\Money;
+use App\Support\Money;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;

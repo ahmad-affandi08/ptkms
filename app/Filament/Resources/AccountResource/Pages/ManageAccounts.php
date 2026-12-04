@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\AccountResource\Pages;
 
+use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Support\Chart;
 use App\Filament\Resources\AccountResource;
-use App\Models\Account;
-use App\Support\Accounting\Chart;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\Textarea;

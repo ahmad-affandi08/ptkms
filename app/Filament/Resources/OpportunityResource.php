@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Sales\Models\Opportunity;
 use App\Filament\Resources\OpportunityResource\Pages\ManageOpportunities;
-use App\Models\Opportunity;
 use App\Models\User;
-use App\Support\Sales\Money;
+use App\Support\Money;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;

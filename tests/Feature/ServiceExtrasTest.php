@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Domain\FieldService\Models\ServiceReport;
+use App\Domain\FieldService\Notifications\ReportAssigned;
+use App\Domain\FieldService\Support\ShareLinks;
 use App\Filament\Pages\EditProfile;
 use App\Filament\Resources\ServiceReportResource\Pages\CreateServiceReport;
 use App\Filament\Resources\ServiceReportResource\Pages\EditServiceReport;
@@ -12,11 +15,8 @@ use App\Filament\Widgets\LatestReports;
 use App\Filament\Widgets\MonthlyVouchers;
 use App\Filament\Widgets\PartnerMap;
 use App\Filament\Widgets\ServiceStats;
-use App\Models\ServiceReport;
 use App\Models\User;
-use App\Notifications\ReportAssigned;
 use App\Support\Access;
-use App\Support\ShareLinks;
 use Filament\Auth\Notifications\ResetPassword;
 use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;
 use Filament\Notifications\DatabaseNotification;

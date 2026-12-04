@@ -2,18 +2,18 @@
 
 namespace App\Filament\Widgets;
 
+use App\Domain\Hr\Models\Attendance;
+use App\Domain\Hr\Models\AttendanceCorrection;
+use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\Holiday;
+use App\Domain\Hr\Models\LeaveRequest;
+use App\Domain\Hr\Models\OvertimeRequest;
+use App\Domain\Hr\Support\Clock;
+use App\Domain\Hr\Support\LeaveLedger;
+use App\Domain\Hr\Support\Workdays;
 use App\Filament\Pages\MyAttendance;
 use App\Filament\Resources\AttendanceResource;
 use App\Filament\Resources\EmployeeResource;
-use App\Models\Attendance;
-use App\Models\AttendanceCorrection;
-use App\Models\Employee;
-use App\Models\Holiday;
-use App\Models\LeaveRequest;
-use App\Models\OvertimeRequest;
-use App\Support\Hr\Clock;
-use App\Support\Hr\LeaveLedger;
-use App\Support\Hr\Workdays;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Collection;

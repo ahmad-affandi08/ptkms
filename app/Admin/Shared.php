@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Admin;
+
+use Illuminate\Http\Request;
+
+/** Props Inertia yang dibagikan ke halaman admin (bukan ke situs publik). */
+final class Shared
+{
+    /** @return array<string, mixed> */
+    public static function props(Request $request): array
+    {
+        $user = $request->user();
+        if (! $user || ! $request->routeIs('admin.*')) {
+            return [];
+        }
+
+        return [
+            'auth' => fn () => ['user' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email], 'can' => $user->permissionNames()->values()->all()],
+            'admin' => fn () => [
+                'brand' => ['name' => 'KMS Admin', 'logo' => asset('images/logo-medical.png')],
+                'nav' => Registry::nav($user, $request),
+                'unread' => $user->unreadNotifications()->count(),
+                'urls' => [
+                    'dashboard' => route('admin.dashboard'), 'notifications' => route('admin.notifications.index'), 'notifications_read' => route('admin.notifications.read'),
+                    'logout' => route('admin.logout'), 'profile' => route('admin.profile.edit'),
+                ],
+            ],
+        ];
+    }
+}

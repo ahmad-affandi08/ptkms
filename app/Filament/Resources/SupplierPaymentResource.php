@@ -2,16 +2,16 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Accounting\Models\Account;
+use App\Domain\Purchasing\Models\Supplier;
+use App\Domain\Purchasing\Models\SupplierBill;
+use App\Domain\Purchasing\Models\SupplierPayment;
+use App\Domain\Sales\Models\InvoicePayment;
 use App\Filament\Resources\SupplierPaymentResource\Pages\CreateSupplierPayment;
 use App\Filament\Resources\SupplierPaymentResource\Pages\ListSupplierPayments;
 use App\Filament\Resources\SupplierPaymentResource\Pages\ViewSupplierPayment;
-use App\Models\Account;
-use App\Models\InvoicePayment;
-use App\Models\Supplier;
-use App\Models\SupplierBill;
-use App\Models\SupplierPayment;
 use App\Models\User;
-use App\Support\Sales\Money;
+use App\Support\Money;
 use BackedEnum;
 use Closure;
 use DomainException;

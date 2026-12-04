@@ -2,13 +2,13 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\FieldService\Models\ServiceReport;
+use App\Domain\FieldService\Support\ServiceReportPdf;
+use App\Domain\FieldService\Support\ShareLinks;
 use App\Filament\Forms\SignaturePad;
 use App\Filament\Resources\ServiceReportResource\Pages;
 use App\Filament\Resources\ServiceReportResource\RelationManagers\LogsRelationManager;
-use App\Models\ServiceReport;
 use App\Models\User;
-use App\Support\ServiceReportPdf;
-use App\Support\ShareLinks;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;

@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Hr\Models\Department;
 use App\Filament\Resources\DepartmentResource\Pages\ManageDepartments;
-use App\Models\Department;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\DeleteAction;

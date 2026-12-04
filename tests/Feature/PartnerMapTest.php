@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Domain\FieldService\Models\PartnerLocation;
 use App\Filament\Resources\PartnerLocationResource\Pages\ManagePartnerLocations;
 use App\Filament\Widgets\PartnerMap;
-use App\Models\PartnerLocation;
 use App\Models\User;
 use App\Support\Provinces;
 use Illuminate\Foundation\Testing\RefreshDatabase;

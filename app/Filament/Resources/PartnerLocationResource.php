@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\FieldService\Models\PartnerLocation;
 use App\Filament\Resources\PartnerLocationResource\Pages\ManagePartnerLocations;
-use App\Models\PartnerLocation;
 use App\Models\User;
 use App\Support\Provinces;
 use BackedEnum;

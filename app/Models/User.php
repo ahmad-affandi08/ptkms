@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Hr\Models\Employee;
 use App\Models\Concerns\Audited;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;

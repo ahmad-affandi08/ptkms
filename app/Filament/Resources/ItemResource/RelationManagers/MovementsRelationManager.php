@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\ItemResource\RelationManagers;
 
-use App\Models\StockMovement;
+use App\Domain\Inventory\Models\StockMovement;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;

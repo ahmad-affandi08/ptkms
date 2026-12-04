@@ -29,7 +29,7 @@
                     @forelse ($entries as $entry)
                         <tr style="border-bottom: 1px solid #f3f4f6;">
                             <td style="padding: 0.4rem;">{{ $entry->effective_date->translatedFormat('d M Y') }}</td>
-                            <td>{{ \App\Models\LeaveBalance::KINDS[$entry->kind] }}</td>
+                            <td>{{ \App\Domain\Hr\Models\LeaveBalance::KINDS[$entry->kind] }}</td>
                             <td>{{ $entry->note }}</td>
                             <td style="text-align: right; color: {{ $entry->days < 0 ? '#b83336' : '#15803d' }}; font-weight: 600;">{{ $entry->days > 0 ? '+' : '' }}{{ $entry->days }}</td>
                             <td>{{ $entry->expires_on?->translatedFormat('d M Y') ?? '—' }}</td>

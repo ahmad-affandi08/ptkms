@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Sales\Models\SalesOrder;
 use App\Filament\Resources\SalesOrderResource\Pages\ListSalesOrders;
 use App\Filament\Resources\SalesOrderResource\Pages\ViewSalesOrder;
-use App\Models\SalesOrder;
 use App\Models\User;
-use App\Support\Sales\Money;
+use App\Support\Money;
 use BackedEnum;
 use DomainException;
 use Filament\Actions\Action;

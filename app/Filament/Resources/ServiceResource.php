@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Site\Models\Service;
 use App\Filament\Localized;
 use App\Filament\Resources\ServiceResource\Pages;
 use App\Filament\SeoFields;
-use App\Models\Service;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\RichEditor;

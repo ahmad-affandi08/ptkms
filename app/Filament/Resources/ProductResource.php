@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Site\Models\Product;
+use App\Domain\Site\Models\ProductCategory;
 use App\Filament\Localized;
 use App\Filament\Resources\ProductResource\Pages;
 use App\Filament\SeoFields;
-use App\Models\Product;
-use App\Models\ProductCategory;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Repeater;

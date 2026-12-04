@@ -2,29 +2,89 @@
 
 namespace App\Providers;
 
-use App\Models\Certificate;
-use App\Models\Faq;
-use App\Models\GalleryItem;
-use App\Models\Inquiry;
-use App\Models\Partner;
-use App\Models\Post;
-use App\Models\Product;
-use App\Models\ProductCategory;
-use App\Models\Project;
-use App\Models\Service;
-use App\Models\Testimonial;
+use App\Domain\Accounting\Console\AccountingBackfill;
+use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Models\FinanceVoucher;
+use App\Domain\Accounting\Models\FinanceVoucherItem;
+use App\Domain\Accounting\Models\FinanceVoucherLog;
+use App\Domain\Accounting\Models\Journal;
+use App\Domain\Accounting\Models\JournalLine;
+use App\Domain\FieldService\Models\Partner;
+use App\Domain\FieldService\Models\PartnerLocation;
+use App\Domain\FieldService\Models\ServiceReport;
+use App\Domain\FieldService\Models\ServiceReportLog;
+use App\Domain\Hr\Console\HrReminders;
+use App\Domain\Hr\Models\Attendance;
+use App\Domain\Hr\Models\AttendanceCorrection;
+use App\Domain\Hr\Models\Department;
+use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\EmployeeContract;
+use App\Domain\Hr\Models\Holiday;
+use App\Domain\Hr\Models\LeaveBalance;
+use App\Domain\Hr\Models\LeaveRequest;
+use App\Domain\Hr\Models\LeaveType;
+use App\Domain\Hr\Models\OvertimeRequest;
+use App\Domain\Hr\Models\WorkLocation;
+use App\Domain\Hr\Models\WorkSchedule;
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Inventory\Models\StockAdjustment;
+use App\Domain\Inventory\Models\StockAdjustmentLine;
+use App\Domain\Inventory\Models\StockBatch;
+use App\Domain\Inventory\Models\StockMovement;
+use App\Domain\Inventory\Models\StockReceipt;
+use App\Domain\Inventory\Models\StockReceiptLine;
+use App\Domain\Inventory\Models\StockSerial;
+use App\Domain\Inventory\Models\Warehouse;
+use App\Domain\Purchasing\Console\PurchasingReminders;
+use App\Domain\Purchasing\Models\PurchaseOrder;
+use App\Domain\Purchasing\Models\PurchaseOrderLine;
+use App\Domain\Purchasing\Models\Supplier;
+use App\Domain\Purchasing\Models\SupplierBill;
+use App\Domain\Purchasing\Models\SupplierBillLine;
+use App\Domain\Purchasing\Models\SupplierPayment;
+use App\Domain\Purchasing\Models\SupplierPaymentAllocation;
+use App\Domain\Sales\Console\SalesReminders;
+use App\Domain\Sales\Models\CrmActivity;
+use App\Domain\Sales\Models\Customer;
+use App\Domain\Sales\Models\CustomerContact;
+use App\Domain\Sales\Models\DeliveryOrder;
+use App\Domain\Sales\Models\DeliveryOrderLine;
+use App\Domain\Sales\Models\Invoice;
+use App\Domain\Sales\Models\InvoiceLine;
+use App\Domain\Sales\Models\InvoicePayment;
+use App\Domain\Sales\Models\Opportunity;
+use App\Domain\Sales\Models\Quotation;
+use App\Domain\Sales\Models\QuotationLine;
+use App\Domain\Sales\Models\SalesOrder;
+use App\Domain\Sales\Models\SalesOrderLine;
+use App\Domain\Site\Models\Certificate;
+use App\Domain\Site\Models\Faq;
+use App\Domain\Site\Models\GalleryItem;
+use App\Domain\Site\Models\Inquiry;
+use App\Domain\Site\Models\Post;
+use App\Domain\Site\Models\Product;
+use App\Domain\Site\Models\ProductCategory;
+use App\Domain\Site\Models\Project;
+use App\Domain\Site\Models\Service;
+use App\Domain\Site\Models\Testimonial;
+use App\Models\Setting;
+use App\Models\User;
 use App\Policies\ContentPolicy;
 use Carbon\CarbonImmutable;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -42,6 +102,79 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // Laravel hanya menemukan perintah di app/Console/Commands; perintah domain didaftarkan di sini.
+        $this->commands([AccountingBackfill::class, HrReminders::class, PurchasingReminders::class, SalesReminders::class]);
+
+        // Kolom polimorfik menyimpan alias ini, bukan nama kelas, sehingga model bebas dipindah namespace-nya. Model baru wajib didaftarkan di sini.
+        Relation::enforceMorphMap([
+            'certificate' => Certificate::class,
+            'faq' => Faq::class,
+            'gallery_item' => GalleryItem::class,
+            'inquiry' => Inquiry::class,
+            'post' => Post::class,
+            'product' => Product::class,
+            'product_category' => ProductCategory::class,
+            'project' => Project::class,
+            'service' => Service::class,
+            'testimonial' => Testimonial::class,
+            'service_report' => ServiceReport::class,
+            'service_report_log' => ServiceReportLog::class,
+            'partner' => Partner::class,
+            'partner_location' => PartnerLocation::class,
+            'customer' => Customer::class,
+            'customer_contact' => CustomerContact::class,
+            'opportunity' => Opportunity::class,
+            'crm_activity' => CrmActivity::class,
+            'quotation' => Quotation::class,
+            'quotation_line' => QuotationLine::class,
+            'sales_order' => SalesOrder::class,
+            'sales_order_line' => SalesOrderLine::class,
+            'delivery_order' => DeliveryOrder::class,
+            'delivery_order_line' => DeliveryOrderLine::class,
+            'invoice' => Invoice::class,
+            'invoice_line' => InvoiceLine::class,
+            'invoice_payment' => InvoicePayment::class,
+            'item' => Item::class,
+            'warehouse' => Warehouse::class,
+            'stock_batch' => StockBatch::class,
+            'stock_serial' => StockSerial::class,
+            'stock_movement' => StockMovement::class,
+            'stock_receipt' => StockReceipt::class,
+            'stock_receipt_line' => StockReceiptLine::class,
+            'stock_adjustment' => StockAdjustment::class,
+            'stock_adjustment_line' => StockAdjustmentLine::class,
+            'supplier' => Supplier::class,
+            'purchase_order' => PurchaseOrder::class,
+            'purchase_order_line' => PurchaseOrderLine::class,
+            'supplier_bill' => SupplierBill::class,
+            'supplier_bill_line' => SupplierBillLine::class,
+            'supplier_payment' => SupplierPayment::class,
+            'supplier_payment_allocation' => SupplierPaymentAllocation::class,
+            'account' => Account::class,
+            'journal' => Journal::class,
+            'journal_line' => JournalLine::class,
+            'finance_voucher' => FinanceVoucher::class,
+            'finance_voucher_item' => FinanceVoucherItem::class,
+            'finance_voucher_log' => FinanceVoucherLog::class,
+            'attendance' => Attendance::class,
+            'attendance_correction' => AttendanceCorrection::class,
+            'department' => Department::class,
+            'employee' => Employee::class,
+            'employee_contract' => EmployeeContract::class,
+            'holiday' => Holiday::class,
+            'leave_balance' => LeaveBalance::class,
+            'leave_request' => LeaveRequest::class,
+            'leave_type' => LeaveType::class,
+            'overtime_request' => OvertimeRequest::class,
+            'work_location' => WorkLocation::class,
+            'work_schedule' => WorkSchedule::class,
+            'user' => User::class,
+            'setting' => Setting::class,
+            'role' => Role::class,
+            'permission' => Permission::class,
+            'media' => Media::class,
+        ]);
 
         foreach ([Certificate::class, Faq::class, GalleryItem::class, Inquiry::class, Partner::class, Post::class, Product::class,
             ProductCategory::class, Project::class, Service::class, Testimonial::class] as $model) {

@@ -2,19 +2,19 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Inventory\Models\Warehouse;
+use App\Domain\Purchasing\Models\PurchaseOrder;
+use App\Domain\Purchasing\Models\Supplier;
+use App\Domain\Purchasing\Models\SupplierBill;
+use App\Domain\Purchasing\Support\PurchaseSettings;
+use App\Domain\Sales\Support\SalesSettings;
 use App\Filament\Resources\PurchaseOrderResource\Pages\CreatePurchaseOrder;
 use App\Filament\Resources\PurchaseOrderResource\Pages\EditPurchaseOrder;
 use App\Filament\Resources\PurchaseOrderResource\Pages\ListPurchaseOrders;
 use App\Filament\Resources\PurchaseOrderResource\Pages\ViewPurchaseOrder;
-use App\Models\Item;
-use App\Models\PurchaseOrder;
-use App\Models\Supplier;
-use App\Models\SupplierBill;
 use App\Models\User;
-use App\Models\Warehouse;
-use App\Support\Purchasing\PurchaseSettings;
-use App\Support\Sales\Money;
-use App\Support\Sales\SalesSettings;
+use App\Support\Money;
 use BackedEnum;
 use DomainException;
 use Filament\Actions\Action;

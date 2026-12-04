@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Site\Models\Certificate;
 use App\Filament\Localized;
 use App\Filament\Resources\CertificateResource\Pages\ManageCertificates;
-use App\Models\Certificate;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Post;
-use App\Models\Product;
-use App\Models\Project;
-use App\Models\Service;
+use App\Domain\Site\Models\Post;
+use App\Domain\Site\Models\Product;
+use App\Domain\Site\Models\Project;
+use App\Domain\Site\Models\Service;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\Tags\Url;
 use Symfony\Component\HttpFoundation\Response;

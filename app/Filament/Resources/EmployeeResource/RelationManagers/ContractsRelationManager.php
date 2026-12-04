@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\EmployeeResource\RelationManagers;
 
-use App\Models\Employee;
-use App\Models\EmployeeContract;
+use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\EmployeeContract;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

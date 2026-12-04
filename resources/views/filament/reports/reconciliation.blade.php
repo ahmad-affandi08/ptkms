@@ -1,4 +1,4 @@
-@php($rp = fn ($n) => \App\Support\Sales\Money::rp($n))
+@php($rp = fn ($n) => \App\Support\Money::rp($n))
 <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
     <thead><tr style="text-align: right; border-bottom: 2px solid #e5e7eb;"><th style="text-align: left; padding: 0.4rem;">Pemeriksaan</th><th style="padding: 0.4rem;">Buku besar</th><th style="padding: 0.4rem;">Buku pembantu</th><th style="padding: 0.4rem;">Selisih</th></tr></thead>
     <tbody>

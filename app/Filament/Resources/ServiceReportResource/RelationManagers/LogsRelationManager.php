@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\ServiceReportResource\RelationManagers;
 
-use App\Models\ServiceReport;
+use App\Domain\FieldService\Models\ServiceReport;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;

@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\Post;
-use App\Models\Product;
-use App\Models\ProductCategory;
-use App\Models\Project;
-use App\Models\Service;
+use App\Domain\Site\Models\Post;
+use App\Domain\Site\Models\Product;
+use App\Domain\Site\Models\ProductCategory;
+use App\Domain\Site\Models\Project;
+use App\Domain\Site\Models\Service;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;

@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\FieldService\Models\ServiceReport;
+use App\Domain\FieldService\Support\ServiceReportPdf;
 use App\Filament\Resources\ServiceReportResource;
-use App\Models\ServiceReport;
-use App\Support\ServiceReportPdf;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;

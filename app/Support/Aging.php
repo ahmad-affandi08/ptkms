@@ -2,8 +2,8 @@
 
 namespace App\Support;
 
-use App\Models\Invoice;
-use App\Models\SupplierBill;
+use App\Domain\Purchasing\Models\SupplierBill;
+use App\Domain\Sales\Models\Invoice;
 
 /** Umur piutang atau utang per pihak: belum jatuh tempo, 1-30, 31-60, 61-90, dan lebih dari 90 hari terlambat. */
 final class Aging

@@ -24,14 +24,14 @@
                 <thead>
                     <tr style="text-align: right; border-bottom: 2px solid #e5e7eb;">
                         <th style="text-align: left; padding: 0.5rem;">Karyawan</th>
-                        @foreach (\App\Support\Hr\Recap::COLUMNS as $label) <th style="padding: 0.5rem;">{{ $label }}</th> @endforeach
+                        @foreach (\App\Domain\Hr\Support\Recap::COLUMNS as $label) <th style="padding: 0.5rem;">{{ $label }}</th> @endforeach
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($rows as $row)
                         <tr style="border-bottom: 1px solid #f3f4f6; text-align: right;">
                             <td style="text-align: left; padding: 0.5rem;"><strong>{{ $row['employee']->full_name }}</strong><br><span style="color: #6b7280;">{{ $row['employee']->department?->name }}</span></td>
-                            @foreach (array_keys(\App\Support\Hr\Recap::COLUMNS) as $key)
+                            @foreach (array_keys(\App\Domain\Hr\Support\Recap::COLUMNS) as $key)
                                 <td style="padding: 0.5rem; {{ $key === 'absent' && $row[$key] ? 'color: #b83336; font-weight: 600;' : '' }}">{{ $row[$key] ?: '–' }}</td>
                             @endforeach
                         </tr>

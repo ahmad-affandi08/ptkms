@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\OvertimeRequestResource\Pages;
 
+use App\Domain\Hr\Models\OvertimeRequest;
 use App\Filament\Resources\OvertimeRequestResource;
-use App\Models\OvertimeRequest;
 use DomainException;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;

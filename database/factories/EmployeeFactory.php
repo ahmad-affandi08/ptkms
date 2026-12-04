@@ -2,13 +2,15 @@
 
 namespace Database\Factories;
 
-use App\Models\Employee;
-use App\Models\WorkSchedule;
+use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\WorkSchedule;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Employee> */
 class EmployeeFactory extends Factory
 {
+    protected $model = Employee::class;
+
     public function definition(): array
     {
         return [

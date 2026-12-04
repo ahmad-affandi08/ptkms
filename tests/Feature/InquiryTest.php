@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Inquiry;
-use App\Models\Product;
-use App\Notifications\NewInquiry;
+use App\Domain\Site\Models\Inquiry;
+use App\Domain\Site\Models\Product;
+use App\Domain\Site\Notifications\NewInquiry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;

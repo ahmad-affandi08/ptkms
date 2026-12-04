@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\FinanceVoucher;
+use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Models\User;
 use App\Support\Access;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class FinanceVoucherFactory extends Factory
 {
+    protected $model = FinanceVoucher::class;
+
     /** @return array<string, mixed> */
     public function definition(): array
     {

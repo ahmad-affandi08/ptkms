@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Admin\Shared;
 use App\Models\Setting;
 use App\Support\Translation;
 use Illuminate\Http\Request;
@@ -19,7 +20,12 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'locale' => fn () => app()->getLocale(),
-            'flash' => ['success' => fn () => $request->session()->get('success')],
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+                'warning' => fn () => $request->session()->get('warning'),
+            ],
+            ...Shared::props($request),
             'site' => fn () => $this->site(),
         ];
     }
@@ -47,7 +53,7 @@ class HandleInertiaRequests extends Middleware
             // Embed tanpa API key, sama seperti situs lama.
             'maps_embed' => $mapsQuery ? 'https://maps.google.com/maps?'.http_build_query(['q' => $mapsQuery, 'z' => 15, 'hl' => app()->getLocale(), 'output' => 'embed']) : null,
             // Kantor tambahan (workshop, cabang) dari Pengaturan Situs; peta memakai nama tempat yang sama seperti kantor utama.
-            'extra_offices' => collect($s['extra_offices'] ?? [])->filter(fn ($o) => ! empty($o['address']) || ! empty($o['maps_query']))->map(fn ($o) => [
+            'extra_offices' => collect(is_array($s['extra_offices'] ?? null) ? $s['extra_offices'] : [])->filter(fn ($o) => ! empty($o['address']) || ! empty($o['maps_query']))->map(fn ($o) => [
                 'name' => $o['name'] ?? null,
                 'address' => $o['address'] ?? null,
                 'hours' => $o['hours'] ?? null,

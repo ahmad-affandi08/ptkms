@@ -1,4 +1,4 @@
-@php($rp = fn ($n) => \App\Support\Sales\Money::rp($n))
+@php($rp = fn ($n) => \App\Support\Money::rp($n))
 @php($block = fn ($key) => collect($report[$key])->sum('amount'))
 <table style="width: 100%; max-width: 40rem; border-collapse: collapse; font-size: 0.9rem;">
     @foreach (['revenue' => 'Pendapatan', 'cogs' => 'Harga pokok'] as $key => $label)

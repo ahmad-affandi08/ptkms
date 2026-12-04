@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Faq;
-use App\Models\GalleryItem;
-use App\Models\Product;
-use App\Models\Service;
+use App\Domain\Site\Models\Faq;
+use App\Domain\Site\Models\GalleryItem;
+use App\Domain\Site\Models\Product;
+use App\Domain\Site\Models\Service;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Access;

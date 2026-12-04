@@ -1,4 +1,4 @@
-@php($rp = fn ($n) => \App\Support\Sales\Money::rp($n))
+@php($rp = fn ($n) => \App\Support\Money::rp($n))
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 2rem; font-size: 0.9rem;">
     <table style="border-collapse: collapse; width: 100%;">
         <tr><td colspan="2" style="padding: 0.4rem 0; font-weight: 700;">Aset</td></tr>

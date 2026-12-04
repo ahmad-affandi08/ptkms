@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Sales\Models\Invoice;
 use App\Filament\Resources\InvoiceResource\Pages\ListInvoices;
 use App\Filament\Resources\InvoiceResource\Pages\ViewInvoice;
 use App\Filament\Resources\InvoiceResource\RelationManagers\PaymentsRelationManager;
-use App\Models\Invoice;
 use App\Models\User;
-use App\Support\Sales\Money;
+use App\Support\Money;
 use BackedEnum;
 use DomainException;
 use Filament\Actions\Action;

@@ -27,8 +27,8 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             // Dengan ADMIN_DOMAIN panel berdiri sendiri di akar subdomain; tanpa itu tetap di /admin (lokal, tes).
-            ->domain(config('app.admin_domain'))
-            ->path(config('app.admin_domain') ? '' : 'admin')
+            // Sementara (refactor): panel lama pindah ke /legacy-admin; layar baru memakai /admin dan akar subdomain.
+            ->path('legacy-admin')
             ->login()
             ->passwordReset()
             ->profile(EditProfile::class, isSimple: false)

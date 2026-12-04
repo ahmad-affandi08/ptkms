@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Hr\Models\LeaveRequest;
+use App\Domain\Hr\Models\LeaveType;
+use App\Domain\Hr\Support\LeaveLedger;
 use App\Filament\Resources\LeaveRequestResource\Pages\CreateLeaveRequest;
 use App\Filament\Resources\LeaveRequestResource\Pages\ListLeaveRequests;
-use App\Models\LeaveRequest;
-use App\Models\LeaveType;
 use App\Models\User;
-use App\Support\Hr\LeaveLedger;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;

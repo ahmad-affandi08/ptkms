@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Filament\Resources\FinanceVoucherResource;
 use App\Filament\Resources\FinanceVoucherResource\Pages\CreateFinanceVoucher;
 use App\Filament\Resources\FinanceVoucherResource\Pages\EditFinanceVoucher;
@@ -9,7 +10,6 @@ use App\Filament\Resources\FinanceVoucherResource\Pages\ListFinanceVouchers;
 use App\Filament\Resources\FinanceVoucherResource\Pages\ViewFinanceVoucher;
 use App\Filament\Resources\UserResource\Pages\ManageUsers;
 use App\Filament\Widgets\FinanceStats;
-use App\Models\FinanceVoucher;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;

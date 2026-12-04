@@ -2,7 +2,7 @@
 
 namespace App\Filament\Pages\Accounting;
 
-use App\Support\Accounting\Reports;
+use App\Domain\Accounting\Support\Reports;
 
 class BalanceSheet extends ReportPage
 {

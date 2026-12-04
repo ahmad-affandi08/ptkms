@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Hr\Models\Employee;
 use App\Filament\Resources\EmployeeResource\Pages\CreateEmployee;
 use App\Filament\Resources\EmployeeResource\Pages\EditEmployee;
 use App\Filament\Resources\EmployeeResource\Pages\ListEmployees;
 use App\Filament\Resources\EmployeeResource\Pages\ViewEmployee;
 use App\Filament\Resources\EmployeeResource\RelationManagers\ContractsRelationManager;
-use App\Models\Employee;
 use App\Models\User;
 use App\Support\Access;
 use BackedEnum;

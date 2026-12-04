@@ -1,0 +1,35 @@
+/*
+ * CSS khusus admin; hanya terunduh bersama chunk layout admin (app-shell.tsx).
+ * Tailwind di sini hanya menghasilkan utilitas untuk berkas admin, memakai token merek yang sama dengan situs.
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import './tokens.css';
+@import '@mantine/core/styles.layer.css';
+@import '@mantine/notifications/styles.layer.css';
+@import '@mantine/dates/styles.layer.css';
+@import '@mantine/dropzone/styles.layer.css';
+@import '@mantine/tiptap/styles.layer.css';
+
+@source '../js/admin';
+@source '../js/pages/admin';
+
+@layer base {
+    html[data-admin] body {
+        font-size: 0.875rem;
+        line-height: 1.45;
+        background: #f6f6f4;
+        color: #1c1b1a;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* Angka rata kolom di tabel dan nilai uang. */
+    html[data-admin] .tnum {
+        font-variant-numeric: tabular-nums;
+    }
+
+    html[data-admin] :focus-visible {
+        outline: 2px solid var(--mantine-color-signal-5);
+        outline-offset: 1px;
+    }
+}

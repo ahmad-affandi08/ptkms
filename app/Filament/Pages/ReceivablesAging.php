@@ -2,7 +2,7 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\Invoice;
+use App\Domain\Sales\Models\Invoice;
 use App\Models\User;
 use App\Support\Aging;
 use BackedEnum;

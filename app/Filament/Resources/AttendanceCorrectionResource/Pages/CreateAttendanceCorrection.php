@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\AttendanceCorrectionResource\Pages;
 
+use App\Domain\Hr\Models\AttendanceCorrection;
+use App\Domain\Hr\Models\Employee;
 use App\Filament\Resources\AttendanceCorrectionResource;
-use App\Models\AttendanceCorrection;
-use App\Models\Employee;
 use App\Models\User;
 use App\Support\Bell;
 use Filament\Notifications\Notification;

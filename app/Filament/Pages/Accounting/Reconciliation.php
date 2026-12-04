@@ -2,11 +2,11 @@
 
 namespace App\Filament\Pages\Accounting;
 
-use App\Models\Invoice;
-use App\Models\SupplierBill;
-use App\Support\Accounting\AccountingSettings;
-use App\Support\Accounting\Ledger;
-use App\Support\Accounting\Reports;
+use App\Domain\Accounting\Support\AccountingSettings;
+use App\Domain\Accounting\Support\Ledger;
+use App\Domain\Accounting\Support\Reports;
+use App\Domain\Purchasing\Models\SupplierBill;
+use App\Domain\Sales\Models\Invoice;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;

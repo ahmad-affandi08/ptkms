@@ -2,7 +2,7 @@
 
 namespace App\Filament\Widgets;
 
-use App\Models\PartnerLocation;
+use App\Domain\FieldService\Models\PartnerLocation;
 use App\Support\Provinces;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\File;

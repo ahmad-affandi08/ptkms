@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Sales\Models\Customer;
+use App\Domain\Sales\Models\Opportunity;
+use App\Domain\Site\Models\Inquiry;
 use App\Filament\Resources\InquiryResource\Pages\ManageInquiries;
-use App\Models\Customer;
-use App\Models\Inquiry;
-use App\Models\Opportunity;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;

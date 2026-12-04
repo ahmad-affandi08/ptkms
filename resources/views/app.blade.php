@@ -1,4 +1,5 @@
 @php
+    $isAdmin = str_starts_with($page['component'], 'admin/');
     $site = \App\Models\Setting::get();
     $org = array_filter([
         '@context' => 'https://schema.org',
@@ -13,7 +14,7 @@
     ]);
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}" @if ($isAdmin) data-admin @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,10 +24,14 @@
         <link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-        <script type="application/ld+json">{!! json_encode($org, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+        @if ($isAdmin)
+            <meta name="robots" content="noindex, nofollow">
+        @else
+            <script type="application/ld+json">{!! json_encode($org, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 
-        {{-- Animasi aktif: sembunyikan hero sebelum JS jalan supaya tidak berkedip (lihat app.css). --}}
-        <script>matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.add('motion')</script>
+            {{-- Animasi aktif: sembunyikan hero sebelum JS jalan supaya tidak berkedip (lihat app.css). --}}
+            <script>matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.add('motion')</script>
+        @endif
 
         @fonts
 

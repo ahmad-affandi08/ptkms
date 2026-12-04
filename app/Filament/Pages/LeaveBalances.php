@@ -2,10 +2,10 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\Employee;
-use App\Models\LeaveBalance;
+use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\LeaveBalance;
+use App\Domain\Hr\Support\LeaveLedger;
 use App\Models\User;
-use App\Support\Hr\LeaveLedger;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;

@@ -2,6 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Inventory\Models\StockReceipt;
+use App\Domain\Inventory\Models\Warehouse;
+use App\Domain\Purchasing\Models\PurchaseOrder;
+use App\Domain\Purchasing\Models\Supplier;
+use App\Domain\Purchasing\Models\SupplierBill;
+use App\Domain\Purchasing\Models\SupplierPayment;
+use App\Domain\Sales\Support\DocumentPdf;
 use App\Filament\Pages\PayablesAging;
 use App\Filament\Pages\PurchaseSettingsPage;
 use App\Filament\Resources\PurchaseOrderResource;
@@ -15,17 +23,9 @@ use App\Filament\Resources\SupplierPaymentResource;
 use App\Filament\Resources\SupplierPaymentResource\Pages\CreateSupplierPayment;
 use App\Filament\Resources\SupplierPaymentResource\Pages\ViewSupplierPayment;
 use App\Filament\Resources\SupplierResource\Pages\ManageSuppliers;
-use App\Models\Item;
-use App\Models\PurchaseOrder;
 use App\Models\Setting;
-use App\Models\StockReceipt;
-use App\Models\Supplier;
-use App\Models\SupplierBill;
-use App\Models\SupplierPayment;
 use App\Models\User;
-use App\Models\Warehouse;
 use App\Support\Access;
-use App\Support\Sales\DocumentPdf;
 use DomainException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;

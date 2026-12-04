@@ -2,21 +2,21 @@
 
 namespace Tests\Feature;
 
-use App\Models\Customer;
-use App\Models\DeliveryOrder;
-use App\Models\Invoice;
-use App\Models\Item;
-use App\Models\Quotation;
-use App\Models\SalesOrder;
-use App\Models\StockAdjustment;
-use App\Models\StockMovement;
-use App\Models\StockReceipt;
-use App\Models\StockSerial;
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Inventory\Models\StockAdjustment;
+use App\Domain\Inventory\Models\StockMovement;
+use App\Domain\Inventory\Models\StockReceipt;
+use App\Domain\Inventory\Models\StockSerial;
+use App\Domain\Inventory\Models\Warehouse;
+use App\Domain\Sales\Models\Customer;
+use App\Domain\Sales\Models\DeliveryOrder;
+use App\Domain\Sales\Models\Invoice;
+use App\Domain\Sales\Models\Quotation;
+use App\Domain\Sales\Models\SalesOrder;
 use App\Models\User;
-use App\Models\Warehouse;
 use App\Support\Access;
-use App\Support\Sales\DocumentNumber;
-use App\Support\Sales\Money;
+use App\Support\DocumentNumber;
+use App\Support\Money;
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;

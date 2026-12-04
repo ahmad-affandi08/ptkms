@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Domain\FieldService\Models\ServiceReport;
 use App\Filament\Resources\ServiceReportResource;
-use App\Models\ServiceReport;
 use App\Models\User;
 use Filament\Auth\Notifications\ResetPassword;
 use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;

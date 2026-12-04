@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\CustomerResource\RelationManagers;
 
-use App\Models\CrmActivity;
+use App\Domain\Sales\Models\CrmActivity;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;

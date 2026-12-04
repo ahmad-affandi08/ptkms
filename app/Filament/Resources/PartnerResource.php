@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\FieldService\Models\Partner;
 use App\Filament\Resources\PartnerResource\Pages\ManagePartners;
-use App\Models\Partner;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

@@ -1,5 +1,7 @@
 <?php
 
+use App\Admin\Http\Middleware\CanAny;
+use App\Admin\Http\Middleware\EnsureAdminUser;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,8 +20,14 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+        $middleware->alias(['admin' => EnsureAdminUser::class, 'can_any' => CanAny::class]);
+        $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Aturan bisnis yang menolak sebuah aksi di layar admin tampil sebagai notifikasi galat, bukan halaman galat.
+        $exceptions->render(fn (DomainException $e, Request $request) => $request->routeIs('admin.*') && ! $request->expectsJson()
+            ? back()->with('error', $e->getMessage()) : null);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Domain\FieldService\Models\ServiceReport;
+use App\Domain\FieldService\Notifications\ReportAssigned;
+use App\Domain\Site\Notifications\NewInquiry;
 use App\Filament\Resources\ActivityResource;
 use App\Filament\Resources\ActivityResource\Pages\ListActivities;
-use App\Models\ServiceReport;
 use App\Models\User;
-use App\Notifications\NewInquiry;
-use App\Notifications\ReportAssigned;
 use App\Support\Access;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -35,7 +35,7 @@ class AuditLogTest extends TestCase
 
         $target->update(['name' => 'Nama Baru', 'password' => 'rahasia-banget-1']);
 
-        $log = Activity::where('subject_type', User::class)->where('subject_id', $target->id)->where('event', 'updated')->latest('id')->firstOrFail();
+        $log = Activity::where('subject_type', 'user')->where('subject_id', $target->id)->where('event', 'updated')->latest('id')->firstOrFail();
         $this->assertSame($actor->id, $log->causer_id);
         $this->assertSame('Nama Baru', $log->properties['attributes']['name']);
         $this->assertSame('Nama Lama', $log->properties['old']['name']);
@@ -92,7 +92,7 @@ class AuditLogTest extends TestCase
         $report->update(['customer_name' => 'RS Contoh']);
         $this->get('/admin/activities')->assertOk();
 
-        $log = Activity::where('subject_type', ServiceReport::class)->latest('id')->firstOrFail();
+        $log = Activity::where('subject_type', 'service_report')->latest('id')->firstOrFail();
         Livewire::test(ListActivities::class)->assertCanSeeTableRecords([$log])->assertSee('RS Contoh');
         $this->assertFalse(ActivityResource::canDelete($log) || ActivityResource::canEdit($log) || ActivityResource::canDeleteAny());
     }

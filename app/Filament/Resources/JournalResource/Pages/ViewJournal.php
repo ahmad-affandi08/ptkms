@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\JournalResource\Pages;
 
+use App\Domain\Accounting\Models\Journal;
 use App\Filament\Resources\JournalResource;
-use App\Models\Journal;
 use DomainException;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;

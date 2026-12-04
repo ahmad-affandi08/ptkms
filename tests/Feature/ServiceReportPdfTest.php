@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Domain\FieldService\Models\ServiceReport;
+use App\Domain\FieldService\Support\ServiceReportPdf;
 use App\Filament\Resources\ServiceReportResource\Pages\EditServiceReport;
-use App\Models\ServiceReport;
 use App\Models\User;
-use App\Support\ServiceReportPdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;

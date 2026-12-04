@@ -2,16 +2,16 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Sales\Models\Customer;
 use App\Filament\Resources\CustomerResource\Pages\CreateCustomer;
 use App\Filament\Resources\CustomerResource\Pages\EditCustomer;
 use App\Filament\Resources\CustomerResource\Pages\ListCustomers;
 use App\Filament\Resources\CustomerResource\Pages\ViewCustomer;
 use App\Filament\Resources\CustomerResource\RelationManagers\ActivitiesRelationManager;
 use App\Filament\Resources\CustomerResource\RelationManagers\ContactsRelationManager;
-use App\Models\Customer;
 use App\Models\User;
+use App\Support\Money;
 use App\Support\Provinces;
-use App\Support\Sales\Money;
 use BackedEnum;
 use Closure;
 use Filament\Actions\EditAction;

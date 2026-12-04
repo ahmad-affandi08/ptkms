@@ -2,9 +2,9 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\Department;
+use App\Domain\Hr\Models\Department;
+use App\Domain\Hr\Support\Recap;
 use App\Models\User;
-use App\Support\Hr\Recap;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;

@@ -2,11 +2,11 @@
 
 namespace App\Filament\Widgets;
 
+use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Support\Reports;
 use App\Filament\Pages\Accounting\BalanceSheet;
 use App\Filament\Pages\Accounting\IncomeStatement;
-use App\Models\Account;
-use App\Support\Accounting\Reports;
-use App\Support\Sales\Money;
+use App\Support\Money;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 

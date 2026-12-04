@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Site\Models\Project;
 use App\Filament\Localized;
 use App\Filament\Resources\ProjectResource\Pages;
-use App\Models\Project;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\RichEditor;

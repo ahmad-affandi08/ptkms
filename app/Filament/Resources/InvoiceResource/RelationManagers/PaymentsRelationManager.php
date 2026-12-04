@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\InvoiceResource\RelationManagers;
 
-use App\Models\Account;
-use App\Models\Invoice;
-use App\Models\InvoicePayment;
-use App\Support\Sales\Money;
+use App\Domain\Accounting\Models\Account;
+use App\Domain\Sales\Models\Invoice;
+use App\Domain\Sales\Models\InvoicePayment;
+use App\Support\Money;
 use DomainException;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;

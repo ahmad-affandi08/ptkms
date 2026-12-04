@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\FinanceVoucher;
-use App\Models\PartnerLocation;
-use App\Models\ServiceReport;
+use App\Domain\Accounting\Models\FinanceVoucher;
+use App\Domain\FieldService\Models\PartnerLocation;
+use App\Domain\FieldService\Models\ServiceReport;
 use App\Models\User;
 use App\Support\Access;
 use Illuminate\Database\Connection;

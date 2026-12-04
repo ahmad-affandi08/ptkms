@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Hr\Models\LeaveType;
 use App\Filament\Resources\LeaveTypeResource\Pages\ManageLeaveTypes;
-use App\Models\LeaveType;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\DeleteAction;

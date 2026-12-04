@@ -1,4 +1,4 @@
-@php($rp = fn ($n) => abs($n) < 0.005 ? '–' : \App\Support\Sales\Money::rp($n))
+@php($rp = fn ($n) => abs($n) < 0.005 ? '–' : \App\Support\Money::rp($n))
 <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
     <thead><tr style="text-align: right; border-bottom: 2px solid #e5e7eb;">
         <th style="text-align: left; padding: 0.4rem;">Akun</th><th style="padding: 0.4rem;">Saldo awal</th><th style="padding: 0.4rem;">Debit</th><th style="padding: 0.4rem;">Kredit</th><th style="padding: 0.4rem;">Saldo akhir (debit)</th><th style="padding: 0.4rem;">Saldo akhir (kredit)</th>
@@ -7,7 +7,7 @@
         @forelse ($rows as $r)
             <tr style="border-bottom: 1px solid #f3f4f6; text-align: right;">
                 <td style="text-align: left; padding: 0.4rem;">{{ $r['account']->code }} · {{ $r['account']->name }}</td>
-                <td style="padding: 0.4rem; color: #6b7280;">{{ $r['opening'] == 0 ? '–' : \App\Support\Sales\Money::rp($r['opening']).($r['opening'] < 0 ? ' K' : ' D') }}</td>
+                <td style="padding: 0.4rem; color: #6b7280;">{{ $r['opening'] == 0 ? '–' : \App\Support\Money::rp($r['opening']).($r['opening'] < 0 ? ' K' : ' D') }}</td>
                 <td style="padding: 0.4rem;">{{ $rp($r['debit']) }}</td><td style="padding: 0.4rem;">{{ $rp($r['credit']) }}</td>
                 <td style="padding: 0.4rem;">{{ $rp(max($r['closing'], 0)) }}</td><td style="padding: 0.4rem;">{{ $rp(max(-$r['closing'], 0)) }}</td>
             </tr>

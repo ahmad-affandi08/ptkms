@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\HolidayResource\Pages;
 
+use App\Domain\Hr\Models\Holiday;
 use App\Filament\Resources\HolidayResource;
-use App\Models\Holiday;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\Select;

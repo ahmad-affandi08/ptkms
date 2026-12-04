@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Filament\Resources\RoleResource\Pages\ManageRoles;
 use App\Filament\Resources\UserResource\Pages\ManageUsers;
-use App\Models\FinanceVoucher;
 use App\Models\User;
 use App\Support\Access;
 use Filament\Actions\Testing\TestAction;

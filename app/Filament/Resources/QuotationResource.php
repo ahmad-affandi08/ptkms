@@ -2,18 +2,18 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Sales\Models\CustomerContact;
+use App\Domain\Sales\Models\Opportunity;
+use App\Domain\Sales\Models\Quotation;
+use App\Domain\Sales\Models\SalesOrder;
+use App\Domain\Sales\Support\SalesSettings;
 use App\Filament\Resources\QuotationResource\Pages\CreateQuotation;
 use App\Filament\Resources\QuotationResource\Pages\EditQuotation;
 use App\Filament\Resources\QuotationResource\Pages\ListQuotations;
 use App\Filament\Resources\QuotationResource\Pages\ViewQuotation;
-use App\Models\CustomerContact;
-use App\Models\Item;
-use App\Models\Opportunity;
-use App\Models\Quotation;
-use App\Models\SalesOrder;
 use App\Models\User;
-use App\Support\Sales\Money;
-use App\Support\Sales\SalesSettings;
+use App\Support\Money;
 use BackedEnum;
 use DomainException;
 use Filament\Actions\Action;

@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Certificate;
-use App\Models\Faq;
-use App\Models\GalleryItem;
-use App\Models\Inquiry;
-use App\Models\Partner;
-use App\Models\Post;
-use App\Models\Product;
-use App\Models\ProductCategory;
-use App\Models\Project;
-use App\Models\Service;
+use App\Domain\FieldService\Models\Partner;
+use App\Domain\Site\Models\Certificate;
+use App\Domain\Site\Models\Faq;
+use App\Domain\Site\Models\GalleryItem;
+use App\Domain\Site\Models\Inquiry;
+use App\Domain\Site\Models\Post;
+use App\Domain\Site\Models\Product;
+use App\Domain\Site\Models\ProductCategory;
+use App\Domain\Site\Models\Project;
+use App\Domain\Site\Models\Service;
+use App\Domain\Site\Models\Testimonial;
 use App\Models\Setting;
-use App\Models\Testimonial;
 use App\Support\Translation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;

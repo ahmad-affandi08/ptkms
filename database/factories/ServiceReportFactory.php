@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\ServiceReport;
+use App\Domain\FieldService\Models\ServiceReport;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class ServiceReportFactory extends Factory
 {
+    protected $model = ServiceReport::class;
+
     /** @return array<string, mixed> */
     public function definition(): array
     {

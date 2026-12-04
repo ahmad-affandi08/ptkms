@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Hr\Models\AttendanceCorrection;
+use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Support\HrSettings;
 use App\Filament\Resources\AttendanceCorrectionResource\Pages\CreateAttendanceCorrection;
 use App\Filament\Resources\AttendanceCorrectionResource\Pages\ListAttendanceCorrections;
-use App\Models\AttendanceCorrection;
-use App\Models\Employee;
 use App\Models\User;
-use App\Support\Hr\HrSettings;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;

@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Accounting\Models\FinanceVoucher;
+use App\Domain\FieldService\Models\ServiceReport;
 use App\Filament\Resources\FinanceVoucherResource\Pages;
 use App\Filament\Resources\FinanceVoucherResource\RelationManagers\LogsRelationManager;
-use App\Models\FinanceVoucher;
-use App\Models\ServiceReport;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;

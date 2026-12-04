@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\WorkLocation;
 use App\Filament\Resources\WorkLocationResource\Pages\ManageWorkLocations;
-use App\Models\Employee;
 use App\Models\User;
-use App\Models\WorkLocation;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

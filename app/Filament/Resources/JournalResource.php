@@ -2,21 +2,13 @@
 
 namespace App\Filament\Resources;
 
+use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Models\Journal;
 use App\Filament\Resources\JournalResource\Pages\CreateJournal;
 use App\Filament\Resources\JournalResource\Pages\ListJournals;
 use App\Filament\Resources\JournalResource\Pages\ViewJournal;
-use App\Models\Account;
-use App\Models\DeliveryOrder;
-use App\Models\FinanceVoucher;
-use App\Models\Invoice;
-use App\Models\InvoicePayment;
-use App\Models\Journal;
-use App\Models\StockAdjustment;
-use App\Models\StockReceipt;
-use App\Models\SupplierBill;
-use App\Models\SupplierPayment;
 use App\Models\User;
-use App\Support\Sales\Money;
+use App\Support\Money;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
@@ -54,10 +46,10 @@ class JournalResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'number';
 
-    /** Jenis dokumen sumber (kelas morf) => nama yang dibaca orang. */
+    /** Jenis dokumen sumber (alias morph di journals.source_type) => nama yang dibaca orang. */
     public const SOURCES = [
-        Invoice::class => 'Faktur penjualan', InvoicePayment::class => 'Pembayaran pelanggan', DeliveryOrder::class => 'Surat jalan', StockReceipt::class => 'Penerimaan barang',
-        StockAdjustment::class => 'Penyesuaian stok', SupplierBill::class => 'Tagihan pemasok', SupplierPayment::class => 'Pembayaran pemasok', FinanceVoucher::class => 'Voucher pembayaran',
+        'invoice' => 'Faktur penjualan', 'invoice_payment' => 'Pembayaran pelanggan', 'delivery_order' => 'Surat jalan', 'stock_receipt' => 'Penerimaan barang',
+        'stock_adjustment' => 'Penyesuaian stok', 'supplier_bill' => 'Tagihan pemasok', 'supplier_payment' => 'Pembayaran pemasok', 'finance_voucher' => 'Voucher pembayaran',
     ];
 
     public static function canAccess(): bool

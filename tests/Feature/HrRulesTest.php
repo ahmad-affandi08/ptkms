@@ -2,19 +2,19 @@
 
 namespace Tests\Feature;
 
-use App\Models\Attendance;
-use App\Models\Employee;
-use App\Models\Holiday;
-use App\Models\LeaveBalance;
-use App\Models\LeaveRequest;
-use App\Models\LeaveType;
-use App\Models\OvertimeRequest;
+use App\Domain\Hr\Models\Attendance;
+use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\Holiday;
+use App\Domain\Hr\Models\LeaveBalance;
+use App\Domain\Hr\Models\LeaveRequest;
+use App\Domain\Hr\Models\LeaveType;
+use App\Domain\Hr\Models\OvertimeRequest;
+use App\Domain\Hr\Support\Geo;
+use App\Domain\Hr\Support\LeaveLedger;
+use App\Domain\Hr\Support\Overtime;
+use App\Domain\Hr\Support\Workdays;
 use App\Models\User;
 use App\Support\Access;
-use App\Support\Hr\Geo;
-use App\Support\Hr\LeaveLedger;
-use App\Support\Hr\Overtime;
-use App\Support\Hr\Workdays;
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
