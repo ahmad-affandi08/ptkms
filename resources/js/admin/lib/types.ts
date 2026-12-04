@@ -17,6 +17,7 @@ export type NavItem = {
 export type NavGroup = { group: string; items: NavItem[] };
 
 export type AdminUrls = {
+    dashboard: string;
     notifications: string;
     notifications_read: string;
     logout: string;

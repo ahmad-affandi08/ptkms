@@ -44,7 +44,8 @@ function FlashNotifier() {
 }
 
 function Shell({ children }: { children: ReactNode }) {
-    const { admin, auth } = usePage<AdminPageProps>().props;
+    const { props, component } = usePage<AdminPageProps>();
+    const { admin, auth } = props;
     const [collapsed, setCollapsed] = useLocalStorage({
         key: 'kms-admin-nav-collapsed',
         defaultValue: false,
@@ -55,11 +56,11 @@ function Shell({ children }: { children: ReactNode }) {
         typeof admin.brand === 'string'
             ? admin.brand
             : (admin.brand?.name ?? 'KMS Admin');
-    const dashboard = admin.nav[0]?.items[0]?.url ?? '/';
+    const dashboard = admin.urls.dashboard;
 
     return (
         <AppShell
-            header={{ height: 54 }}
+            header={{ height: 60 }}
             navbar={{
                 width: collapsed ? 62 : 244, // di ponsel Mantine melebarkannya penuh
                 breakpoint: 'sm',
@@ -85,12 +86,32 @@ function Shell({ children }: { children: ReactNode }) {
                         size="sm"
                         aria-label="Buka menu"
                     />
+                    <Link
+                        href={dashboard}
+                        aria-label={brand}
+                        className="flex items-center gap-3 no-underline"
+                    >
+                        <img
+                            src="/images/logo-medical.png"
+                            alt=""
+                            className="h-9 w-auto"
+                        />
+                        <span className="hidden font-display text-[1.0625rem] leading-none font-semibold tracking-tight text-(--color-ink) sm:inline">
+                            {brand}
+                        </span>
+                    </Link>
+                    <span
+                        aria-hidden
+                        className="mx-1 hidden h-6 w-px bg-(--color-line) sm:block"
+                    />
                     <Tooltip
                         label={collapsed ? 'Lebarkan menu' : 'Ciutkan menu'}
                     >
                         <ActionIcon
                             visibleFrom="sm"
                             size="lg"
+                            variant="subtle"
+                            color="gray"
                             aria-label={
                                 collapsed ? 'Lebarkan menu' : 'Ciutkan menu'
                             }
@@ -103,19 +124,6 @@ function Shell({ children }: { children: ReactNode }) {
                             )}
                         </ActionIcon>
                     </Tooltip>
-                    <Link
-                        href={dashboard}
-                        className="flex items-center gap-2 no-underline sm:hidden"
-                    >
-                        <img
-                            src="/images/logo-mark.png"
-                            alt=""
-                            className="h-7 w-auto"
-                        />
-                        <span className="font-display text-base font-semibold text-(--color-ink)">
-                            {brand}
-                        </span>
-                    </Link>
                     <div className="ml-auto flex items-center gap-1">
                         <NotificationBell
                             initialUnread={admin.unread}
@@ -134,31 +142,12 @@ function Shell({ children }: { children: ReactNode }) {
             </AppShell.Header>
 
             <AppShell.Navbar className="border-r border-(--color-line) bg-(--color-plate)/60 backdrop-blur-sm">
-                <Link
-                    href={dashboard}
-                    className={`flex h-[62px] shrink-0 items-center gap-2.5 no-underline ${collapsed ? 'justify-center' : 'px-4'}`}
-                >
-                    {collapsed ? (
-                        <img
-                            src="/images/logo-mark.png"
-                            alt={brand}
-                            className="h-8 w-auto"
-                        />
-                    ) : (
-                        <>
-                            <img
-                                src="/images/logo-medical.png"
-                                alt=""
-                                className="h-9 w-auto"
-                            />
-                            <span className="font-display text-[1.0625rem] leading-none font-semibold tracking-tight text-(--color-ink)">
-                                {brand}
-                            </span>
-                        </>
-                    )}
-                </Link>
                 <Sidebar
                     nav={admin.nav}
+                    dashboard={{
+                        url: dashboard,
+                        active: component === 'admin/dashboard',
+                    }}
                     collapsed={collapsed}
                     onNavigate={() => setMobileOpen(false)}
                 />
