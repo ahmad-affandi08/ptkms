@@ -2,6 +2,7 @@
 
 namespace App\Domain\Hr\Models;
 
+use App\Domain\Payroll\Models\Compensation;
 use App\Models\Concerns\Audited;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
@@ -124,6 +126,12 @@ class Employee extends Model implements HasMedia
     public function location(): BelongsTo
     {
         return $this->belongsTo(WorkLocation::class, 'work_location_id');
+    }
+
+    /** @return HasOne<Compensation, $this> */
+    public function compensation(): HasOne
+    {
+        return $this->hasOne(Compensation::class);
     }
 
     /** @return HasMany<EmployeeContract, $this> */

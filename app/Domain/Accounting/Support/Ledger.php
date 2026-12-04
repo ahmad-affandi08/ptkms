@@ -8,12 +8,16 @@ use App\Domain\Accounting\Models\Journal;
 use App\Domain\Inventory\Models\StockAdjustment;
 use App\Domain\Inventory\Models\StockMovement;
 use App\Domain\Inventory\Models\StockReceipt;
+use App\Domain\Payroll\Models\PayrollRun;
+use App\Domain\Payroll\Models\PayslipLine;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Models\SupplierPayment;
 use App\Domain\Sales\Models\DeliveryOrder;
 use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\InvoicePayment;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use DomainException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Enumerable;
 
@@ -156,6 +160,52 @@ final class Ledger
     }
 
     /**
+     * Persetujuan periode gaji, bertanggal akhir bulan periode. Beban = penghasilan tunai + tunjangan pajak + iuran BPJS perusahaan - potongan alfa
+     * - potongan lain selain kasbon (- selisih pembulatan gaji bersih ke bawah); utang gaji = gaji bersih + BPJS pegawai + BPJS perusahaan;
+     * utang PPh 21 = total PPh 21 (negatif = debit); piutang karyawan dikredit sebesar kasbon yang dipotong.
+     */
+    public static function payroll(PayrollRun $run): ?Journal
+    {
+        $slips = $run->payslips()->get();
+        $sum = fn (callable $f): float => round((float) $slips->sum($f), 2);
+        $cash = $sum(fn ($s) => (float) $s->gross_cash + (float) $s->tax_allowance);
+        $employer = $sum(fn ($s) => $s->employerBpjs());
+        $employee = $sum(fn ($s) => (float) $s->kes_employee + (float) $s->jht_employee + (float) $s->jp_employee);
+        $tax = $sum(fn ($s) => (float) $s->pph21);
+        $net = $sum(fn ($s) => (float) $s->net_pay);
+        $otherAll = $sum(fn ($s) => (float) $s->deductions_other); // alfa + kasbon + potongan lain
+        $kasbon = round((float) PayslipLine::whereIn('payslip_id', $slips->modelKeys())->where('kind', 'deduction')->where('code', 'kasbon')->sum('amount'), 2);
+        $rounding = round($cash - $otherAll - $employee - $tax - $net, 2); // gaji bersih dibulatkan ke bawah di aturan penggajian: selisihnya tidak dibayarkan
+        $rounding < 0 && throw new DomainException('Angka slip tidak konsisten (gaji bersih melebihi penghasilan dikurangi potongan); hitung ulang periode ini.');
+        $memo = $run->title;
+
+        return self::post("payroll:{$run->id}", self::payrollMonthEnd($run), "Penggajian {$run->title}", [
+            ['account' => self::account('payroll_expense'), 'debit' => round($cash + $employer - $otherAll + $kasbon - $rounding, 2), 'memo' => $memo],
+            ['account' => self::account('payroll_payable'), 'credit' => round($net + $employee + $employer, 2), 'memo' => $memo],
+            ['account' => self::account('payroll_tax'), 'debit' => max(-$tax, 0), 'credit' => max($tax, 0), 'memo' => "PPh 21 {$memo}"],
+            ['account' => self::account('employee_receivable'), 'credit' => $kasbon, 'memo' => "Kasbon {$memo}"],
+        ], $run);
+    }
+
+    /** Pembayaran gaji bersih lewat bank pada tanggal bayar periode. */
+    public static function payrollPayment(PayrollRun $run): ?Journal
+    {
+        $run->pay_date ?? throw new DomainException('Tanggal bayar periode gaji belum diisi.');
+        $net = round((float) $run->payslips()->sum('net_pay'), 2);
+
+        return self::post("payroll-pay:{$run->id}", $run->pay_date, "Pembayaran gaji {$run->title}", [
+            ['account' => self::account('payroll_payable'), 'debit' => $net, 'memo' => $run->title],
+            ['account' => self::account('bank'), 'credit' => $net, 'memo' => $run->title],
+        ], $run);
+    }
+
+    /** Hari terakhir bulan periode (tanpa jam, supaya tutup buku pada tanggal itu tetap menolak). */
+    private static function payrollMonthEnd(PayrollRun $run): CarbonInterface
+    {
+        return CarbonImmutable::create($run->year, $run->month, 1)->endOfMonth()->startOfDay();
+    }
+
+    /**
      * Dokumen aktif per jenis: [label => [awalan kunci, dokumen, pembuat jurnal]].
      *
      * @return array<string, array{0: string, 1: Enumerable<int, covariant Model>, 2: \Closure}>
@@ -171,11 +221,17 @@ final class Ledger
             'Tagihan pemasok' => ['bill', SupplierBill::whereIn('status', ['open', 'hold'])->with('supplier')->get(), self::bill(...)],
             'Pembayaran pemasok' => ['sup-pay', SupplierPayment::where('status', 'paid')->with('supplier')->get(), self::supplierPayment(...)],
             'Voucher pembayaran' => ['voucher', FinanceVoucher::where('status', 'signed')->get(), self::voucher(...)],
+            'Penggajian' => ['payroll', PayrollRun::published()->get(), self::payroll(...)],
+            'Pembayaran gaji' => ['payroll-pay', PayrollRun::where('status', 'paid')->get(), self::payrollPayment(...)],
         ];
     }
 
-    private static function dateOf(Model $doc): CarbonInterface
+    private static function dateOf(Model $doc, string $prefix): CarbonInterface
     {
+        if ($doc instanceof PayrollRun) {
+            return $prefix === 'payroll-pay' ? ($doc->pay_date ?? self::payrollMonthEnd($doc)) : self::payrollMonthEnd($doc);
+        }
+
         /** @var CarbonInterface */
         return $doc->getAttribute(match (true) {
             $doc instanceof Invoice => 'invoice_date', $doc instanceof InvoicePayment, $doc instanceof SupplierPayment => 'paid_on', $doc instanceof DeliveryOrder => 'delivery_date',
@@ -194,7 +250,7 @@ final class Ledger
         $done = array_flip(Journal::whereNotNull('source_key')->pluck('source_key')->all());
         $pending = [];
         foreach (self::sources() as $label => [$prefix, $docs]) {
-            $todo = $docs->filter(fn (Model $d) => ! isset($done["$prefix:{$d->getKey()}"]) && (! $start || self::dateOf($d)->gte($start)))->values()->all();
+            $todo = $docs->filter(fn (Model $d) => ! isset($done["$prefix:{$d->getKey()}"]) && (! $start || self::dateOf($d, $prefix)->gte($start)))->values()->all();
             $todo && $pending[$label] = $todo;
         }
 

@@ -5,6 +5,7 @@ use App\Domain\Accounting\AccountingServiceProvider;
 use App\Domain\FieldService\FieldServiceServiceProvider;
 use App\Domain\Hr\HrServiceProvider;
 use App\Domain\Inventory\InventoryServiceProvider;
+use App\Domain\Payroll\PayrollServiceProvider;
 use App\Domain\Purchasing\PurchasingServiceProvider;
 use App\Domain\Sales\SalesServiceProvider;
 use App\Domain\Site\SiteServiceProvider;
@@ -21,5 +22,6 @@ return [
     PurchasingServiceProvider::class,
     AccountingServiceProvider::class,
     HrServiceProvider::class,
+    PayrollServiceProvider::class,
     SystemServiceProvider::class,
 ];

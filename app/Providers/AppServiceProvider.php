@@ -35,6 +35,11 @@ use App\Domain\Inventory\Models\StockReceipt;
 use App\Domain\Inventory\Models\StockReceiptLine;
 use App\Domain\Inventory\Models\StockSerial;
 use App\Domain\Inventory\Models\Warehouse;
+use App\Domain\Payroll\Models\Compensation;
+use App\Domain\Payroll\Models\PayrollAdjustment;
+use App\Domain\Payroll\Models\PayrollComponent;
+use App\Domain\Payroll\Models\PayrollRun;
+use App\Domain\Payroll\Models\Payslip;
 use App\Domain\Purchasing\Console\PurchasingReminders;
 use App\Domain\Purchasing\Models\PurchaseOrder;
 use App\Domain\Purchasing\Models\PurchaseOrderLine;
@@ -107,6 +112,11 @@ class AppServiceProvider extends ServiceProvider
 
         // Kolom polimorfik menyimpan alias ini, bukan nama kelas, sehingga model bebas dipindah namespace-nya. Model baru wajib didaftarkan di sini.
         Relation::enforceMorphMap([
+            'payroll_component' => PayrollComponent::class,
+            'payroll_compensation' => Compensation::class,
+            'payroll_run' => PayrollRun::class,
+            'payroll_adjustment' => PayrollAdjustment::class,
+            'payslip' => Payslip::class,
             'certificate' => Certificate::class,
             'faq' => Faq::class,
             'gallery_item' => GalleryItem::class,

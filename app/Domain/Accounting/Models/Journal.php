@@ -34,6 +34,7 @@ class Journal extends Model
     public const SOURCES = [
         'invoice' => 'Faktur penjualan', 'invoice_payment' => 'Pembayaran pelanggan', 'delivery_order' => 'Surat jalan', 'stock_receipt' => 'Penerimaan barang',
         'stock_adjustment' => 'Penyesuaian stok', 'supplier_bill' => 'Tagihan pemasok', 'supplier_payment' => 'Pembayaran pemasok', 'finance_voucher' => 'Voucher pembayaran',
+        'payroll_run' => 'Penggajian',
     ];
 
     protected $guarded = [];

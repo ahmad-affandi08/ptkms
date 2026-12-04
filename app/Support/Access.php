@@ -101,6 +101,12 @@ final class Access
             'lembur.kelola' => 'Melihat dan menyetujui semua pengajuan lembur',
             'sdm.pengaturan' => 'Mengatur data induk SDM: departemen, lokasi kerja, jadwal, hari libur, dan aturan cuti',
         ],
+        'Penggajian' => [
+            'gaji.lihat' => 'Melihat periode gaji, slip semua karyawan, dan laporan penggajian (PPh 21, BPJS)',
+            'gaji.kelola' => 'Mengatur gaji dan komponen karyawan; membuat, menghitung, dan menghapus draf periode gaji; mengisi THR dan penyesuaian',
+            'gaji.setujui' => 'Menyetujui periode gaji dan menandainya dibayar (tidak bisa menyetujui periode yang dibuatnya sendiri)',
+            'gaji.pengaturan' => 'Mengatur tarif BPJS, batas upah, dan aturan penggajian',
+        ],
         'Sistem' => [
             'pengguna.kelola' => 'Mengelola semua akun pengguna',
             'pengguna.kelola-teknisi' => 'Mengelola akun yang hanya berperan Teknisi',
@@ -121,8 +127,8 @@ final class Access
             self::ADMIN_OPERASIONAL => ['konten.kelola', 'servis.kelola', 'pengguna.kelola-teknisi', 'pelanggan.kelola', 'pelanggan.lihat-semua', 'penjualan.kelola', 'penjualan.lihat-semua', 'stok.lihat', 'pengiriman.kelola'],
             self::TEKNISI => ['servis.kerjakan'],
             self::GUDANG => ['stok.lihat', 'stok.kelola', 'pengiriman.kelola', 'pembelian.lihat', 'pemasok.kelola', 'pembelian.kelola'],
-            self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat', 'pembelian.lihat', 'hutang.kelola', 'akuntansi.lihat', 'akuntansi.jurnal'],
-            self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'sdm.pengaturan'],
+            self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat', 'pembelian.lihat', 'hutang.kelola', 'akuntansi.lihat', 'akuntansi.jurnal', 'gaji.lihat', 'gaji.setujui'],
+            self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'sdm.pengaturan', 'gaji.lihat', 'gaji.kelola'],
             self::KARYAWAN => [],
         ];
     }

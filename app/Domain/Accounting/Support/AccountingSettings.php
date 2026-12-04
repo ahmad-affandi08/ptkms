@@ -26,6 +26,10 @@ final class AccountingSettings
         'cash' => ['1000', 'Kas bawaan (pembayaran tunai)'],
         'bank' => ['1100', 'Bank bawaan (transfer, giro, voucher)'],
         'expense' => ['6500', 'Beban bawaan (tagihan langsung dan voucher tanpa akun)'],
+        'payroll_expense' => ['6000', 'Beban gaji dan tunjangan'],
+        'payroll_payable' => ['2300', 'Utang gaji dan BPJS'],
+        'payroll_tax' => ['2210', 'Utang PPh 21'],
+        'employee_receivable' => ['1210', 'Piutang karyawan (kasbon)'],
     ];
 
     /** Akun untuk satu kunci; bagan akun bawaan dipasang otomatis bila belum ada. */
