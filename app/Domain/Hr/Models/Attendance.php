@@ -3,7 +3,9 @@
 namespace App\Domain\Hr\Models;
 
 use App\Models\Concerns\Audited;
+use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -33,6 +35,19 @@ class Attendance extends Model implements HasMedia
         foreach (['in_photo', 'out_photo'] as $collection) {
             $this->addMediaCollection($collection)->useDisk('local')->singleFile();
         }
+    }
+
+    /**
+     * Baris yang boleh dilihat pengguna: semua bila punya izin penuh, selain itu dirinya dan bawahan (bila izin tim); di luar itu tidak ada.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $ids = $user->employeeIdsFor('absensi.kelola', 'absensi.lihat-tim');
+
+        return $ids === null ? $query : $query->whereIn('employee_id', $ids);
     }
 
     /** @return BelongsTo<Employee, $this> */

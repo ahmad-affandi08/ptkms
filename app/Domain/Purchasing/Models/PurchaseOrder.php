@@ -2,25 +2,26 @@
 
 namespace App\Domain\Purchasing\Models;
 
-use App\Filament\Resources\PurchaseOrderResource;
+use App\Domain\Inventory\Models\StockReceipt;
+use App\Domain\Inventory\Models\Warehouse;
+use App\Domain\Purchasing\Support\PurchaseSettings;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\PricedDocument;
+use App\Models\User;
 use App\Support\Bell;
-use App\Domain\Purchasing\Support\PurchaseSettings;
 use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use App\Domain\Inventory\Models\Warehouse;
-use App\Models\User;
-use App\Domain\Inventory\Models\StockReceipt;
 
 /**
  * @property CarbonInterface $order_date
  * @property CarbonInterface|null $expected_date
+ * @property CarbonInterface|null $approved_at
  * @property float $subtotal
  * @property float $discount_total
  * @property float $tax_total
@@ -97,6 +98,17 @@ class PurchaseOrder extends Model
         return $this->hasMany(SupplierBill::class);
     }
 
+    /**
+     * Pesanan yang boleh dilihat pengguna (layar dan PDF): pemegang izin pembelian melihat semua, yang lain tidak satu pun.
+     *
+     * @param  Builder<PurchaseOrder>  $query
+     * @return Builder<PurchaseOrder>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $user->canAny(['pembelian.lihat', 'pembelian.kelola', 'pembelian.setujui']) ? $query : $query->whereRaw('1 = 0');
+    }
+
     public function needsApproval(): bool
     {
         return $this->total > (float) PurchaseSettings::get('po_approval_threshold');
@@ -118,7 +130,7 @@ class PurchaseOrder extends Model
         $this->update(['status' => $ok ? 'approved' : 'pending_approval', 'approved_by' => $ok && $this->needsApproval() ? $by->id : null, 'approved_at' => $ok && $this->needsApproval() ? now() : null, 'approval_note' => null]);
 
         $ok || User::permission('pembelian.setujui')->where('is_active', true)->whereKeyNot($by->id)->get()->each(
-            fn (User $user) => Bell::send($user, 'Pesanan pembelian butuh persetujuan', "{$this->number} ({$this->supplier->name}).", PurchaseOrderResource::getUrl('view', ['record' => $this])),
+            fn (User $user) => Bell::send($user, 'Pesanan pembelian butuh persetujuan', "{$this->number} ({$this->supplier->name}).", route('admin.purchasing.purchase-orders.show', $this)),
         );
     }
 
@@ -126,14 +138,14 @@ class PurchaseOrder extends Model
     {
         $this->canDecideBy($by) || throw new DomainException('Anda tidak berwenang menyetujui pesanan ini.');
         $this->update(['status' => 'approved', 'approved_by' => $by->id, 'approved_at' => now(), 'approval_note' => $note]);
-        Bell::send($this->creator, 'Pesanan pembelian disetujui', "{$this->number} disetujui oleh {$by->name}.", PurchaseOrderResource::getUrl('view', ['record' => $this]));
+        Bell::send($this->creator, 'Pesanan pembelian disetujui', "{$this->number} disetujui oleh {$by->name}.", route('admin.purchasing.purchase-orders.show', $this));
     }
 
     public function sendBack(User $by, string $note): void
     {
         ($this->canDecideBy($by) && filled($note)) || throw new DomainException('Pesanan tidak bisa dikembalikan.');
         $this->update(['status' => 'draft', 'approval_note' => $note]);
-        Bell::send($this->creator, 'Pesanan pembelian dikembalikan', "{$this->number}: $note", PurchaseOrderResource::getUrl('edit', ['record' => $this]));
+        Bell::send($this->creator, 'Pesanan pembelian dikembalikan', "{$this->number}: $note", route('admin.purchasing.purchase-orders.edit', $this));
     }
 
     /** Hanya sebelum ada barang diterima atau tagihan. */

@@ -1,0 +1,110 @@
+import { Head, Link, useForm } from "@inertiajs/react";
+import { Button, Group, SimpleGrid } from "@mantine/core";
+import {
+    NumberField,
+    PageHeader,
+    Section,
+    SelectField,
+    TextField,
+} from "@/admin/components";
+
+type Location = {
+    id: number;
+    province_code: string;
+    hospital_name: string;
+    address: string;
+    maintenance_count: number;
+};
+
+export default function Form({
+    location,
+    provinceOptions,
+    urls,
+}: {
+    location: Location | null;
+    provinceOptions: Record<string, string>;
+    urls: { index: string; submit: string };
+}) {
+    const form = useForm({
+        province_code: location?.province_code ?? "",
+        hospital_name: location?.hospital_name ?? "",
+        address: location?.address ?? "",
+        maintenance_count: (location?.maintenance_count ?? 0) as number | "",
+    });
+
+    return (
+        <>
+            <Head
+                title={location ? "Ubah Rumah Sakit" : "Tambah Rumah Sakit"}
+            />
+            <PageHeader
+                title={
+                    location
+                        ? location.hospital_name
+                        : "Tambah rumah sakit mitra"
+                }
+                breadcrumbs={[
+                    { label: "Servis" },
+                    { label: "Mitra Rumah Sakit", url: urls.index },
+                    { label: location ? "Ubah" : "Baru" },
+                ]}
+            />
+            <form
+                className="max-w-3xl"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    location ? form.put(urls.submit) : form.post(urls.submit);
+                }}
+            >
+                <Section>
+                    <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                        <SelectField
+                            form={form}
+                            name="province_code"
+                            label="Provinsi"
+                            options={provinceOptions}
+                            searchable
+                            required
+                        />
+                        <TextField
+                            form={form}
+                            name="hospital_name"
+                            label="Nama rumah sakit"
+                            required
+                            maxLength={150}
+                        />
+                        <div className="sm:col-span-2">
+                            <TextField
+                                form={form}
+                                name="address"
+                                label="Alamat"
+                                required
+                                maxLength={255}
+                            />
+                        </div>
+                        <NumberField
+                            form={form}
+                            name="maintenance_count"
+                            label="Jumlah maintenance"
+                            min={0}
+                            decimalScale={0}
+                            required
+                        />
+                    </SimpleGrid>
+                </Section>
+                <Group justify="flex-end">
+                    <Button
+                        component={Link}
+                        href={urls.index}
+                        variant="default"
+                    >
+                        Batal
+                    </Button>
+                    <Button type="submit" loading={form.processing}>
+                        Simpan
+                    </Button>
+                </Group>
+            </form>
+        </>
+    );
+}

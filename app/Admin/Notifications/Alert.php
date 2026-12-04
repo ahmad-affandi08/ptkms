@@ -4,7 +4,7 @@ namespace App\Admin\Notifications;
 
 use Illuminate\Notifications\Notification;
 
-/** Notifikasi lonceng: disimpan di tabel notifications dengan bentuk {title, body, actions:[{label,url}]} (sama dengan baris lama dari Filament). */
+/** Notifikasi lonceng: disimpan di tabel notifications dengan bentuk {title, body, actions:[{label,url}]} (kompatibel dengan baris lama di tabel yang berasal dari panel sebelumnya). */
 class Alert extends Notification
 {
     public function __construct(private string $title, private string $body, private ?string $url = null, private string $label = 'Buka') {}

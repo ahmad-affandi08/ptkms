@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Domain\Sales\Http\Requests;
+
+use App\Domain\Sales\Models\Customer;
+use App\Domain\Sales\Models\Opportunity;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class QuotationRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return (bool) $this->user()?->can('penjualan.kelola');
+    }
+
+    /** @return array<string, mixed> */
+    public function rules(): array
+    {
+        $customer = (int) $this->input('customer_id');
+
+        return [
+            'customer_id' => ['required', Rule::in(Customer::visibleTo($this->user())->pluck('id')->all())],
+            'contact_id' => ['nullable', Rule::exists('customer_contacts', 'id')->where('customer_id', $customer)],
+            'subject' => ['nullable', 'string', 'max:200'],
+            'opportunity_id' => ['nullable', Rule::in(Opportunity::visibleTo($this->user())->where('customer_id', $customer)->pluck('id')->all())],
+            'quote_date' => ['required', 'date'],
+            'valid_until' => ['required', 'date', 'after_or_equal:quote_date'],
+            'terms' => ['nullable', 'string', 'max:5000'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'lines' => ['required', 'array', 'min:1', 'max:200'],
+            'lines.*.item_id' => ['nullable', 'integer', 'exists:items,id'],
+            'lines.*.description' => ['required', 'string', 'max:255'],
+            'lines.*.qty' => ['required', 'numeric', 'min:0.01', 'max:9999999999'],
+            'lines.*.unit' => ['required', 'string', 'max:16'],
+            'lines.*.unit_price' => ['required', 'numeric', 'min:0', 'max:9999999999999'],
+            'lines.*.discount_pct' => ['nullable', 'numeric', 'between:0,100'],
+            'lines.*.tax_rate' => ['nullable', 'numeric', 'between:0,100'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return ['lines' => 'baris', 'lines.*.description' => 'deskripsi', 'lines.*.qty' => 'jumlah', 'lines.*.unit' => 'satuan', 'lines.*.unit_price' => 'harga satuan', 'lines.*.discount_pct' => 'diskon', 'lines.*.tax_rate' => 'PPN'];
+    }
+}

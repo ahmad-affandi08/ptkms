@@ -3,12 +3,13 @@
 namespace App\Domain\Sales\Models;
 
 use App\Models\Concerns\Audited;
+use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use LogicException;
-use App\Models\User;
 
 /**
  * @property CarbonInterface|null $expected_close
@@ -60,5 +61,22 @@ class Opportunity extends Model
         $this->update(['stage' => $stage, 'lost_reason' => $stage === 'lost' ? $lostReason : null]);
         // Menang berarti calon pelanggan menjadi pelanggan aktif.
         $stage === 'won' && $this->customer->status === 'prospect' && $this->customer->update(['status' => 'active']);
+    }
+
+    /**
+     * @param  Builder<Opportunity>  $query
+     * @return Builder<Opportunity>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $ids = $user->ownerIdsFor('penjualan.lihat-semua');
+
+        return $ids === null ? $query : $query->whereIn('owner_id', $ids);
+    }
+
+    /** Boleh diubah: pemegang penjualan.kelola, dan hanya miliknya sendiri kecuali ia melihat semua. */
+    public function editableBy(User $user): bool
+    {
+        return $user->can('penjualan.kelola') && ($user->ownerIdsFor('penjualan.lihat-semua') === null || $this->owner_id === $user->id);
     }
 }

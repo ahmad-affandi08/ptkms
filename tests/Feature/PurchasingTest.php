@@ -2,27 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Admin\Registry;
 use App\Domain\Inventory\Models\Item;
 use App\Domain\Inventory\Models\StockReceipt;
 use App\Domain\Inventory\Models\Warehouse;
+use App\Domain\Purchasing\Http\Controllers\PayablesAgingController;
 use App\Domain\Purchasing\Models\PurchaseOrder;
 use App\Domain\Purchasing\Models\Supplier;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Models\SupplierPayment;
+use App\Domain\Purchasing\PurchasingServiceProvider;
 use App\Domain\Sales\Support\DocumentPdf;
-use App\Filament\Pages\PayablesAging;
-use App\Filament\Pages\PurchaseSettingsPage;
-use App\Filament\Resources\PurchaseOrderResource;
-use App\Filament\Resources\PurchaseOrderResource\Pages\CreatePurchaseOrder;
-use App\Filament\Resources\PurchaseOrderResource\Pages\ListPurchaseOrders;
-use App\Filament\Resources\PurchaseOrderResource\Pages\ViewPurchaseOrder;
-use App\Filament\Resources\SupplierBillResource;
-use App\Filament\Resources\SupplierBillResource\Pages\CreateSupplierBill;
-use App\Filament\Resources\SupplierBillResource\Pages\ListSupplierBills;
-use App\Filament\Resources\SupplierPaymentResource;
-use App\Filament\Resources\SupplierPaymentResource\Pages\CreateSupplierPayment;
-use App\Filament\Resources\SupplierPaymentResource\Pages\ViewSupplierPayment;
-use App\Filament\Resources\SupplierResource\Pages\ManageSuppliers;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Access;
@@ -30,7 +20,6 @@ use DomainException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class PurchasingTest extends TestCase
@@ -39,6 +28,20 @@ class PurchasingTest extends TestCase
 
     // RefreshDatabase mengisi seeder hanya sekali per proses, oleh kelas tes pertama yang jalan; samakan dengan kelas lain.
     protected bool $seed = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->app->register(PurchasingServiceProvider::class); // tautan pemberitahuan menunjuk ke layar baru
+        // Rute didaftarkan setelah aplikasi menyala (di produksi lewat bootstrap/providers.php), jadi daftar nama perlu disegarkan.
+        $this->app['router']->getRoutes()->refreshNameLookups();
+    }
+
+    protected function tearDown(): void
+    {
+        Registry::flush();
+        parent::tearDown();
+    }
 
     private function user(string $role, string ...$permissions): User
     {
@@ -366,7 +369,7 @@ class PurchasingTest extends TestCase
         $this->openBill($b, 400, 'E-1', '-100 days');
         $this->openBill($b, 800, 'F-1', '-45 days')->update(['status' => 'hold']);
 
-        $rows = collect(PayablesAging::rows())->keyBy('name');
+        $rows = collect(PayablesAgingController::rows())->keyBy('name');
         $this->assertSame(100.0, $rows['PT A']['current']);
         $this->assertSame(200.0, $rows['PT A']['d30']);
         $this->assertSame(400.0, $rows['PT B']['over']);
@@ -374,7 +377,7 @@ class PurchasingTest extends TestCase
         $this->assertSame(1200.0, $rows['PT B']['total']);
     }
 
-    public function test_the_purchase_order_pdf_html_renders_and_the_route_is_guarded(): void
+    public function test_the_purchase_order_pdf_html_renders_and_only_purchasing_roles_may_see_the_order(): void
     {
         $order = $this->approvedOrder();
         $html = DocumentPdf::html($order);
@@ -382,90 +385,10 @@ class PurchasingTest extends TestCase
         $this->assertStringContainsString($order->number, $html);
         $this->assertStringContainsString('PT Medika Prima', $html);
 
-        $this->actingAs($this->user(Access::SALES))->get(route('documents.pdf', ['type' => 'purchase', 'id' => $order->id]))->assertForbidden();
-    }
-
-    public function test_the_screens_work_end_to_end_for_the_roles_that_use_them(): void
-    {
-        $buyer = $this->user(Access::GUDANG);
-        $finance = $this->user(Access::KEUANGAN);
-        $manager = $this->user(Access::MANAJER);
-        $wh = Warehouse::create(['name' => 'Gudang Utama', 'code' => 'GU', 'is_default' => true]);
-        $item = Item::create(['sku' => 'TIP-1', 'name' => 'Tip USG', 'sell_price' => 1500000, 'unit' => 'unit']);
-
-        $this->actingAs($buyer);
-        Livewire::test(ManageSuppliers::class)->callAction('create', ['name' => 'PT Medika Prima', 'payment_terms_days' => 14, 'bank_account' => '123-456'])->assertHasNoActionErrors();
-        Livewire::test(ManageSuppliers::class)->callAction('create', ['name' => 'pt medika  prima', 'payment_terms_days' => 14])->assertHasActionErrors(['name']);
-        $supplier = Supplier::firstOrFail();
-        $this->assertSame('123-456', $supplier->bank_account);
-        $this->assertNotSame('123-456', $supplier->getRawOriginal('bank_account'), 'rekening tersimpan terenkripsi');
-
-        Livewire::test(CreatePurchaseOrder::class)->fillForm([
-            'supplier_id' => $supplier->id, 'warehouse_id' => $wh->id,
-            'lines' => [['item_id' => $item->id, 'description' => 'Tip USG', 'qty' => 2, 'unit' => 'unit', 'unit_price' => 500000, 'discount_pct' => 0, 'tax_rate' => 11]],
-        ])->call('create')->assertHasNoFormErrors();
-        $order = PurchaseOrder::firstOrFail();
-        $this->assertSame(1110000.0, $order->total);
-        $this->assertSame($buyer->id, $order->created_by);
-        Livewire::test(ListPurchaseOrders::class)->assertCanSeeTableRecords([$order]);
-
-        Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])->callAction('submit')->assertHasNoActionErrors();
-        $this->assertSame('approved', $order->fresh()->status, 'di bawah batas persetujuan');
-        Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])->callAction('receive')->assertHasNoActionErrors();
-        $receipt = StockReceipt::firstOrFail();
-        $this->assertSame($order->id, $receipt->purchase_order_id);
-        $receipt->post($buyer);
-        $this->assertSame('received', $order->fresh()->status);
-
-        $this->actingAs($finance);
-        Livewire::test(ViewPurchaseOrder::class, ['record' => $order->id])->callAction('bill', ['supplier_invoice_no' => 'INV-77'])->assertHasNoActionErrors();
-        $bill = SupplierBill::firstOrFail();
-        $bill->post($finance);
-        Livewire::test(CreateSupplierBill::class)->fillForm([
-            'supplier_id' => $supplier->id, 'supplier_invoice_no' => 'INV-77', 'lines' => [['description' => 'Ongkir', 'qty' => 1, 'unit' => 'unit', 'unit_price' => 10000, 'tax_rate' => 0]],
-        ])->call('create')->assertHasFormErrors(['supplier_invoice_no' => 'unique']);
-
-        Livewire::test(CreateSupplierPayment::class)->fillForm([
-            'supplier_id' => $supplier->id, 'method' => 'transfer', 'allocations' => [['supplier_bill_id' => $bill->id, 'amount' => 99999999]],
-        ])->call('create')->assertHasFormErrors();
-        Livewire::test(CreateSupplierPayment::class)->fillForm([
-            'supplier_id' => $supplier->id, 'method' => 'transfer', 'allocations' => [['supplier_bill_id' => $bill->id, 'amount' => $bill->total]],
-        ])->call('create')->assertHasNoFormErrors();
-        $payment = SupplierPayment::firstOrFail();
-        $this->assertSame($bill->total, $payment->amount);
-        $this->assertCount(1, $manager->notifications);
-
-        $this->actingAs($manager);
-        Livewire::test(ViewSupplierPayment::class, ['record' => $payment->id])->callAction('approve')->assertHasNoActionErrors();
-        $this->assertSame('paid', $payment->fresh()->status);
-        $this->assertSame('paid', $bill->fresh()->paymentStatus());
-    }
-
-    public function test_the_screens_are_closed_to_roles_without_purchasing_rights(): void
-    {
-        $sales = $this->user(Access::SALES);
-        $this->actingAs($sales);
-
-        $this->assertFalse(PurchaseOrderResource::canAccess());
-        $this->assertFalse(SupplierBillResource::canAccess());
-        $this->assertFalse(SupplierPaymentResource::canAccess());
-        $this->assertFalse(PayablesAging::canAccess());
-        $this->assertFalse(PurchaseSettingsPage::canAccess());
-        $this->get('/admin/purchase-orders')->assertForbidden();
-    }
-
-    public function test_the_list_filters_really_narrow_the_rows(): void
-    {
-        // Penjaga: parameter closure filter yang bernama selain $query tidak diisi Filament, sehingga filter diam-diam tidak bekerja.
-        $supplier = $this->supplier();
-        $fresh = $this->openBill($supplier, 100, 'N-1', '+10 days');
-        $late = $this->openBill($supplier, 200, 'N-2', '-10 days');
-        $paid = $this->openBill($supplier, 300, 'N-3', '+10 days');
-        $paid->update(['paid_total' => 300]);
-        $this->actingAs($this->user(Access::KEUANGAN));
-
-        Livewire::test(ListSupplierBills::class)
-            ->assertCanSeeTableRecords([$fresh, $late])->assertCanNotSeeTableRecords([$paid])
-            ->filterTable('overdue')->assertCanSeeTableRecords([$late])->assertCanNotSeeTableRecords([$fresh]);
+        foreach ([Access::GUDANG, Access::KEUANGAN, Access::MANAJER, Access::DIREKTUR] as $role) {
+            $this->assertTrue(PurchaseOrder::visibleTo($this->user($role))->whereKey($order->id)->exists(), $role);
+        }
+        $this->assertFalse(PurchaseOrder::visibleTo($this->user(Access::SALES))->whereKey($order->id)->exists());
+        $this->assertTrue(PurchaseOrder::visibleTo($this->user('', 'pembelian.setujui'))->whereKey($order->id)->exists());
     }
 }

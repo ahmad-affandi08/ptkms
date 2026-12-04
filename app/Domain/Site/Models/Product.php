@@ -2,6 +2,7 @@
 
 namespace App\Domain\Site\Models;
 
+use App\Domain\FieldService\Models\Partner;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\AutoFills;
 use App\Models\Concerns\HasImages;
@@ -10,7 +11,6 @@ use App\Models\Concerns\Listable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\MediaLibrary\HasMedia;
-use App\Domain\FieldService\Models\Partner;
 
 class Product extends Model implements HasMedia
 {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Hr\HrServiceProvider;
 use App\Domain\Hr\Models\Attendance;
 use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\Holiday;
@@ -28,6 +29,16 @@ class HrRulesTest extends TestCase
 
     // RefreshDatabase mengisi seeder hanya sekali per proses, oleh kelas tes pertama yang jalan; samakan dengan kelas lain.
     protected bool $seed = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Notifikasi model memakai route('admin.hr....'); provider didaftarkan di sini karena belum ada di bootstrap/providers.php.
+        $this->app->register(HrServiceProvider::class);
+        // Provider yang didaftarkan setelah boot: tabel nama rute harus disegarkan agar route('admin.hr....') ditemukan.
+        $this->app['router']->getRoutes()->refreshNameLookups();
+        $this->app['router']->getRoutes()->refreshActionLookups();
+    }
 
     private function type(string $code): LeaveType
     {

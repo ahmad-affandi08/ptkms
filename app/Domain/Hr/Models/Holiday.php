@@ -2,8 +2,8 @@
 
 namespace App\Domain\Hr\Models;
 
-use App\Models\Concerns\Audited;
 use App\Domain\Hr\Support\LeaveLedger;
+use App\Models\Concerns\Audited;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;

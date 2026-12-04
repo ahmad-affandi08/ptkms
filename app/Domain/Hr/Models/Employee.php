@@ -3,10 +3,11 @@
 namespace App\Domain\Hr\Models;
 
 use App\Models\Concerns\Audited;
+use App\Models\User;
 use Carbon\CarbonInterface;
 use Database\Factories\EmployeeFactory;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,9 +15,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\LogOptions;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
-use App\Models\User;
 
 /**
+ * @property CarbonInterface|null $birth_date
  * @property CarbonInterface|null $join_date
  * @property CarbonInterface|null $end_date
  * @property CarbonInterface|null $contract_end_date
@@ -139,6 +140,17 @@ class Employee extends Model implements HasMedia
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');
+    }
+
+    /**
+     * Pemegang izin karyawan melihat semua; selain itu hanya data dirinya sendiri.
+     *
+     * @param  Builder<Employee>  $query
+     * @return Builder<Employee>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $user->canAny(['karyawan.lihat', 'karyawan.kelola']) ? $query : $query->whereKey($user->employee->id ?? 0);
     }
 
     public function workSchedule(): ?WorkSchedule

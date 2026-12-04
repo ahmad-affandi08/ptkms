@@ -2,15 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Admin\Registry;
+use App\Domain\FieldService\FieldServiceServiceProvider;
 use App\Domain\FieldService\Models\ServiceReport;
 use App\Domain\FieldService\Support\ServiceReportPdf;
-use App\Filament\Resources\ServiceReportResource\Pages\EditServiceReport;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
-use Livewire\Livewire;
 use Symfony\Component\Process\ExecutableFinder;
 use Tests\TestCase;
 
@@ -21,7 +21,16 @@ class ServiceReportPdfTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite();
         Storage::fake('local');
+        $this->app->register(FieldServiceServiceProvider::class);
+        $this->app['router']->getRoutes()->refreshNameLookups();
+    }
+
+    protected function tearDown(): void
+    {
+        Registry::flush();
+        parent::tearDown();
     }
 
     private function user(string $role): User
@@ -204,15 +213,13 @@ class ServiceReportPdfTest extends TestCase
     {
         $report = ServiceReport::factory()->create();
         $this->actingAs($this->user('service_admin'));
+        $save = fn (string $signature) => $this->put(route('admin.field-service.service-reports.update', $report->id), [
+            'opened_at' => '2026-12-04 08:30:00', 'customer_name' => 'RS', 'device_name' => 'ECG', 'complaint' => 'x',
+            'details' => ['carried_signature' => $signature],
+        ]);
 
-        Livewire::test(EditServiceReport::class, ['record' => $report->id])
-            ->fillForm(['details.carried_signature' => 'javascript:alert(1)'])
-            ->call('save')
-            ->assertHasFormErrors(['details.carried_signature']);
+        $save('javascript:alert(1)')->assertSessionHasErrors('details.carried_signature');
 
-        Livewire::test(EditServiceReport::class, ['record' => $report->id])
-            ->fillForm(['details.carried_signature' => 'data:image/png;base64,iVBORw0KGgo='])
-            ->call('save')
-            ->assertHasNoFormErrors();
+        $save('data:image/png;base64,iVBORw0KGgo=')->assertSessionHasNoErrors();
     }
 }

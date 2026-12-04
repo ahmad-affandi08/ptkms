@@ -2,14 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Admin\Registry;
 use App\Domain\Accounting\Models\FinanceVoucher;
-use App\Filament\Resources\RoleResource\Pages\ManageRoles;
-use App\Filament\Resources\UserResource\Pages\ManageUsers;
+use App\Domain\System\SystemServiceProvider;
 use App\Models\User;
 use App\Support\Access;
-use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -21,9 +20,24 @@ class AccessControlTest extends TestCase
     // RefreshDatabase mengisi seeder hanya sekali per proses, oleh kelas tes pertama yang jalan; samakan dengan kelas lain.
     protected bool $seed = true;
 
-    private function as(string $role): User
+    protected function setUp(): void
     {
-        $user = User::factory()->withRole($role)->create(['is_active' => true]);
+        parent::setUp();
+        $this->withoutVite(); // berkas build bersama belum memuat halaman baru
+        $this->app->register(SystemServiceProvider::class);
+        // Rute didaftarkan setelah aplikasi menyala (di produksi lewat bootstrap/providers.php), jadi daftar nama perlu disegarkan.
+        $this->app['router']->getRoutes()->refreshNameLookups();
+    }
+
+    protected function tearDown(): void
+    {
+        Registry::flush();
+        parent::tearDown();
+    }
+
+    private function as(string $role, string ...$permissions): User
+    {
+        $user = User::factory()->withRole($role, ...$permissions)->create(['is_active' => true]);
         $this->actingAs($user);
 
         return $user;
@@ -65,9 +79,7 @@ class AccessControlTest extends TestCase
     {
         $this->as(Access::DIREKTUR);
 
-        Livewire::test(ManageRoles::class)
-            ->callAction('create', ['name' => 'Supervisor', 'perms' => ['servis' => ['servis.kelola'], 'sistem' => []]])
-            ->assertHasNoActionErrors();
+        $this->post('/admin/roles', ['name' => 'Supervisor', 'permissions' => ['servis.kelola']])->assertRedirect('/admin/roles')->assertSessionHasNoErrors();
 
         $role = Role::findByName('Supervisor');
         $this->assertSame(['servis.kelola'], $role->permissions->pluck('name')->all());
@@ -76,7 +88,7 @@ class AccessControlTest extends TestCase
         $user->assignRole($role);
         $this->assertTrue($user->can('servis.kelola'));
 
-        $role->revokePermissionTo('servis.kelola');
+        $this->put("/admin/roles/{$role->id}", ['name' => 'Supervisor', 'permissions' => []])->assertRedirect('/admin/roles');
         $this->assertFalse($user->fresh()->can('servis.kelola'));
     }
 
@@ -84,11 +96,40 @@ class AccessControlTest extends TestCase
     {
         $this->as(Access::ADMIN_SISTEM);
         $this->get('/admin/roles')->assertForbidden();
+        $this->post('/admin/roles', ['name' => 'Siluman', 'permissions' => []])->assertForbidden();
+        $this->assertNull(Role::where('name', 'Siluman')->first());
 
         $this->as(Access::DIREKTUR);
         $this->get('/admin/roles')->assertOk();
         $teknisi = Role::findByName(Access::TEKNISI);
-        Livewire::test(ManageRoles::class)->assertTableActionHidden('delete', $teknisi)->assertTableActionHidden('edit', Role::findByName(Access::DIREKTUR));
+        $direktur = Role::findByName(Access::DIREKTUR);
+        $this->get('/admin/roles')->assertInertia(fn (Assert $page) => $page->where('table.data', fn ($rows) => collect($rows)->firstWhere('name', Access::TEKNISI)['delete_url'] === null
+            && collect($rows)->firstWhere('name', Access::DIREKTUR)['url'] === null));
+
+        $this->delete("/admin/roles/{$teknisi->id}")->assertForbidden();
+        $this->get("/admin/roles/{$direktur->id}/edit")->assertForbidden();
+        $this->put("/admin/roles/{$direktur->id}", ['name' => 'Direktur', 'permissions' => []])->assertForbidden();
+        $this->delete("/admin/roles/{$direktur->id}")->assertForbidden();
+        $this->assertCount(count(Access::all()), $direktur->fresh()->permissions, 'Direktur selalu memegang semua izin');
+        $this->assertNotNull($teknisi->fresh());
+    }
+
+    public function test_a_role_cannot_be_given_rights_the_giver_does_not_hold(): void
+    {
+        // Pemegang peran.kelola yang bukan Direktur: hanya hak yang dipegangnya sendiri yang boleh diberikan.
+        $this->as('', 'peran.kelola', 'servis.kelola');
+
+        $this->post('/admin/roles', ['name' => 'Naik Hak', 'permissions' => ['servis.kelola', 'akuntansi.jurnal']])->assertSessionHasErrors('permissions.1');
+        $this->assertNull(Role::where('name', 'Naik Hak')->first());
+        $this->post('/admin/roles', ['name' => 'Wajar', 'permissions' => ['servis.kelola']])->assertSessionHasNoErrors();
+
+        $this->get('/admin/roles/create')->assertInertia(fn (Assert $page) => $page->where('modules', fn ($modules) => collect($modules)->flatMap(fn ($m) => $m['items'])->where('held', true)->pluck('name')->sort()->values()->all() === ['peran.kelola', 'servis.kelola']));
+
+        // Peran yang memuat hak di luar jangkauannya tidak bisa dibuka maupun diubah.
+        $keuangan = Role::findByName(Access::KEUANGAN);
+        $this->get("/admin/roles/{$keuangan->id}/edit")->assertForbidden();
+        $this->put("/admin/roles/{$keuangan->id}", ['permissions' => ['servis.kelola']])->assertForbidden();
+        $this->assertTrue($keuangan->fresh()->hasPermissionTo('akuntansi.jurnal'));
     }
 
     public function test_user_admin_cannot_touch_or_create_accounts_above_their_own_rights(): void
@@ -97,15 +138,22 @@ class AccessControlTest extends TestCase
         $keuangan = User::factory()->withRole(Access::KEUANGAN)->create();
         $admin = $this->as(Access::ADMIN_SISTEM);
 
-        Livewire::test(ManageUsers::class)
-            ->assertTableActionHidden('edit', $direktur)->assertTableActionHidden('delete', $direktur)
-            ->assertTableActionHidden('edit', $keuangan);
+        $edit = ['name' => 'Diubah', 'email' => 'diubah@example.test', 'is_active' => true, 'roles' => [Role::findByName(Access::ADMIN_SISTEM)->id]];
+        foreach ([$direktur, $keuangan] as $target) {
+            $this->get("/admin/users/{$target->id}/edit")->assertForbidden();
+            $this->put("/admin/users/{$target->id}", $edit)->assertForbidden();
+            $this->delete("/admin/users/{$target->id}")->assertForbidden();
+            $this->post("/admin/users/{$target->id}/toggle")->assertForbidden();
+        }
+        $this->assertTrue($direktur->fresh()->hasRole(Access::DIREKTUR));
+        $this->assertTrue($keuangan->fresh()->is_active);
 
-        $options = Livewire::test(ManageUsers::class)->callAction('create', ['name' => 'X', 'email' => 'x@example.test', 'password' => 'long-enough-1', 'roles' => [Role::findByName(Access::DIREKTUR)->id]]);
-        $options->assertHasActionErrors();
+        // Peran Direktur bahkan tidak tersedia di pilihan.
+        $this->get('/admin/users/create')->assertInertia(fn (Assert $page) => $page->where('roleOptions', fn ($options) => ! collect($options)->pluck('label')->contains(Access::DIREKTUR) && collect($options)->pluck('label')->contains(Access::ADMIN_SISTEM)));
+        $this->post('/admin/users', ['name' => 'X', 'email' => 'x@example.test', 'password' => 'long-enough-1', 'is_active' => true, 'roles' => [Role::findByName(Access::DIREKTUR)->id]])->assertSessionHasErrors('roles.0');
         $this->assertFalse(User::where('email', 'x@example.test')->exists());
 
-        Livewire::test(ManageUsers::class)->callAction('create', ['name' => 'Y', 'email' => 'y@example.test', 'password' => 'long-enough-1', 'roles' => [Role::findByName(Access::ADMIN_SISTEM)->id]])->assertHasNoActionErrors();
+        $this->post('/admin/users', ['name' => 'Y', 'email' => 'y@example.test', 'password' => 'long-enough-1', 'is_active' => true, 'roles' => [Role::findByName(Access::ADMIN_SISTEM)->id]])->assertSessionHasNoErrors();
         $this->assertTrue(User::where('email', 'y@example.test')->firstOrFail()->hasRole(Access::ADMIN_SISTEM));
         $this->assertTrue($admin->can('pengguna.kelola'));
     }
@@ -117,9 +165,14 @@ class AccessControlTest extends TestCase
         $other = User::factory()->withRole(Access::KEUANGAN)->create();
         $this->as(Access::ADMIN_OPERASIONAL);
 
-        Livewire::test(ManageUsers::class)->assertCanSeeTableRecords([$tech])->assertCanNotSeeTableRecords([$mixed, $other]);
+        $this->get('/admin/users')->assertInertia(fn (Assert $page) => $page->where('table.data', fn ($rows) => collect($rows)->pluck('id')->all() === [$tech->id]));
 
-        Livewire::test(ManageUsers::class)->callAction('create', ['name' => 'Z', 'email' => 'z@example.test', 'password' => 'long-enough-1', 'roles' => [Role::findByName(Access::KEUANGAN)->id]])->assertHasActionErrors();
+        $this->post('/admin/users', ['name' => 'Z', 'email' => 'z@example.test', 'password' => 'long-enough-1', 'is_active' => true, 'roles' => [Role::findByName(Access::KEUANGAN)->id]])->assertSessionHasErrors('roles.0');
+        $this->assertFalse(User::where('email', 'z@example.test')->exists());
+        $this->post('/admin/users', ['name' => 'Z', 'email' => 'z@example.test', 'password' => 'long-enough-1', 'is_active' => true, 'roles' => [Role::findByName(Access::TEKNISI)->id]])->assertSessionHasNoErrors();
+        $this->assertTrue(User::where('email', 'z@example.test')->firstOrFail()->hasRole(Access::TEKNISI));
+        $this->assertNotNull($mixed->fresh());
+        $this->assertNotNull($other->fresh());
     }
 
     public function test_the_last_active_director_cannot_lose_the_role(): void
@@ -127,9 +180,14 @@ class AccessControlTest extends TestCase
         $solo = $this->as(Access::DIREKTUR);
         User::role(Access::DIREKTUR)->whereKeyNot($solo->id)->delete(); // seeder membuat satu Direktur
 
-        Livewire::test(ManageUsers::class)
-            ->callAction(TestAction::make('edit')->table($solo), ['roles' => [Role::findByName(Access::ADMIN_SISTEM)->id]])
-            ->assertHasActionErrors();
+        $this->put("/admin/users/{$solo->id}", ['name' => $solo->name, 'email' => $solo->email, 'is_active' => true, 'roles' => [Role::findByName(Access::ADMIN_SISTEM)->id]])
+            ->assertSessionHasErrors('roles');
         $this->assertTrue($solo->fresh()->hasRole(Access::DIREKTUR));
+
+        // Direktur lain yang aktif membuat peran itu boleh dilepas.
+        $second = User::factory()->withRole(Access::DIREKTUR)->create(['is_active' => true]);
+        $this->put("/admin/users/{$solo->id}", ['name' => $solo->name, 'email' => $solo->email, 'is_active' => true, 'roles' => [Role::findByName(Access::DIREKTUR)->id, Role::findByName(Access::KEUANGAN)->id]])
+            ->assertSessionHasNoErrors();
+        $this->assertTrue($second->fresh()->hasRole(Access::DIREKTUR));
     }
 }

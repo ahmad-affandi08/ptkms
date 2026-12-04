@@ -3,10 +3,11 @@
 namespace App\Domain\Sales\Models;
 
 use App\Models\Concerns\Audited;
+use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\User;
 
 /**
  * @property CarbonInterface $happened_at
@@ -41,5 +42,27 @@ class CrmActivity extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @param  Builder<CrmActivity>  $query
+     * @return Builder<CrmActivity>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $ids = $user->ownerIdsFor('penjualan.lihat-semua');
+
+        return $ids === null ? $query : $query->whereIn('user_id', $ids);
+    }
+
+    /**
+     * Tindak lanjut yang belum selesai dan jatuh tempo (sampai $days hari ke depan).
+     *
+     * @param  Builder<CrmActivity>  $query
+     * @return Builder<CrmActivity>
+     */
+    public function scopeDue(Builder $query, int $days = 0): Builder
+    {
+        return $query->where('follow_up_done', false)->whereDate('next_follow_up', '<=', today()->addDays($days));
     }
 }

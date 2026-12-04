@@ -3,8 +3,22 @@
 Situs company profile + katalog alat kesehatan dengan dashboard konten.
 
 - **Publik:** Laravel 13 + Inertia 3 + React 19 + Tailwind 4, dirender di server (SSR). Bahasa Indonesia di `/`, English di `/en`.
-- **Dashboard:** Filament 5 di `/admin`. Peran **Admin** (semua akses) dan **Editor** (konten & pesan masuk, tanpa Pengguna/Pengaturan Situs).
+- **Dashboard:** Laravel + Inertia + React 19 + Tailwind 4 + Mantine di `/admin` (akar subdomain bila `ADMIN_DOMAIN` diisi). Tanpa Filament/Livewire. Hak akses per peran, lihat bagian Peran dan hak akses.
 - **Gambar:** spatie/laravel-medialibrary, otomatis dibuat versi WebP 800px & 1920px.
+
+## Struktur kode
+
+```
+app/Domain/<Domain>/       Site, FieldService, Sales, Inventory, Purchasing, Accounting, Hr, System
+  Models/ Support/ Console/ Http/{Controllers,Requests}/ routes.php <Domain>ServiceProvider.php
+app/Admin/                 kerangka layar admin: Table (daftar sisi-server), Registry (menu, dasbor), DomainProvider, login/profil/notifikasi
+app/Models/ app/Support/   kernel bersama: User, Setting, Access, Bell, Money, DocumentNumber, ...
+resources/js/pages/admin/  halaman admin per domain (Inertia); resources/js/admin/ = kit Mantine (components/README.md)
+resources/js/pages/        situs publik (Tailwind saja; Mantine tidak ikut bundelnya)
+docs/ARCHITECTURE.md       kontrak: rute, tabel, form, aksi, izin, aturan morph
+```
+
+Aturan bisnis hidup di model dan kelas Support tiap domain; layar hanya memanggilnya. Penolakan aturan (`DomainException`) otomatis tampil sebagai notifikasi galat. Model baru wajib didaftarkan di morph map (`AppServiceProvider`). Semua rute domain berbagi awalan `/admin`, jadi URI tingkat atas harus unik antar domain (dijaga `AdminRoutesTest`).
 
 ## Isi dashboard
 
@@ -109,7 +123,7 @@ npm ci && npm run build:ssr
 php artisan migrate --force --seed      # seed sekali di awal: admin + konten dasar
 php artisan access:sync                 # setiap deploy: izin baru dari katalog
 php artisan storage:link
-php artisan optimize && php artisan filament:optimize
+php artisan optimize
 ```
 
 `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://kmsidn.com`, `MAIL_*` (SMTP untuk notifikasi pesan masuk), opsional `INQUIRY_NOTIFY_EMAIL` dan `TURNSTILE_SITE_KEY`/`TURNSTILE_SECRET_KEY` (anti-spam Cloudflare).

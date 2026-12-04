@@ -2,14 +2,15 @@
 
 namespace App\Domain\Inventory\Models;
 
+use App\Domain\Sales\Models\Customer;
 use App\Models\Concerns\Audited;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Domain\Sales\Models\Customer;
 
 /**
  * @property CarbonInterface|null $warranty_until
+ * @property CarbonInterface|null $delivered_on
  */
 class StockSerial extends Model
 {

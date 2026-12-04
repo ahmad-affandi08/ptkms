@@ -3,13 +3,13 @@
 namespace App\Domain\Sales\Models;
 
 use App\Models\Concerns\Audited;
+use App\Models\User;
 use App\Support\Provinces;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
-use App\Models\User;
 
 class Customer extends Model
 {
@@ -95,5 +95,22 @@ class Customer extends Model
     public function scopeOwnedBy(Builder $query, ?array $ownerIds): Builder
     {
         return $ownerIds === null ? $query : $query->whereIn('owner_id', $ownerIds);
+    }
+
+    /**
+     * Sales hanya melihat pelanggan miliknya (dan bawahannya bila manajer); yang berhak melihat semua, melihat semuanya.
+     *
+     * @param  Builder<Customer>  $query
+     * @return Builder<Customer>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $query->ownedBy($user->ownerIdsFor('pelanggan.lihat-semua'));
+    }
+
+    /** Boleh diubah: pemegang pelanggan.kelola; hanya miliknya sendiri kecuali ia melihat semua pelanggan. */
+    public function editableBy(User $user): bool
+    {
+        return $user->can('pelanggan.kelola') && ($user->can('pelanggan.lihat-semua') || $this->owner_id === $user->id);
     }
 }

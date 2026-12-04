@@ -2,23 +2,23 @@
 
 namespace App\Domain\FieldService\Models;
 
-use App\Filament\Resources\ServiceReportResource;
-use App\Models\Concerns\Audited;
 use App\Domain\FieldService\Notifications\ReportAssigned;
+use App\Models\Concerns\Audited;
+use App\Models\User;
 use App\Support\Bell;
 use Database\Factories\ServiceReportFactory;
+use DomainException;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use LogicException;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Throwable;
-use App\Models\User;
 
 /**
  * @property array<string, mixed>|null $details
@@ -78,6 +78,21 @@ class ServiceReport extends Model implements HasMedia
         }
     }
 
+    /**
+     * Pembatasan baris: pengelola servis melihat semua; teknisi hanya laporan yang ditugaskan kepadanya; selain itu tidak ada.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return match (true) {
+            $user->canManageService() => $query,
+            $user->can('servis.kerjakan') => $query->where('technician_id', $user->id),
+            default => $query->whereRaw('1 = 0'),
+        };
+    }
+
     /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {
@@ -112,7 +127,7 @@ class ServiceReport extends Model implements HasMedia
     /** Membuka kembali laporan Selesai; hanya admin/admin servis dan wajib ada alasan. */
     public function reopen(User $by, string $note): void
     {
-        $this->status === 'done' && $by->canManageService() && filled($note) || throw new LogicException('Laporan tidak bisa dibuka kembali.');
+        $this->status === 'done' && $by->canManageService() && filled($note) || throw new DomainException('Laporan tidak bisa dibuka kembali.');
 
         $this->moveTo('progress', $by, "Dibuka kembali: {$note}");
         $this->tell($this->technician, 'Laporan dibuka kembali', "{$this->dispatch_no} dibuka kembali oleh {$by->name}: {$note}");
@@ -142,7 +157,7 @@ class ServiceReport extends Model implements HasMedia
 
     private function tell(?User $user, string $title, string $body): void
     {
-        Bell::send($user, $title, $body, ServiceReportResource::getUrl($this->status === 'done' ? 'view' : 'edit', ['record' => $this]), 'Buka laporan');
+        Bell::send($user, $title, $body, route('admin.field-service.service-reports.show', $this->id), 'Buka laporan');
     }
 
     private function log(?string $from, string $to, ?User $by, ?string $note): void

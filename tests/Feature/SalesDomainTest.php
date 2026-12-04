@@ -13,6 +13,7 @@ use App\Domain\Sales\Models\DeliveryOrder;
 use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\Quotation;
 use App\Domain\Sales\Models\SalesOrder;
+use App\Domain\Sales\SalesServiceProvider;
 use App\Models\User;
 use App\Support\Access;
 use App\Support\DocumentNumber;
@@ -29,6 +30,15 @@ class SalesDomainTest extends TestCase
 
     // RefreshDatabase mengisi seeder hanya sekali per proses, oleh kelas tes pertama yang jalan; samakan dengan kelas lain.
     protected bool $seed = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Persetujuan penawaran mengirim notifikasi berisi tautan layar penjualan.
+        $this->app->register(SalesServiceProvider::class);
+        // Rute ditambahkan setelah aplikasi menyala (koordinator yang mendaftarkan provider di bootstrap): segarkan indeks nama rute.
+        $this->app['router']->getRoutes()->refreshNameLookups();
+    }
 
     private function user(string $role = '', string ...$permissions): User
     {

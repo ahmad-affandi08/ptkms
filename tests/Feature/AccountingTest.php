@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Accounting\AccountingServiceProvider;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Domain\Accounting\Models\Journal;
@@ -17,28 +18,16 @@ use App\Domain\Purchasing\Models\PurchaseOrder;
 use App\Domain\Purchasing\Models\Supplier;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Models\SupplierPayment;
+use App\Domain\Purchasing\PurchasingServiceProvider;
 use App\Domain\Sales\Models\Customer;
 use App\Domain\Sales\Models\DeliveryOrder;
 use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\SalesOrder;
-use App\Filament\Pages\Accounting\AccountingSettingsPage;
-use App\Filament\Pages\Accounting\BalanceSheet;
-use App\Filament\Pages\Accounting\GeneralLedger;
-use App\Filament\Pages\Accounting\IncomeStatement;
-use App\Filament\Pages\Accounting\Reconciliation;
-use App\Filament\Pages\Accounting\TrialBalance;
-use App\Filament\Resources\AccountResource;
-use App\Filament\Resources\AccountResource\Pages\ManageAccounts;
-use App\Filament\Resources\JournalResource;
-use App\Filament\Resources\JournalResource\Pages\CreateJournal;
-use App\Filament\Resources\JournalResource\Pages\ViewJournal;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Access;
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
-use Livewire\Livewire;
 use LogicException;
 use Tests\TestCase;
 
@@ -52,6 +41,11 @@ class AccountingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Pesan "tagihan perlu ditinjau" memakai rute layar Pembelian; daftarkan domain-domain yang rutenya dipakai tes ini.
+        foreach ([AccountingServiceProvider::class, PurchasingServiceProvider::class] as $provider) {
+            $this->app->register($provider);
+        }
+        $this->app['router']->getRoutes()->refreshNameLookups();
         Chart::ensure();
     }
 
@@ -319,65 +313,12 @@ class AccountingTest extends TestCase
         $this->assertNull(Journal::where('source_key', "invoice:{$invoice->id}")->first());
     }
 
-    public function test_the_default_chart_is_installed_once_and_the_account_import_skips_known_codes(): void
+    public function test_the_default_chart_is_installed_once(): void
     {
         Chart::ensure();
         $count = Account::count();
         Chart::ensure();
         $this->assertSame($count, Account::count());
-
-        $this->actingAs($this->user(Access::KEUANGAN, 'akuntansi.pengaturan'));
-        Livewire::test(ManageAccounts::class)->callAction('import', ['list' => "1-1500;Bank BCA;aset;kas\n6100;Sewa;beban\n9-9999;Lain;entah\n7-1000;Beban Bunga;beban"])->assertHasNoActionErrors();
-
-        $this->assertSame('asset', Account::where('code', '1-1500')->value('type'));
-        $this->assertTrue((bool) Account::where('code', '1-1500')->value('is_bank'));
-        $this->assertSame('expense', Account::where('code', '7-1000')->value('type'));
-        $this->assertNull(Account::where('code', '9-9999')->first(), 'jenis tidak dikenal dilewati');
-        $this->assertSame($count + 2, Account::count());
-    }
-
-    public function test_a_manual_journal_is_validated_and_reversed_with_a_new_journal(): void
-    {
-        $finance = $this->user(Access::KEUANGAN);
-        $this->actingAs($finance);
-        $bank = $this->acc('bank');
-        $capital = Account::where('code', '3000')->firstOrFail();
-
-        Livewire::test(CreateJournal::class)->fillForm(['date' => today()->toDateString(), 'description' => 'Salah', 'lines' => [
-            ['account_id' => $bank->id, 'debit' => 100, 'credit' => 0], ['account_id' => $capital->id, 'debit' => 0, 'credit' => 90],
-        ]])->call('create');
-        $this->assertSame(0, Journal::count());
-
-        Livewire::test(CreateJournal::class)->fillForm(['date' => today()->toDateString(), 'description' => 'Modal awal', 'lines' => [
-            ['account_id' => $bank->id, 'debit' => 100, 'credit' => 0], ['account_id' => $capital->id, 'debit' => 0, 'credit' => 100],
-        ]])->call('create')->assertHasNoFormErrors();
-        $journal = Journal::firstOrFail();
-        $this->assertSame(['manual', $finance->id], [$journal->kind, $journal->created_by]);
-
-        Livewire::test(ViewJournal::class, ['record' => $journal->id])->assertSchemaStateSet(['description' => 'Modal awal'])->callAction('reverse', ['reason' => 'salah akun'])->assertHasNoActionErrors();
-        $this->assertSame(2, Journal::count());
-        $this->assertSame(0.0, Reports::balance($bank));
-        $this->assertTrue($journal->fresh()->isReversed());
-        $this->expectException(DomainException::class);
-        $journal->fresh()->reverse('lagi');
-    }
-
-    public function test_the_report_pages_render_and_the_reconciliation_flags_unjournaled_documents(): void
-    {
-        $invoice = $this->sale();
-        $manager = $this->user(Access::DIREKTUR);
-        $this->actingAs($manager);
-
-        Livewire::test(TrialBalance::class)->assertSuccessful()->assertSee('Piutang Usaha');
-        Livewire::test(IncomeStatement::class)->assertSuccessful()->assertSee('Laba (rugi) bersih');
-        Livewire::test(BalanceSheet::class)->assertSuccessful()->assertSee('Total aset');
-        Livewire::test(GeneralLedger::class)->set('accountId', $this->acc('receivable')->id)->assertSuccessful()->assertSee('Saldo akhir');
-        Livewire::test(Reconciliation::class)->assertSuccessful()->assertSee('Cocok');
-
-        Invoice::create(['customer_id' => $invoice->customer_id, 'invoice_date' => today(), 'due_date' => today(), 'total' => 999, 'subtotal' => 999, 'status' => 'issued']);
-        Livewire::test(Reconciliation::class)->assertSee('Faktur penjualan: 1')->callAction('backfill')->assertHasNoActionErrors();
-        $this->assertSame(1, Journal::where('source_key', 'like', 'invoice:%')->count() - 1);
-        Livewire::test(AccountingSettingsPage::class)->assertSuccessful();
     }
 
     public function test_access_follows_the_accounting_permissions(): void
@@ -386,26 +327,20 @@ class AccountingTest extends TestCase
         $this->assertFalse($this->user(Access::KEUANGAN)->can('akuntansi.pengaturan'));
         $this->assertTrue($this->user(Access::MANAJER)->can('akuntansi.lihat'));
         $this->assertFalse($this->user(Access::MANAJER)->can('akuntansi.jurnal'));
-
-        $this->actingAs($this->user(Access::SALES));
-        $this->assertFalse(TrialBalance::canAccess());
-        $this->assertFalse(JournalResource::canAccess());
-        $this->assertFalse(AccountResource::canAccess());
-        $this->assertFalse(AccountingSettingsPage::canAccess());
-        $this->get('/admin/journals')->assertForbidden();
-
-        Carbon::setTestNow();
+        $this->assertFalse($this->user(Access::SALES)->can('akuntansi.lihat'));
     }
 
-    public function test_every_accounting_screen_opens_through_the_panel(): void
+    public function test_a_journal_can_be_reversed_once_and_not_reversed_again(): void
     {
-        $invoice = $this->sale();
-        $invoice->recordPayment(100000, today(), 'transfer', null, $this->user(Access::KEUANGAN));
-        $this->actingAs($this->user(Access::DIREKTUR));
+        $bank = $this->acc('bank');
+        $journal = Journal::record(today(), 'Modal awal', [['account' => $bank, 'debit' => 100], ['account' => Account::where('code', '3000')->firstOrFail(), 'credit' => 100]], ['kind' => 'manual']);
 
-        foreach (['journals', 'journals/create', 'journals/'.Journal::first()->id, 'accounts', 'general-ledger', 'trial-balance', 'income-statement', 'balance-sheet', 'reconciliation', 'accounting-settings-page'] as $path) {
-            $this->get("/admin/$path")->assertOk();
-        }
-        $this->get('/admin')->assertOk()->assertSee('Keuangan bulan ini');
+        $journal->reverse('salah akun');
+        $this->assertSame(2, Journal::count());
+        $this->assertSame(0.0, Reports::balance($bank));
+        $this->assertTrue($journal->fresh()->isReversed());
+
+        $this->expectException(DomainException::class);
+        $journal->fresh()->reverse('lagi');
     }
 }

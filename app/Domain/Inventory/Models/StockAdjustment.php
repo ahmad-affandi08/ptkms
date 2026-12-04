@@ -2,16 +2,16 @@
 
 namespace App\Domain\Inventory\Models;
 
-use App\Models\Concerns\Audited;
 use App\Domain\Accounting\Support\Ledger;
 use App\Domain\Inventory\Support\Stock;
+use App\Models\Concerns\Audited;
+use App\Models\User;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use App\Models\User;
 
 /**
  * Penyesuaian hasil opname untuk barang tanpa nomor seri. Barang bernomor seri berubah hanya lewat penerimaan atau status serinya.

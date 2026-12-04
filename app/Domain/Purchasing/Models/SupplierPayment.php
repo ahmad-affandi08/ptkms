@@ -2,9 +2,9 @@
 
 namespace App\Domain\Purchasing\Models;
 
-use App\Filament\Resources\SupplierPaymentResource;
-use App\Models\Concerns\Audited;
 use App\Domain\Accounting\Support\Ledger;
+use App\Models\Concerns\Audited;
+use App\Models\User;
 use App\Support\Bell;
 use App\Support\DocumentNumber;
 use App\Support\Money;
@@ -14,12 +14,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use App\Models\User;
 
 /**
  * Pembayaran ke pemasok: diajukan satu orang, disetujui orang lain (pemisahan tugas). Satu pembayaran bisa melunasi beberapa tagihan.
  *
  * @property CarbonInterface $paid_on
+ * @property CarbonInterface|null $approved_at
  * @property float $amount
  * @property string $status
  */
@@ -78,7 +78,7 @@ class SupplierPayment extends Model
     public function notifyApprovers(): void
     {
         User::permission('hutang.setujui')->where('is_active', true)->whereKeyNot($this->created_by)->get()->each(
-            fn (User $user) => Bell::send($user, 'Pembayaran pemasok butuh persetujuan', "{$this->number} ({$this->supplier->name}) ".Money::rp($this->amount).'.', SupplierPaymentResource::getUrl('view', ['record' => $this])),
+            fn (User $user) => Bell::send($user, 'Pembayaran pemasok butuh persetujuan', "{$this->number} ({$this->supplier->name}) ".Money::rp($this->amount).'.', route('admin.purchasing.supplier-payments.show', $this)),
         );
     }
 
@@ -100,7 +100,7 @@ class SupplierPayment extends Model
             $this->update(['status' => 'paid', 'approved_by' => $by->id, 'approved_at' => now()]);
             Ledger::supplierPayment($this);
         });
-        Bell::send($this->creator, 'Pembayaran pemasok disetujui', "{$this->number} dibayarkan.", SupplierPaymentResource::getUrl('view', ['record' => $this]));
+        Bell::send($this->creator, 'Pembayaran pemasok disetujui', "{$this->number} dibayarkan.", route('admin.purchasing.supplier-payments.show', $this));
     }
 
     public function cancel(User $by, string $reason): void

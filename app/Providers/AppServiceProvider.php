@@ -71,7 +71,6 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Policies\ContentPolicy;
 use Carbon\CarbonImmutable;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
@@ -193,9 +192,6 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
-
-        // Unggahan dashboard tampil di situs publik; tanpa ini Filament menyimpannya di disk privat (FILESYSTEM_DISK=local).
-        SpatieMediaLibraryFileUpload::configureUsing(fn (SpatieMediaLibraryFileUpload $upload) => $upload->disk('public'));
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),

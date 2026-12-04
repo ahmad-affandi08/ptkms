@@ -2,9 +2,10 @@
 
 namespace App\Domain\Sales\Models;
 
+use App\Domain\Accounting\Support\Ledger;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\PricedDocument;
-use App\Domain\Accounting\Support\Ledger;
+use App\Models\User;
 use App\Support\DocumentNumber;
 use App\Support\Money;
 use Carbon\CarbonInterface;
@@ -14,7 +15,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use App\Models\User;
 
 /**
  * @property CarbonInterface $invoice_date
@@ -173,5 +173,18 @@ class Invoice extends Model
     public function scopeOpen(Builder $query): Builder
     {
         return $query->where('status', 'issued')->whereColumn('paid_total', '<', 'total');
+    }
+
+    /**
+     * Sales melihat faktur pesanannya (untuk menagih); keuangan melihat semuanya.
+     *
+     * @param  Builder<Invoice>  $query
+     * @return Builder<Invoice>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $ids = $user->can('faktur.kelola') ? null : $user->ownerIdsFor('penjualan.lihat-semua');
+
+        return $ids === null ? $query : $query->whereHas('order', fn ($o) => $o->whereIn('owner_id', $ids));
     }
 }

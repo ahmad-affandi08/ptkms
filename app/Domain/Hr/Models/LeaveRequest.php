@@ -2,24 +2,25 @@
 
 namespace App\Domain\Hr\Models;
 
-use App\Filament\Resources\LeaveRequestResource;
-use App\Models\Concerns\Audited;
-use App\Support\Bell;
 use App\Domain\Hr\Support\LeaveLedger;
 use App\Domain\Hr\Support\Workdays;
+use App\Models\Concerns\Audited;
+use App\Models\User;
+use App\Support\Bell;
 use Carbon\CarbonInterface;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
-use LogicException;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
-use App\Models\User;
 
 /**
  * @property CarbonInterface $start_date
  * @property CarbonInterface $end_date
+ * @property CarbonInterface|null $manager_at
+ * @property CarbonInterface|null $hr_at
  */
 class LeaveRequest extends Model implements HasMedia
 {
@@ -39,6 +40,19 @@ class LeaveRequest extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('attachments')->useDisk('local');
+    }
+
+    /**
+     * Baris yang boleh dilihat pengguna: semua bila punya izin penuh, selain itu dirinya dan bawahan (bila izin tim); di luar itu tidak ada.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $ids = $user->employeeIdsFor('cuti.kelola', 'cuti.setujui-tim');
+
+        return $ids === null ? $query : $query->whereIn('employee_id', $ids);
     }
 
     /** @return BelongsTo<Employee, $this> */
@@ -99,7 +113,7 @@ class LeaveRequest extends Model implements HasMedia
 
         $label = "{$employee->full_name} mengajukan {$type->name} {$request->period()}";
         $request->status === 'pending_manager'
-            ? Bell::send($employee->manager->user, 'Pengajuan cuti baru', $label, LeaveRequestResource::getUrl())
+            ? Bell::send($employee->manager->user, 'Pengajuan cuti baru', $label, route('admin.hr.leave-requests.index'))
             : self::tellHr('Pengajuan cuti baru', $label);
 
         return $request;
@@ -144,7 +158,7 @@ class LeaveRequest extends Model implements HasMedia
 
     public function approve(User $by, ?string $note = null): void
     {
-        $this->canDecideBy($by) || throw new LogicException('Pengajuan tidak bisa disetujui oleh Anda.');
+        $this->canDecideBy($by) || throw new DomainException('Pengajuan tidak bisa disetujui oleh Anda.');
 
         if ($this->canHrDecide($by)) {
             DB::transaction(function () use ($by, $note) {
@@ -154,29 +168,29 @@ class LeaveRequest extends Model implements HasMedia
                     'effective_date' => $this->start_date, 'leave_request_id' => $this->id, 'note' => "Cuti {$this->period()}",
                 ]);
             });
-            Bell::send($this->employee->user, 'Cuti disetujui', "{$this->type->name} {$this->period()} disetujui.", LeaveRequestResource::getUrl());
+            Bell::send($this->employee->user, 'Cuti disetujui', "{$this->type->name} {$this->period()} disetujui.", route('admin.hr.leave-requests.index'));
 
             return;
         }
 
         $this->update(['status' => 'pending_hr', 'manager_id' => $by->id, 'manager_at' => now(), 'manager_note' => $note]);
         self::tellHr('Cuti menunggu persetujuan SDM', "{$this->employee->full_name} - {$this->type->name} {$this->period()} sudah disetujui atasan.");
-        Bell::send($this->employee->user, 'Cuti disetujui atasan', "{$this->type->name} {$this->period()} menunggu SDM.", LeaveRequestResource::getUrl());
+        Bell::send($this->employee->user, 'Cuti disetujui atasan', "{$this->type->name} {$this->period()} menunggu SDM.", route('admin.hr.leave-requests.index'));
     }
 
     public function reject(User $by, string $note): void
     {
-        ($this->canDecideBy($by) && filled($note)) || throw new LogicException('Pengajuan tidak bisa ditolak.');
+        ($this->canDecideBy($by) && filled($note)) || throw new DomainException('Pengajuan tidak bisa ditolak.');
 
         $this->update($this->canHrDecide($by)
             ? ['status' => 'rejected', 'hr_id' => $by->id, 'hr_at' => now(), 'hr_note' => $note]
             : ['status' => 'rejected', 'manager_id' => $by->id, 'manager_at' => now(), 'manager_note' => $note]);
-        Bell::send($this->employee->user, 'Cuti ditolak', "{$this->type->name} {$this->period()} ditolak: $note", LeaveRequestResource::getUrl());
+        Bell::send($this->employee->user, 'Cuti ditolak', "{$this->type->name} {$this->period()} ditolak: $note", route('admin.hr.leave-requests.index'));
     }
 
     public function cancel(User $by): void
     {
-        $this->canCancelBy($by) || throw new LogicException('Pengajuan tidak bisa dibatalkan.');
+        $this->canCancelBy($by) || throw new DomainException('Pengajuan tidak bisa dibatalkan.');
 
         DB::transaction(function () {
             LeaveBalance::where('leave_request_id', $this->id)->get()->each->delete(); // pemakaian dikembalikan
@@ -187,6 +201,6 @@ class LeaveRequest extends Model implements HasMedia
     private static function tellHr(string $title, string $body): void
     {
         User::permission('cuti.kelola')->where('is_active', true)->get()
-            ->each(fn (User $hr) => Bell::send($hr, $title, $body, LeaveRequestResource::getUrl()));
+            ->each(fn (User $hr) => Bell::send($hr, $title, $body, route('admin.hr.leave-requests.index')));
     }
 }

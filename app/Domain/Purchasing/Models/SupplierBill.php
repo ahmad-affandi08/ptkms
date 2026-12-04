@@ -2,12 +2,12 @@
 
 namespace App\Domain\Purchasing\Models;
 
-use App\Filament\Resources\SupplierBillResource;
+use App\Domain\Accounting\Support\Ledger;
+use App\Domain\Purchasing\Support\PurchaseSettings;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\PricedDocument;
-use App\Domain\Accounting\Support\Ledger;
+use App\Models\User;
 use App\Support\Bell;
-use App\Domain\Purchasing\Support\PurchaseSettings;
 use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -16,7 +16,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use App\Models\User;
 
 /**
  * Tagihan pemasok (faktur pembelian). Dicocokkan tiga arah: pesanan pembelian, barang yang sudah diterima, dan tagihan.
@@ -147,7 +146,7 @@ class SupplierBill extends Model
             Ledger::bill($this);
 
             $held && User::permission('hutang.setujui')->where('is_active', true)->whereKeyNot($by->id)->get()->each(
-                fn (User $user) => Bell::send($user, 'Tagihan pemasok ditahan', "{$this->number} ({$this->supplier->name}): {$this->hold_reason}", SupplierBillResource::getUrl('view', ['record' => $this])),
+                fn (User $user) => Bell::send($user, 'Tagihan pemasok ditahan', "{$this->number} ({$this->supplier->name}): {$this->hold_reason}", route('admin.purchasing.supplier-bills.show', $this)),
             );
         });
     }

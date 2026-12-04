@@ -2,11 +2,11 @@
 
 namespace App\Domain\Purchasing\Models;
 
+use App\Domain\Inventory\Models\Item;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\PricedLine;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Domain\Inventory\Models\Item;
 
 /**
  * @property float $qty

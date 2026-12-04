@@ -2,7 +2,6 @@
 
 namespace App\Domain\Site\Notifications;
 
-use App\Filament\Resources\InquiryResource;
 use App\Domain\Site\Models\Inquiry;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -32,6 +31,6 @@ class NewInquiry extends Notification implements ShouldQueue
             ->line('Produk: '.($i->product->name ?? '-'))
             ->line("Email: {$i->email} · Telepon: ".($i->phone ?: '-'))
             ->line($i->message)
-            ->action('Buka di dashboard', InquiryResource::getUrl('index'));
+            ->action('Buka di dashboard', route('admin.site.inquiries.show', $i));
     }
 }

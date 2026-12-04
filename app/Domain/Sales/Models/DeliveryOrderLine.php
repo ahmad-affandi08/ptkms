@@ -2,10 +2,10 @@
 
 namespace App\Domain\Sales\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Domain\Inventory\Models\Item;
 use App\Domain\Inventory\Models\StockBatch;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property list<string>|null $serials

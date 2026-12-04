@@ -2,11 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Admin\Registry;
+use App\Domain\FieldService\FieldServiceServiceProvider;
 use App\Domain\FieldService\Models\ServiceReport;
 use App\Domain\FieldService\Notifications\ReportAssigned;
 use App\Domain\Site\Notifications\NewInquiry;
-use App\Filament\Resources\ActivityResource;
-use App\Filament\Resources\ActivityResource\Pages\ListActivities;
+use App\Domain\System\SystemServiceProvider;
 use App\Models\User;
 use App\Support\Access;
 use Illuminate\Auth\Events\Failed;
@@ -15,7 +16,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Queue;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -26,6 +27,21 @@ class AuditLogTest extends TestCase
 
     // RefreshDatabase mengisi seeder hanya sekali per proses, oleh kelas tes pertama yang jalan; samakan dengan kelas lain.
     protected bool $seed = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite(); // berkas build bersama belum memuat halaman baru
+        $this->app->register(SystemServiceProvider::class);
+        // Rute didaftarkan setelah aplikasi menyala (di produksi lewat bootstrap/providers.php), jadi daftar nama perlu disegarkan.
+        $this->app['router']->getRoutes()->refreshNameLookups();
+    }
+
+    protected function tearDown(): void
+    {
+        Registry::flush();
+        parent::tearDown();
+    }
 
     public function test_a_change_records_who_changed_what_from_which_value(): void
     {
@@ -85,16 +101,22 @@ class AuditLogTest extends TestCase
     public function test_only_audit_viewers_open_the_log_and_nobody_can_edit_or_delete_it(): void
     {
         $this->actingAs(User::factory()->withRole(Access::ADMIN_SISTEM)->create(['is_active' => true]));
-        $this->get('/admin/activities')->assertForbidden();
+        $this->get('/admin/activity-log')->assertForbidden();
 
         $this->actingAs(User::factory()->withRole(Access::DIREKTUR)->create(['is_active' => true]));
         $report = ServiceReport::factory()->create();
         $report->update(['customer_name' => 'RS Contoh']);
-        $this->get('/admin/activities')->assertOk();
 
         $log = Activity::where('subject_type', 'service_report')->latest('id')->firstOrFail();
-        Livewire::test(ListActivities::class)->assertCanSeeTableRecords([$log])->assertSee('RS Contoh');
-        $this->assertFalse(ActivityResource::canDelete($log) || ActivityResource::canEdit($log) || ActivityResource::canDeleteAny());
+        $this->get('/admin/activity-log')->assertOk()->assertInertia(fn (Assert $page) => $page->component('admin/system/activity-log/index')
+            ->where('table.data', fn ($rows) => collect($rows)->contains(fn ($r) => $r['id'] === $log->id && collect($r['changes'])->contains(fn ($c) => str_contains($c, 'RS Contoh')))));
+
+        // Tidak ada rute ubah atau hapus.
+        foreach (['post', 'put', 'patch', 'delete'] as $method) {
+            $this->{$method}('/admin/activity-log')->assertStatus(405);
+            $this->{$method}("/admin/activity-log/{$log->id}")->assertStatus(404);
+        }
+        $this->assertNotNull($log->fresh());
     }
 
     public function test_mail_notifications_are_queued_not_sent_inside_the_request(): void
@@ -102,6 +124,9 @@ class AuditLogTest extends TestCase
         $this->assertInstanceOf(ShouldQueue::class, new ReportAssigned(ServiceReport::factory()->make()));
         $this->assertTrue(is_subclass_of(NewInquiry::class, ShouldQueue::class));
 
+        // Surel penugasan memuat tautan ke layar laporan servis (domain FieldService).
+        $this->app->register(FieldServiceServiceProvider::class);
+        $this->app['router']->getRoutes()->refreshNameLookups();
         Queue::fake();
         $tech = User::factory()->withRole(Access::TEKNISI)->create(['is_active' => true]);
         ServiceReport::factory()->create()->assignTo($tech);

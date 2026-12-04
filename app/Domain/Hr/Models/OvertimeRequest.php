@@ -2,19 +2,18 @@
 
 namespace App\Domain\Hr\Models;
 
-use App\Filament\Resources\OvertimeRequestResource;
-use App\Models\Concerns\Audited;
-use App\Support\Bell;
 use App\Domain\Hr\Support\HrSettings;
 use App\Domain\Hr\Support\Overtime;
 use App\Domain\Hr\Support\Workdays;
+use App\Models\Concerns\Audited;
+use App\Models\User;
+use App\Support\Bell;
 use Carbon\CarbonInterface;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
-use LogicException;
-use App\Models\User;
 
 /**
  * @property CarbonInterface $date
@@ -30,6 +29,19 @@ class OvertimeRequest extends Model
     protected function casts(): array
     {
         return ['date' => 'date', 'hours' => 'float', 'weighted_hours' => 'float', 'decided_at' => 'datetime'];
+    }
+
+    /**
+     * Baris yang boleh dilihat pengguna: semua bila punya izin penuh, selain itu dirinya dan bawahan (bila izin tim); di luar itu tidak ada.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $ids = $user->employeeIdsFor('lembur.kelola', 'lembur.setujui-tim');
+
+        return $ids === null ? $query : $query->whereIn('employee_id', $ids);
     }
 
     /** @return BelongsTo<Employee, $this> */
@@ -90,8 +102,8 @@ class OvertimeRequest extends Model
         ]);
 
         $text = "{$employee->full_name}: {$request->hours} jam pada {$date->translatedFormat('d M Y')}";
-        Bell::send($employee->manager?->user, 'Pengajuan lembur baru', $text, OvertimeRequestResource::getUrl());
-        User::permission('lembur.kelola')->where('is_active', true)->get()->each(fn (User $hr) => Bell::send($hr, 'Pengajuan lembur baru', $text, OvertimeRequestResource::getUrl()));
+        Bell::send($employee->manager?->user, 'Pengajuan lembur baru', $text, route('admin.hr.overtime-requests.index'));
+        User::permission('lembur.kelola')->where('is_active', true)->get()->each(fn (User $hr) => Bell::send($hr, 'Pengajuan lembur baru', $text, route('admin.hr.overtime-requests.index')));
 
         return $request;
     }
@@ -113,21 +125,21 @@ class OvertimeRequest extends Model
 
     public function approve(User $by, ?string $note = null): void
     {
-        $this->canDecideBy($by) || throw new LogicException('Pengajuan tidak bisa disetujui oleh Anda.');
+        $this->canDecideBy($by) || throw new DomainException('Pengajuan tidak bisa disetujui oleh Anda.');
         $this->update(['status' => 'approved', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
-        Bell::send($this->employee->user, 'Lembur disetujui', "{$this->hours} jam pada {$this->date->translatedFormat('d M Y')} disetujui.", OvertimeRequestResource::getUrl());
+        Bell::send($this->employee->user, 'Lembur disetujui', "{$this->hours} jam pada {$this->date->translatedFormat('d M Y')} disetujui.", route('admin.hr.overtime-requests.index'));
     }
 
     public function reject(User $by, string $note): void
     {
-        ($this->canDecideBy($by) && filled($note)) || throw new LogicException('Pengajuan tidak bisa ditolak.');
+        ($this->canDecideBy($by) && filled($note)) || throw new DomainException('Pengajuan tidak bisa ditolak.');
         $this->update(['status' => 'rejected', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
-        Bell::send($this->employee->user, 'Lembur ditolak', "{$this->date->translatedFormat('d M Y')}: $note", OvertimeRequestResource::getUrl());
+        Bell::send($this->employee->user, 'Lembur ditolak', "{$this->date->translatedFormat('d M Y')}: $note", route('admin.hr.overtime-requests.index'));
     }
 
     public function cancel(User $by): void
     {
-        $this->canCancelBy($by) || throw new LogicException('Pengajuan tidak bisa dibatalkan.');
+        $this->canCancelBy($by) || throw new DomainException('Pengajuan tidak bisa dibatalkan.');
         $this->update(['status' => 'cancelled']);
     }
 }

@@ -1,0 +1,383 @@
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Anchor, Button, Group, Modal, Stack } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import {
+    ActionButton,
+    DateField,
+    DateText,
+    KeyValue,
+    Money,
+    MoneyField,
+    PageHeader,
+    Section,
+    SelectField,
+    StatusBadge,
+    TextField,
+} from '@/admin/components';
+import { toIsoDate } from '@/admin/lib/format';
+import { DocTable, PAYMENT_STATUS, Totals, qty } from '../shared';
+
+type Props = {
+    invoice: {
+        id: number;
+        number: string;
+        status: string;
+        payment_status: string;
+        customer: string;
+        invoice_date: string;
+        due_date: string;
+        tax_invoice_no: string | null;
+        notes: string | null;
+        void_reason: string | null;
+        order: { number: string; url: string | null } | null;
+        delivery: string | null;
+        subtotal: number;
+        discount_total: number;
+        tax_total: number;
+        total: number;
+        paid_total: number;
+        outstanding: number;
+    };
+    lines: {
+        id: number;
+        description: string;
+        qty: number;
+        unit: string;
+        unit_price: number;
+        discount_pct: number;
+        tax_rate: number;
+        line_total: number;
+    }[];
+    payments: {
+        id: number;
+        paid_on: string;
+        amount: number;
+        method: string;
+        reference: string | null;
+    }[];
+    methods: Record<string, string>;
+    accounts: Record<string, string>;
+    actions: { tax_no: boolean; void: boolean; pay: boolean };
+    urls: {
+        index: string;
+        pdf: string;
+        update: string;
+        void: string;
+        pay: string;
+    };
+};
+
+function PaymentButton({
+    outstanding,
+    methods,
+    accounts,
+    url,
+}: {
+    outstanding: number;
+    methods: Record<string, string>;
+    accounts: Record<string, string>;
+    url: string;
+}) {
+    const [opened, { open, close }] = useDisclosure(false);
+    const form = useForm({
+        amount: outstanding as number | '',
+        paid_on: toIsoDate(new Date()),
+        method: 'transfer',
+        account_id: '',
+        reference: '',
+    });
+
+    return (
+        <>
+            <Button onClick={open}>Catat pembayaran</Button>
+            <Modal
+                opened={opened}
+                onClose={close}
+                title="Catat pembayaran"
+                size="md"
+            >
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.post(url, {
+                            preserveScroll: true,
+                            onSuccess: () => {
+                                form.reset();
+                                close();
+                            },
+                        });
+                    }}
+                >
+                    <Stack gap="sm">
+                        <MoneyField
+                            form={form}
+                            name="amount"
+                            label="Jumlah (Rp)"
+                            required
+                            min={1}
+                            description={`Sisa tagihan Rp ${new Intl.NumberFormat('id-ID').format(outstanding)}`}
+                        />
+                        <DateField
+                            form={form}
+                            name="paid_on"
+                            label="Tanggal bayar"
+                            required
+                            maxDate={new Date()}
+                        />
+                        <SelectField
+                            form={form}
+                            name="method"
+                            label="Cara"
+                            options={methods}
+                            required
+                            allowDeselect={false}
+                        />
+                        <SelectField
+                            form={form}
+                            name="account_id"
+                            label="Masuk ke akun kas/bank"
+                            placeholder="Otomatis menurut cara bayar"
+                            options={accounts}
+                            clearable
+                        />
+                        <TextField
+                            form={form}
+                            name="reference"
+                            label="Referensi (no. transfer / giro)"
+                        />
+                    </Stack>
+                    <Group justify="flex-end" mt="lg" gap="xs">
+                        <Button
+                            variant="default"
+                            onClick={close}
+                            disabled={form.processing}
+                        >
+                            Batal
+                        </Button>
+                        <Button type="submit" loading={form.processing}>
+                            Catat pembayaran
+                        </Button>
+                    </Group>
+                </form>
+            </Modal>
+        </>
+    );
+}
+
+export default function InvoiceShow({
+    invoice: i,
+    lines,
+    payments,
+    methods,
+    accounts,
+    actions,
+    urls,
+}: Props) {
+    return (
+        <>
+            <Head title={i.number} />
+            <PageHeader
+                title={i.number}
+                breadcrumbs={[
+                    { label: 'Piutang' },
+                    { label: 'Faktur Penjualan', url: urls.index },
+                    { label: i.number },
+                ]}
+                actions={
+                    <>
+                        {actions.pay && (
+                            <PaymentButton
+                                outstanding={i.outstanding}
+                                methods={methods}
+                                accounts={accounts}
+                                url={urls.pay}
+                            />
+                        )}
+                        <ActionButton
+                            label="PDF"
+                            url={urls.pdf}
+                            method="get"
+                            newTab
+                            icon="printer"
+                        />
+                        {actions.tax_no && (
+                            <ActionButton
+                                label="No. faktur pajak"
+                                url={urls.update}
+                                method="put"
+                                icon="id"
+                                fields={[
+                                    {
+                                        name: 'tax_invoice_no',
+                                        label: 'No. faktur pajak',
+                                        description:
+                                            'Diisi manual dari e-Faktur/Coretax.',
+                                        defaultValue: i.tax_invoice_no ?? '',
+                                    },
+                                    {
+                                        name: 'notes',
+                                        label: 'Catatan di faktur',
+                                        type: 'textarea',
+                                        defaultValue: i.notes ?? '',
+                                    },
+                                ]}
+                            />
+                        )}
+                        {actions.void && (
+                            <ActionButton
+                                label="Batalkan faktur"
+                                url={urls.void}
+                                icon="x"
+                                color="red"
+                                confirm={{
+                                    message:
+                                        'Barang pada faktur ini bisa difakturkan ulang. Faktur dengan pembayaran tidak bisa dibatalkan.',
+                                    confirmLabel: 'Batalkan faktur',
+                                }}
+                                fields={[
+                                    {
+                                        name: 'reason',
+                                        label: 'Alasan',
+                                        required: true,
+                                    },
+                                ]}
+                            />
+                        )}
+                    </>
+                }
+            />
+            <Section title="Ringkasan">
+                <KeyValue
+                    columns={3}
+                    items={[
+                        {
+                            label: 'Status',
+                            value: (
+                                <StatusBadge
+                                    value={i.payment_status}
+                                    map={PAYMENT_STATUS}
+                                />
+                            ),
+                        },
+                        { label: 'Pelanggan', value: i.customer },
+                        {
+                            label: 'Pesanan / surat jalan',
+                            value: [
+                                i.order ? (
+                                    i.order.url ? (
+                                        <Anchor
+                                            key="o"
+                                            component={Link}
+                                            href={i.order.url}
+                                        >
+                                            {i.order.number}
+                                        </Anchor>
+                                    ) : (
+                                        i.order.number
+                                    )
+                                ) : null,
+                                i.delivery,
+                            ]
+                                .filter(Boolean)
+                                .map((v, k) => (
+                                    <span key={k}>
+                                        {k > 0 && ' · '}
+                                        {v}
+                                    </span>
+                                )),
+                        },
+                        {
+                            label: 'Tanggal',
+                            value: <DateText value={i.invoice_date} />,
+                        },
+                        {
+                            label: 'Jatuh tempo',
+                            value: <DateText value={i.due_date} />,
+                        },
+                        { label: 'No. faktur pajak', value: i.tax_invoice_no },
+                        ...(i.void_reason
+                            ? [
+                                  {
+                                      label: 'Alasan pembatalan',
+                                      value: i.void_reason,
+                                      wide: true,
+                                  },
+                              ]
+                            : []),
+                        { label: 'Catatan', value: i.notes, wide: true },
+                    ]}
+                />
+            </Section>
+            <Section title="Rincian" flush>
+                <DocTable
+                    rows={lines}
+                    columns={[
+                        { label: 'Deskripsi', render: (l) => l.description },
+                        {
+                            label: 'Jumlah',
+                            align: 'right',
+                            render: (l) => `${qty(l.qty)} ${l.unit}`,
+                        },
+                        {
+                            label: 'Harga satuan',
+                            align: 'right',
+                            render: (l) => <Money value={l.unit_price} />,
+                        },
+                        {
+                            label: 'Diskon',
+                            align: 'right',
+                            render: (l) =>
+                                l.discount_pct
+                                    ? `${qty(l.discount_pct)}%`
+                                    : '—',
+                        },
+                        {
+                            label: 'Jumlah (setelah diskon)',
+                            align: 'right',
+                            render: (l) => <Money value={l.line_total} />,
+                        },
+                    ]}
+                />
+                <Totals
+                    rows={[
+                        { label: 'Subtotal', value: i.subtotal },
+                        { label: 'Diskon', value: i.discount_total },
+                        { label: 'PPN', value: i.tax_total },
+                        { label: 'Total', value: i.total, strong: true },
+                        { label: 'Dibayar', value: i.paid_total },
+                        {
+                            label: 'Sisa tagihan',
+                            value: i.outstanding,
+                            strong: true,
+                        },
+                    ]}
+                />
+            </Section>
+            <Section title="Pembayaran" flush>
+                <DocTable
+                    rows={payments}
+                    empty="Belum ada pembayaran."
+                    columns={[
+                        {
+                            label: 'Tanggal',
+                            render: (p) => <DateText value={p.paid_on} />,
+                        },
+                        {
+                            label: 'Jumlah',
+                            align: 'right',
+                            render: (p) => <Money value={p.amount} />,
+                        },
+                        {
+                            label: 'Cara',
+                            render: (p) => methods[p.method] ?? p.method,
+                        },
+                        {
+                            label: 'Referensi',
+                            render: (p) => p.reference ?? '—',
+                        },
+                    ]}
+                />
+            </Section>
+        </>
+    );
+}

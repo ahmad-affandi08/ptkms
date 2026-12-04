@@ -2,70 +2,38 @@
 
 namespace Tests\Feature;
 
+use App\Admin\Registry;
+use App\Domain\FieldService\FieldServiceServiceProvider;
 use App\Domain\FieldService\Models\ServiceReport;
 use App\Domain\FieldService\Notifications\ReportAssigned;
-use App\Filament\Resources\ServiceReportResource\Pages\EditServiceReport;
-use App\Filament\Resources\ServiceReportResource\Pages\ListServiceReports;
-use App\Filament\Resources\ServiceReportResource\Pages\ViewServiceReport;
-use App\Filament\Resources\UserResource\Pages\ManageUsers;
 use App\Models\User;
-use Filament\Actions\Testing\TestAction;
+use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use Livewire\Livewire;
 use Tests\TestCase;
 
+/** Aturan model laporan servis (alur layarnya diuji di FieldServiceScreensTest). */
 class ServiceReportTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->app->register(FieldServiceServiceProvider::class);
+        // Rute didaftarkan setelah aplikasi menyala (di produksi lewat bootstrap/providers.php), jadi daftar nama perlu disegarkan.
+        $this->app['router']->getRoutes()->refreshNameLookups();
+    }
+
+    protected function tearDown(): void
+    {
+        Registry::flush();
+        parent::tearDown();
+    }
+
     private function user(string $role): User
     {
         return $this->userWith($role, true);
-    }
-
-    public function test_each_role_reaches_only_its_own_areas(): void
-    {
-        $content = ['/admin/products', '/admin/inquiries', '/admin/posts'];
-
-        $this->actingAs($this->user('admin'));
-        foreach ([...$content, '/admin/service-reports', '/admin/users'] as $url) {
-            $this->get($url)->assertOk();
-        }
-
-        $this->actingAs($this->user('service_admin'));
-        foreach (['/admin/service-reports', '/admin/service-reports/create', '/admin/users', ...$content] as $url) {
-            $this->get($url)->assertOk();
-        }
-        foreach (['/admin/site-settings', '/admin/roles'] as $url) {
-            $this->get($url)->assertForbidden();
-        }
-
-        $this->actingAs($this->user('technician'));
-        $this->get('/admin/service-reports')->assertOk();
-        foreach ([...$content, '/admin/users', '/admin/service-reports/create'] as $url) {
-            $this->get($url)->assertForbidden();
-        }
-
-        $this->actingAs($this->user('editor'));
-        $this->get('/admin/products')->assertOk();
-        $this->get('/admin/service-reports')->assertForbidden();
-    }
-
-    public function test_technician_only_sees_and_opens_assigned_reports(): void
-    {
-        $tech = $this->user('technician');
-        $mine = ServiceReport::factory()->create(['technician_id' => $tech->id]);
-        $other = ServiceReport::factory()->create(['technician_id' => $this->user('technician')->id]);
-        $unassigned = ServiceReport::factory()->create();
-
-        $this->actingAs($tech);
-        Livewire::test(ListServiceReports::class)
-            ->assertCanSeeTableRecords([$mine])
-            ->assertCanNotSeeTableRecords([$other, $unassigned]);
-
-        $this->get("/admin/service-reports/{$mine->id}/edit")->assertOk();
-        $this->get("/admin/service-reports/{$other->id}/edit")->assertNotFound();
     }
 
     public function test_new_report_gets_unique_dispatch_number_and_creator(): void
@@ -88,10 +56,7 @@ class ServiceReportTest extends TestCase
         $tech = $this->user('technician');
         $report = ServiceReport::factory()->create();
 
-        $this->actingAs($admin);
-        Livewire::test(ListServiceReports::class)
-            ->callAction(TestAction::make('assign')->table($report), ['technician_id' => $tech->id])
-            ->assertHasNoErrors();
+        $report->assignTo($tech, $admin);
 
         $report->refresh();
         $this->assertSame($tech->id, $report->technician_id);
@@ -100,145 +65,74 @@ class ServiceReportTest extends TestCase
         Notification::assertSentTo($tech, ReportAssigned::class);
     }
 
-    public function test_only_active_technicians_can_be_assigned(): void
+    public function test_only_active_accounts_with_the_work_permission_are_technicians(): void
     {
-        $report = ServiceReport::factory()->create();
+        $tech = $this->user('technician');
+        $inactive = $this->userWith('technician', false);
         $editor = $this->user('editor');
+        $admin = $this->user('service_admin');
 
-        $this->actingAs($this->user('service_admin'));
-        Livewire::test(ListServiceReports::class)
-            ->callAction(TestAction::make('assign')->table($report), ['technician_id' => $editor->id])
-            ->assertHasActionErrors();
+        $ids = User::technicians()->pluck('id')->all();
 
-        $this->assertNull($report->fresh()->technician_id);
+        $this->assertContains($tech->id, $ids);
+        $this->assertNotContains($inactive->id, $ids);
+        $this->assertNotContains($editor->id, $ids);
+        $this->assertNotContains($admin->id, $ids);
     }
 
-    public function test_technician_can_finish_own_report_and_completion_is_logged(): void
+    public function test_technician_finishing_a_report_is_logged_with_the_completion_time(): void
     {
         $tech = $this->user('technician');
         $report = ServiceReport::factory()->create(['technician_id' => $tech->id, 'status' => 'progress']);
 
-        $this->actingAs($tech);
-        Livewire::test(ListServiceReports::class)
-            ->callAction(TestAction::make('progress')->table($report), [
-                'status' => 'done', 'job_summary' => 'Ganti PSU', 'action_taken' => 'PSU diganti, alat normal.',
-            ])
-            ->assertHasNoErrors();
+        $report->fill(['action_taken' => 'PSU diganti.']);
+        $report->moveTo('done', $tech, 'Ringkasan: Ganti PSU');
 
         $report->refresh();
         $this->assertSame('done', $report->status);
         $this->assertNotNull($report->completed_at);
-        $this->assertSame('PSU diganti, alat normal.', $report->action_taken);
+        $this->assertSame('PSU diganti.', $report->action_taken);
         $this->assertStringContainsString('Ganti PSU', $report->logs()->first()->note);
     }
 
-    public function test_technician_saving_the_form_keeps_request_details_and_cannot_change_them(): void
+    public function test_only_service_admins_can_reopen_a_done_report_and_it_resets_the_completion(): void
     {
-        $tech = $this->user('technician');
-        $report = ServiceReport::factory()->create([
-            'technician_id' => $tech->id,
-            'details' => ['customer_person' => 'dr. Budi', 'job_info' => ['repair']],
-        ]);
-
-        $this->actingAs($tech);
-        Livewire::test(EditServiceReport::class, ['record' => $report->id])
-            ->fillForm(['details.conclusion' => 'Alat berfungsi normal', 'customer_name' => 'DIUBAH TEKNISI'])
-            ->call('save')
-            ->assertHasNoFormErrors();
-
-        $report->refresh();
-        $this->assertSame('Alat berfungsi normal', $report->details['conclusion']);
-        $this->assertSame('dr. Budi', $report->details['customer_person']);
-        $this->assertSame(['repair'], $report->details['job_info']);
-        $this->assertNotSame('DIUBAH TEKNISI', $report->customer_name);
-    }
-
-    public function test_technician_lands_on_reports_while_others_keep_the_dashboard(): void
-    {
-        $this->actingAs($this->user('technician'))->get('/admin')->assertRedirect('/admin/service-reports');
-
-        $this->actingAs($this->user('service_admin'))->get('/admin')->assertOk();
-    }
-
-    public function test_only_admin_can_delete_a_report(): void
-    {
-        $tech = $this->user('technician');
-        $report = ServiceReport::factory()->create(['technician_id' => $tech->id]);
-
-        foreach ([$tech, $this->user('service_admin')] as $user) {
-            $this->actingAs($user);
-            Livewire::test(EditServiceReport::class, ['record' => $report->id])->assertActionHidden('delete');
-        }
-
-        $this->actingAs($this->user('admin'));
-        Livewire::test(EditServiceReport::class, ['record' => $report->id])->callAction('delete');
-        $this->assertModelMissing($report);
-    }
-
-    public function test_done_report_is_locked_for_everyone_but_can_still_be_viewed_and_printed(): void
-    {
-        $tech = $this->user('technician');
-        $report = ServiceReport::factory()->create(['technician_id' => $tech->id, 'status' => 'done', 'completed_at' => now()]);
-
-        foreach ([$tech, $this->user('service_admin'), $this->user('admin')] as $user) {
-            $this->actingAs($user);
-            $this->get("/admin/service-reports/{$report->id}/edit")->assertForbidden();
-            $this->get("/admin/service-reports/{$report->id}")->assertOk();
-            Livewire::test(ListServiceReports::class)
-                ->assertActionHidden(TestAction::make('assign')->table($report))
-                ->assertActionHidden(TestAction::make('progress')->table($report));
-        }
-    }
-
-    public function test_only_admins_can_reopen_a_done_report_and_it_needs_a_reason(): void
-    {
-        $tech = $this->user('technician');
-        $report = ServiceReport::factory()->create(['technician_id' => $tech->id, 'status' => 'done', 'completed_at' => now()]);
-
-        $this->actingAs($tech);
-        Livewire::test(ViewServiceReport::class, ['record' => $report->id])->assertActionHidden('reopen');
-
         $admin = $this->user('service_admin');
-        $this->actingAs($admin);
-        Livewire::test(ViewServiceReport::class, ['record' => $report->id])
-            ->callAction('reopen', ['note' => ''])->assertHasActionErrors(['note' => 'required']);
-        $this->assertSame('done', $report->fresh()->status);
+        $report = ServiceReport::factory()->create(['status' => 'done', 'completed_at' => now()]);
 
-        Livewire::test(ViewServiceReport::class, ['record' => $report->id])
-            ->callAction('reopen', ['note' => 'Foto sesudah belum lengkap'])->assertHasNoActionErrors();
+        $report->reopen($admin, 'Foto kurang');
 
         $report->refresh();
         $this->assertSame('progress', $report->status);
         $this->assertNull($report->completed_at);
-        $this->assertSame('Dibuka kembali: Foto sesudah belum lengkap', $report->logs()->first()->note);
-        $this->assertSame($admin->id, $report->logs()->first()->user_id);
-
-        $this->actingAs($tech)->get("/admin/service-reports/{$report->id}/edit")->assertOk();
+        $this->assertSame('Dibuka kembali: Foto kurang', $report->logs()->first()->note);
     }
 
-    public function test_reopen_is_refused_directly_for_technicians_and_for_reports_not_done(): void
+    public function test_reopen_is_refused_for_technicians_and_for_reports_not_done(): void
     {
         $tech = $this->user('technician');
         $done = ServiceReport::factory()->create(['status' => 'done']);
         $open = ServiceReport::factory()->create();
 
-        $this->expectException(\LogicException::class);
-        try {
-            $open->reopen($this->user('service_admin'), 'x');
-        } catch (\LogicException) {
-            $done->reopen($tech, 'x');
+        foreach ([[$open, $this->user('service_admin')], [$done, $tech]] as [$report, $by]) {
+            try {
+                $report->reopen($by, 'x');
+                $this->fail('Seharusnya ditolak.');
+            } catch (DomainException $e) {
+                $this->assertSame('Laporan tidak bisa dibuka kembali.', $e->getMessage());
+            }
         }
+        $this->assertSame('done', $done->fresh()->status);
     }
 
-    public function test_service_admin_manages_only_technician_accounts(): void
+    public function test_the_row_scope_follows_the_role(): void
     {
-        $admin = $this->user('service_admin');
         $tech = $this->user('technician');
-        $boss = $this->user('admin');
+        $mine = ServiceReport::factory()->create(['technician_id' => $tech->id]);
+        $other = ServiceReport::factory()->create();
 
-        $this->actingAs($admin);
-        Livewire::test(ManageUsers::class)
-            ->assertCanSeeTableRecords([$tech])
-            ->assertCanNotSeeTableRecords([$boss]);
+        $this->assertEqualsCanonicalizing([$mine->id, $other->id], ServiceReport::visibleTo($this->user('admin'))->pluck('id')->all());
+        $this->assertSame([$mine->id], ServiceReport::visibleTo($tech)->pluck('id')->all());
+        $this->assertSame([], ServiceReport::visibleTo($this->user('finance_maker'))->pluck('id')->all());
     }
 }

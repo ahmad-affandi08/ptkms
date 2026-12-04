@@ -2,20 +2,21 @@
 
 namespace App\Domain\Sales\Models;
 
-use App\Models\Concerns\Audited;
 use App\Domain\Accounting\Support\Ledger;
-use App\Support\DocumentNumber;
+use App\Domain\Inventory\Models\Item;
+use App\Domain\Inventory\Models\StockSerial;
+use App\Domain\Inventory\Models\Warehouse;
 use App\Domain\Inventory\Support\Stock;
+use App\Models\Concerns\Audited;
+use App\Models\User;
+use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use App\Domain\Inventory\Models\Warehouse;
-use App\Models\User;
-use App\Domain\Inventory\Models\Item;
-use App\Domain\Inventory\Models\StockSerial;
 
 /**
  * @property CarbonInterface $delivery_date
@@ -118,5 +119,16 @@ class DeliveryOrder extends Model
 
         $item->onHand($this->warehouse_id) + 0.0001 < $qty && throw new DomainException("Stok {$item->name} tidak cukup di gudang ini (ada {$item->onHand($this->warehouse_id)}).");
         Stock::move($item, $this->warehouse_id, -$qty, 'delivery', $by, $this, $item->avg_cost);
+    }
+
+    /**
+     * @param  Builder<DeliveryOrder>  $query
+     * @return Builder<DeliveryOrder>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $ids = $user->canAny(['pengiriman.kelola', 'faktur.kelola', 'stok.lihat']) ? null : $user->ownerIdsFor('penjualan.lihat-semua');
+
+        return $ids === null ? $query : $query->whereHas('order', fn ($o) => $o->whereIn('owner_id', $ids));
     }
 }

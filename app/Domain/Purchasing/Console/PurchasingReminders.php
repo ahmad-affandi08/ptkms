@@ -2,8 +2,6 @@
 
 namespace App\Domain\Purchasing\Console;
 
-use App\Filament\Resources\PurchaseOrderResource;
-use App\Filament\Resources\SupplierBillResource;
 use App\Domain\Purchasing\Models\PurchaseOrder;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Models\User;
@@ -24,11 +22,11 @@ class PurchasingReminders extends Command
         $bills = SupplierBill::open()->whereDate('due_date', '<=', today()->addDays(3))->get();
         if ($bills->isNotEmpty()) {
             $body = $bills->count().' tagihan pemasok jatuh tempo dalam 3 hari atau terlewat, total '.Money::rp((float) $bills->sum(fn (SupplierBill $b) => $b->outstanding())).'.';
-            $this->tell('hutang.kelola', 'bills', 'Tagihan pemasok jatuh tempo', $body, SupplierBillResource::getUrl());
+            $this->tell('hutang.kelola', 'bills', 'Tagihan pemasok jatuh tempo', $body, route('admin.purchasing.supplier-bills.index'));
         }
 
         $late = PurchaseOrder::whereIn('status', ['approved', 'partial'])->whereDate('expected_date', '<', today())->count();
-        $late > 0 && $this->tell('pembelian.kelola', 'orders', 'Barang pesanan terlambat', "$late pesanan pembelian lewat perkiraan tiba.", PurchaseOrderResource::getUrl());
+        $late > 0 && $this->tell('pembelian.kelola', 'orders', 'Barang pesanan terlambat', "$late pesanan pembelian lewat perkiraan tiba.", route('admin.purchasing.purchase-orders.index'));
     }
 
     private function tell(string $permission, string $key, string $title, string $body, string $url): void

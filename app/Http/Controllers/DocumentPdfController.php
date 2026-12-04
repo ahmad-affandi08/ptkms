@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Purchasing\Models\PurchaseOrder;
+use App\Domain\Sales\Models\DeliveryOrder;
+use App\Domain\Sales\Models\Invoice;
+use App\Domain\Sales\Models\Quotation;
+use App\Domain\Sales\SalesServiceProvider;
 use App\Domain\Sales\Support\DocumentPdf;
-use App\Filament\Resources\DeliveryOrderResource;
-use App\Filament\Resources\InvoiceResource;
-use App\Filament\Resources\PurchaseOrderResource;
-use App\Filament\Resources\QuotationResource;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,17 +16,18 @@ class DocumentPdfController extends Controller
 {
     public function __invoke(Request $request, string $type, int $id): Response
     {
-        $resource = match ($type) {
-            'quotation' => QuotationResource::class,
-            'delivery' => DeliveryOrderResource::class,
-            'invoice' => InvoiceResource::class,
-            'purchase' => PurchaseOrderResource::class,
+        $user = $request->user();
+        // Izin umum per jenis dokumen, lalu pembatasan baris lewat scopeVisibleTo milik model (di luar cakupan: 404).
+        [$model, $access] = match ($type) {
+            'quotation' => [Quotation::class, SalesServiceProvider::QUOTATION_ACCESS],
+            'delivery' => [DeliveryOrder::class, SalesServiceProvider::DELIVERY_ACCESS],
+            'invoice' => [Invoice::class, SalesServiceProvider::INVOICE_ACCESS],
+            'purchase' => [PurchaseOrder::class, ['pembelian.lihat', 'pembelian.kelola', 'pembelian.setujui']],
             default => abort(404),
         };
-        abort_unless($resource::canAccess(), 403);
+        abort_unless($user->canAny($access), 403);
 
-        // Query resource yang sama dengan panel: hanya dokumen yang boleh dilihat pengguna ini (selain itu 404).
-        $doc = $resource::getEloquentQuery()->findOrFail($id);
+        $doc = $model::visibleTo($user)->findOrFail($id);
         $name = DocumentPdf::filename($doc);
         $disposition = HeaderUtils::makeDisposition($request->boolean('download') ? HeaderUtils::DISPOSITION_ATTACHMENT : HeaderUtils::DISPOSITION_INLINE, $name, str_replace('/', '-', $name));
 

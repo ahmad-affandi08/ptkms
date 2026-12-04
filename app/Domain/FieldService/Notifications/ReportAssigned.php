@@ -2,7 +2,6 @@
 
 namespace App\Domain\FieldService\Notifications;
 
-use App\Filament\Resources\ServiceReportResource;
 use App\Domain\FieldService\Models\ServiceReport;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -31,6 +30,6 @@ class ReportAssigned extends Notification implements ShouldQueue
             ->line("Pelanggan: {$r->customer_name}".($r->customer_address ? " · {$r->customer_address}" : ''))
             ->line("Alat: {$r->device_name}".($r->serial_number ? " (SN {$r->serial_number})" : ''))
             ->line("Keluhan: {$r->complaint}")
-            ->action('Buka laporan', ServiceReportResource::getUrl('edit', ['record' => $r]));
+            ->action('Buka laporan', route('admin.field-service.service-reports.show', $r->id));
     }
 }

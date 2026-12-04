@@ -2,18 +2,16 @@
 
 namespace Tests\Feature;
 
-use App\Domain\FieldService\Models\ServiceReport;
-use App\Filament\Resources\ServiceReportResource;
+use App\Admin\Registry;
+use App\Domain\System\SystemServiceProvider;
 use App\Models\User;
-use Filament\Auth\Notifications\ResetPassword;
-use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Aplikasi dinyalakan dengan ADMIN_DOMAIN terisi (seperti produksi, dashboard.kmsidn.com). Panel dibangun saat boot,
+ * Aplikasi dinyalakan dengan ADMIN_DOMAIN terisi (seperti produksi, dashboard.kmsidn.com). Rute admin dibangun saat boot,
  * jadi env harus diatur sebelum aplikasi dibuat.
  */
 class AdminDomainTest extends TestCase
@@ -35,8 +33,18 @@ class AdminDomainTest extends TestCase
         return parent::createApplication();
     }
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite(); // berkas build bersama belum memuat halaman baru
+        $this->app->register(SystemServiceProvider::class);
+        // Rute didaftarkan setelah aplikasi menyala (di produksi lewat bootstrap/providers.php), jadi daftar nama perlu disegarkan.
+        $this->app['router']->getRoutes()->refreshNameLookups();
+    }
+
     protected function tearDown(): void
     {
+        Registry::flush();
         parent::tearDown();
         putenv('ADMIN_DOMAIN');
         unset($_ENV['ADMIN_DOMAIN'], $_SERVER['ADMIN_DOMAIN']);
@@ -47,15 +55,18 @@ class AdminDomainTest extends TestCase
         return $this->userWith($role, true);
     }
 
-    public function test_panel_lives_at_the_root_of_the_admin_domain(): void
+    public function test_admin_screens_live_at_the_root_of_the_admin_domain(): void
     {
         $this->get('http://'.self::ADMIN.'/login')->assertOk();
         $this->get('http://'.self::ADMIN.'/')->assertRedirect('http://'.self::ADMIN.'/login');
+        $this->get('http://'.self::ADMIN.'/users')->assertRedirect('http://'.self::ADMIN.'/login');
 
         $this->actingAs($this->user('admin'));
-        $this->get('http://'.self::ADMIN.'/')->assertOk()->assertSee('Dasbor');
-        $this->get('http://'.self::ADMIN.'/service-reports')->assertOk();
-        $this->get('http://'.self::ADMIN.'/users')->assertOk();
+        $this->get('http://'.self::ADMIN.'/')->assertOk()->assertInertia(fn ($page) => $page->component('admin/dashboard'));
+        $this->get('http://'.self::ADMIN.'/users')->assertOk()->assertInertia(fn ($page) => $page->component('admin/system/users/index'));
+        $this->get('http://'.self::ADMIN.'/roles')->assertOk();
+        $this->get('http://'.self::ADMIN.'/site-settings')->assertOk();
+        $this->get('http://'.self::ADMIN.'/activity-log')->assertOk();
     }
 
     public function test_public_site_is_not_served_on_the_admin_domain_but_still_on_the_site_domain(): void
@@ -65,6 +76,9 @@ class AdminDomainTest extends TestCase
         }
         $this->get(self::SITE.'/kontak')->assertOk();
         $this->get(self::SITE.'/produk')->assertOk();
+        // Layar admin tidak ikut terbuka di domain situs.
+        $this->actingAs($this->user('admin'))->get(self::SITE.'/users')->assertNotFound();
+        $this->get(self::SITE.'/admin/users')->assertNotFound();
     }
 
     /** @return array{string, string} host dan path; port diabaikan karena APP_URL tes memakai :8000 sedangkan produksi tidak. */
@@ -75,27 +89,19 @@ class AdminDomainTest extends TestCase
 
     public function test_generated_links_point_to_the_admin_domain(): void
     {
-        $report = ServiceReport::factory()->create();
-
-        $this->assertSame([self::ADMIN, "/service-reports/{$report->id}/edit"], $this->hostAndPath(ServiceReportResource::getUrl('edit', ['record' => $report])));
-        $this->assertSame([self::ADMIN, "/service-reports/{$report->id}/pdf"], $this->hostAndPath(route('service-reports.pdf', $report)));
-        $this->assertSame([self::ADMIN, '/service-reports'], $this->hostAndPath(ServiceReportResource::getUrl('index')));
+        $this->assertSame([self::ADMIN, '/users'], $this->hostAndPath(route('admin.system.users.index')));
+        $this->assertSame([self::ADMIN, '/users/7/edit'], $this->hostAndPath(route('admin.system.users.edit', 7)));
+        $this->assertSame([self::ADMIN, '/site-settings'], $this->hostAndPath(route('admin.system.site-settings.index')));
+        $this->assertSame([self::ADMIN, '/login'], $this->hostAndPath(route('admin.login')));
+        $this->assertSame([self::ADMIN, '/service-reports/5/pdf'], $this->hostAndPath(route('service-reports.pdf', 5)));
     }
 
-    public function test_technician_lands_on_the_reports_after_login_and_roles_are_still_enforced(): void
+    public function test_roles_are_still_enforced_on_the_admin_domain(): void
     {
-        $this->actingAs($this->user('technician'))->get('http://'.self::ADMIN.'/')->assertRedirect('http://'.self::ADMIN.'/service-reports');
-        $this->get('http://'.self::ADMIN.'/users')->assertForbidden();
-        $this->get('http://'.self::ADMIN.'/products')->assertForbidden();
-    }
-
-    public function test_pdf_route_follows_the_admin_domain_and_keeps_its_access_rules(): void
-    {
-        $report = ServiceReport::factory()->create();
-
-        $this->get('http://'.self::ADMIN."/service-reports/{$report->id}/pdf")->assertRedirect('http://'.self::ADMIN.'/login');
-        $this->actingAs($this->user('editor'))->get('http://'.self::ADMIN."/service-reports/{$report->id}/pdf")->assertForbidden();
-        $this->get(self::SITE."/admin/service-reports/{$report->id}/pdf")->assertNotFound();
+        $this->actingAs($this->user('technician'))->get('http://'.self::ADMIN.'/users')->assertForbidden();
+        $this->get('http://'.self::ADMIN.'/roles')->assertForbidden();
+        $this->get('http://'.self::ADMIN.'/site-settings')->assertForbidden();
+        $this->get('http://'.self::ADMIN.'/activity-log')->assertForbidden();
     }
 
     public function test_password_reset_email_links_to_the_admin_domain(): void
@@ -103,8 +109,12 @@ class AdminDomainTest extends TestCase
         Notification::fake();
         $user = $this->user('technician');
 
-        Livewire::test(RequestPasswordReset::class)->fillForm(['email' => $user->email])->call('request')->assertHasNoFormErrors();
+        $this->post('http://'.self::ADMIN.'/forgot-password', ['email' => $user->email])->assertSessionHas('success');
 
-        Notification::assertSentTo($user, ResetPassword::class, fn (ResetPassword $n) => $this->hostAndPath($n->url)[0] === self::ADMIN);
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $n) use ($user) {
+            [$host, $path] = $this->hostAndPath((string) $n->toMail($user)->actionUrl);
+
+            return $host === self::ADMIN && str_starts_with($path, '/reset-password/');
+        });
     }
 }

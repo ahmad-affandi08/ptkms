@@ -2,10 +2,14 @@
 
 namespace App\Domain\Accounting\Models;
 
-use App\Models\Concerns\Audited;
 use App\Domain\Accounting\Support\Ledger;
+use App\Domain\FieldService\Models\ServiceReport;
+use App\Models\Concerns\Audited;
+use App\Models\User;
 use Database\Factories\FinanceVoucherFactory;
+use DomainException;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,15 +17,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use LogicException;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
-use App\Domain\FieldService\Models\ServiceReport;
-use App\Models\User;
 
 /**
  * Voucher pembayaran bank. Alur: maker membuat -> mengajukan -> checker menyetujui/menolak -> signer menandatangani.
- * Semua perpindahan status lewat method di sini; resource Filament hanya memanggilnya, jadi aturannya ada di satu tempat.
+ * Semua perpindahan status lewat method di sini; layar admin hanya memanggilnya, jadi aturannya ada di satu tempat.
  *
  * @property Carbon|null $voucher_date
  */
@@ -74,6 +75,17 @@ class FinanceVoucher extends Model implements HasMedia
         foreach (array_keys(self::QR_COLLECTIONS) as $collection) {
             $this->addMediaCollection($collection)->useDisk(ServiceReport::MEDIA_DISK)->singleFile();
         }
+    }
+
+    /**
+     * Pembuat murni hanya melihat voucher buatannya; pemeriksa, penandatangan, dan pemegang izin lihat-semua melihat semuanya.
+     *
+     * @param  Builder<FinanceVoucher>  $query
+     * @return Builder<FinanceVoucher>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $user->seesAllVouchers() ? $query : $query->where('maker_id', $user->id);
     }
 
     /** @return BelongsTo<User, $this> */
@@ -178,7 +190,7 @@ class FinanceVoucher extends Model implements HasMedia
     private function allow(bool $allowed): void
     {
         // Tombol sudah disembunyikan lewat can*By(); ini pengaman bila method dipanggil langsung atau terjadi balapan.
-        $allowed || throw new LogicException('Aksi tidak diizinkan untuk status/peran ini.');
+        $allowed || throw new DomainException('Aksi tidak diizinkan untuk status/peran ini.');
     }
 
     /** @param array<string, mixed> $attributes */

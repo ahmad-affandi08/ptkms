@@ -4,17 +4,19 @@ namespace App\Domain\Sales\Models;
 
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\PricedDocument;
+use App\Models\User;
 use App\Support\DocumentNumber;
 use App\Support\Money;
 use Carbon\CarbonInterface;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\User;
 
 /**
  * @property CarbonInterface $order_date
+ * @property CarbonInterface|null $customer_po_date
  * @property float $subtotal
  * @property float $discount_total
  * @property float $tax_total
@@ -114,5 +116,18 @@ class SalesOrder extends Model
     {
         ($this->status === 'confirmed' && ! $this->deliveries()->exists()) || throw new DomainException('Pesanan yang sudah dikirim tidak bisa dibatalkan.');
         $this->update(['status' => 'cancelled']);
+    }
+
+    /**
+     * Sales melihat pesanan miliknya; gudang dan keuangan melihat semuanya karena mereka mengirim dan menagih.
+     *
+     * @param  Builder<SalesOrder>  $query
+     * @return Builder<SalesOrder>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $ids = $user->canAny(['pengiriman.kelola', 'faktur.kelola']) ? null : $user->ownerIdsFor('penjualan.lihat-semua');
+
+        return $ids === null ? $query : $query->whereIn('owner_id', $ids);
     }
 }

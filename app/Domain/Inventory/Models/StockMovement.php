@@ -2,13 +2,18 @@
 
 namespace App\Domain\Inventory\Models;
 
+use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use LogicException;
-use App\Models\User;
 
-/** Buku besar stok: baris hanya ditambah. Koreksi lewat baris baru (penyesuaian stok), tidak lewat ubah/hapus. */
+/**
+ * Buku besar stok: baris hanya ditambah. Koreksi lewat baris baru (penyesuaian stok), tidak lewat ubah/hapus.
+ *
+ * @property CarbonInterface $moved_at
+ */
 class StockMovement extends Model
 {
     public const TYPES = ['receipt' => 'Barang masuk', 'delivery' => 'Pengiriman', 'adjustment' => 'Penyesuaian', 'return' => 'Retur'];

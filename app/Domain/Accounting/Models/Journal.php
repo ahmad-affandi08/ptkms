@@ -2,8 +2,9 @@
 
 namespace App\Domain\Accounting\Models;
 
-use App\Models\Concerns\Audited;
 use App\Domain\Accounting\Support\AccountingSettings;
+use App\Models\Concerns\Audited;
+use App\Models\User;
 use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -13,7 +14,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use App\Models\User;
 
 /**
  * Jurnal: hanya ditambah, tidak diubah atau dihapus. Salah catat dikoreksi dengan jurnal pembalik.
@@ -23,10 +23,18 @@ use App\Models\User;
  * @property string $description
  * @property string $kind
  * @property int|null $reversal_of_id
+ * @property bool|null $reversals_exists terisi bila dimuat dengan withExists('reversals')
+ * @property float|string|null $total_debit terisi bila dimuat dengan withSum('lines as total_debit', 'debit')
  */
 class Journal extends Model
 {
     use Audited;
+
+    /** Jenis dokumen sumber (alias morph di journals.source_type) => nama yang dibaca orang. */
+    public const SOURCES = [
+        'invoice' => 'Faktur penjualan', 'invoice_payment' => 'Pembayaran pelanggan', 'delivery_order' => 'Surat jalan', 'stock_receipt' => 'Penerimaan barang',
+        'stock_adjustment' => 'Penyesuaian stok', 'supplier_bill' => 'Tagihan pemasok', 'supplier_payment' => 'Pembayaran pemasok', 'finance_voucher' => 'Voucher pembayaran',
+    ];
 
     protected $guarded = [];
 

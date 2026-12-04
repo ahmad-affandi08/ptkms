@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Hr\HrServiceProvider;
 use App\Domain\Hr\Models\Attendance;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\Employee;
@@ -14,28 +15,15 @@ use App\Domain\Hr\Models\WorkLocation;
 use App\Domain\Hr\Support\Clock;
 use App\Domain\Hr\Support\LeaveLedger;
 use App\Domain\Hr\Support\Recap;
-use App\Filament\Pages\AttendanceRecap;
-use App\Filament\Pages\MyAttendance;
-use App\Filament\Resources\AttendanceCorrectionResource\Pages\CreateAttendanceCorrection;
-use App\Filament\Resources\AttendanceCorrectionResource\Pages\ListAttendanceCorrections;
-use App\Filament\Resources\EmployeeResource\Pages\CreateEmployee;
-use App\Filament\Resources\EmployeeResource\Pages\ListEmployees;
-use App\Filament\Resources\HolidayResource\Pages\ManageHolidays;
-use App\Filament\Resources\LeaveRequestResource\Pages\CreateLeaveRequest;
-use App\Filament\Resources\LeaveRequestResource\Pages\ListLeaveRequests;
-use App\Filament\Resources\OvertimeRequestResource\Pages\CreateOvertimeRequest;
-use App\Filament\Resources\OvertimeRequestResource\Pages\ListOvertimeRequests;
-use App\Filament\Resources\WorkLocationResource\Pages\ManageWorkLocations;
 use App\Models\User;
 use App\Support\Access;
 use DomainException;
-use Filament\Actions\Testing\TestAction;
-use Filament\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
@@ -45,6 +33,16 @@ class HrFlowTest extends TestCase
 
     // RefreshDatabase mengisi seeder hanya sekali per proses, oleh kelas tes pertama yang jalan; samakan dengan kelas lain.
     protected bool $seed = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->app->register(HrServiceProvider::class);
+        $this->withoutVite(); // halaman baru belum ada di manifest build (koordinator yang membangun)
+        // Provider yang didaftarkan setelah boot: tabel nama rute harus disegarkan agar route('admin.hr....') ditemukan.
+        $this->app['router']->getRoutes()->refreshNameLookups();
+        $this->app['router']->getRoutes()->refreshActionLookups();
+    }
 
     private function office(): WorkLocation
     {
@@ -138,19 +136,26 @@ class HrFlowTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function test_the_attendance_page_clocks_in_from_a_phone(): void
+    public function test_the_attendance_page_clocks_in_and_out_from_a_phone(): void
     {
         Carbon::setTestNow('2026-12-02 01:00:00');
         $employee = $this->staff(Access::TEKNISI, ['attendance_mode' => 'field']);
         $this->actingAs($employee->user);
 
-        Livewire::test(MyAttendance::class)
-            ->set('photo', UploadedFile::fake()->image('selfie.jpg'))
-            ->call('clockIn', -6.9, 107.6, 15)
-            ->assertNotified();
+        $this->get(route('admin.hr.my-attendance.index'))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('admin/hr/my-attendance/index')->where('today', null)->where('selfie', true));
 
+        $this->post(route('admin.hr.my-attendance.clock-in'), ['latitude' => -6.9, 'longitude' => 107.6, 'accuracy' => 15, 'photo' => UploadedFile::fake()->image('selfie.jpg'), 'note' => 'RS Hasan Sadikin'])
+            ->assertSessionHas('success');
         $this->assertNotNull(Clock::todayRecord($employee)?->clock_in_at);
-        $this->get('/admin/my-attendance')->assertOk()->assertSee('Absen Pulang');
+
+        // Tanpa lokasi atau tanpa selfie, aturan bisnis menolak dengan pesan (bukan halaman galat).
+        Carbon::setTestNow('2026-12-02 10:00:00');
+        $this->post(route('admin.hr.my-attendance.clock-out'), ['photo' => UploadedFile::fake()->image('selfie.jpg')])->assertSessionHas('error');
+        $this->post(route('admin.hr.my-attendance.clock-out'), ['latitude' => -6.9, 'longitude' => 107.6, 'accuracy' => 15])->assertSessionHas('error');
+        $this->post(route('admin.hr.my-attendance.clock-out'), ['latitude' => -6.9, 'longitude' => 107.6, 'accuracy' => 15, 'photo' => UploadedFile::fake()->image('selfie.jpg')])->assertSessionHas('success');
+
+        $this->get(route('admin.hr.my-attendance.index'))->assertInertia(fn (Assert $page) => $page->where('today.out', '17:00'));
         Carbon::setTestNow();
     }
 
@@ -163,10 +168,8 @@ class HrFlowTest extends TestCase
         $stranger = $this->staff(Access::MANAJER);
         $annual = LeaveType::where('code', 'ANNUAL')->firstOrFail();
 
-        $this->actingAs($worker->user);
-        Livewire::test(CreateLeaveRequest::class)
-            ->fillForm(['leave_type_id' => $annual->id, 'start_date' => '2026-12-07', 'end_date' => '2026-12-08', 'reason' => 'Acara keluarga'])
-            ->call('create')->assertHasNoFormErrors();
+        $this->actingAs($worker->user)->post(route('admin.hr.leave-requests.store'), ['leave_type_id' => $annual->id, 'start_date' => '2026-12-07', 'end_date' => '2026-12-08', 'reason' => 'Acara keluarga'])
+            ->assertSessionHasNoErrors()->assertRedirect(route('admin.hr.leave-requests.index'));
         $request = LeaveRequest::firstOrFail();
         $this->assertSame('pending_manager', $request->status);
         $this->assertSame(2.0, $request->days);
@@ -174,16 +177,21 @@ class HrFlowTest extends TestCase
 
         $this->assertFalse($request->canDecideBy($worker->user), 'tidak bisa menyetujui punya sendiri');
         $this->assertFalse($request->canDecideBy($stranger->user), 'manajer lain bukan atasannya');
-        $this->assertFalse($request->canDecideBy($hr->user) === false, 'SDM boleh memutuskan langsung');
+        $this->assertTrue($request->canDecideBy($hr->user), 'SDM boleh memutuskan langsung');
 
-        $this->actingAs($boss->user);
-        Livewire::test(ListLeaveRequests::class)->callAction(TestAction::make('approve')->table($request), ['note' => 'Silakan'])->assertHasNoActionErrors();
+        // Karyawan biasa tidak punya izin memutuskan: 403; manajer lain tidak melihat barisnya: 404.
+        $this->post(route('admin.hr.leave-requests.approve', $request))->assertForbidden();
+        $this->actingAs($stranger->user)->post(route('admin.hr.leave-requests.approve', $request))->assertNotFound();
+
+        $this->actingAs($boss->user)->post(route('admin.hr.leave-requests.approve', $request), ['note' => 'Silakan'])->assertSessionHas('success');
         $this->assertSame('pending_hr', $request->fresh()->status);
 
-        $this->actingAs($hr->user);
-        Livewire::test(ListLeaveRequests::class)->callAction(TestAction::make('approve')->table($request))->assertHasNoActionErrors();
+        $this->actingAs($hr->user)->post(route('admin.hr.leave-requests.approve', $request))->assertSessionHas('success');
         $this->assertSame('approved', $request->fresh()->status);
-        $this->assertSame(-2.0, (float) $request->fresh()->type->uses_balance ? LeaveBalance::where('leave_request_id', $request->id)->value('days') : 0.0);
+        $this->assertSame(-2.0, (float) LeaveBalance::where('leave_request_id', $request->id)->value('days'));
+
+        // Sudah diputuskan: aturan bisnis menolak sebagai notifikasi galat.
+        $this->post(route('admin.hr.leave-requests.approve', $request))->assertSessionHas('error');
         Carbon::setTestNow();
     }
 
@@ -196,15 +204,16 @@ class HrFlowTest extends TestCase
         $sick = LeaveType::where('code', 'SICK')->firstOrFail();
         $request = LeaveRequest::file($worker, $sick, Carbon::parse('2026-12-03'), Carbon::parse('2026-12-03'));
 
-        $this->actingAs($boss->user);
-        Livewire::test(ListLeaveRequests::class)->assertCanSeeTableRecords([$request])
-            ->callAction(TestAction::make('reject')->table($request), ['note' => ''])->assertHasActionErrors(['note' => 'required']);
-        Livewire::test(ListLeaveRequests::class)->callAction(TestAction::make('reject')->table($request), ['note' => 'Sedang ada audit']);
+        $this->actingAs($boss->user)->get(route('admin.hr.leave-requests.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('table.data.0.id', $request->id)->whereNot('table.data.0.approve_url', null));
+        $this->post(route('admin.hr.leave-requests.reject', $request), ['note' => ''])->assertSessionHasErrors('note');
+        $this->assertSame('pending_manager', $request->fresh()->status);
+        $this->post(route('admin.hr.leave-requests.reject', $request), ['note' => 'Sedang ada audit'])->assertSessionHas('success');
         $this->assertSame('rejected', $request->fresh()->status);
         $this->assertCount(1, $worker->user->notifications);
 
-        $this->actingAs($outsider->user);
-        Livewire::test(ListLeaveRequests::class)->assertCanNotSeeTableRecords([$request]);
+        $this->actingAs($outsider->user)->get(route('admin.hr.leave-requests.index'))->assertInertia(fn (Assert $page) => $page->has('table.data', 0));
+        $this->get(route('admin.hr.leave-requests.show', $request))->assertNotFound();
         Carbon::setTestNow();
     }
 
@@ -215,12 +224,13 @@ class HrFlowTest extends TestCase
         $sick = LeaveType::where('code', 'SICK')->firstOrFail();
         $this->actingAs($worker->user);
 
-        Livewire::test(CreateLeaveRequest::class)
-            ->fillForm(['leave_type_id' => $sick->id, 'start_date' => '2026-12-03', 'end_date' => '2026-12-04'])
-            ->call('create')->assertHasFormErrors(['attachments']);
-        Livewire::test(CreateLeaveRequest::class)
-            ->fillForm(['leave_type_id' => $sick->id, 'start_date' => '2026-12-03', 'end_date' => '2026-12-03'])
-            ->call('create')->assertHasNoFormErrors();
+        $this->post(route('admin.hr.leave-requests.store'), ['leave_type_id' => $sick->id, 'start_date' => '2026-12-03', 'end_date' => '2026-12-04'])->assertSessionHasErrors('attachments');
+        $this->post(route('admin.hr.leave-requests.store'), ['leave_type_id' => $sick->id, 'start_date' => '2026-12-03', 'end_date' => '2026-12-04', 'attachments' => [UploadedFile::fake()->create('surat-dokter.pdf', 100, 'application/pdf')]])
+            ->assertSessionHasNoErrors();
+        $this->assertCount(1, LeaveRequest::firstOrFail()->getMedia('attachments'));
+
+        $this->post(route('admin.hr.leave-requests.store'), ['leave_type_id' => $sick->id, 'start_date' => '2026-12-07', 'end_date' => '2026-12-07'])->assertSessionHasNoErrors();
+        $this->post(route('admin.hr.leave-requests.store'), ['leave_type_id' => $sick->id, 'start_date' => '2026-12-08', 'end_date' => '2026-12-08', 'attachments' => [UploadedFile::fake()->create('virus.exe', 10)]])->assertSessionHasErrors('attachments.0');
         Carbon::setTestNow();
     }
 
@@ -228,22 +238,23 @@ class HrFlowTest extends TestCase
     {
         Carbon::setTestNow('2026-12-02');
         $worker = $this->staff('', ['join_date' => '2024-12-01']);
+        $annualId = LeaveType::where('code', 'ANNUAL')->value('id');
         $this->actingAs($worker->user);
 
-        Livewire::test(CreateLeaveRequest::class)
-            ->fillForm(['leave_type_id' => LeaveType::where('code', 'ANNUAL')->value('id'), 'start_date' => '2026-12-07', 'end_date' => '2026-12-09'])
-            ->assertSee('3 hari kerja')->assertSee('sisa saldo 12');
+        $this->get(route('admin.hr.leave-requests.create', ['leave_type_id' => $annualId, 'start_date' => '2026-12-07', 'end_date' => '2026-12-09']))
+            ->assertInertia(fn (Assert $page) => $page->component('admin/hr/leave-requests/create')->missing('preview')
+                ->reloadOnly('preview', fn (Assert $reload) => $reload->where('preview.days', fn ($d) => (float) $d === 3.0)->where('preview.balance', fn ($b) => (float) $b === 12.0)->where('preview.problem', null)));
         Carbon::setTestNow();
     }
 
-    public function test_the_dashboard_shows_the_hr_widget_to_employees_and_hides_it_from_outsiders(): void
+    public function test_the_dashboard_shows_the_hr_cards_to_employees_and_hides_them_from_outsiders(): void
     {
         $worker = $this->staff(Access::KARYAWAN);
-        $this->actingAs($worker->user);
-        $this->get('/admin')->assertOk()->assertSee('Absen hari ini')->assertSee('Saldo cuti tahunan');
+        $labels = fn (Assert $page) => $page->where('sections', fn ($sections) => collect($sections)->where('title', 'SDM')->flatMap(fn ($s) => collect($s['cards'])->pluck('label'))->all() === ['Absen hari ini', 'Saldo cuti tahunan']);
+        $this->actingAs($worker->user)->get('/admin')->assertOk()->assertInertia($labels);
 
-        $this->actingAs(User::factory()->withRole(Access::KARYAWAN)->create(['is_active' => true]));
-        $this->get('/admin')->assertOk()->assertDontSee('Absen hari ini');
+        $this->actingAs(User::factory()->withRole(Access::KARYAWAN)->create(['is_active' => true]))->get('/admin')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('sections', fn ($sections) => collect($sections)->where('title', 'SDM')->isEmpty()));
     }
 
     public function test_an_invalid_leave_shows_the_rule_instead_of_saving(): void
@@ -251,11 +262,9 @@ class HrFlowTest extends TestCase
         Carbon::setTestNow('2026-12-02');
         $worker = $this->staff('', ['join_date' => '2026-06-01']); // belum 12 bulan: tanpa saldo
         $annual = LeaveType::where('code', 'ANNUAL')->firstOrFail();
-        $this->actingAs($worker->user);
 
-        Livewire::test(CreateLeaveRequest::class)
-            ->fillForm(['leave_type_id' => $annual->id, 'start_date' => '2026-12-07', 'end_date' => '2026-12-07'])
-            ->call('create')->assertHasErrors(['data.start_date']);
+        $this->actingAs($worker->user)->post(route('admin.hr.leave-requests.store'), ['leave_type_id' => $annual->id, 'start_date' => '2026-12-07', 'end_date' => '2026-12-07'])
+            ->assertSessionHasErrors('start_date');
         $this->assertSame(0, LeaveRequest::count());
         Carbon::setTestNow();
     }
@@ -267,19 +276,15 @@ class HrFlowTest extends TestCase
         $worker = $this->staff('', ['manager_id' => $boss->id]);
         $this->actingAs($worker->user);
 
-        Livewire::test(CreateOvertimeRequest::class)
-            ->fillForm(['date' => '2026-12-02', 'start_time' => '17:00', 'end_time' => '20:00', 'reason' => 'Instalasi USG'])
-            ->call('create')->assertHasNoFormErrors();
-        Livewire::test(CreateOvertimeRequest::class)
-            ->fillForm(['date' => '2026-12-02', 'start_time' => '20:00', 'end_time' => '23:00', 'reason' => 'Lanjut'])
-            ->call('create')->assertHasErrors(['data.end_time']);
+        $this->post(route('admin.hr.overtime-requests.store'), ['date' => '2026-12-02', 'start_time' => '17:00', 'end_time' => '20:00', 'reason' => 'Instalasi USG'])->assertSessionHasNoErrors();
+        $this->post(route('admin.hr.overtime-requests.store'), ['date' => '2026-12-02', 'start_time' => '20:00', 'end_time' => '23:00', 'reason' => 'Lanjut'])->assertSessionHasErrors('end_time');
 
         $request = OvertimeRequest::firstOrFail();
         $this->assertSame(3.0, $request->hours);
         $this->assertSame(5.5, $request->weighted_hours);
 
-        $this->actingAs($boss->user);
-        Livewire::test(ListOvertimeRequests::class)->callAction(TestAction::make('approve')->table($request));
+        $this->post(route('admin.hr.overtime-requests.approve', $request))->assertForbidden();
+        $this->actingAs($boss->user)->post(route('admin.hr.overtime-requests.approve', $request))->assertSessionHas('success');
         $this->assertSame('approved', $request->fresh()->status);
         Carbon::setTestNow();
     }
@@ -290,22 +295,19 @@ class HrFlowTest extends TestCase
         $location = $this->office();
         $boss = $this->staff(Access::MANAJER);
         $worker = $this->staff('', ['manager_id' => $boss->id, 'work_location_id' => $location->id]);
-        $this->actingAs($worker->user);
 
-        Livewire::test(CreateAttendanceCorrection::class)
-            ->fillForm(['date' => '2026-12-01', 'clock_in' => '08:05', 'clock_out' => '17:00', 'reason' => 'HP mati'])
-            ->call('create')->assertHasNoFormErrors();
+        $this->actingAs($worker->user)->post(route('admin.hr.attendance-corrections.store'), ['date' => '2026-12-01', 'clock_in' => '08:05', 'clock_out' => '17:00', 'reason' => 'HP mati'])
+            ->assertSessionHasNoErrors();
         $correction = AttendanceCorrection::firstOrFail();
         $this->assertCount(1, $boss->user->notifications);
 
         $this->assertFalse($correction->canDecideBy($worker->user));
-        $this->actingAs($boss->user);
-        Livewire::test(ListAttendanceCorrections::class)->callAction(TestAction::make('approve')->table($correction));
+        $this->actingAs($boss->user)->post(route('admin.hr.attendance-corrections.approve', $correction))->assertSessionHas('success');
 
         $attendance = Attendance::where('employee_id', $worker->id)->firstOrFail();
         $this->assertSame('correction', $attendance->source);
         $this->assertSame(5, $attendance->late_minutes);
-        $this->assertSame(535 - 60 - 0, $attendance->work_minutes + 0 === 535 - 60 ? 475 : -1);
+        $this->assertSame(475, $attendance->work_minutes, '08:05 sampai 17:00 dikurangi istirahat 60 menit');
         Carbon::setTestNow();
     }
 
@@ -347,11 +349,10 @@ class HrFlowTest extends TestCase
     {
         $hr = $this->staff(Access::SDM);
         $this->actingAs($hr->user);
+        $data = ['full_name' => 'Budi Santoso', 'gender' => 'L', 'employment_status' => 'pkwt', 'attendance_mode' => 'field', 'status' => 'active',
+            'nik' => '3174010101900001', 'npwp' => '12.345.678.9-012.000', 'bank_name' => 'BCA', 'bank_account_no' => '1234567890'];
 
-        Livewire::test(CreateEmployee::class)
-            ->fillForm(['full_name' => 'Budi Santoso', 'gender' => 'L', 'employment_status' => 'pkwt', 'attendance_mode' => 'field', 'status' => 'active',
-                'nik' => '3174010101900001', 'npwp' => '12.345.678.9-012.000', 'bank_name' => 'BCA', 'bank_account_no' => '1234567890'])
-            ->call('create')->assertHasNoFormErrors();
+        $this->post(route('admin.hr.employees.store'), $data)->assertSessionHasNoErrors();
 
         $employee = Employee::where('full_name', 'Budi Santoso')->firstOrFail();
         $this->assertStringStartsWith('KMS-', $employee->employee_no);
@@ -361,7 +362,14 @@ class HrFlowTest extends TestCase
         $this->assertStringNotContainsString('3174010101900001', Activity::all()->toJson(), 'tidak masuk log audit');
         $this->assertStringNotContainsString('1234567890', Activity::all()->toJson());
 
-        Livewire::test(CreateEmployee::class)->fillForm(['full_name' => 'X', 'nik' => '123'])->call('create')->assertHasFormErrors(['nik']);
+        $this->post(route('admin.hr.employees.store'), ['full_name' => 'X', 'gender' => 'L', 'employment_status' => 'pkwtt', 'attendance_mode' => 'field', 'status' => 'active', 'nik' => '123'])->assertSessionHasErrors('nik');
+
+        // Pengelola tanpa izin data sensitif: isiannya diabaikan, dan halaman tidak memuat nilai sensitif.
+        $plain = $this->staff('', [], 'karyawan.kelola');
+        $this->actingAs($plain->user)->post(route('admin.hr.employees.store'), [...$data, 'full_name' => 'Citra', 'nik' => '3174010101900002'])->assertSessionHasNoErrors();
+        $this->assertNull(Employee::where('full_name', 'Citra')->firstOrFail()->nik);
+        $this->get(route('admin.hr.employees.show', $employee))->assertInertia(fn (Assert $page) => $page->where('sensitive', null));
+        $this->actingAs($hr->user)->get(route('admin.hr.employees.show', $employee))->assertInertia(fn (Assert $page) => $page->where('sensitive.nik', '3174010101900001'));
     }
 
     public function test_sensitive_fields_need_their_own_permission_and_basic_viewers_cannot_edit(): void
@@ -369,17 +377,18 @@ class HrFlowTest extends TestCase
         $viewer = $this->staff('', [], 'karyawan.lihat');
         $this->actingAs($viewer->user);
 
-        $this->get('/admin/employees')->assertOk();
-        $this->get('/admin/employees/create')->assertForbidden();
-        $this->get("/admin/employees/{$viewer->id}/edit")->assertForbidden();
+        $this->get(route('admin.hr.employees.index'))->assertOk();
+        $this->get(route('admin.hr.employees.create'))->assertForbidden();
+        $this->get(route('admin.hr.employees.edit', $viewer))->assertForbidden();
+        $this->post(route('admin.hr.employees.account', $viewer))->assertForbidden();
 
         $plain = $this->staff(Access::KARYAWAN);
         $this->actingAs($plain->user);
-        $this->get('/admin/employees')->assertForbidden();
-        $this->get('/admin/my-attendance')->assertOk();
-        $this->get('/admin/leave-requests')->assertOk();
-        $this->get('/admin/attendance-recap')->assertForbidden();
-        $this->get('/admin/leave-types')->assertForbidden();
+        $this->get(route('admin.hr.employees.index'))->assertForbidden();
+        $this->get(route('admin.hr.my-attendance.index'))->assertOk();
+        $this->get(route('admin.hr.leave-requests.index'))->assertOk();
+        $this->get(route('admin.hr.attendance-recap.index'))->assertForbidden();
+        $this->get(route('admin.hr.leave-types.index'))->assertForbidden();
     }
 
     public function test_offboarding_deactivates_the_login_and_keeps_the_history(): void
@@ -388,13 +397,12 @@ class HrFlowTest extends TestCase
         $leaver = $this->staff(Access::TEKNISI);
         $this->actingAs($hr->user);
 
-        Livewire::test(ListEmployees::class)->filterTable('status', null)
-            ->callAction(TestAction::make('offboard')->table($leaver), ['status' => 'resigned', 'end_date' => '2026-12-31', 'end_reason' => 'Pindah kota'])
-            ->assertHasNoActionErrors();
+        $this->post(route('admin.hr.employees.offboard', $leaver), ['status' => 'resigned', 'end_date' => '2026-12-31', 'end_reason' => 'Pindah kota'])->assertSessionHasNoErrors();
 
         $this->assertSame('resigned', $leaver->fresh()->status);
         $this->assertFalse((bool) $leaver->user->fresh()->is_active);
         $this->assertTrue(Employee::whereKey($leaver->id)->exists());
+        $this->post(route('admin.hr.employees.offboard', $leaver), ['status' => 'resigned', 'end_date' => '2026-12-31'])->assertForbidden();
     }
 
     public function test_the_recap_page_is_scoped_and_downloads_csv(): void
@@ -403,11 +411,13 @@ class HrFlowTest extends TestCase
         $mine = $this->staff('', ['manager_id' => $boss->id, 'full_name' => 'Anak Buah']);
         $other = $this->staff('', ['full_name' => 'Orang Lain']);
 
-        $this->actingAs($boss->user);
-        Livewire::test(AttendanceRecap::class)->assertSee('Anak Buah')->assertDontSee('Orang Lain');
+        $this->actingAs($boss->user)->get(route('admin.hr.attendance-recap.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('rows', fn ($rows) => collect($rows)->pluck('name')->sort()->values()->all() === ['Anak Buah', 'Pak Bos']));
 
         $this->actingAs($this->staff(Access::SDM)->user);
-        Livewire::test(AttendanceRecap::class)->assertSee('Orang Lain')->callAction('csv')->assertFileDownloaded();
+        $this->get(route('admin.hr.attendance-recap.index'))->assertInertia(fn (Assert $page) => $page->where('rows', fn ($rows) => collect($rows)->pluck('name')->contains('Orang Lain')));
+        $csv = $this->get(route('admin.hr.attendance-recap.export'))->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $this->assertStringContainsString('Orang Lain', $csv->streamedContent());
         $this->assertSame([$boss->id, $mine->id], $boss->user->employeeIdsFor('absensi.kelola', 'absensi.lihat-tim'));
         $this->assertNotContains($other->id, $boss->user->employeeIdsFor('absensi.kelola', 'absensi.lihat-tim'));
     }
@@ -438,14 +448,17 @@ class HrFlowTest extends TestCase
         Clock::in($employee, -6.202, 106.8, 40, $photo);
     }
 
-    public function test_the_work_location_form_can_start_from_the_phones_position(): void
+    public function test_work_locations_are_created_from_coordinates_and_cannot_be_deleted_while_used(): void
     {
         $this->actingAs($this->staff(Access::SDM)->user);
 
-        Livewire::test(ManageWorkLocations::class)
-            ->call('useHere', -6.2, 106.8)
-            ->assertActionMounted('create')
-            ->assertActionDataSet(['latitude' => -6.2, 'longitude' => 106.8, 'radius_m' => 100]);
+        $this->post(route('admin.hr.work-locations.store'), ['name' => 'Gudang', 'latitude' => -6.2, 'longitude' => 106.8, 'radius_m' => 100, 'timezone' => 'Asia/Jakarta', 'is_active' => true])->assertSessionHasNoErrors();
+        $this->post(route('admin.hr.work-locations.store'), ['name' => 'Salah', 'latitude' => 40, 'longitude' => 106.8, 'radius_m' => 5, 'timezone' => 'Mars/Olympus'])->assertSessionHasErrors(['latitude', 'radius_m', 'timezone']);
+
+        $location = WorkLocation::where('name', 'Gudang')->firstOrFail();
+        Employee::factory()->create(['work_location_id' => $location->id]);
+        $this->delete(route('admin.hr.work-locations.destroy', $location))->assertSessionHas('error');
+        $this->assertTrue($location->exists());
     }
 
     public function test_a_night_shift_can_clock_out_after_midnight_and_cannot_clock_in_twice(): void
@@ -516,8 +529,8 @@ class HrFlowTest extends TestCase
         $this->actingAs($this->staff(Access::SDM)->user);
         Holiday::create(['date' => '2027-03-10', 'name' => 'Sudah ada', 'type' => 'national']);
 
-        Livewire::test(ManageHolidays::class)
-            ->callAction('paste', ['list' => "2027-03-10; Idul Fitri; nasional\n2027-03-11; Idul Fitri hari kedua; nasional"])->assertHasNoActionErrors();
+        $this->post(route('admin.hr.holidays.paste'), ['list' => "2027-03-10; Idul Fitri; nasional\n2027-03-11; Idul Fitri hari kedua; nasional"])->assertSessionHas('success');
+        $this->post(route('admin.hr.holidays.paste'), ['list' => 'bukan tanggal; X'])->assertSessionHas('warning');
 
         $this->assertSame(['Sudah ada', 'Idul Fitri hari kedua'], Holiday::whereBetween('date', ['2027-03-10', '2027-03-11'])->orderBy('date')->pluck('name')->all());
     }
@@ -546,8 +559,8 @@ class HrFlowTest extends TestCase
         $newHire = Employee::factory()->create(['full_name' => 'Sari Baru', 'user_id' => null]);
         $this->actingAs($hr->user);
 
-        Livewire::test(ListEmployees::class)->callAction(TestAction::make('account')->table($newHire), ['email' => 'sari@example.test'])->assertHasNoActionErrors();
-        Livewire::test(ListEmployees::class)->assertTableActionHidden('account', $newHire->fresh());
+        $this->post(route('admin.hr.employees.account', $newHire), ['email' => 'sari@example.test'])->assertSessionHasNoErrors()->assertSessionHas('success');
+        $this->post(route('admin.hr.employees.account', $newHire), ['email' => 'lain@example.test'])->assertForbidden();
 
         $user = User::where('email', 'sari@example.test')->firstOrFail();
         $this->assertSame($user->id, $newHire->fresh()->user_id);
@@ -556,6 +569,6 @@ class HrFlowTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
 
         $another = Employee::factory()->create(['user_id' => null]);
-        Livewire::test(ListEmployees::class)->callAction(TestAction::make('account')->table($another), ['email' => 'sari@example.test'])->assertHasActionErrors(['email']);
+        $this->post(route('admin.hr.employees.account', $another), ['email' => 'sari@example.test'])->assertSessionHasErrors('email');
     }
 }

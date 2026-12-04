@@ -2,7 +2,6 @@
 
 namespace App\Domain\Sales\Console;
 
-use App\Filament\Resources\CrmActivityResource;
 use App\Domain\Sales\Models\CrmActivity;
 use App\Domain\Sales\Models\Quotation;
 use App\Models\User;
@@ -21,13 +20,13 @@ class SalesReminders extends Command
     {
         $this->info(Quotation::expireOverdue().' penawaran kedaluwarsa.');
 
-        $due = CrmActivity::where('follow_up_done', false)->whereDate('next_follow_up', '<=', today())->whereNotNull('user_id')->get()->groupBy('user_id');
+        $due = CrmActivity::due()->whereNotNull('user_id')->get()->groupBy('user_id');
         foreach ($due as $userId => $activities) {
             $user = User::find($userId);
             if (! $user?->is_active || ! Cache::add("sales.remind.$userId.".today()->toDateString(), true, now()->addDay())) {
                 continue;
             }
-            Bell::send($user, 'Tindak lanjut pelanggan', $activities->count().' tindak lanjut jatuh tempo atau terlewat.', CrmActivityResource::getUrl(), 'Lihat');
+            Bell::send($user, 'Tindak lanjut pelanggan', $activities->count().' tindak lanjut jatuh tempo atau terlewat.', route('admin.sales.crm-activities.index'), 'Lihat');
         }
     }
 }

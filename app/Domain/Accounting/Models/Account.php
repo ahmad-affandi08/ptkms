@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $code
  * @property string $name
  * @property string $type
+ * @property bool|null $lines_exists terisi bila dimuat dengan withExists('lines')
  */
 class Account extends Model
 {

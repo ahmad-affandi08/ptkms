@@ -2,14 +2,11 @@
 
 namespace App\Domain\Hr\Console;
 
-use App\Filament\Pages\MyAttendance;
-use App\Filament\Resources\AttendanceCorrectionResource;
-use App\Filament\Resources\EmployeeResource;
 use App\Domain\Hr\Models\Attendance;
 use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Support\Clock;
 use App\Models\User;
 use App\Support\Bell;
-use App\Domain\Hr\Support\Clock;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -47,8 +44,8 @@ class HrReminders extends Command
             }
 
             $stale
-                ? Bell::send($user, 'Belum absen pulang', 'Absen pulang '.$attendance->date->translatedFormat('d M').' belum ada. Ajukan koreksi absen agar jam kerja tercatat.', AttendanceCorrectionResource::getUrl(), 'Ajukan koreksi')
-                : Bell::send($user, 'Jangan lupa absen pulang', 'Jadwal pulang sudah lewat dan Anda belum absen pulang.', MyAttendance::getUrl(), 'Absen pulang');
+                ? Bell::send($user, 'Belum absen pulang', 'Absen pulang '.$attendance->date->translatedFormat('d M').' belum ada. Ajukan koreksi absen agar jam kerja tercatat.', route('admin.hr.attendance-corrections.create'), 'Ajukan koreksi')
+                : Bell::send($user, 'Jangan lupa absen pulang', 'Jadwal pulang sudah lewat dan Anda belum absen pulang.', route('admin.hr.my-attendance.index'), 'Absen pulang');
         }
     }
 
@@ -63,7 +60,7 @@ class HrReminders extends Command
                 if (! Cache::add("hr.remind.contract.{$employee->id}.$days.$date", true, now()->addDays(40))) {
                     continue;
                 }
-                $hr->each(fn (User $user) => Bell::send($user, "Kontrak berakhir $days hari lagi", "{$employee->full_name} - kontrak berakhir ".$employee->contract_end_date->translatedFormat('d M Y').'. Tentukan perpanjangan atau berhenti.', EmployeeResource::getUrl('view', ['record' => $employee])));
+                $hr->each(fn (User $user) => Bell::send($user, "Kontrak berakhir $days hari lagi", "{$employee->full_name} - kontrak berakhir ".$employee->contract_end_date->translatedFormat('d M Y').'. Tentukan perpanjangan atau berhenti.', route('admin.hr.employees.show', $employee)));
             }
         }
     }

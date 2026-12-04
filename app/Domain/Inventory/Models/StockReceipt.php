@@ -2,18 +2,18 @@
 
 namespace App\Domain\Inventory\Models;
 
-use App\Models\Concerns\Audited;
 use App\Domain\Accounting\Support\Ledger;
 use App\Domain\Inventory\Support\Stock;
+use App\Domain\Purchasing\Models\PurchaseOrder;
+use App\Domain\Purchasing\Models\PurchaseOrderLine;
+use App\Models\Concerns\Audited;
+use App\Models\User;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use App\Domain\Purchasing\Models\PurchaseOrder;
-use App\Models\User;
-use App\Domain\Purchasing\Models\PurchaseOrderLine;
 
 /**
  * @property CarbonInterface $received_on

@@ -2,14 +2,15 @@
 
 namespace App\Domain\Hr\Models;
 
-use App\Models\Concerns\Audited;
 use App\Domain\Hr\Support\Clock;
+use App\Models\Concerns\Audited;
+use App\Models\User;
 use Carbon\CarbonInterface;
+use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
-use LogicException;
-use App\Models\User;
 
 /**
  * @property CarbonInterface $date
@@ -25,6 +26,19 @@ class AttendanceCorrection extends Model
     protected function casts(): array
     {
         return ['date' => 'date', 'decided_at' => 'datetime'];
+    }
+
+    /**
+     * Baris yang boleh dilihat pengguna: semua bila punya izin penuh, selain itu dirinya dan bawahan (bila izin tim); di luar itu tidak ada.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $ids = $user->employeeIdsFor('absensi.kelola', 'absensi.lihat-tim');
+
+        return $ids === null ? $query : $query->whereIn('employee_id', $ids);
     }
 
     /** @return BelongsTo<Employee, $this> */
@@ -52,7 +66,7 @@ class AttendanceCorrection extends Model
 
     public function approve(User $by, ?string $note = null): void
     {
-        $this->canDecideBy($by) || throw new LogicException('Koreksi tidak bisa disetujui.');
+        $this->canDecideBy($by) || throw new DomainException('Koreksi tidak bisa disetujui.');
 
         $employee = $this->employee;
         $tz = Clock::timezone($employee);
@@ -77,7 +91,7 @@ class AttendanceCorrection extends Model
 
     public function reject(User $by, string $note): void
     {
-        $this->canDecideBy($by) && filled($note) || throw new LogicException('Koreksi tidak bisa ditolak.');
+        $this->canDecideBy($by) && filled($note) || throw new DomainException('Koreksi tidak bisa ditolak.');
 
         $this->update(['status' => 'rejected', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
     }

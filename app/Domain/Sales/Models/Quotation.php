@@ -2,23 +2,24 @@
 
 namespace App\Domain\Sales\Models;
 
-use App\Filament\Resources\QuotationResource;
+use App\Domain\Sales\Support\SalesSettings;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\PricedDocument;
+use App\Models\User;
 use App\Support\Bell;
 use App\Support\DocumentNumber;
-use App\Domain\Sales\Support\SalesSettings;
 use Carbon\CarbonInterface;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use App\Models\User;
 
 /**
  * @property CarbonInterface $quote_date
  * @property CarbonInterface $valid_until
+ * @property CarbonInterface|null $approved_at
  * @property float $subtotal
  * @property float $discount_total
  * @property float $tax_total
@@ -151,21 +152,21 @@ class Quotation extends Model
     {
         $this->canDecideBy($by) || throw new DomainException('Anda tidak berwenang menyetujui penawaran ini.');
         $this->update(['status' => 'approved', 'approved_by' => $by->id, 'approved_at' => now(), 'approval_note' => $note]);
-        Bell::send($this->owner, 'Penawaran disetujui', "{$this->number} disetujui oleh {$by->name}.", QuotationResource::getUrl('view', ['record' => $this]));
+        Bell::send($this->owner, 'Penawaran disetujui', "{$this->number} disetujui oleh {$by->name}.", route('admin.sales.quotations.show', $this));
     }
 
     public function sendBack(User $by, string $note): void
     {
         ($this->canDecideBy($by) && filled($note)) || throw new DomainException('Penawaran tidak bisa dikembalikan.');
         $this->update(['status' => 'draft', 'approval_note' => $note]);
-        Bell::send($this->owner, 'Penawaran dikembalikan', "{$this->number}: $note", QuotationResource::getUrl('edit', ['record' => $this]));
+        Bell::send($this->owner, 'Penawaran dikembalikan', "{$this->number}: $note", route('admin.sales.quotations.edit', $this));
     }
 
     private function tellApprovers(): void
     {
         $permissions = $this->approval_level === 'director' ? ['penjualan.diskon-bebas'] : ['penjualan.setujui-diskon', 'penjualan.diskon-bebas'];
         User::permission($permissions)->where('is_active', true)->whereKeyNot($this->owner_id)->get()->each(
-            fn (User $user) => Bell::send($user, 'Penawaran butuh persetujuan', "{$this->number} ({$this->customer->name}), diskon sampai {$this->maxDiscount()}%.", QuotationResource::getUrl('view', ['record' => $this])),
+            fn (User $user) => Bell::send($user, 'Penawaran butuh persetujuan', "{$this->number} ({$this->customer->name}), diskon sampai {$this->maxDiscount()}%.", route('admin.sales.quotations.show', $this)),
         );
     }
 
@@ -238,5 +239,31 @@ class Quotation extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(SalesOrder::class);
+    }
+
+    /**
+     * Sales melihat penawarannya; pemberi persetujuan juga melihat yang menunggu keputusannya, siapa pun pemiliknya.
+     *
+     * @param  Builder<Quotation>  $query
+     * @return Builder<Quotation>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        $ids = $user->ownerIdsFor('penjualan.lihat-semua');
+        $approver = $user->canAny(['penjualan.setujui-diskon', 'penjualan.diskon-bebas']);
+
+        return $query->when($ids !== null, fn (Builder $q) => $q->where(fn ($w) => $w->whereIn('owner_id', $ids)->when($approver, fn ($w) => $w->orWhere('status', 'pending_approval'))));
+    }
+
+    /** Pemilik (atau yang melihat semua) dengan izin penjualan.kelola. */
+    public function manageableBy(User $user): bool
+    {
+        return $user->can('penjualan.kelola') && ($this->owner_id === $user->id || $user->can('penjualan.lihat-semua'));
+    }
+
+    /** Hanya draf, hanya pemiliknya. Setelah diajukan, ubah lewat salinan baru. */
+    public function editableBy(User $user): bool
+    {
+        return $this->status === 'draft' && $this->manageableBy($user);
     }
 }

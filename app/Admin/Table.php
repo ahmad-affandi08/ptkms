@@ -7,12 +7,13 @@ use Illuminate\Contracts\Database\Eloquent\Builder as BuilderContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use JsonSerializable;
 
 /**
  * Daftar sisi-server untuk layar admin: pencarian, urutan, filter, dan paginasi dari query string.
  * Bentuk keluaran dibaca komponen DataTable di frontend (lihat docs/ARCHITECTURE.md bagian 4.2).
  */
-final class Table
+final class Table implements JsonSerializable
 {
     /** @var list<string> */
     private array $search = [];
@@ -108,6 +109,12 @@ final class Table
         $this->map = $map;
 
         return $this;
+    }
+
+    /** @return array<string, mixed> */
+    public function jsonSerialize(): array
+    {
+        return $this->get();
     }
 
     /** @return array{data: list<array<string, mixed>>, meta: array{page: int, last_page: int, per_page: int, total: int}, query: array{search: string, sort: string, dir: string, filters: array<string, mixed>, page: int}} */
