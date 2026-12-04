@@ -89,6 +89,15 @@ class SiteSettings extends Page
                     ->columnSpanFull(),
                 TextInput::make('maps_url')->label('Link Google Maps')->helperText('Opsional. Jika kosong, tombol "Buka di Google Maps" memakai nama tempat di atas.')->url()->columnSpanFull(),
             ]),
+            Section::make('Kantor lain (workshop, cabang)')->description('Tiap kantor tampil dengan petanya sendiri di bagian "Lokasi kami".')->collapsed()->schema([
+                Repeater::make('extra_offices')->label('Daftar kantor')->hiddenLabel()->columns(2)->defaultItems(0)->addActionLabel('Tambah kantor')->schema([
+                    TextInput::make('name')->label('Nama kantor')->required()->placeholder('Workshop'),
+                    TextInput::make('hours')->label('Jam operasional')->placeholder('Kosongkan bila sama'),
+                    Textarea::make('address')->label('Alamat')->rows(3)->columnSpanFull(),
+                    TextInput::make('maps_query')->label('Nama tempat di Google Maps')->helperText('Untuk peta. Kosongkan untuk menyembunyikan peta.')->columnSpanFull(),
+                    TextInput::make('maps_url')->label('Link Google Maps')->helperText('Opsional, untuk tombol "Buka di Google Maps".')->url()->columnSpanFull(),
+                ]),
+            ]),
             Section::make('Media sosial & marketplace')->columns(2)->schema([
                 TextInput::make('social.instagram')->label('Instagram')->url(),
                 TextInput::make('social.facebook')->label('Facebook')->url(),

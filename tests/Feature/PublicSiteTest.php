@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -92,5 +93,19 @@ class PublicSiteTest extends TestCase
             ->assertSee(url('/layanan/servis-dan-pemeliharaan'), false)
             ->assertSee(url('/en/layanan/servis-dan-pemeliharaan'), false)
             ->assertSee('hreflang="en"', false);
+    }
+
+    public function test_extra_offices_get_their_own_map(): void
+    {
+        Setting::put([...Setting::get(), 'extra_offices' => [
+            ['name' => 'Workshop', 'address' => 'Pinang, Tangerang', 'maps_query' => 'PT KMS Indonesia Workshop', 'maps_url' => 'https://maps.app.goo.gl/x'],
+            ['name' => 'Kosong'],
+        ]]);
+
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->has('site.extra_offices', 1)
+            ->where('site.extra_offices.0.name', 'Workshop')
+            ->where('site.extra_offices.0.maps_url', 'https://maps.app.goo.gl/x')
+            ->where('site.extra_offices.0.maps_embed', fn ($v) => str_contains($v, 'Workshop')));
     }
 }

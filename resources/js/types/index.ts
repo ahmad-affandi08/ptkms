@@ -22,6 +22,13 @@ export type Site = {
     office_hours: string | null;
     maps_url: string | null;
     maps_embed: string | null;
+    extra_offices: {
+        name: string | null;
+        address: string | null;
+        hours: string | null;
+        maps_url: string | null;
+        maps_embed: string | null;
+    }[];
     social: Partial<
         Record<
             | 'instagram'

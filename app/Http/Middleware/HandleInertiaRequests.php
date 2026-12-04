@@ -46,6 +46,14 @@ class HandleInertiaRequests extends Middleware
             'maps_url' => $s['maps_url'] ?? ($mapsQuery ? 'https://www.google.com/maps/search/?'.http_build_query(['api' => 1, 'query' => $mapsQuery]) : null),
             // Embed tanpa API key, sama seperti situs lama.
             'maps_embed' => $mapsQuery ? 'https://maps.google.com/maps?'.http_build_query(['q' => $mapsQuery, 'z' => 15, 'hl' => app()->getLocale(), 'output' => 'embed']) : null,
+            // Kantor tambahan (workshop, cabang) dari Pengaturan Situs; peta memakai nama tempat yang sama seperti kantor utama.
+            'extra_offices' => collect($s['extra_offices'] ?? [])->filter(fn ($o) => ! empty($o['address']) || ! empty($o['maps_query']))->map(fn ($o) => [
+                'name' => $o['name'] ?? null,
+                'address' => $o['address'] ?? null,
+                'hours' => $o['hours'] ?? null,
+                'maps_url' => $o['maps_url'] ?? (! empty($o['maps_query']) ? 'https://www.google.com/maps/search/?'.http_build_query(['api' => 1, 'query' => $o['maps_query']]) : null),
+                'maps_embed' => ! empty($o['maps_query']) ? 'https://maps.google.com/maps?'.http_build_query(['q' => $o['maps_query'], 'z' => 15, 'hl' => app()->getLocale(), 'output' => 'embed']) : null,
+            ])->values()->all(),
             'social' => array_filter($s['social'] ?? []),
             'turnstile_key' => config('services.turnstile.site_key'),
         ];

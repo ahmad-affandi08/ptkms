@@ -101,6 +101,7 @@ const en = {
     Telepon: 'Phone',
     'Buka di Google Maps': 'Open in Google Maps',
     'Lokasi kami': 'Our location',
+    Kantor: 'Office',
     'Kunjungi kantor kami pada jam operasional.':
         'Visit our office during business hours.',
     'Peta lokasi kantor': 'Office location map',

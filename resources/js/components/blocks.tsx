@@ -281,70 +281,114 @@ export function Pagination({ page }: { page: Paginated<unknown> }) {
 }
 
 /** Alamat, jam operasional, dan peta Google Maps (dari Pengaturan Situs). */
+type Office = {
+    name: string | null;
+    address: string | null;
+    hours: string | null;
+    maps_url: string | null;
+    maps_embed: string | null;
+};
+
 export function LocationSection() {
     const { site } = usePage().props;
     const { t } = useT();
 
-    if (!site.maps_embed && !site.address) {
+    const main: Office = {
+        name: site.extra_offices.length > 0 ? t('Kantor') : null,
+        address: site.address,
+        hours: site.office_hours,
+        maps_url: site.maps_url,
+        maps_embed: site.maps_embed,
+    };
+    const offices = [main, ...site.extra_offices].filter(
+        (o) => o.maps_embed || o.address,
+    );
+
+    if (offices.length === 0) {
         return null;
     }
 
     return (
         <section className="border-t border-line bg-white py-16 lg:py-24">
-            <Container className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-                <div className="lg:col-span-5">
-                    <h2 className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
-                        {t('Lokasi kami')}
-                    </h2>
-                    <p className="mt-3 max-w-md text-steel">
-                        {t('Kunjungi kantor kami pada jam operasional.')}
-                    </p>
-                    <dl className="mt-8 space-y-6 border-t border-ink pt-6">
-                        {site.address && (
-                            <div>
-                                <dt className="text-sm text-steel">
-                                    {t('Alamat')}
-                                </dt>
-                                <dd className="mt-1 text-lg whitespace-pre-line">
-                                    {site.address}
-                                </dd>
-                            </div>
-                        )}
-                        {site.office_hours && (
-                            <div>
-                                <dt className="text-sm text-steel">
-                                    {t('Jam operasional')}
-                                </dt>
-                                <dd className="mt-1 text-lg">
-                                    {site.office_hours}
-                                </dd>
-                            </div>
-                        )}
-                    </dl>
-                    {site.maps_url && (
-                        <a
-                            href={site.maps_url}
-                            target="_blank"
-                            rel="noopener"
-                            className="mt-8 inline-block rounded-sm border border-ink/25 px-5 py-3 font-semibold hover:border-ink"
-                        >
-                            {t('Buka di Google Maps')}
-                        </a>
-                    )}
+            <Container>
+                <h2 className="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+                    {t('Lokasi kami')}
+                </h2>
+                <p className="mt-3 max-w-md text-steel">
+                    {t('Kunjungi kantor kami pada jam operasional.')}
+                </p>
+                <div className="mt-10 space-y-12 lg:space-y-16">
+                    {offices.map((o, i) => (
+                        <OfficeBlock key={i} office={o} flip={i % 2 === 1} />
+                    ))}
                 </div>
-                {site.maps_embed && (
-                    <div className="lg:col-span-7">
-                        <iframe
-                            src={site.maps_embed}
-                            title={t('Peta lokasi kantor')}
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                            className="aspect-[4/3] w-full border border-line bg-plate lg:aspect-auto lg:h-full lg:min-h-[26rem]"
-                        />
-                    </div>
-                )}
             </Container>
         </section>
+    );
+}
+
+function OfficeBlock({ office, flip }: { office: Office; flip: boolean }) {
+    const { t } = useT();
+
+    return (
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+            <div
+                className={cn(
+                    'lg:col-span-5',
+                    flip && !!office.maps_embed && 'lg:order-last',
+                )}
+            >
+                {office.name && (
+                    <h3 className="text-2xl font-semibold">{office.name}</h3>
+                )}
+                <dl
+                    className={cn(
+                        'space-y-6 border-t border-ink pt-6',
+                        office.name && 'mt-4',
+                    )}
+                >
+                    {office.address && (
+                        <div>
+                            <dt className="text-sm text-steel">
+                                {t('Alamat')}
+                            </dt>
+                            <dd className="mt-1 text-lg whitespace-pre-line">
+                                {office.address}
+                            </dd>
+                        </div>
+                    )}
+                    {office.hours && (
+                        <div>
+                            <dt className="text-sm text-steel">
+                                {t('Jam operasional')}
+                            </dt>
+                            <dd className="mt-1 text-lg">{office.hours}</dd>
+                        </div>
+                    )}
+                </dl>
+                {office.maps_url && (
+                    <a
+                        href={office.maps_url}
+                        target="_blank"
+                        rel="noopener"
+                        className="mt-8 inline-block rounded-sm border border-ink/25 px-5 py-3 font-semibold hover:border-ink"
+                    >
+                        {t('Buka di Google Maps')}
+                    </a>
+                )}
+            </div>
+            {office.maps_embed && (
+                <div className="lg:col-span-7">
+                    <iframe
+                        src={office.maps_embed}
+                        title={`${t('Peta lokasi kantor')}${office.name ? `: ${office.name}` : ''}`}
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        className="aspect-[4/3] w-full border border-line bg-plate lg:aspect-auto lg:h-full lg:min-h-[22rem]"
+                    />
+                </div>
+            )}
+        </div>
     );
 }
 
