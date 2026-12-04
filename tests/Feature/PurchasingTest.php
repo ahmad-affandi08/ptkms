@@ -391,4 +391,20 @@ class PurchasingTest extends TestCase
         $this->assertFalse(PurchaseOrder::visibleTo($this->user(Access::SALES))->whereKey($order->id)->exists());
         $this->assertTrue(PurchaseOrder::visibleTo($this->user('', 'pembelian.setujui'))->whereKey($order->id)->exists());
     }
+
+    public function test_each_letterhead_template_renders_without_colour(): void
+    {
+        $order = $this->approvedOrder();
+
+        foreach (['klasik', 'resmi', 'berbingkai', 'minimal'] as $template) {
+            Setting::put([...Setting::get(), 'pdf_template' => $template, 'company_name' => 'PT Uji Kop']);
+            $html = DocumentPdf::html($order);
+            $this->assertStringContainsString('class="lh lh-'.$template.'"', $html);
+            $this->assertStringContainsString('PT Uji Kop', $html);
+            $this->assertDoesNotMatchRegularExpression('/#(b83336|e06a1a|367a2f|c4500f|f3f1ee)/i', $html, 'dokumen cetak hitam putih');
+        }
+
+        Setting::put([...Setting::get(), 'pdf_template' => 'tidak-dikenal']);
+        $this->assertStringContainsString('class="lh lh-klasik"', DocumentPdf::html($order), 'pilihan tak dikenal jatuh ke Klasik');
+    }
 }

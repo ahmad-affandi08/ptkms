@@ -20,6 +20,14 @@ class SiteSettingsController extends Controller
 
     public const SOCIAL = ['instagram' => 'Instagram', 'facebook' => 'Facebook', 'youtube' => 'YouTube', 'linkedin' => 'LinkedIn', 'tokopedia' => 'Tokopedia', 'shopee' => 'Shopee'];
 
+    /** Tata letak kop dokumen cetak (PDF); tampilan di resources/views/pdf/partials/letterhead.blade.php. */
+    public const PDF_TEMPLATES = [
+        'klasik' => 'Klasik: logo dan alamat di kiri, judul dan nomor di kanan',
+        'resmi' => 'Surat resmi: kop di tengah dengan garis ganda',
+        'berbingkai' => 'Formulir berbingkai: kop dan nomor dalam kotak',
+        'minimal' => 'Minimal: satu baris perusahaan, judul besar, tiga kolom data',
+    ];
+
     /** Berkas unggahan: kunci pengaturan => (disimpan di disk publik, folder settings). */
     private const IMAGES = ['logo', 'og_image', 'hero_image'];
 
@@ -34,6 +42,7 @@ class SiteSettingsController extends Controller
         return Inertia::render('admin/system/site-settings/form', [
             'settings' => [
                 'company_name' => $text('company_name'), 'short_name' => $text('short_name'),
+                'pdf_template' => array_key_exists($s['pdf_template'] ?? '', self::PDF_TEMPLATES) ? $s['pdf_template'] : 'klasik',
                 'founded_year' => isset($s['founded_year']) && $s['founded_year'] !== '' ? (int) $s['founded_year'] : '',
                 'hero_title' => $pair($s['hero_title'] ?? null), 'hero_subtitle' => $pair($s['hero_subtitle'] ?? null),
                 'about_short' => $pair($s['about_short'] ?? null), 'about' => $pair($s['about'] ?? null),
@@ -45,6 +54,7 @@ class SiteSettingsController extends Controller
                 'seo' => Arr::map(self::SEO_PAGES, fn ($_, $page) => ['id' => $this->seo($s, $page, 'id'), 'en' => $this->seo($s, $page, 'en')]),
             ],
             'images' => Arr::map(array_flip(self::IMAGES), fn ($_, $key) => ! empty($s[$key]) ? Storage::disk('public')->url($s[$key]) : null),
+            'pdfTemplates' => self::PDF_TEMPLATES,
             'seoPages' => self::SEO_PAGES,
             'socialLabels' => self::SOCIAL,
             'urls' => ['update' => route('admin.system.site-settings.update')],

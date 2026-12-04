@@ -4,11 +4,11 @@
 <style>
     .cols { display: flex; gap: 18px; align-items: flex-start; }
     .cols > div { flex: 1; }
-    .cols h3 { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: #777; padding: 5px 7px; background: #f3f1ee; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; }
-    .cols td { padding: 5px 7px; border-bottom: 1px solid #eee; }
+    .cols h3 { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: #333; padding: 5px 7px; border-top: 1.5px solid #000; border-bottom: 1px solid #000; }
+    .cols td { padding: 5px 7px; border-bottom: .5px solid #000; }
     .cols .sum td { font-weight: 700; border-top: 1px solid #111; border-bottom: 0; }
     .net { margin-top: 12px; border: 2px solid #111; padding: 8px 10px; display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; font-size: 14px; }
-    .secret { margin-top: 18px; font-size: 10px; color: #777; text-align: center; }
+    .secret { margin-top: 18px; font-size: 10px; color: #333; text-align: center; }
 </style></head>
 <body>
 @include('pdf.partials.letterhead')

@@ -3,6 +3,7 @@
 namespace App\Domain\FieldService\Support;
 
 use App\Domain\FieldService\Models\ServiceReport;
+use App\Models\Setting;
 use App\Support\ChromePdf;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\File;
@@ -83,6 +84,7 @@ class ServiceReportPdf
         $jobs = array_map(fn ($key) => ServiceReport::JOB_TYPES[$key] ?? $key, $d['job_info'] ?? []);
 
         return [
+            'company' => Setting::get(),
             'logo' => $this->asset('logo.png'),
             'watermark' => $this->asset('watermark.png'),
             'qr' => $this->asset('survey-qr.png'),

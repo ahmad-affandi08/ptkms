@@ -13,6 +13,7 @@ import {
     NumberField,
     PageHeader,
     Section,
+    SelectField,
     SwitchField,
     TextareaField,
     TextField,
@@ -36,6 +37,7 @@ type Seo = Record<
 >;
 
 type Settings = {
+    pdf_template: string;
     company_name: string;
     short_name: string;
     founded_year: number | "";
@@ -61,12 +63,14 @@ const IMAGES = ["logo", "og_image", "hero_image"] as const;
 export default function SiteSettingsForm({
     settings,
     images,
+    pdfTemplates,
     seoPages,
     socialLabels,
     urls,
 }: {
     settings: Settings;
     images: Record<(typeof IMAGES)[number], string | null>;
+    pdfTemplates: Record<string, string>;
     seoPages: Record<string, string>;
     socialLabels: Record<string, string>;
     urls: { update: string };
@@ -198,6 +202,19 @@ export default function SiteSettingsForm({
                             thousandSeparator={false}
                         />
                     </SimpleGrid>
+                </Section>
+
+                <Section
+                    title="Dokumen cetak"
+                    description="Kop yang sama dipakai di penawaran, faktur, surat jalan, pesanan pembelian, laporan servis, dan slip gaji. Semuanya hitam putih."
+                >
+                    <SelectField
+                        form={form}
+                        name="pdf_template"
+                        label="Tata letak kop dokumen"
+                        options={pdfTemplates}
+                        allowDeselect={false}
+                    />
                 </Section>
 
                 <Section title="Hero beranda">

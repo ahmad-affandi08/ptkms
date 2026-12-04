@@ -31,6 +31,6 @@
 @include('pdf.partials.totals')
 @if ($payment)<div class="box"><h4>Pembayaran</h4><p>{{ $payment }}</p></div>@endif
 @if ($doc->notes)<div class="box"><h4>Catatan</h4><p>{{ $doc->notes }}</p></div>@endif
-@if ($doc->status === 'void')<div class="box" style="color:#b83336"><strong>FAKTUR DIBATALKAN</strong>: {{ $doc->void_reason }}</div>@endif
+@if ($doc->status === 'void')<div class="box" style="border:1.5px solid #000;padding:6px 8px"><strong>FAKTUR DIBATALKAN</strong>: {{ $doc->void_reason }}</div>@endif
 <div class="sign"><div></div><div></div><div><div>Hormat kami,</div><div class="space"></div><div class="who">{{ $company['company_name'] ?? '' }}</div></div></div>
 </body></html>

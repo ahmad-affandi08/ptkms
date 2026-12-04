@@ -4,6 +4,7 @@ namespace App\Domain\System\Http\Requests;
 
 use App\Domain\System\Http\Controllers\SiteSettingsController;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SiteSettingsRequest extends FormRequest
 {
@@ -14,6 +15,7 @@ class SiteSettingsRequest extends FormRequest
         $rules = [
             'company_name' => ['required', 'string', 'max:255'],
             'short_name' => ['nullable', 'string', 'max:255'],
+            'pdf_template' => ['nullable', Rule::in(array_keys(SiteSettingsController::PDF_TEMPLATES))],
             'logo' => ['nullable', 'image', 'max:2048'],
             'og_image' => ['nullable', 'image', 'max:4096'],
             'hero_image' => ['nullable', 'image', 'max:6144'],
@@ -65,7 +67,7 @@ class SiteSettingsRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'company_name' => 'nama perusahaan', 'hero_title.id' => 'judul hero (Indonesia)', 'email' => 'email', 'whatsapp' => 'WhatsApp',
+            'company_name' => 'nama perusahaan', 'pdf_template' => 'tata letak kop dokumen', 'hero_title.id' => 'judul hero (Indonesia)', 'email' => 'email', 'whatsapp' => 'WhatsApp',
             'stats.*.value' => 'angka', 'stats.*.label.id' => 'keterangan angka', 'extra_offices.*.name' => 'nama kantor',
             'maps_url' => 'link Google Maps', 'extra_offices.*.maps_url' => 'link Google Maps', 'founded_year' => 'tahun berdiri',
             'logo' => 'logo', 'og_image' => 'gambar share', 'hero_image' => 'foto hero',
