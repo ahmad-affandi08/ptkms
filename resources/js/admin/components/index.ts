@@ -27,6 +27,7 @@ export { LinesField } from './LinesField';
 export type { LineColumn, LineContext } from './LinesField';
 export { Money } from './Money';
 export { PageHeader } from './PageHeader';
+export { ReportHeader } from './ReportHeader';
 export { PersonAvatar } from './PersonAvatar';
 export { RichTextField } from './RichTextField';
 export type { RichTextFieldProps } from './RichTextField';

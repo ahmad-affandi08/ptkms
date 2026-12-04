@@ -66,7 +66,7 @@ function Shell({ children }: { children: ReactNode }) {
             padding={0}
             transitionDuration={150}
         >
-            <AppShell.Header className="border-b border-(--color-line) bg-white">
+            <AppShell.Header className="border-b border-(--color-line) bg-white print:hidden">
                 <div
                     aria-hidden
                     className="absolute inset-x-0 top-0 flex h-[3px]"
@@ -111,7 +111,7 @@ function Shell({ children }: { children: ReactNode }) {
                 </div>
             </AppShell.Header>
 
-            <AppShell.Navbar className="border-r border-(--color-line) bg-(--color-plate)/60 backdrop-blur-sm">
+            <AppShell.Navbar className="border-r border-(--color-line) bg-(--color-plate)/60 backdrop-blur-sm print:hidden">
                 <Sidebar
                     nav={admin.nav}
                     dashboard={{

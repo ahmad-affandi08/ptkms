@@ -2,6 +2,7 @@ import { Head, useForm } from "@inertiajs/react";
 import { Table, Text } from "@mantine/core";
 import { ActionButton, Money, PageHeader, Section } from "@/admin/components";
 import { RangeBar, ReportTable } from "../shared";
+import { ReportHeader } from '@/admin/components';
 
 type Group = {
     key: string;
@@ -46,6 +47,7 @@ export default function IncomeStatement({
                 }
             />
             <RangeBar form={form} url={urls.index} />
+            <ReportHeader title="Laba Rugi" from={range.from} to={range.to} />
             <Section flush>
                 <ReportTable>
                     <Table.Tbody>

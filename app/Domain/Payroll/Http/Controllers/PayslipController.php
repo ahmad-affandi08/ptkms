@@ -8,6 +8,7 @@ use App\Domain\Payroll\Models\PayslipLine;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Support\ChromePdf;
+use App\Support\Csv;
 use App\Support\Money;
 use DomainException;
 use Illuminate\Http\Request;
@@ -67,7 +68,8 @@ class PayslipController extends Controller
         $period = self::period($run);
         $slips = $run->payslips()->with('employee:id,bank_name,bank_account_no,bank_account_name')->where('net_pay', '>', 0)->orderBy('employee_name')->get();
 
-        return self::csv("transfer-gaji-{$run->year}-".sprintf('%02d', $run->month).'.csv', ['No', 'No. induk', 'Nama', 'Bank', 'No. rekening', 'Nama pemilik rekening', 'Jumlah', 'Keterangan', 'Catatan'],
+        // Tanpa kop: berkas ini diunggah ke bank dan formatnya baris data murni.
+        return self::csv("transfer-gaji-{$run->year}-".sprintf('%02d', $run->month).'.csv', null, null, ['No', 'No. induk', 'Nama', 'Bank', 'No. rekening', 'Nama pemilik rekening', 'Jumlah', 'Keterangan', 'Catatan'],
             $slips->map(function (Payslip $p, int $i) use ($period): array {
                 $e = $p->employee;
                 $complete = filled($e->bank_name) && filled($e->bank_account_no);
@@ -83,7 +85,7 @@ class PayslipController extends Controller
         $slips->isEmpty() && throw new DomainException('Periode ini belum dihitung.');
         $int = fn (string|float|null $v): int => (int) round((float) $v);
 
-        return self::csv("rekap-gaji-{$run->year}-".sprintf('%02d', $run->month).'.csv', [
+        return self::csv("rekap-gaji-{$run->year}-".sprintf('%02d', $run->month).'.csv', 'Rekap Gaji', self::period($run), [
             'No. induk', 'Nama', 'Departemen', 'Gaji pokok', 'Tunjangan tetap', 'Tunjangan lain', 'Lembur', 'Bonus', 'THR', 'Penghasilan tunai', 'Tunjangan PPh 21',
             'BPJS Kesehatan pegawai', 'JHT pegawai', 'JP pegawai', 'PPh 21', 'Potongan lain', 'Gaji bersih',
             'BPJS Kesehatan perusahaan', 'JHT perusahaan', 'JP perusahaan', 'JKK', 'JKM',
@@ -95,22 +97,14 @@ class PayslipController extends Controller
     }
 
     /**
-     * CSV ber-BOM UTF-8 (supaya Excel membaca huruf dengan benar), pola yang sama dengan Rekap Absensi.
+     * CSV laporan dengan kop seragam (lihat Support\Csv). `$title` null = tanpa kop.
      *
      * @param  list<string>  $header
      * @param  array<int, array<int, mixed>>  $rows
      */
-    public static function csv(string $filename, array $header, array $rows): StreamedResponse
+    public static function csv(string $filename, ?string $title, ?string $period, array $header, array $rows): StreamedResponse
     {
-        return response()->streamDownload(function () use ($header, $rows) {
-            $out = fopen('php://output', 'w') ?: throw new \RuntimeException('Tidak bisa membuka keluaran.');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, $header);
-            foreach ($rows as $row) {
-                fputcsv($out, $row);
-            }
-            fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return Csv::download($filename, $title, $period, $header, $rows);
     }
 
     public static function period(PayrollRun $run): string

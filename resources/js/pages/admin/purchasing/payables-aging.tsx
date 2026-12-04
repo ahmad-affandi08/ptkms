@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { Table, Text } from '@mantine/core';
 import { EmptyState, Money, PageHeader, Section } from '@/admin/components';
+import { ReportHeader } from '@/admin/components';
 
 type Row = { name: string; total: number } & Record<string, number | string>;
 
@@ -23,6 +24,7 @@ export default function PayablesAging({
         <>
             <Head title="Umur Utang" />
             <PageHeader title="Umur Utang" description={note} />
+            <ReportHeader title="Umur Utang" />
             <Section flush>
                 {rows.length === 0 ? (
                     <EmptyState

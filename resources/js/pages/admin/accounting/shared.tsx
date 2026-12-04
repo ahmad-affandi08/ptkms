@@ -41,7 +41,7 @@ export function RangeBar({
                 e.preventDefault();
                 form.get(url, { preserveState: true, preserveScroll: true });
             }}
-            className="mb-3 flex flex-wrap items-end gap-3"
+            className="mb-3 flex flex-wrap items-end gap-3 print:hidden"
         >
             {children}
             {!asOf && <DateField form={form} name="from" label="Dari" />}

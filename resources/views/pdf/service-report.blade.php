@@ -15,7 +15,7 @@
     .page { position: relative; width: 210mm; height: 297mm; padding: 24px 36px; display: flex; flex-direction: column; gap: 20px; break-after: page; overflow: hidden; }
     .page:last-child { break-after: auto; }
     .watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: .15; mix-blend-mode: multiply; pointer-events: none; }
-    .watermark img { filter: grayscale(1); max-height: 65%; max-width: 65%; object-fit: contain; }
+    .watermark img { max-height: 65%; max-width: 65%; object-fit: contain; }
 
 
     .content-outer { position: relative; flex: 1; overflow: hidden; }

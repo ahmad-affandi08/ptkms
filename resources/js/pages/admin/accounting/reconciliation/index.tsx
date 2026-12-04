@@ -9,6 +9,7 @@ import {
     useCan,
 } from "@/admin/components";
 import { ReportTable } from "../shared";
+import { ReportHeader } from '@/admin/components';
 
 type Props = {
     checks: {
@@ -60,6 +61,7 @@ export default function Reconciliation({
                     </>
                 }
             />
+            <ReportHeader title="Pemeriksaan Buku" />
             <Section flush>
                 <ReportTable>
                     <Table.Thead>

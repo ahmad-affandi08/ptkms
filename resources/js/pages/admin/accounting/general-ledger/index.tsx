@@ -11,6 +11,7 @@ import {
 } from "@/admin/components";
 import type { SelectOption } from "@/admin/lib/types";
 import { RangeBar, ReportTable } from "../shared";
+import { ReportHeader } from '@/admin/components';
 
 type LedgerRow = {
     id: number;
@@ -75,6 +76,7 @@ export default function GeneralLedger({
                     w={{ base: "100%", sm: 320 }}
                 />
             </RangeBar>
+            <ReportHeader title="Buku Besar" from={range.from} to={range.to} />
             <Section flush>
                 {!ledger || !account ? (
                     <EmptyState

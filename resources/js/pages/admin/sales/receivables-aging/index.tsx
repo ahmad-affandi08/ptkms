@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { Table, Text } from '@mantine/core';
 import { Money, PageHeader, Section } from '@/admin/components';
+import { ReportHeader } from '@/admin/components';
 
 type Row = { name: string; total: number } & Record<string, string | number>;
 
@@ -30,6 +31,7 @@ export default function ReceivablesAging({
                 title="Umur Piutang"
                 description="Piutang per pelanggan menurut keterlambatan dari jatuh tempo."
             />
+            <ReportHeader title="Umur Piutang" />
             <Section flush>
                 <Table.ScrollContainer minWidth={720}>
                     <Table verticalSpacing="xs">

@@ -1,7 +1,6 @@
 <style>
     /* Kop dokumen hitam putih; empat tata letak dipilih di Perusahaan › Pengaturan (pdf_template). */
     .lh { color: #000; font-family: system-ui, -apple-system, "Segoe UI", "Liberation Sans", "DejaVu Sans", sans-serif; }
-    .lh img { filter: grayscale(1) contrast(1.5) brightness(.8); }
     .lh .name { font-size: 15px; font-weight: 800; }
     .lh .addr { font-size: 10px; color: #333; white-space: pre-line; }
     .lh .ttl { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }

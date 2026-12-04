@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { Select, Table, Text } from '@mantine/core';
 import { ActionButton, PageHeader, Section } from '@/admin/components';
+import { ReportHeader } from '@/admin/components';
 
 type Row = { id: number; name: string; department: string | null } & Record<string, string | number | null>;
 
@@ -37,7 +38,7 @@ export default function AttendanceRecap({
                 breadcrumbs={[{ label: 'SDM' }, { label: 'Rekap Absensi' }]}
                 actions={<ActionButton label="Unduh CSV" url={urls.export} method="get" newTab icon="download" />}
             />
-            <div className="mb-3 flex flex-wrap gap-2">
+            <div className="mb-3 flex flex-wrap gap-2 print:hidden">
                 <Select
                     aria-label="Bulan"
                     data={Object.entries(months).map(([value, label]) => ({ value, label }))}
@@ -56,6 +57,7 @@ export default function AttendanceRecap({
                     w={{ base: '100%', sm: 220 }}
                 />
             </div>
+            <ReportHeader title="Rekap Absensi" label={months[month] ?? month} />
             <Section flush>
                 <Table.ScrollContainer minWidth={900}>
                     <Table fz="xs" horizontalSpacing="sm" stickyHeader>

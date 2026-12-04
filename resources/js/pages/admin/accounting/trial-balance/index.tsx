@@ -8,6 +8,7 @@ import {
     Section,
 } from "@/admin/components";
 import { RangeBar, ReportTable } from "../shared";
+import { ReportHeader } from '@/admin/components';
 
 type Row = {
     id: number;
@@ -61,6 +62,7 @@ export default function TrialBalance({
                 }
             />
             <RangeBar form={form} url={urls.index} />
+            <ReportHeader title="Neraca Saldo" from={range.from} to={range.to} />
             <Section flush>
                 {rows.length === 0 ? (
                     <EmptyState

@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { Badge, SegmentedControl, Select, Table, Text } from '@mantine/core';
 import { ActionButton, Money, PageHeader, Section } from '@/admin/components';
+import { ReportHeader } from '@/admin/components';
 
 type Row = { id: number; name: string; employee_no: string | null; months: number; gross: number; tax: number; method: 'ter' | 'final' | null; is_final: boolean };
 
@@ -24,7 +25,7 @@ export default function Pph21Report({ year, years, rows, totals, urls }: Props) 
                 breadcrumbs={[{ label: 'Penggajian' }, { label: 'Laporan' }]}
                 actions={<ActionButton label="Unduh CSV" url={urls.csv} method="get" newTab icon="download" />}
             />
-            <div className="mb-3 flex flex-wrap gap-2">
+            <div className="mb-3 flex flex-wrap gap-2 print:hidden">
                 <SegmentedControl
                     value="pph21"
                     onChange={() => router.get(urls.bpjs)}
@@ -42,6 +43,7 @@ export default function Pph21Report({ year, years, rows, totals, urls }: Props) 
                     w={{ base: '100%', sm: 140 }}
                 />
             </div>
+            <ReportHeader title="Laporan PPh 21" label={`Tahun ${year}`} />
             <Section flush>
                 <Table.ScrollContainer minWidth={720}>
                     <Table fz="sm" horizontalSpacing="md">

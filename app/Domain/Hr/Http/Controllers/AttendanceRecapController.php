@@ -5,6 +5,8 @@ namespace App\Domain\Hr\Http\Controllers;
 use App\Domain\Hr\Models\Department;
 use App\Domain\Hr\Support\Recap;
 use App\Http\Controllers\Controller;
+use App\Support\Csv;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -35,15 +37,8 @@ class AttendanceRecapController extends Controller
         [$month, $department] = $this->filters($request);
         $rows = $this->rows($request, $month, $department);
 
-        return response()->streamDownload(function () use ($rows) {
-            $out = fopen('php://output', 'w') ?: throw new \RuntimeException('Tidak bisa membuka keluaran.');
-            fwrite($out, "\xEF\xBB\xBF"); // BOM supaya Excel membaca UTF-8
-            fputcsv($out, ['NIK Karyawan', 'Nama', 'Departemen', ...array_values(Recap::COLUMNS)]);
-            foreach ($rows as $row) {
-                fputcsv($out, [$row['employee']->employee_no, $row['employee']->full_name, $row['employee']->department?->name, ...array_map(fn ($key) => $row[$key], array_keys(Recap::COLUMNS))]);
-            }
-            fclose($out);
-        }, "rekap-absensi-$month.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return Csv::download("rekap-absensi-$month.csv", 'Rekap Absensi', CarbonImmutable::parse("$month-01")->translatedFormat('F Y'), ['NIK Karyawan', 'Nama', 'Departemen', ...array_values(Recap::COLUMNS)],
+            array_map(fn (array $row) => [$row['employee']->employee_no, $row['employee']->full_name, $row['employee']->department?->name, ...array_map(fn ($key) => $row[$key], array_keys(Recap::COLUMNS))], $rows));
     }
 
     /** @return array{string, int|null} */

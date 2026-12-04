@@ -17,7 +17,7 @@ export function PageHeader({
     actions?: ReactNode;
 }) {
     return (
-        <div className="mb-4 border-b border-(--mantine-color-gray-2) pb-3">
+        <div className="mb-4 border-b border-(--mantine-color-gray-2) pb-3 print:hidden">
             {breadcrumbs && breadcrumbs.length > 0 && (
                 <Breadcrumbs
                     separator="/"

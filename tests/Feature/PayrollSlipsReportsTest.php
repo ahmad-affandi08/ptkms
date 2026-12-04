@@ -63,12 +63,34 @@ class PayrollSlipsReportsTest extends TestCase
         return $run->payslips()->where('employee_id', $employee->id)->firstOrFail();
     }
 
-    /** @return list<list<string>> baris CSV tanpa BOM */
-    private function csv(TestResponse $response): array
+    /**
+     * Baris CSV tanpa BOM; kop seragam (perusahaan, judul, periode, tanggal cetak, baris kosong) dibuang kecuali `$keepHeading`.
+     *
+     * @return list<list<string>>
+     */
+    private function csv(TestResponse $response, bool $keepHeading = false): array
     {
         $body = (string) preg_replace('/^\xEF\xBB\xBF/', '', $response->streamedContent());
+        $rows = array_map(fn (string $l) => str_getcsv($l, ';', '"', '\\'), explode("\n", trim($body)));
 
-        return array_map(fn (string $l) => str_getcsv($l, ',', '"', '\\'), explode("\n", trim($body)));
+        return ! $keepHeading && count($rows[0]) === 1 && str_starts_with($rows[3][0] ?? '', 'Dicetak') ? array_slice($rows, 5) : $rows;
+    }
+
+    public function test_report_csvs_share_one_heading_but_the_bank_file_stays_bare(): void
+    {
+        $this->employee();
+        $run = $this->payrollRun('draft');
+        PayrollCalculator::calculate($run);
+        $run->update(['status' => 'approved']);
+        $hr = $this->user(Access::SDM);
+
+        $recap = $this->csv($this->actingAs($hr)->get(route('admin.payroll.runs.recap-csv', $run))->assertOk(), true);
+        $this->assertSame('REKAP GAJI', $recap[1][0]);
+        $this->assertStringStartsWith('Dicetak ', $recap[3][0]);
+        $this->assertSame('No. induk', $recap[5][0], 'kolom dimulai setelah kop');
+
+        $bank = $this->csv($this->actingAs($this->user(Access::KEUANGAN))->get(route('admin.payroll.runs.bank-csv', $run))->assertOk(), true);
+        $this->assertSame('No', $bank[0][0], 'berkas bank tanpa kop agar bisa diunggah ke bank');
     }
 
     public function test_hr_sees_the_full_payslip_with_calculation_warnings(): void

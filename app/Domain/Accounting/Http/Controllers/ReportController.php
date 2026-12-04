@@ -9,13 +9,13 @@ use App\Domain\Accounting\Support\Reports;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Sales\Models\Invoice;
 use App\Http\Controllers\Controller;
+use App\Support\Csv;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -41,18 +41,13 @@ class ReportController extends Controller
     }
 
     /**
-     * @param  list<list<string|float|int>>  $rows
+     * @param  list<list<string|float|int>>  $rows  baris pertama = judul kolom
      */
-    private function csv(string $name, CarbonImmutable $to, array $rows): StreamedResponse
+    private function csv(string $name, ?CarbonImmutable $from, CarbonImmutable $to, array $rows): StreamedResponse
     {
-        return response()->streamDownload(function () use ($rows) {
-            $out = fopen('php://output', 'w') ?: throw new RuntimeException('Tidak bisa menulis unduhan.');
-            fwrite($out, "\xEF\xBB\xBF");
-            foreach ($rows as $row) {
-                fputcsv($out, $row, ';');
-            }
-            fclose($out);
-        }, str($name)->slug().'-'.$to->toDateString().'.csv');
+        $period = $from ? $from->translatedFormat('d F Y').' s.d. '.$to->translatedFormat('d F Y') : 'Per '.$to->translatedFormat('d F Y');
+
+        return Csv::download(str($name)->slug().'-'.$to->toDateString().'.csv', $name, $period, array_shift($rows), $rows);
     }
 
     /**
@@ -88,7 +83,7 @@ class ReportController extends Controller
                 }
             }
 
-            return $this->csv('Buku Besar', $to, $rows);
+            return $this->csv('Buku Besar', $from, $to, $rows);
         }
 
         return Inertia::render('admin/accounting/general-ledger/index', [
@@ -112,7 +107,7 @@ class ReportController extends Controller
         $rows = Reports::trialBalance($from, $to);
 
         if ($request->boolean('csv')) {
-            return $this->csv('Neraca Saldo', $to, [
+            return $this->csv('Neraca Saldo', $from, $to, [
                 ['Kode', 'Akun', 'Saldo awal (D+/K-)', 'Mutasi debit', 'Mutasi kredit', 'Saldo akhir debit', 'Saldo akhir kredit'],
                 ...array_map(fn ($r) => [$r['account']->code, $r['account']->name, $r['opening'], $r['debit'], $r['credit'], max($r['closing'], 0), max(-$r['closing'], 0)], $rows),
             ]);
@@ -148,7 +143,7 @@ class ReportController extends Controller
             $rows[] = ['Laba kotor', '', '', $report['gross']];
             $rows[] = ['Laba bersih', '', '', $report['net']];
 
-            return $this->csv('Laba Rugi', $to, $rows);
+            return $this->csv('Laba Rugi', $from, $to, $rows);
         }
 
         $groups = [];
@@ -180,7 +175,7 @@ class ReportController extends Controller
             $rows[] = ['Total aset', '', '', $report['assets']];
             $rows[] = ['Total kewajiban + ekuitas', '', '', round($report['liabilities'] + $report['equities'], 2)];
 
-            return $this->csv('Neraca', $to, $rows);
+            return $this->csv('Neraca', null, $to, $rows);
         }
 
         return Inertia::render('admin/accounting/balance-sheet/index', [
@@ -214,7 +209,7 @@ class ReportController extends Controller
         $checks = $this->checks();
 
         if ($request->boolean('csv')) {
-            return $this->csv('Pemeriksaan Buku', CarbonImmutable::today(), [
+            return $this->csv('Pemeriksaan Buku', null, CarbonImmutable::today(), [
                 ['Pemeriksaan', 'Buku besar', 'Buku pembantu', 'Selisih'],
                 ...array_map(fn ($c) => [$c['label'], $c['ledger'], $c['subledger'], round($c['ledger'] - $c['subledger'], 2)], $checks),
             ]);

@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Alert, SegmentedControl, Select, Table, Text } from '@mantine/core';
 import { ActionButton, Money, PageHeader, Section } from '@/admin/components';
+import { ReportHeader } from '@/admin/components';
 
 type Row = { id: number; employee_no: string | null; name: string; total: number } & Record<string, string | number | null>;
 
@@ -29,7 +30,7 @@ export default function BpjsReport({ year, month, years, months, columns, run, r
                 breadcrumbs={[{ label: 'Penggajian' }, { label: 'Laporan' }]}
                 actions={rows.length > 0 && <ActionButton label="Unduh CSV" url={urls.csv} method="get" newTab icon="download" />}
             />
-            <div className="mb-3 flex flex-wrap gap-2">
+            <div className="mb-3 flex flex-wrap gap-2 print:hidden">
                 <SegmentedControl
                     value="bpjs"
                     onChange={() => router.get(urls.pph21)}
@@ -60,6 +61,7 @@ export default function BpjsReport({ year, month, years, months, columns, run, r
                     Periode ini sudah dihitung tetapi belum disetujui; angka bisa berubah bila dihitung ulang. <Link href={run.url}>Buka periode</Link>
                 </Alert>
             )}
+            <ReportHeader title="Rekap Iuran BPJS" label={`${months[String(month)] ?? month} ${year}`} />
             <Section flush>
                 <Table.ScrollContainer minWidth={980}>
                     <Table fz="xs" horizontalSpacing="sm">

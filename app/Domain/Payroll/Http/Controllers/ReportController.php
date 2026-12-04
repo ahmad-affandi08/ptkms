@@ -50,7 +50,7 @@ class ReportController extends Controller
             ];
         }
 
-        return PayslipController::csv("pph21-$year.csv", ['Nama', 'NIK', 'NPWP', 'Status PTKP', 'Masa awal', 'Masa akhir', 'Penghasilan bruto', 'Biaya jabatan', 'Iuran pensiun (JHT+JP pegawai)',
+        return PayslipController::csv("pph21-$year.csv", 'Laporan PPh 21', "Tahun $year", ['Nama', 'NIK', 'NPWP', 'Status PTKP', 'Masa awal', 'Masa akhir', 'Penghasilan bruto', 'Biaya jabatan', 'Iuran pensiun (JHT+JP pegawai)',
             'Penghasilan neto', 'PTKP', 'PKP', 'PPh 21 terutang setahun', 'PPh 21 dipotong', 'Catatan'], $rows);
     }
 
@@ -76,7 +76,7 @@ class ReportController extends Controller
         $rows || throw new \DomainException('Periode gaji bulan ini belum dihitung.');
         $line = fn (array $r): array => [...array_map(fn (string $k) => $r[$k], array_keys(self::BPJS)), $r['total']];
 
-        return PayslipController::csv("bpjs-$year-".sprintf('%02d', $month).'.csv', ['No. induk', 'Nama', ...array_values(self::BPJS), 'Total disetor'], [
+        return PayslipController::csv("bpjs-$year-".sprintf('%02d', $month).'.csv', 'Rekap Iuran BPJS', PayslipController::MONTHS[$month]." $year", ['No. induk', 'Nama', ...array_values(self::BPJS), 'Total disetor'], [
             ...array_map(fn (array $r): array => [$r['employee_no'], $r['name'], ...$line($r)], $rows),
             ['', 'Total', ...$line($this->totals($rows))],
         ]);

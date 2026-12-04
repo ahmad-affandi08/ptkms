@@ -25,6 +25,7 @@ export type AdminUrls = {
 };
 
 export type AdminShared = {
+    company?: string;
     brand?: string | { name?: string; logo?: string | null } | null;
     nav: NavGroup[];
     unread: number;
