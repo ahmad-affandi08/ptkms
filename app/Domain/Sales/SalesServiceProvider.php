@@ -8,6 +8,7 @@ use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\Opportunity;
 use App\Domain\Sales\Models\Quotation;
 use App\Domain\Sales\Models\SalesOrder;
+use App\Domain\Sales\Support\Dashboard;
 use App\Models\User;
 use App\Support\Money;
 
@@ -93,5 +94,10 @@ class SalesServiceProvider extends DomainProvider
         }
 
         return ['Penjualan' => $cards];
+    }
+
+    public function dashboard(User $user): array
+    {
+        return Dashboard::for($user);
     }
 }

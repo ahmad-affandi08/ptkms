@@ -32,7 +32,7 @@ class EmployeeController extends Controller
         $request->query->has('filters') || $request->query->set('filters', ['status' => 'active']);
 
         return Inertia::render('admin/hr/employees/index', [
-            'table' => Table::make(Employee::visibleTo($user)->with(['department', 'manager']), $request)
+            'table' => Table::make(Employee::visibleTo($user)->with(['department', 'manager', 'media']), $request)
                 ->search(['employee_no', 'full_name'])
                 ->sortable(['employee_no', 'full_name', 'join_date'])
                 ->defaultSort('full_name')
@@ -40,7 +40,7 @@ class EmployeeController extends Controller
                 ->filter('department_id', fn (Builder $q, $v) => $q->where('department_id', $v))
                 ->filter('employment_status', fn (Builder $q, $v) => $q->where('employment_status', $v))
                 ->map(fn (Employee $e) => [
-                    'id' => $e->id, 'employee_no' => $e->employee_no, 'full_name' => $e->full_name, 'job_title' => $e->job_title,
+                    'id' => $e->id, 'employee_no' => $e->employee_no, 'full_name' => $e->full_name, 'job_title' => $e->job_title, 'photo_url' => $e->photoUrl(),
                     'department' => $e->department?->name, 'manager' => $e->manager?->full_name,
                     'employment_status' => $e->employment_status, 'employment_label' => Employee::EMPLOYMENT[$e->employment_status] ?? $e->employment_status,
                     'join_date' => $e->join_date?->toDateString(), 'status' => $e->status, 'status_label' => Employee::STATUSES[$e->status] ?? $e->status,
@@ -75,6 +75,7 @@ class EmployeeController extends Controller
                 'attendance_label' => Employee::ATTENDANCE_MODES[$employee->attendance_mode] ?? $employee->attendance_mode,
                 'status_label' => Employee::STATUSES[$employee->status] ?? $employee->status,
                 'marital_label' => Employee::MARITAL[$employee->marital_status] ?? $employee->marital_status,
+                'photo_url' => $employee->photoUrl(), 'photo_full_url' => $employee->photoUrl(full: true),
             ],
             'sensitive' => $sensitive ? $employee->only(['nik', 'npwp', 'bpjs_kesehatan_no', 'bpjs_ketenagakerjaan_no', 'bank_name', 'bank_account_no', 'bank_account_name']) : null,
             'contracts' => $employee->contracts->map(fn (EmployeeContract $c) => [
@@ -109,6 +110,7 @@ class EmployeeController extends Controller
     {
         $employee = Employee::create($request->employeeData());
         $this->attachDocuments($request, $employee);
+        $this->syncPhoto($request, $employee);
 
         return redirect()->route('admin.hr.employees.show', $employee)->with('success', 'Karyawan ditambahkan.');
     }
@@ -117,6 +119,7 @@ class EmployeeController extends Controller
     {
         $employee->update($request->employeeData());
         $this->attachDocuments($request, $employee);
+        $this->syncPhoto($request, $employee);
 
         return redirect()->route('admin.hr.employees.show', $employee)->with('success', 'Data karyawan disimpan.');
     }
@@ -156,6 +159,18 @@ class EmployeeController extends Controller
         return back()->with('success', 'Karyawan dinonaktifkan.'.($employee->user ? ' Akun login juga dinonaktifkan.' : ''));
     }
 
+    /** Foto profil dari disk privat; `?size=full` untuk aslinya. Karyawan yang tak terlihat pengguna ini sudah 404 lewat pengikat rute. */
+    public function photo(Request $request, Employee $employee): BinaryFileResponse
+    {
+        $media = $employee->getFirstMedia('photo');
+        if ($media === null) {
+            abort(404);
+        }
+        $path = $request->query('size') !== 'full' && $media->hasGeneratedConversion('thumb') ? $media->getPath('thumb') : $media->getPath();
+
+        return response()->file($path, ['Cache-Control' => 'private, max-age=86400']);
+    }
+
     public function document(Employee $employee, int $document): BinaryFileResponse
     {
         $media = $employee->media()->where('collection_name', 'documents')->findOrFail($document);
@@ -177,6 +192,15 @@ class EmployeeController extends Controller
         }
     }
 
+    private function syncPhoto(EmployeeRequest $request, Employee $employee): void
+    {
+        if ($request->hasFile('photo')) {
+            $employee->addMediaFromRequest('photo')->toMediaCollection('photo');
+        } elseif ($request->boolean('remove_photo')) {
+            $employee->clearMediaCollection('photo');
+        }
+    }
+
     /** @return list<array<string, mixed>> */
     private function documents(Employee $employee, bool $manage): array
     {
@@ -195,7 +219,7 @@ class EmployeeController extends Controller
         $id = fn (?Employee $e, string ...$fields) => collect($fields)->mapWithKeys(fn ($f) => [$f => (string) ($e->{$f} ?? '')])->all();
 
         return Inertia::render('admin/hr/employees/form', [
-            'employee' => $employee ? ['id' => $employee->id, 'full_name' => $employee->full_name, 'user_id' => $employee->user_id, 'documents' => $this->documents($employee, true)] : null,
+            'employee' => $employee ? ['id' => $employee->id, 'full_name' => $employee->full_name, 'user_id' => $employee->user_id, 'photo_url' => $employee->photoUrl(), 'documents' => $this->documents($employee, true)] : null,
             'values' => [
                 ...$text($employee, 'full_name', 'gender', 'religion', 'birth_place', 'marital_status', 'phone', 'personal_email', 'address', 'emergency_name', 'emergency_relation',
                     'emergency_phone', 'employee_no', 'job_title', 'end_reason', 'notes'),
@@ -203,7 +227,7 @@ class EmployeeController extends Controller
                 ...$id($employee, 'user_id', 'department_id', 'manager_id', 'work_schedule_id', 'work_location_id'),
                 'dependents' => $employee->dependents ?? 0,
                 'employment_status' => $employee->employment_status ?? 'pkwtt', 'attendance_mode' => $employee->attendance_mode ?? 'office', 'status' => $employee->status ?? 'active',
-                'documents' => [],
+                'documents' => [], 'photo' => null, 'remove_photo' => false,
                 ...($sensitive ? $text($employee, 'nik', 'npwp', 'bpjs_kesehatan_no', 'bpjs_ketenagakerjaan_no', 'bank_name', 'bank_account_no', 'bank_account_name') : []),
             ],
             'options' => [

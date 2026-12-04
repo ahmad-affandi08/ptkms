@@ -5,6 +5,7 @@ namespace App\Domain\Accounting;
 use App\Admin\DomainProvider;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\FinanceVoucher;
+use App\Domain\Accounting\Support\Dashboard;
 use App\Domain\Accounting\Support\Reports;
 use App\Models\User;
 use App\Support\Money;
@@ -76,5 +77,10 @@ class AccountingServiceProvider extends DomainProvider
         }
 
         return $sections;
+    }
+
+    public function dashboard(User $user): array
+    {
+        return Dashboard::for($user);
     }
 }

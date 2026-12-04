@@ -1,11 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
-import { AppShell, Burger, ActionIcon, Tooltip } from '@mantine/core';
+import { AppShell, Burger, Tooltip, UnstyledButton } from '@mantine/core';
 import { useLocalStorage } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import {
-    IconLayoutSidebarLeftCollapse,
-    IconLayoutSidebarLeftExpand,
-} from '@tabler/icons-react';
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AdminProviders } from '../app-shell';
@@ -89,41 +86,14 @@ function Shell({ children }: { children: ReactNode }) {
                     <Link
                         href={dashboard}
                         aria-label={brand}
-                        className="flex items-center gap-3 no-underline"
+                        className="flex items-center no-underline"
                     >
                         <img
                             src="/images/logo-medical.png"
                             alt=""
                             className="h-9 w-auto"
                         />
-                        <span className="hidden font-display text-[1.0625rem] leading-none font-semibold tracking-tight text-(--color-ink) sm:inline">
-                            {brand}
-                        </span>
                     </Link>
-                    <span
-                        aria-hidden
-                        className="mx-1 hidden h-6 w-px bg-(--color-line) sm:block"
-                    />
-                    <Tooltip
-                        label={collapsed ? 'Lebarkan menu' : 'Ciutkan menu'}
-                    >
-                        <ActionIcon
-                            visibleFrom="sm"
-                            size="lg"
-                            variant="subtle"
-                            color="gray"
-                            aria-label={
-                                collapsed ? 'Lebarkan menu' : 'Ciutkan menu'
-                            }
-                            onClick={() => setCollapsed(!collapsed)}
-                        >
-                            {collapsed ? (
-                                <IconLayoutSidebarLeftExpand size={19} />
-                            ) : (
-                                <IconLayoutSidebarLeftCollapse size={19} />
-                            )}
-                        </ActionIcon>
-                    </Tooltip>
                     <div className="ml-auto flex items-center gap-1">
                         <NotificationBell
                             initialUnread={admin.unread}
@@ -151,6 +121,24 @@ function Shell({ children }: { children: ReactNode }) {
                     collapsed={collapsed}
                     onNavigate={() => setMobileOpen(false)}
                 />
+                {/* Tombol di garis tepi sidebar; hanya ada di layar lebar (di ponsel menu dibuka lewat burger). */}
+                <Tooltip
+                    label={collapsed ? 'Lebarkan menu' : 'Ciutkan menu'}
+                    position="right"
+                >
+                    <UnstyledButton
+                        visibleFrom="sm"
+                        aria-label={collapsed ? 'Lebarkan menu' : 'Ciutkan menu'}
+                        onClick={() => setCollapsed(!collapsed)}
+                        className="absolute top-4 -right-3 z-10 flex size-6 items-center justify-center rounded-full border border-(--color-line) bg-white text-(--color-steel) shadow-sm hover:text-(--color-ink)"
+                    >
+                        {collapsed ? (
+                            <IconChevronRight size={14} />
+                        ) : (
+                            <IconChevronLeft size={14} />
+                        )}
+                    </UnstyledButton>
+                </Tooltip>
             </AppShell.Navbar>
 
             <AppShell.Main className="min-h-dvh bg-(--color-paper)">

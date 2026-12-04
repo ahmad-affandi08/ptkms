@@ -291,7 +291,8 @@ Fungsi murni di `lib/format.ts`: `formatRupiah(v, decimals?)`, `formatNumber(v)`
 
 ```tsx
 <ConfirmModal opened={open} onClose={close} onConfirm={run} title="Hapus?" message="Tidak bisa dibatalkan." confirmLabel="Hapus" color="red" loading={busy} />
-<EmptyState icon="inbox" title="Belum ada data" description="..." action={<Button>Tambah</Button>} />
+{/* Ilustrasi mengikuti `tone` (danger | warning | question); bawaan: danger bila color="red", selain itu question. ActionButton method="delete" otomatis danger. */}
+<EmptyState title="Belum ada data" description="..." action={<Button>Tambah</Button>} />  {/* variant="search" untuk "tidak ada hasil", size="sm" untuk kartu kecil; ilustrasi di EmptyIllustration */}
 
 <Can permission="penjualan.kelola"><Button>Tambah</Button></Can>
 <Can any={['penjualan.kelola', 'penjualan.setujui']} fallback={null}>...</Can>

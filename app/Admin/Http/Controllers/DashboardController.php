@@ -18,6 +18,6 @@ class DashboardController extends Controller
             return redirect()->route($home);
         }
 
-        return Inertia::render('admin/dashboard', ['sections' => Registry::stats($request->user())]);
+        return Inertia::render('admin/dashboard', [...Registry::dashboard($request->user()), 'sections' => Registry::stats($request->user())]);
     }
 }

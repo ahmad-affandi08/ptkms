@@ -27,7 +27,7 @@ export function MasterModal({
                     onSubmit();
                 }}
             >
-                <Stack gap="sm">{children}</Stack>
+                <Stack gap="md">{children}</Stack>
                 <Group justify="flex-end" mt="lg" gap="xs">
                     <Button
                         variant="default"

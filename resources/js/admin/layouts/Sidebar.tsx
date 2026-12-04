@@ -5,6 +5,23 @@ import { IconChevronDown } from '@tabler/icons-react';
 import { Icon } from '../components/icon';
 import type { NavGroup, NavItem } from '../lib/types';
 
+const GROUP_ICONS: Record<string, string> = {
+    Servis: 'tool',
+    Penjualan: 'shopping-cart',
+    'Stok & Pengiriman': 'truck-delivery',
+    Pembelian: 'receipt',
+    Piutang: 'file-invoice',
+    'Utang Usaha': 'wallet',
+    Akuntansi: 'books',
+    Keuangan: 'cash',
+    SDM: 'users-group',
+    'Pengaturan SDM': 'settings',
+    Inbox: 'inbox',
+    Konten: 'news',
+    Perusahaan: 'building',
+    Sistem: 'shield-check',
+};
+
 const hasBadge = (it: NavItem) =>
     it.badge !== null && it.badge !== undefined && it.badge !== 0 && it.badge !== '';
 
@@ -48,7 +65,7 @@ export function Sidebar({
                     const pending = g.items.filter(hasBadge).length;
 
                     return (
-                        <div key={g.group} className="mb-1">
+                        <div key={g.group}>
                             {collapsed ? (
                                 <div className="mx-2 my-2 h-px bg-(--color-line)" />
                             ) : (
@@ -58,8 +75,12 @@ export function Sidebar({
                                     onClick={() =>
                                         setFolded({ ...folded, [g.group]: !open })
                                     }
-                                    className="group mt-2 flex w-full cursor-pointer items-center gap-1.5 rounded-[3px] border-0 bg-transparent px-2.5 py-1.5 text-left font-display text-[0.6875rem] font-semibold tracking-[0.09em] text-(--color-steel) uppercase hover:bg-black/[0.035] hover:text-(--color-ink)"
+                                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-[3px] border-0 bg-transparent px-2.5 py-2 text-left font-sans text-[0.875rem] font-semibold text-(--color-ink) hover:bg-black/[0.045]"
                                 >
+                                    <Icon
+                                        name={GROUP_ICONS[g.group]}
+                                        size={18}
+                                    />
                                     <span className="min-w-0 flex-1 truncate">
                                         {g.group}
                                     </span>
@@ -73,7 +94,7 @@ export function Sidebar({
                                 </button>
                             )}
                             <Collapse expanded={open}>
-                                <ul className="m-0 grid list-none gap-px p-0 pt-0.5">
+                                <ul className={`m-0 grid list-none gap-px p-0 pb-1 ${collapsed ? '' : 'ml-[19px] border-l border-(--color-line) pl-2'}`}>
                                     {g.items.map((it) => (
                                         <li key={it.url + it.label}>
                                             <NavLink

@@ -37,6 +37,22 @@ abstract class DomainProvider extends ServiceProvider
         return [];
     }
 
+    /**
+     * Isi dasbor bagi pengguna ini (kontrak lengkap di docs/ARCHITECTURE.md bagian 4.9). Semua kunci opsional; kembalikan hanya yang
+     * boleh dilihat pengguna ini (cek izin dulu, dan pakai `visibleTo` untuk data berbaris-batas).
+     *
+     * - 'kpis'   : list<['label', 'value' (teks siap tampil), 'hint'?, 'url'?, 'tone'? (good|warn|bad), 'priority' (kecil = lebih penting)]>
+     * - 'tasks'  : list<['label', 'count' (int > 0), 'url', 'tone'? (warn|bad|info), 'detail'?]>   // "Perlu tindakan Anda"
+     * - 'charts' : list<['key', 'title', 'type' (line|bar|stacked|funnel), 'x' (kunci sumbu), 'series' (list<['name','label','color'?]>), 'data' (list<array>), 'money'? bool, 'url'?, 'note'?]>
+     * - 'tables' : list<['title', 'url'?, 'columns' (list<['key','label','align'? (right),'money'? bool]>), 'rows' (list<array + 'url'?>)]>
+     *
+     * @return array{kpis?: list<array<string, mixed>>, tasks?: list<array<string, mixed>>, charts?: list<array<string, mixed>>, tables?: list<array<string, mixed>>}
+     */
+    public function dashboard(User $user): array
+    {
+        return [];
+    }
+
     /** Nama rute layar awal untuk pengguna ini (menggantikan dasbor), atau null. */
     public function home(User $user): ?string
     {

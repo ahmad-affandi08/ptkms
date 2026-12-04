@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Anchor, Badge, Button, Text } from '@mantine/core';
-import { DataTable, DateText, PageHeader } from '@/admin/components';
+import { DataTable, DateText, PageHeader, PersonAvatar } from '@/admin/components';
 import type { Column } from '@/admin/components';
 import type { Paginated } from '@/admin/lib/types';
 
@@ -9,6 +9,7 @@ type Row = {
     employee_no: string;
     full_name: string;
     job_title: string | null;
+    photo_url: string | null;
     department: string | null;
     manager: string | null;
     employment_label: string;
@@ -26,21 +27,24 @@ const columns: Column<Row>[] = [
         label: 'Nama',
         sortable: true,
         render: (r) => (
-            <div>
-                <Anchor
-                    component={Link}
-                    href={r.url}
-                    fw={600}
-                    c="inherit"
-                    underline="hover"
-                >
-                    {r.full_name}
-                </Anchor>
-                {r.job_title && (
-                    <Text size="xs" c="dimmed">
-                        {r.job_title}
-                    </Text>
-                )}
+            <div className="flex items-center gap-2.5">
+                <PersonAvatar name={r.full_name} src={r.photo_url} size={34} />
+                <div className="min-w-0">
+                    <Anchor
+                        component={Link}
+                        href={r.url}
+                        fw={600}
+                        c="inherit"
+                        underline="hover"
+                    >
+                        {r.full_name}
+                    </Anchor>
+                    {r.job_title && (
+                        <Text size="xs" c="dimmed">
+                            {r.job_title}
+                        </Text>
+                    )}
+                </div>
             </div>
         ),
     },

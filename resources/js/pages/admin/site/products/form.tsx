@@ -96,7 +96,7 @@ export default function Form({
             >
                 <div className="lg:col-span-2">
                     <Section title="Produk">
-                        <Stack gap="sm">
+                        <Stack gap="md">
                             <SelectField
                                 form={form}
                                 name="type"

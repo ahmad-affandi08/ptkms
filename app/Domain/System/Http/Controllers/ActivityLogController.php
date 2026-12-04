@@ -16,13 +16,13 @@ use Spatie\Activitylog\Models\Activity;
 /** Log audit: hanya dibaca. Tidak ada rute ubah atau hapus, karena jejak ini tidak boleh bisa diedit dari aplikasi. */
 class ActivityLogController extends Controller
 {
-    private const EVENTS = [
+    public const EVENTS = [
         'created' => 'Dibuat', 'updated' => 'Diubah', 'deleted' => 'Dihapus', 'attached' => 'Hak diberikan',
         'detached' => 'Hak dicabut', 'login' => 'Masuk', 'login_failed' => 'Gagal masuk',
     ];
 
     /** Alias morph (activity_log.subject_type) => nama yang dibaca orang. */
-    private const SUBJECTS = [
+    public const SUBJECTS = [
         'user' => 'Pengguna', 'service_report' => 'Laporan servis', 'finance_voucher' => 'Voucher', 'finance_voucher_item' => 'Item voucher',
         'partner_location' => 'Mitra RS', 'setting' => 'Pengaturan', 'role' => 'Peran', 'certificate' => 'Legalitas', 'faq' => 'FAQ',
         'gallery_item' => 'Galeri', 'partner' => 'Brand & klien', 'post' => 'Artikel', 'product' => 'Produk', 'product_category' => 'Kategori produk',

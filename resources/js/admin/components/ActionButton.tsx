@@ -142,6 +142,7 @@ export function ActionButton(props: ActionButtonProps) {
                         message={c?.message}
                         confirmLabel={c?.confirmLabel ?? label}
                         color={tint ?? 'signal'}
+                        tone={danger ? 'danger' : undefined}
                         loading={busy}
                     />
                 )
@@ -270,7 +271,7 @@ function FieldsModal({
                     submit();
                 }}
             >
-                <Stack gap="sm">
+                <Stack gap="md">
                     {message && <Text size="sm">{message}</Text>}
                     {fields.map((f) => {
                         const common = {

@@ -37,6 +37,7 @@ Route::middleware('can:karyawan.kelola')->group(function () {
 Route::middleware('can_any:karyawan.lihat,karyawan.kelola')->group(function () {
     Route::get('employees', [EmployeeController::class, 'index'])->name('employees.index');
     Route::get('employees/{employee}', [EmployeeController::class, 'show'])->name('employees.show');
+    Route::get('employees/{employee}/photo', [EmployeeController::class, 'photo'])->name('employees.photo');
     Route::get('employees/{employee}/documents/{document}', [EmployeeController::class, 'document'])->name('employees.documents.show');
 });
 

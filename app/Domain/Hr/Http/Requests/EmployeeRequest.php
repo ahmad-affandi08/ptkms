@@ -68,6 +68,8 @@ class EmployeeRequest extends FormRequest
             'end_date' => ['nullable', 'date'],
             'end_reason' => $max255,
             'notes' => ['nullable', 'string', 'max:5000'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'remove_photo' => ['nullable', 'boolean'],
             'documents' => ['nullable', 'array', 'max:20'],
             'documents.*' => ['file', 'max:8192', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx'],
         ];
@@ -102,7 +104,7 @@ class EmployeeRequest extends FormRequest
      */
     public function employeeData(): array
     {
-        $data = collect($this->validated())->except('documents')->all();
+        $data = collect($this->validated())->except(['documents', 'photo', 'remove_photo'])->all();
         $data['dependents'] = (int) ($data['dependents'] ?? 0);
         blank($data['employee_no'] ?? null) && $data = collect($data)->except('employee_no')->all(); // kosong: nomor dibuat otomatis / dipertahankan
 

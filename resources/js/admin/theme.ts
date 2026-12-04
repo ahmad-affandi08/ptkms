@@ -29,6 +29,11 @@ const stone: MantineColorsTuple = [
     '#1c1917',
 ];
 
+// Keterangan di bawah kolom (bukan di antara label dan kolom): kolom sebaris selalu sejajar walau keterangannya panjang pendeknya beda.
+const BELOW = {
+    inputWrapperOrder: ['label', 'input', 'description', 'error'],
+} as const;
+
 const FONT = "'Barlow', ui-sans-serif, system-ui, sans-serif";
 const DISPLAY = "'Barlow Semi Condensed', 'Barlow', ui-sans-serif, sans-serif";
 
@@ -88,30 +93,43 @@ export const theme = createTheme({
             styles: { label: { fontWeight: 600 } },
         },
         ActionIcon: { defaultProps: { variant: 'subtle', color: 'gray' } },
-        TextInput: { defaultProps: { size: 'sm' } },
-        NumberInput: { defaultProps: { size: 'sm' } },
+        TextInput: { defaultProps: { size: 'sm', ...BELOW } },
+        PasswordInput: { defaultProps: { size: 'sm', ...BELOW } },
+        NumberInput: { defaultProps: { size: 'sm', ...BELOW } },
         Select: {
             defaultProps: {
                 size: 'sm',
+                ...BELOW,
                 allowDeselect: false,
                 comboboxProps: { shadow: 'md' },
             },
         },
         MultiSelect: {
-            defaultProps: { size: 'sm', comboboxProps: { shadow: 'md' } },
+            defaultProps: {
+                size: 'sm',
+                ...BELOW,
+                comboboxProps: { shadow: 'md' },
+            },
         },
-        Textarea: { defaultProps: { size: 'sm', autosize: true, minRows: 3 } },
+        Textarea: {
+            defaultProps: { size: 'sm', autosize: true, minRows: 3, ...BELOW },
+        },
         DateInput: {
             defaultProps: {
                 size: 'sm',
+                ...BELOW,
                 valueFormat: 'D MMM YYYY',
                 clearable: true,
             },
         },
+        DateTimePicker: {
+            defaultProps: { size: 'sm', ...BELOW, clearable: true },
+        },
         InputWrapper: {
             styles: {
                 label: { fontWeight: 600, color: '#44403c', marginBottom: 3 },
-                description: { marginBottom: 4 },
+                description: { marginTop: 4, marginBottom: 0 },
+                error: { marginTop: 4 },
             },
         },
         Paper: { defaultProps: { withBorder: true, radius: 'md' } },

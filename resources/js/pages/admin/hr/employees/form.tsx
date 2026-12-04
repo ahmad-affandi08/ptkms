@@ -11,6 +11,7 @@ import {
     TextField,
     TextareaField,
 } from '@/admin/components';
+import { PhotoPicker } from './PhotoPicker';
 
 type Doc = {
     id: number;
@@ -51,6 +52,8 @@ type Values = {
     end_reason: string;
     notes: string;
     documents: File[];
+    photo: File | null;
+    remove_photo: boolean;
     nik?: string;
     npwp?: string;
     bpjs_kesehatan_no?: string;
@@ -67,7 +70,7 @@ const TAB_OF: Record<string, string> = {
     emergency_phone: 'pribadi',
     nik: 'sensitif', npwp: 'sensitif', bpjs_kesehatan_no: 'sensitif', bpjs_ketenagakerjaan_no: 'sensitif', bank_name: 'sensitif', bank_account_no: 'sensitif',
     bank_account_name: 'sensitif',
-    notes: 'dokumen', documents: 'dokumen',
+    photo: 'pribadi', notes: 'dokumen', documents: 'dokumen',
 };
 const TAB_LABEL: Record<string, string> = {
     pribadi: 'Data pribadi',
@@ -83,8 +86,8 @@ export default function EmployeeForm({
     canSensitive,
     urls,
 }: {
-    employee: { id: number; full_name: string; documents: Doc[] } | null;
-    values: Omit<Values, 'documents'> & { documents: never[] };
+    employee: { id: number; full_name: string; photo_url: string | null; documents: Doc[] } | null;
+    values: Omit<Values, 'documents' | 'photo' | 'remove_photo'> & { documents: never[]; photo: null; remove_photo: boolean };
     options: {
         gender: Opt;
         religion: string[];
@@ -151,6 +154,17 @@ export default function EmployeeForm({
                     <Tabs.Panel value="pribadi">
                         <Section title="Data pribadi">
                             <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                                <div className="sm:col-span-2">
+                                    <PhotoPicker
+                                        name={d.full_name}
+                                        current={employee?.photo_url ?? null}
+                                        file={d.photo}
+                                        remove={d.remove_photo}
+                                        error={form.errors.photo}
+                                        onFile={(f) => form.setData('photo', f)}
+                                        onRemove={(r) => form.setData('remove_photo', r)}
+                                    />
+                                </div>
                                 <div className="sm:col-span-2">
                                     <TextField form={form} name="full_name" label="Nama lengkap (sesuai KTP)" required maxLength={150} />
                                 </div>
@@ -269,7 +283,7 @@ export default function EmployeeForm({
 
                     <Tabs.Panel value="dokumen">
                         <Section title="Dokumen" description="KTP, KK, ijazah, kontrak, dan sebagainya (PDF, gambar, Word; maks. 8 MB per berkas).">
-                            <Stack gap="sm">
+                            <Stack gap="md">
                                 {employee && employee.documents.length > 0 && (
                                     <Stack gap={6}>
                                         {employee.documents.map((doc) => (

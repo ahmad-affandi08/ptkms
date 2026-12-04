@@ -53,7 +53,7 @@ export default function Profile({
                 className="max-w-2xl"
             >
                 <Section title="Data akun">
-                    <Stack gap="sm">
+                    <Stack gap="md">
                         <TextField
                             form={form}
                             name="name"
@@ -80,7 +80,7 @@ export default function Profile({
                     title="Ganti kata sandi"
                     description="Kosongkan bila tidak ingin mengganti."
                 >
-                    <Stack gap="sm">
+                    <Stack gap="md">
                         <TextField
                             form={form}
                             name="current_password"

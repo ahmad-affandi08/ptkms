@@ -13,8 +13,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\LogOptions;
+use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * @property CarbonInterface|null $birth_date
@@ -64,6 +66,21 @@ class Employee extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('documents')->useDisk('local');
+        // Foto profil: satu berkas (yang baru menggantikan yang lama), disk privat, dilayani lewat rute berotorisasi.
+        $this->addMediaCollection('photo')->useDisk('local')->singleFile()->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('thumb')->nonQueued()->performOnCollections('photo')->fit(Fit::Crop, 192, 192)->format('webp');
+    }
+
+    /** Alamat foto (kecil untuk daftar/avatar, `full` untuk aslinya), atau null bila belum ada. `?v` memutus cache saat foto diganti. */
+    public function photoUrl(bool $full = false): ?string
+    {
+        $media = $this->getFirstMedia('photo');
+
+        return $media ? route('admin.hr.employees.photo', [$this, 'v' => $media->id, ...($full ? ['size' => 'full'] : [])]) : null;
     }
 
     protected static function booted(): void

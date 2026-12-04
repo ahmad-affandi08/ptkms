@@ -1,10 +1,13 @@
 export { ActionButton } from './ActionButton';
 export type { ActionButtonProps, ActionFieldDef } from './ActionButton';
 export { Can, useCan } from './Can';
+export { ConfirmIllustration } from './ConfirmIllustration';
+export type { ConfirmTone } from './ConfirmIllustration';
 export { ConfirmModal } from './ConfirmModal';
 export { DataTable } from './DataTable';
 export type { Column, TableFilter } from './DataTable';
 export { DateText } from './DateText';
+export { EmptyIllustration } from './EmptyIllustration';
 export { EmptyState } from './EmptyState';
 export {
     DateField,
@@ -24,6 +27,7 @@ export { LinesField } from './LinesField';
 export type { LineColumn, LineContext } from './LinesField';
 export { Money } from './Money';
 export { PageHeader } from './PageHeader';
+export { PersonAvatar } from './PersonAvatar';
 export { RichTextField } from './RichTextField';
 export type { RichTextFieldProps } from './RichTextField';
 export { Section } from './Section';

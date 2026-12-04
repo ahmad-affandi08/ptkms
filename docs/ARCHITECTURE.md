@@ -133,6 +133,19 @@ Rute inti (milik koordinator, sudah ada): `admin.login`, `admin.logout`, `admin.
 
 Pintasan lintas domain yang HARUS ada: dari Pesan Masuk (site) "Jadikan prospek" → membuat `sales` opportunity dan membuka layarnya; dari pesanan pembelian (purchasing) "Terima barang" → membuat draf `inventory.stock-receipts` lalu membuka `admin.inventory.stock-receipts.edit`, dan "Catat tagihan" → `admin.purchasing.supplier-bills.edit`; dari surat jalan (sales) "Buat faktur" → `admin.sales.invoices.show`; dari penawaran diterima → pesanan.
 
+### 4.9 Isi dasbor (`DomainProvider::dashboard(User)`)
+
+Dasbor admin bukan lagi deretan kartu: tiap domain menyumbang potongan lewat `dashboard(User $user)`, `Registry::dashboard()` menggabungkannya, `DashboardController` mengirim `kpis`, `tasks`, `charts`, `tables`, dan `sections` (kartu `stats()` lama, ditampilkan paling bawah sebagai "Ringkasan per modul"). Semua kunci opsional. Aturan: cek izin dulu (`$user->can...`) dan kembalikan `[]` bila pengguna tidak berhak; data berbaris-batas lewat `visibleTo($user)`; satu query per widget, tanpa N+1; hitungan berat dibungkus `Cache::remember("dash:<widget>:{$user->id}", 120, ...)` hanya bila perlu.
+
+| Kunci | Bentuk satu elemen | Catatan |
+|---|---|---|
+| `kpis` | `['label','value' (teks siap tampil, mis. Money::rp),'hint'?,'url'?,'tone'? good/warn/bad,'priority' int]` | Halaman menampilkan 4 teratas menurut `priority` (kecil = penting). Sumbang paling banyak 2 per domain. |
+| `tasks` | `['label','count' int > 0,'url','tone'? warn/bad/info,'detail'?]` | Daftar "Perlu tindakan Anda"; hanya yang `count > 0`. `url` menuju daftar yang sudah terfilter bila ada. |
+| `charts` | `['key','title','type' line/bar/stacked/funnel,'x' kunci sumbu,'series' [['name','label','color'?]],'data' [baris],'money'? bool,'url'?,'note'?]` | `data` berisi satu array per titik, mis. `['bulan'=>'Jul','pendapatan'=>1200000,'biaya'=>800000]`; angka mentah (bukan teks), `money` memformat sebagai Rp. Warna: nama palet Mantine (`signal`, `green`, `orange`, `cyan`, `gray`). `funnel` dirender sebagai batang mendatar (satu seri; `x` = label tahap, urut dari atas). |
+| `tables` | `['title','url'?,'columns' [['key','label','align'? right,'money'? bool]],'rows' [baris + 'url'?]]` | Paling banyak 5 baris; `url` per baris membuat baris dapat diklik. |
+
+Judul, label, dan teks dalam bahasa Indonesia. Tiap domain punya tes di `tests/Feature/*ScreensTest.php` yang memeriksa bentuk keluarannya dan bahwa pengguna tanpa izin mendapat `[]`.
+
 ## 5. Kit komponen frontend (`resources/js/admin/components`)
 
 Semua layar admin memakai kit ini; **jangan** menulis ulang tabel/form sendiri. Komponen Mantine dipakai langsung untuk hal sederhana.

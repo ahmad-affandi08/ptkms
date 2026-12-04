@@ -1,27 +1,38 @@
 import { Text } from '@mantine/core';
 import type { ReactNode } from 'react';
-import { Icon } from './icon';
+import { EmptyIllustration } from './EmptyIllustration';
 
-/** Keadaan kosong yang ramah: ikon, judul, keterangan, dan (opsional) tombol. */
+/**
+ * Keadaan kosong yang ramah: ilustrasi, judul, keterangan, dan (opsional) tombol.
+ * `variant="search"` untuk "tidak ada hasil"; `size="sm"` untuk kartu kecil (mis. tabel di dasbor).
+ */
 export function EmptyState({
     title = 'Belum ada data',
     description,
-    icon = 'inbox',
+    variant = 'empty',
+    size = 'md',
     action,
 }: {
     title?: ReactNode;
     description?: ReactNode;
-    icon?: string;
+    variant?: 'empty' | 'search';
+    size?: 'md' | 'sm';
     action?: ReactNode;
+    /** @deprecated Diabaikan sejak ada ilustrasi; dibiarkan agar pemanggil lama tetap valid. */
+    icon?: string;
 }) {
+    const small = size === 'sm';
+
     return (
-        <div className="flex flex-col items-center gap-1 px-4 py-10 text-center">
-            <span className="mb-1 grid size-11 place-items-center rounded-full bg-(--mantine-color-gray-1) text-(--mantine-color-gray-6)">
-                <Icon name={icon} size={22} />
-            </span>
-            <Text fw={600}>{title}</Text>
+        <div
+            className={`flex flex-col items-center gap-1 px-4 text-center ${small ? 'py-5' : 'py-9'}`}
+        >
+            <EmptyIllustration variant={variant} width={small ? 112 : 168} />
+            <Text fw={600} mt={small ? 0 : 4}>
+                {title}
+            </Text>
             {description && (
-                <Text size="sm" c="dimmed" maw={420}>
+                <Text size={small ? 'xs' : 'sm'} c="dimmed" maw={420}>
                     {description}
                 </Text>
             )}

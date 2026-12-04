@@ -5,6 +5,7 @@ namespace App\Domain\FieldService;
 use App\Admin\DomainProvider;
 use App\Domain\FieldService\Models\PartnerLocation;
 use App\Domain\FieldService\Models\ServiceReport;
+use App\Domain\FieldService\Support\Dashboard;
 use App\Models\User;
 
 /** Domain Servis lapangan: laporan servis, mitra rumah sakit (peta), dan brand & klien. */
@@ -63,6 +64,11 @@ class FieldServiceServiceProvider extends DomainProvider
                 'url' => route('admin.field-service.service-reports.show', $r->id),
             ])->all()),
         ];
+    }
+
+    public function dashboard(User $user): array
+    {
+        return Dashboard::for($user);
     }
 
     /** Teknisi hanya mengerjakan laporan, jadi dasbor langsung melompat ke daftar laporannya. */

@@ -345,6 +345,7 @@ export function DataTable<T extends object>({
                 {table.data.length === 0 ? (
                     <Paper>
                         <EmptyState
+                            variant={active ? 'search' : 'empty'}
                             title={
                                 active ? 'Tidak ada hasil' : 'Belum ada data'
                             }

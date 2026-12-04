@@ -95,7 +95,7 @@ function QrModal({
                     });
                 }}
             >
-                <Stack gap="sm">
+                <Stack gap="md">
                     <FileField
                         form={form}
                         name="qr"

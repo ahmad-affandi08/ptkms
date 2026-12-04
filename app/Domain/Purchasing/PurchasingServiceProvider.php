@@ -6,6 +6,7 @@ use App\Admin\DomainProvider;
 use App\Domain\Purchasing\Models\PurchaseOrder;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Models\SupplierPayment;
+use App\Domain\Purchasing\Support\Dashboard;
 use App\Models\User;
 use App\Support\Money;
 
@@ -67,5 +68,10 @@ class PurchasingServiceProvider extends DomainProvider
         }
 
         return ['Pembelian dan utang' => $cards];
+    }
+
+    public function dashboard(User $user): array
+    {
+        return Dashboard::for($user);
     }
 }

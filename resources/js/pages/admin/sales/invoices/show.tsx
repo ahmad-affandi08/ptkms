@@ -108,7 +108,7 @@ function PaymentButton({
                         });
                     }}
                 >
-                    <Stack gap="sm">
+                    <Stack gap="md">
                         <MoneyField
                             form={form}
                             name="amount"

@@ -5,6 +5,7 @@ namespace App\Domain\Inventory;
 use App\Admin\DomainProvider;
 use App\Domain\Inventory\Models\Item;
 use App\Domain\Inventory\Models\StockBatch;
+use App\Domain\Inventory\Support\Dashboard;
 use App\Domain\Sales\Support\SalesSettings;
 use App\Models\User;
 
@@ -47,5 +48,10 @@ class InventoryServiceProvider extends DomainProvider
             ['label' => "Batch kedaluwarsa ≤ $days hari", 'value' => $batches->count(), 'description' => $batches->take(2)->map(fn (StockBatch $b) => "{$b->item->name} ({$b->batch_no})")->implode(', ') ?: 'Tidak ada', 'color' => $batches->isNotEmpty() ? 'warning' : 'gray'],
             ['label' => "Izin edar berakhir ≤ $days hari", 'value' => $licences->count(), 'description' => $licences->take(3)->implode(', ') ?: 'Tidak ada', 'color' => $licences->isNotEmpty() ? 'warning' : 'gray'],
         ]];
+    }
+
+    public function dashboard(User $user): array
+    {
+        return Dashboard::for($user);
     }
 }

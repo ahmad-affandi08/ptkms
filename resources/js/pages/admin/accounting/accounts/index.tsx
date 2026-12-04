@@ -72,7 +72,7 @@ function AccountModal({
                     submit();
                 }}
             >
-                <Stack gap="sm">
+                <Stack gap="md">
                     <TextField
                         form={form}
                         name="code"
@@ -131,7 +131,7 @@ function ImportModal({ url, onClose }: { url: string; onClose: () => void }) {
                     });
                 }}
             >
-                <Stack gap="sm">
+                <Stack gap="md">
                     <TextareaField
                         form={form}
                         name="list"

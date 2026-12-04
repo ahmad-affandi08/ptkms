@@ -46,4 +46,14 @@ class SiteServiceProvider extends DomainProvider
             'url' => route('admin.site.inquiries.index', ['filters' => ['status' => 'new']]),
         ]]] : [];
     }
+
+    public function dashboard(User $user): array
+    {
+        $new = $user->can('konten.kelola') ? Inquiry::where('status', 'new')->count() : 0;
+
+        return $new ? ['tasks' => [[
+            'label' => 'Pesan masuk belum diproses', 'count' => $new, 'tone' => 'warn', 'detail' => 'Status Baru, belum dibalas',
+            'url' => route('admin.site.inquiries.index', ['filters' => ['status' => 'new']]),
+        ]]] : [];
+    }
 }

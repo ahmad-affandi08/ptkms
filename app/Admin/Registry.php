@@ -90,6 +90,27 @@ final class Registry
         return array_map(fn ($title, $cards) => ['title' => $title, 'cards' => $cards], array_keys($sections), array_values($sections));
     }
 
+    /**
+     * Isi dasbor digabung dari semua domain: KPI diurutkan menurut `priority`, tugas menurut keparahan, grafik dan tabel menurut urutan domain.
+     *
+     * @return array{kpis: list<array<string, mixed>>, tasks: list<array<string, mixed>>, charts: list<array<string, mixed>>, tables: list<array<string, mixed>>}
+     */
+    public static function dashboard(User $user): array
+    {
+        $out = ['kpis' => [], 'tasks' => [], 'charts' => [], 'tables' => []];
+        foreach (self::$providers as $provider) {
+            $part = $provider->dashboard($user);
+            foreach (array_keys($out) as $key) {
+                $out[$key] = [...$out[$key], ...($part[$key] ?? [])];
+            }
+        }
+        usort($out['kpis'], fn ($a, $b) => ($a['priority'] ?? 100) <=> ($b['priority'] ?? 100));
+        $rank = ['bad' => 0, 'warn' => 1, 'info' => 2];
+        usort($out['tasks'], fn ($a, $b) => ($rank[$a['tone'] ?? 'info'] ?? 3) <=> ($rank[$b['tone'] ?? 'info'] ?? 3));
+
+        return $out;
+    }
+
     /** Layar pertama pengguna bila dasbor tidak berarti baginya (mis. teknisi langsung ke laporan servis). */
     public static function home(User $user): ?string
     {

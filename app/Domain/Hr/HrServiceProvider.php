@@ -6,13 +6,12 @@ use App\Admin\DomainProvider;
 use App\Domain\Hr\Models\Attendance;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\Employee;
-use App\Domain\Hr\Models\Holiday;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\OvertimeRequest;
 use App\Domain\Hr\Support\Clock;
+use App\Domain\Hr\Support\Dashboard;
 use App\Domain\Hr\Support\LeaveLedger;
 use App\Domain\Hr\Support\Staff;
-use App\Domain\Hr\Support\Workdays;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -101,7 +100,7 @@ class HrServiceProvider extends DomainProvider
             $in = Attendance::whereDate('date', today())->whereNotNull('clock_in_at')->count();
             $onLeave = LeaveRequest::where('status', 'approved')->whereDate('start_date', '<=', today())->whereDate('end_date', '>=', today())->count();
             $cards[] = ['label' => 'Hadir hari ini', 'value' => "$in / $active", 'description' => "$onLeave sedang cuti/izin", 'color' => 'success'];
-            $missing = $this->notYetIn();
+            $missing = Dashboard::notYetIn();
             $missing && $cards[] = [
                 'label' => 'Belum absen masuk', 'value' => count($missing), 'color' => 'warning', 'url' => route('admin.hr.attendances.index'),
                 'description' => implode(', ', array_slice($missing, 0, 3)).(count($missing) > 3 ? ' dan lainnya' : ''),
@@ -115,23 +114,8 @@ class HrServiceProvider extends DomainProvider
         return ['SDM' => $cards];
     }
 
-    /**
-     * Karyawan wajib absen yang hari ini hari kerjanya, jam masuknya sudah lewat, belum absen, dan tidak sedang cuti.
-     *
-     * @return list<string>
-     */
-    private function notYetIn(): array
+    public function dashboard(User $user): array
     {
-        $holidays = Holiday::between(today(), today());
-        $present = Attendance::whereDate('date', today())->pluck('employee_id')->all();
-        $onLeave = LeaveRequest::where('status', 'approved')->whereDate('start_date', '<=', today())->whereDate('end_date', '>=', today())->pluck('employee_id')->all();
-
-        return array_values(Employee::with(['schedule', 'location'])->active()->where('attendance_mode', '!=', 'exempt')->whereNotIn('id', [...$present, ...$onLeave])->orderBy('full_name')->get()
-            ->filter(function (Employee $e) use ($holidays) {
-                $schedule = $e->workSchedule();
-                $now = now(Clock::timezone($e));
-
-                return Workdays::isWorkday($schedule, $now, $holidays) && $schedule && $now->format('H:i:s') > $schedule->start_time;
-            })->map(fn (Employee $e): string => $e->full_name)->all());
+        return Dashboard::for($user);
     }
 }

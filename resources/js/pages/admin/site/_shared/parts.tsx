@@ -89,7 +89,7 @@ export function LocalizedTabs({
             </Tabs.List>
             {(Object.keys(LOCALES) as ("id" | "en")[]).map((l) => (
                 <Tabs.Panel key={l} value={l} pt="sm">
-                    <Stack gap="sm">
+                    <Stack gap="md">
                         {l !== "id" && (
                             <Text size="xs" c="dimmed">
                                 Boleh dikosongkan. Bagian yang kosong otomatis

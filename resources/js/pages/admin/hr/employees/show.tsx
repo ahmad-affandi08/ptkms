@@ -7,6 +7,7 @@ import {
     DateText,
     KeyValue,
     PageHeader,
+    PersonAvatar,
     Section,
     SelectField,
     TextField,
@@ -28,6 +29,8 @@ type Contract = {
 type Doc = { id: number; name: string; size: number; url: string; destroy_url: string | null };
 
 type Employee = {
+    photo_url: string | null;
+    photo_full_url: string | null;
     id: number;
     employee_no: string;
     full_name: string;
@@ -195,6 +198,17 @@ export default function EmployeeShow({
                 title="Data pribadi"
                 actions={<Badge color={e.status === 'active' ? 'green' : 'gray'} variant="light">{e.status_label}</Badge>}
             >
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                    <a
+                        href={e.photo_full_url ?? undefined}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={e.photo_full_url ? 'Lihat foto ukuran penuh' : undefined}
+                        className={`shrink-0 ${e.photo_full_url ? '' : 'pointer-events-none'}`}
+                    >
+                        <PersonAvatar name={e.full_name} src={e.photo_url} size={104} />
+                    </a>
+                    <div className="min-w-0 flex-1">
                 <KeyValue
                     columns={3}
                     items={[
@@ -209,6 +223,8 @@ export default function EmployeeShow({
                         { label: 'Kontak darurat', value: [e.emergency_name, e.emergency_relation && `(${e.emergency_relation})`, e.emergency_phone].filter(Boolean).join(' '), wide: true },
                     ]}
                 />
+                    </div>
+                </div>
             </Section>
 
             <Section title="Kepegawaian">

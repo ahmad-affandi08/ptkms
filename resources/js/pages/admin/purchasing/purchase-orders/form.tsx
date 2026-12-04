@@ -281,7 +281,7 @@ export default function PurchaseOrderForm({
                     />
                 </Section>
                 <Section title="Syarat dan catatan">
-                    <Stack gap="sm">
+                    <Stack gap="md">
                         <TextareaField
                             form={form}
                             name="terms"

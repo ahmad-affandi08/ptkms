@@ -89,3 +89,45 @@ export type DashboardCard = {
     color?: string;
     url?: string;
 };
+
+/** Isi dasbor (kontrak: docs/ARCHITECTURE.md bagian 4.9). */
+export type DashKpi = {
+    label: string;
+    value: string;
+    hint?: string;
+    url?: string;
+    tone?: 'good' | 'warn' | 'bad';
+    priority?: number;
+};
+
+export type DashTask = {
+    label: string;
+    count: number;
+    url: string;
+    tone?: 'warn' | 'bad' | 'info';
+    detail?: string;
+};
+
+export type DashChart = {
+    key: string;
+    title: string;
+    type: 'line' | 'bar' | 'stacked' | 'funnel';
+    x: string;
+    series: { name: string; label: string; color?: string }[];
+    data: Record<string, string | number>[];
+    money?: boolean;
+    url?: string;
+    note?: string;
+};
+
+export type DashTable = {
+    title: string;
+    url?: string;
+    columns: {
+        key: string;
+        label: string;
+        align?: 'right';
+        money?: boolean;
+    }[];
+    rows: (Record<string, string | number | null> & { url?: string })[];
+};
