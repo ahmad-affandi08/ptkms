@@ -54,6 +54,7 @@ type Props = {
         amount: number;
         method: string;
         reference: string | null;
+        receipt_url: string;
     }[];
     methods: Record<string, string>;
     accounts: Record<string, string>;
@@ -374,6 +375,19 @@ export default function InvoiceShow({
                         {
                             label: 'Referensi',
                             render: (p) => p.reference ?? '—',
+                        },
+                        {
+                            label: '',
+                            align: 'right',
+                            render: (p) => (
+                                <Anchor
+                                    href={p.receipt_url}
+                                    target="_blank"
+                                    rel="noopener"
+                                >
+                                    Kwitansi
+                                </Anchor>
+                            ),
                         },
                     ]}
                 />

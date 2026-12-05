@@ -41,7 +41,7 @@ class SiteSettingsController extends Controller
 
         return Inertia::render('admin/system/site-settings/form', [
             'settings' => [
-                'company_name' => $text('company_name'), 'short_name' => $text('short_name'),
+                'company_name' => $text('company_name'), 'short_name' => $text('short_name'), 'company_npwp' => $text('company_npwp'),
                 'pdf_template' => array_key_exists($s['pdf_template'] ?? '', self::PDF_TEMPLATES) ? $s['pdf_template'] : 'klasik',
                 'founded_year' => isset($s['founded_year']) && $s['founded_year'] !== '' ? (int) $s['founded_year'] : '',
                 'hero_title' => $pair($s['hero_title'] ?? null), 'hero_subtitle' => $pair($s['hero_subtitle'] ?? null),

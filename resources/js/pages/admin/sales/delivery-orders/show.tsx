@@ -36,6 +36,7 @@ type Props = {
     urls: {
         index: string;
         pdf: string;
+        bast: string;
         edit_url: string | null;
         delete_url: string | null;
         ship_url: string | null;
@@ -87,6 +88,13 @@ export default function DeliveryOrderShow({ delivery: d, lines, urls }: Props) {
                             method="get"
                             newTab
                             icon="printer"
+                        />
+                        <ActionButton
+                            label="Cetak BAST"
+                            url={urls.bast}
+                            method="get"
+                            newTab
+                            icon="certificate"
                         />
                         {urls.delete_url && (
                             <ActionButton

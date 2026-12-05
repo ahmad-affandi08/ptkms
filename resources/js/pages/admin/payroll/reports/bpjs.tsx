@@ -14,7 +14,7 @@ type Props = {
     run: { status: string; url: string } | null;
     rows: Row[];
     totals: Record<string, number>;
-    urls: { index: string; csv: string; pph21: string };
+    urls: { index: string; csv: string; pph21: string; sptMasa: string };
 };
 
 export default function BpjsReport({ year, month, years, months, columns, run, rows, totals, urls }: Props) {
@@ -33,9 +33,10 @@ export default function BpjsReport({ year, month, years, months, columns, run, r
             <div className="mb-3 flex flex-wrap gap-2 print:hidden">
                 <SegmentedControl
                     value="bpjs"
-                    onChange={() => router.get(urls.pph21)}
+                    onChange={(v) => router.get(v === 'pph21' ? urls.pph21 : urls.sptMasa)}
                     data={[
                         { value: 'pph21', label: 'PPh 21' },
+                        { value: 'spt', label: 'SPT Masa' },
                         { value: 'bpjs', label: 'BPJS' },
                     ]}
                 />

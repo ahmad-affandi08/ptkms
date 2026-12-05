@@ -59,4 +59,33 @@ Rute lengkap ada di `app/Domain/Payroll/routes.php` (nama `admin.payroll.*`). Ha
 |---|---|---|
 | Data induk | `PayrollComponentController`, `CompensationController`, `PayrollSettingsController` | `components/index`, `compensations/{index,form}`, `settings/form` |
 | Periode gaji | `PayrollRunController`, `AdjustmentController` | `runs/{index,show}` |
-| Slip dan laporan | `PayslipController`, `MyPayslipController`, `ReportController`, `Support/Dashboard` | `payslips/show`, `my-payslips/index`, `reports/{pph21,bpjs}` |
+| Slip dan laporan | `PayslipController`, `MyPayslipController`, `ReportController`, `Support/Dashboard` | `payslips/show`, `my-payslips/index`, `reports/{pph21,bpjs,spt-masa}` (lihat bagian 7) |
+
+## 7. Keluaran pajak (Fase 6)
+
+Di Penggajian › Laporan (segmen **PPh 21 / SPT Masa / BPJS**, izin `gaji.lihat`). Semuanya **data untuk mengisi dan memeriksa**, bukan bukti potong atau berkas unggah resmi.
+
+| Keluaran | Rute | Isi |
+|---|---|---|
+| Ringkasan bukti potong tahunan (PDF A4 hitam putih, satu karyawan) | `payroll-reports/pph21/{karyawan}/a1.pdf?year=` (tautan per baris di Laporan PPh 21) | Pemotong (nama, NPWP dari Pengaturan Situs `company_npwp`), penerima (nama, alamat, jenis kelamin, status PTKP, jabatan; NIK/NPWP hanya bagi `karyawan.data-sensitif`, selain itu "Disamarkan"), penghitungan setahun bernomor baris Formulir 1721-A1 (8, 9, 10, 12, 13, 15, 16, 17, 18, 21, 22a, 23a) |
+| Rekap SPT Masa PPh 21 bulanan (layar) | `payroll-reports/spt-masa?year=&month=` | Per penerima pada periode **disetujui/dibayar** bulan itu: NPWP/NIK (data sensitif), nama, status PTKP, bruto kena pajak, metode (TER + tarif, atau Tarif Pasal 17 di masa pajak terakhir), PPh 21 dipotong; ringkasan jumlah penerima, total bruto, total PPh; tenggat "umumnya" |
+| CSV rekap SPT Masa | `payroll-reports/spt-masa.csv` | Kop CSV seragam; kolom `NPWP/NIK, Nama, Kode objek pajak, Penghasilan bruto, PPh 21 dipotong` lalu kolom info sistem `Status PTKP, Metode, Tarif TER (%), Catatan`; baris total |
+
+Perilaku: A1 memakai `details.final` dari slip masa pajak terakhir bila ada; bila belum (mis. baru Maret), angka dihitung dengan `Pph21::finalMonth` atas slip yang sudah disetujui + saldo awal dan **diberi tanda PERKIRAAN** (22a = seluruh PPh yang sudah dipotong sampai saat itu, 23a = selisih perkiraan). Periode yang belum disetujui tidak ikut. SPT Masa untuk bulan tanpa periode disetujui: layar menampilkan pesan dan tabel kosong (pilihan bulan tetap bisa dipakai), CSV ditolak dengan pesan. Rute A1 memakai parameter `{recipient}` (bukan `{employee}`) supaya pengikat rute karyawan, yang membatasi daftar karyawan, tidak membuat Keuangan (gaji.lihat tanpa karyawan.lihat) mendapat 404.
+
+### Hasil riset format resmi (dicek 5 Des 2026)
+
+**Terverifikasi dari teks resmi** (PDF PER-2/PJ/2024 dan PER-11/PJ/2025 dibaca langsung; salinannya dari cermin karena berkas di jdih.kemenkeu.go.id dan pajak.go.id memberi 404):
+- PER-2/PJ/2024 Lampiran I huruf A angka 4 (gambar formulir) dan huruf B (petunjuk pengisian): Formulir 1721-A1 berbagian A Identitas Penerima (1 NPWP, 2 NIK, 3 nama, 4 alamat, 5 jenis kelamin, 6 status/tanggungan PTKP, 7 nama jabatan, 8 karyawan asing, 9 kode negara), B Rincian Penghasilan dan Penghitungan PPh 21 (kode objek pajak 21-100-01 pegawai tetap / 21-100-02 pensiunan berkala; baris 1 s.d. 7 rincian bruto, 8 jumlah bruto, 9 biaya jabatan/pensiun, 10 iuran pensiun/hari tua, 11 zakat/sumbangan keagamaan wajib, 12 jumlah pengurangan, 13 neto, 14 neto masa sebelumnya, 15 neto setahun/disetahunkan, 16 PTKP, 17 PKP, 18 PPh atas PKP, 19 dan 20 sudah dipotong/DTP masa sebelumnya (pegawai pindahan), 21 PPh terutang, 22a/22b dipotong/DTP selain masa terakhir, 23a/23b kurang/lebih bayar masa terakhir), C Identitas Penandatangan. Dibuat pada masa pajak terakhir (Desember, atau bulan berhenti), diberikan ke penerima paling lama 1 bulan setelah itu; satu bukti untuk satu penerima, satu kode objek pajak, satu tahun pajak atau bagiannya.
+- PER-2/PJ/2024 Formulir 1721-I (daftar bukti potong pegawai tetap, lampiran SPT Masa): kolom NPWP/NIK, nama, nomor bukti, tanggal bukti, kode objek pajak, bruto, PPh dipotong, masa perolehan (hanya untuk satu tahun pajak), kode negara, keterangan SKB/DTP.
+- PER-11/PJ/2025 (22 Mei 2025, teks pasal): mulai Masa Pajak Januari 2025 bukti potong PPh 21/26 berbentuk dokumen elektronik lewat modul eBupot (Pasal 6 ayat 2); formulir **BPA1** (pegawai tetap/pensiunan berkala), BPA2, BP21, BP26 menggantikan 1721-A1, 1721-VI/VII/VIII (Pasal 6 ayat 1); BPA1 dibuat untuk masa pajak terakhir dan diberikan paling lama 1 bulan sesudahnya (Pasal 7); lampiran SPT Masa **L-IA** (bulanan), **L-IB** (masa terakhir), **L-II** (setahun), L-III (bukan pegawai tetap) (Pasal 11); Pasal 130: masa sampai Desember 2024 masih memakai PER-2/PJ/2024.
+
+**Belum terverifikasi** (jangan dianggap pasti):
+- Susunan kolom dan baris **BPA1, L-IA, L-IB, L-II** (lampiran formulir PER-11/PJ/2025 tidak ada pada salinan yang terbaca) dan **templat impor XML/Excel Coretax**. Karena itu A1 di sini memakai nomor baris 1721-A1 yang terverifikasi, dan CSV hanya mengikuti urutan Formulir 1721-I untuk lima kolom pertama; kolom sesudahnya berjudul netral (info sistem).
+- Ada-tidaknya kolom "memakai TER" di Coretax: tidak ditemukan. Tarif TER ditampilkan sebagai info sistem.
+- Pemadanan baris 1 s.d. 7 (rincian bruto): sistem tidak memecahnya per baris (saldo awal hanya memuat total), jadi hanya baris 8 yang diisi.
+- Tenggat: lapor SPT Masa paling lambat tanggal 20 bulan berikutnya dan setor tanggal **15** (bukan 10) menurut PMK 81/2024 hanya dari pemberitaan DDTC (news.ddtc.co.id: "Kapan Batas Waktu Bayar dan Lapor SPT Masa PPh 21", dan "PMK 81/2024 Terbit, Coretax Seragamkan Tanggal Setor Pajak", Pasal 94 ayat 2); teks PMK 81/2024 sendiri belum diperiksa. Tanggal 10 adalah aturan lama (PMK 242/2014, dicabut 1 Jan 2025 menurut sumber yang sama). Pada tampilan ditulis "umumnya".
+
+Sumber: PER-2/PJ/2024 (cermin: www.pbtaxand.com/assets/uploads/files/1707222912-PER2PJ2024.pdf, klikpajak.id/wp-content/uploads/2024/02/PER-2-PJ-2024.pdf); PER-11/PJ/2025 (klikpajak.id/wp-content/uploads/2023/03/PER-No-11-Tahun-2025.pdf); pajakku.com/artikel/perubahan-bupot-dan-spt-masa-pph-2126-di-coretax (pemetaan nama formulir, sumber sekunder); news.ddtc.co.id/berita/nasional/1801448 (isian A1 di eBupot 21/26 v1.4, Maret 2024, sudah usang untuk Coretax).
+
+**Batasan:** tidak ada berkas XML/impor Coretax, nomor bukti potong, tanda tangan elektronik, atau NITKU (PER-11/PJ/2025 mewajibkan NITKU pemotong pada bukti potong; belum dicatat di sistem); pegawai pindahan (baris 14, 19, 20) dan PPh DTP (20, 22b, 23b) tidak dihitung; zakat wajib (baris 11) tidak didukung; ringkasan A1 untuk karyawan berhenti di tengah tahun memakai perhitungan bulan berhenti, bukan disetahunkan.

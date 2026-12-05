@@ -4,6 +4,11 @@ namespace App\Domain\Site\Http\Requests;
 
 class ProjectRequest extends ContentRequest
 {
+    protected function richFields(): array
+    {
+        return ['body'];
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {

@@ -40,6 +40,7 @@ type Settings = {
     pdf_template: string;
     company_name: string;
     short_name: string;
+    company_npwp: string;
     founded_year: number | "";
     hero_title: Pair;
     hero_subtitle: Pair;
@@ -185,6 +186,13 @@ export default function SiteSettingsForm({
                             name="short_name"
                             label="Nama singkat"
                             placeholder="PT KMS Indonesia"
+                        />
+                        <TextField
+                            form={form}
+                            name="company_npwp"
+                            label="NPWP perusahaan"
+                            description="Dicetak di bukti potong PPh 21. 15 atau 16 angka."
+                            placeholder="01.234.567.8-901.000"
                         />
                         {image("logo", "Logo", "Maksimal 2 MB.")}
                         {image(

@@ -3,14 +3,14 @@ import { Badge, SegmentedControl, Select, Table, Text } from '@mantine/core';
 import { ActionButton, Money, PageHeader, Section } from '@/admin/components';
 import { ReportHeader } from '@/admin/components';
 
-type Row = { id: number; name: string; employee_no: string | null; months: number; gross: number; tax: number; method: 'ter' | 'final' | null; is_final: boolean };
+type Row = { id: number; name: string; employee_no: string | null; months: number; gross: number; tax: number; method: 'ter' | 'final' | null; is_final: boolean; a1: string };
 
 type Props = {
     year: number;
     years: number[];
     rows: Row[];
     totals: { gross: number; tax: number };
-    urls: { index: string; csv: string; bpjs: string };
+    urls: { index: string; csv: string; bpjs: string; sptMasa: string };
 };
 
 const METHOD = { ter: 'TER', final: 'Tarif Pasal 17' };
@@ -28,9 +28,10 @@ export default function Pph21Report({ year, years, rows, totals, urls }: Props) 
             <div className="mb-3 flex flex-wrap gap-2 print:hidden">
                 <SegmentedControl
                     value="pph21"
-                    onChange={() => router.get(urls.bpjs)}
+                    onChange={(v) => router.get(v === 'bpjs' ? urls.bpjs : urls.sptMasa)}
                     data={[
                         { value: 'pph21', label: 'PPh 21' },
+                        { value: 'spt', label: 'SPT Masa' },
                         { value: 'bpjs', label: 'BPJS' },
                     ]}
                 />
@@ -55,12 +56,13 @@ export default function Pph21Report({ year, years, rows, totals, urls }: Props) 
                                 <Table.Th ta="right">PPh 21 dipotong setahun</Table.Th>
                                 <Table.Th>Metode terakhir</Table.Th>
                                 <Table.Th>Status</Table.Th>
+                                <Table.Th className="print:hidden">Bukti potong</Table.Th>
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {rows.length === 0 && (
                                 <Table.Tr>
-                                    <Table.Td colSpan={6}>
+                                    <Table.Td colSpan={7}>
                                         <Text size="sm" c="dimmed" p="sm">
                                             Belum ada periode gaji yang disetujui pada {year}.
                                         </Text>
@@ -87,6 +89,9 @@ export default function Pph21Report({ year, years, rows, totals, urls }: Props) 
                                             {r.is_final ? 'Sudah final' : 'Belum final'}
                                         </Badge>
                                     </Table.Td>
+                                    <Table.Td className="print:hidden">
+                                        <ActionButton label="Ringkasan A1 (PDF)" url={r.a1} method="get" newTab icon="file-text" size="xs" />
+                                    </Table.Td>
                                 </Table.Tr>
                             ))}
                         </Table.Tbody>
@@ -100,7 +105,7 @@ export default function Pph21Report({ year, years, rows, totals, urls }: Props) 
                                     <Table.Th ta="right">
                                         <Money value={totals.tax} />
                                     </Table.Th>
-                                    <Table.Th colSpan={2} />
+                                    <Table.Th colSpan={3} />
                                 </Table.Tr>
                             </Table.Tfoot>
                         )}
@@ -109,7 +114,7 @@ export default function Pph21Report({ year, years, rows, totals, urls }: Props) 
             </Section>
             <Text size="xs" c="dimmed">
                 Angka dari slip periode yang sudah disetujui atau dibayar, ditambah saldo awal tahun ini. Status final berarti masa pajak terakhir (Desember atau bulan berhenti) sudah dihitung; sebelum itu, CSV memuat perkiraan setahun.
-                NIK dan NPWP di CSV hanya terisi bagi yang berizin data sensitif karyawan.
+                NIK dan NPWP di CSV dan di ringkasan A1 hanya terlihat bagi yang berizin data sensitif karyawan. Ringkasan A1 adalah ringkasan dari sistem, bukan bukti potong resmi; bukti potong resmi diterbitkan lewat Coretax.
             </Text>
         </>
     );

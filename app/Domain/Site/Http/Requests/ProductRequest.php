@@ -7,6 +7,11 @@ use Illuminate\Validation\Rule;
 
 class ProductRequest extends ContentRequest
 {
+    protected function richFields(): array
+    {
+        return ['description'];
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {

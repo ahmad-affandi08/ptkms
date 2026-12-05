@@ -73,7 +73,7 @@ class DeliveryOrderController extends SalesController
                 'batch' => $l->batch ? $l->batch->batch_no.($l->batch->expiry_date ? ' (exp '.$l->batch->expiry_date->format('d M Y').')' : '') : null,
                 'serials' => $l->serials ?? [],
             ])->values(),
-            'urls' => ['index' => route('admin.sales.delivery-orders.index'), 'pdf' => route('documents.pdf', ['type' => 'delivery', 'id' => $d->id]), ...$this->links($d, $request)],
+            'urls' => ['index' => route('admin.sales.delivery-orders.index'), 'pdf' => route('documents.pdf', ['type' => 'delivery', 'id' => $d->id]), 'bast' => route('documents.pdf', ['type' => 'bast', 'id' => $d->id]), ...$this->links($d, $request)],
         ]);
     }
 

@@ -362,4 +362,17 @@ class SiteScreensTest extends TestCase
         $this->assertSame(route('admin.site.inquiries.show', $inquiry), $mail->actionUrl);
         $this->assertSame(1, collect(Registry::stats($editor))->firstWhere('title', 'Inbox')['cards'][0]['value'] ?? null);
     }
+
+    public function test_rich_text_is_sanitised_when_saved(): void
+    {
+        $this->actingAs($this->editor());
+        $evil = '<p onclick="x()">Halo <strong>dunia</strong></p><script>alert(1)</script><a href="javascript:alert(1)">klik</a><img src=x onerror=alert(1)>';
+
+        $this->post('/admin/posts', ['title' => $this->loc('Uji'), 'body' => $this->loc($evil, $evil)])->assertRedirect('/admin/posts');
+        $post = Post::sole();
+
+        foreach (['id', 'en'] as $locale) {
+            $this->assertSame('<p>Halo <strong>dunia</strong></p>klik', $post->body[$locale]);
+        }
+    }
 }

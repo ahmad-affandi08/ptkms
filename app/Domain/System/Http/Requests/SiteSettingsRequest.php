@@ -15,6 +15,8 @@ class SiteSettingsRequest extends FormRequest
         $rules = [
             'company_name' => ['required', 'string', 'max:255'],
             'short_name' => ['nullable', 'string', 'max:255'],
+            // NPWP pemotong untuk bukti potong PPh 21: 15 digit (boleh bertitik) atau 16 digit.
+            'company_npwp' => ['nullable', 'regex:/^(\d{15,16}|\d{2}\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3})$/'],
             'pdf_template' => ['nullable', Rule::in(array_keys(SiteSettingsController::PDF_TEMPLATES))],
             'logo' => ['nullable', 'image', 'max:2048'],
             'og_image' => ['nullable', 'image', 'max:4096'],
@@ -67,7 +69,7 @@ class SiteSettingsRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'company_name' => 'nama perusahaan', 'pdf_template' => 'tata letak kop dokumen', 'hero_title.id' => 'judul hero (Indonesia)', 'email' => 'email', 'whatsapp' => 'WhatsApp',
+            'company_name' => 'nama perusahaan', 'company_npwp' => 'NPWP perusahaan', 'pdf_template' => 'tata letak kop dokumen', 'hero_title.id' => 'judul hero (Indonesia)', 'email' => 'email', 'whatsapp' => 'WhatsApp',
             'stats.*.value' => 'angka', 'stats.*.label.id' => 'keterangan angka', 'extra_offices.*.name' => 'nama kantor',
             'maps_url' => 'link Google Maps', 'extra_offices.*.maps_url' => 'link Google Maps', 'founded_year' => 'tahun berdiri',
             'logo' => 'logo', 'og_image' => 'gambar share', 'hero_image' => 'foto hero',
@@ -77,6 +79,6 @@ class SiteSettingsRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['whatsapp.regex' => 'Format WhatsApp harus diawali 62 diikuti 8-13 angka, tanpa spasi atau tanda +.'];
+        return ['company_npwp.regex' => 'NPWP harus 15 atau 16 angka (boleh dengan titik dan strip: 01.234.567.8-901.000).', 'whatsapp.regex' => 'Format WhatsApp harus diawali 62 diikuti 8-13 angka, tanpa spasi atau tanda +.'];
     }
 }

@@ -52,6 +52,10 @@ Route::middleware('can:gaji.lihat')->group(function () {
     Route::get('payroll-reports/pph21.csv', [ReportController::class, 'pph21Csv'])->name('reports.pph21-csv');
     Route::get('payroll-reports/bpjs', [ReportController::class, 'bpjs'])->name('reports.bpjs');
     Route::get('payroll-reports/bpjs.csv', [ReportController::class, 'bpjsCsv'])->name('reports.bpjs-csv');
+    // `{recipient}` (bukan `{employee}`) supaya pengikat rute karyawan, yang membatasi daftar karyawan, tidak ikut campur.
+    Route::get('payroll-reports/pph21/{recipient}/a1.pdf', [ReportController::class, 'a1'])->whereNumber('recipient')->name('reports.pph21-a1');
+    Route::get('payroll-reports/spt-masa', [ReportController::class, 'sptMasa'])->name('reports.spt-masa');
+    Route::get('payroll-reports/spt-masa.csv', [ReportController::class, 'sptMasaCsv'])->name('reports.spt-masa-csv');
 });
 Route::get('payroll-components', [PayrollComponentController::class, 'index'])->middleware('can_any:gaji.kelola,gaji.lihat')->name('components.index');
 

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Site\Http\Requests;
 
+use App\Support\Html;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** Dasar validasi konten situs: izin ditegakkan middleware rute (`can:konten.kelola`). */
@@ -10,6 +11,31 @@ abstract class ContentRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /**
+     * Kolom dua bahasa berisi HTML dari editor teks kaya; dibersihkan (lihat App\Support\Html) sebelum disimpan.
+     *
+     * @return list<string>
+     */
+    protected function richFields(): array
+    {
+        return [];
+    }
+
+    /** @return array<string, mixed> */
+    public function validated($key = null, $default = null): mixed
+    {
+        $data = parent::validated();
+        foreach ($this->richFields() as $field) {
+            foreach (['id', 'en'] as $locale) {
+                if (isset($data[$field][$locale]) && is_string($data[$field][$locale])) {
+                    $data[$field][$locale] = Html::clean($data[$field][$locale]);
+                }
+            }
+        }
+
+        return $key === null ? $data : data_get($data, $key, $default);
     }
 
     /**

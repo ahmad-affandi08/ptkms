@@ -115,6 +115,15 @@ Belum ada, dan perlu dibicarakan dengan akuntan: penutupan tahun (laba tahun lal
 
 ## Deploy ke VPS
 
+**Cara cepat (disarankan):** `scripts/deploy.sh` menjalankan semua langkah di bawah (cadangan database, mode pemeliharaan, kode, dependensi, build, migrasi, cache, layanan) dan **membiarkan situs dalam mode pemeliharaan bila ada langkah gagal** supaya kode setengah jadi tidak melayani pengunjung. Jalankan di server dan di latar belakang agar tahan koneksi SSH putus:
+
+```bash
+ssh root@<vps> 'cd /var/www/kms-website && git pull --ff-only && nohup bash scripts/deploy.sh >/var/log/kms-deploy.log 2>&1 &'
+ssh root@<vps> 'tail -f /var/log/kms-deploy.log'   # berhenti dengan "SELESAI" atau "GAGAL"
+```
+
+Langkah manual (yang diotomatiskan skrip di atas):
+
 Butuh PHP ≥ 8.3 (ext: gd, intl, pdo_mysql, zip, exif), MySQL 8, Node ≥ 22, Nginx.
 
 ```bash

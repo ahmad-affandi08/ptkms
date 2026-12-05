@@ -5,20 +5,24 @@ namespace App\Domain\Sales\Support;
 use App\Domain\Purchasing\Models\PurchaseOrder;
 use App\Domain\Sales\Models\DeliveryOrder;
 use App\Domain\Sales\Models\Invoice;
+use App\Domain\Sales\Models\InvoicePayment;
 use App\Domain\Sales\Models\Quotation;
 use App\Models\Setting;
 use App\Support\ChromePdf;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\File;
 
-/** Penawaran, surat jalan, dan faktur dalam PDF A4 (Chrome headless, seperti laporan servis). */
+/** Penawaran, surat jalan (dan BAST-nya), faktur (dan kwitansi pembayarannya), dan pesanan pembelian dalam PDF A4 (Chrome headless, seperti laporan servis). */
 final class DocumentPdf
 {
-    public const TYPES = ['quotation' => Quotation::class, 'delivery' => DeliveryOrder::class, 'invoice' => Invoice::class, 'purchase' => PurchaseOrder::class];
+    public const TYPES = ['quotation' => Quotation::class, 'delivery' => DeliveryOrder::class, 'invoice' => Invoice::class, 'receipt' => InvoicePayment::class, 'bast' => DeliveryOrder::class, 'purchase' => PurchaseOrder::class];
 
-    public static function filename(Model $doc): string
+    /** $type 'bast' memilih BAST untuk surat jalan; model yang sama dengan jenis 'delivery'. */
+    public static function filename(Model $doc, ?string $type = null): string
     {
         $label = match (true) {
+            $type === 'bast' => 'BAST',
+            $doc instanceof InvoicePayment => 'Kwitansi',
             $doc instanceof Quotation => 'Penawaran',
             $doc instanceof DeliveryOrder => 'Surat Jalan',
             $doc instanceof PurchaseOrder => 'Pesanan Pembelian',
@@ -28,10 +32,16 @@ final class DocumentPdf
         return $label.' '.str_replace('/', '-', (string) $doc->getAttribute('number')).'.pdf';
     }
 
-    public static function html(Model $doc): string
+    public static function html(Model $doc, ?string $type = null): string
     {
         $company = Setting::get();
         [$view, $title, $meta] = match (true) {
+            $type === 'bast' && $doc instanceof DeliveryOrder => ['pdf.bast', 'BERITA ACARA SERAH TERIMA', [
+                'No.' => 'BAST/'.$doc->number, 'Tanggal' => $doc->delivery_date->translatedFormat('d F Y'), 'No. PO' => $doc->order->customer_po_no,
+            ]],
+            $doc instanceof InvoicePayment => ['pdf.receipt', 'KWITANSI', [
+                'No.' => $doc->number, 'Tanggal' => $doc->paid_on->translatedFormat('d F Y'),
+            ]],
             $doc instanceof Quotation => ['pdf.quotation', 'PENAWARAN HARGA', [
                 'No.' => $doc->number, 'Tanggal' => $doc->quote_date->translatedFormat('d F Y'), 'Berlaku s/d' => $doc->valid_until->translatedFormat('d F Y'),
             ]],
@@ -53,8 +63,8 @@ final class DocumentPdf
         ])->render();
     }
 
-    public static function render(Model $doc): string
+    public static function render(Model $doc, ?string $type = null): string
     {
-        return ChromePdf::render(self::html($doc));
+        return ChromePdf::render(self::html($doc, $type));
     }
 }
