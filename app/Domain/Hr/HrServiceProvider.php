@@ -68,6 +68,15 @@ class HrServiceProvider extends DomainProvider
         ];
     }
 
+    public function search(User $user, string $term): array
+    {
+        return $user->canAny(['karyawan.lihat', 'karyawan.kelola'])
+            ? $this->hits('Karyawan', 'id', Employee::query()->with('department'), ['employee_no', 'full_name'], $term, fn (Employee $e) => [
+                'label' => $e->full_name, 'description' => trim($e->employee_no.' '.$e->department?->name), 'url' => route('admin.hr.employees.show', $e),
+            ])
+            : [];
+    }
+
     public function stats(User $user): array
     {
         $me = Staff::of($user);

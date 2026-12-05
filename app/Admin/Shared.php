@@ -24,7 +24,7 @@ final class Shared
                 'nav' => Registry::nav($user, $request),
                 'unread' => $user->unreadNotifications()->count(),
                 'urls' => [
-                    'dashboard' => route('admin.dashboard'), 'notifications' => route('admin.notifications.index'), 'notifications_read' => route('admin.notifications.read'),
+                    'dashboard' => route('admin.dashboard'), 'notifications' => route('admin.notifications.index'), 'search' => route('admin.search'), 'notifications_read' => route('admin.notifications.read'),
                     'logout' => route('admin.logout'), 'profile' => route('admin.profile.edit'),
                 ],
             ],

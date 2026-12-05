@@ -3,6 +3,7 @@
 namespace App\Domain\FieldService;
 
 use App\Admin\DomainProvider;
+use App\Domain\FieldService\Models\Partner;
 use App\Domain\FieldService\Models\PartnerLocation;
 use App\Domain\FieldService\Models\ServiceReport;
 use App\Domain\FieldService\Support\Dashboard;
@@ -28,6 +29,18 @@ class FieldServiceServiceProvider extends DomainProvider
             ],
             ['group' => 'Konten', 'label' => 'Mitra Rumah Sakit (Peta)', 'route' => 'admin.field-service.partner-locations.index', 'icon' => 'map-pin', 'can' => ['servis.kelola'], 'sort' => 20],
             ['group' => 'Perusahaan', 'label' => 'Brand & Klien', 'route' => 'admin.field-service.partners.index', 'icon' => 'building', 'can' => ['konten.kelola'], 'sort' => 40],
+        ];
+    }
+
+    public function search(User $user, string $term): array
+    {
+        return [
+            ...($user->canAny(['servis.kelola', 'servis.kerjakan']) ? $this->hits('Laporan Servis', 'tool', ServiceReport::visibleTo($user), ['dispatch_no', 'customer_name', 'device_name', 'serial_number'], $term, fn (ServiceReport $r) => [
+                'label' => $r->dispatch_no, 'description' => trim($r->customer_name.' · '.$r->device_name, ' ·'), 'url' => route('admin.field-service.service-reports.show', $r),
+            ]) : []),
+            ...($user->can('konten.kelola') ? $this->hits('Brand & Klien', 'building', Partner::query(), ['name', 'url'], $term, fn (Partner $p) => [
+                'label' => $p->name, 'description' => null, 'url' => route('admin.field-service.partners.edit', $p),
+            ]) : []),
         ];
     }
 

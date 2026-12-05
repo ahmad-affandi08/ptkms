@@ -4,6 +4,8 @@ namespace App\Domain\Sales;
 
 use App\Admin\DomainProvider;
 use App\Domain\Sales\Models\CrmActivity;
+use App\Domain\Sales\Models\Customer;
+use App\Domain\Sales\Models\DeliveryOrder;
 use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\Opportunity;
 use App\Domain\Sales\Models\Quotation;
@@ -59,6 +61,30 @@ class SalesServiceProvider extends DomainProvider
                 'badge' => fn (User $user) => Invoice::visibleTo($user)->open()->whereDate('due_date', '<', today())->count(),
             ],
             ['group' => 'Penjualan', 'label' => 'Umur Piutang', 'route' => 'admin.sales.receivables-aging.index', 'icon' => 'clock', 'can' => self::RECEIVABLES_ACCESS, 'sort' => 7],
+        ];
+    }
+
+    public function search(User $user, string $term): array
+    {
+        return [
+            ...($user->canAny(self::CUSTOMER_ACCESS) ? $this->hits('Pelanggan', 'building', Customer::visibleTo($user), ['code', 'name', 'city'], $term, fn (Customer $c) => [
+                'label' => $c->name, 'description' => $c->city, 'url' => route('admin.sales.customers.show', $c),
+            ]) : []),
+            ...($user->canAny(self::CRM_ACCESS) ? $this->hits('Prospek', 'filter', Opportunity::visibleTo($user)->with('customer'), ['title', 'customer.name'], $term, fn (Opportunity $o) => [
+                'label' => $o->title, 'description' => $o->customer?->name, 'url' => route('admin.sales.opportunities.show', $o),
+            ]) : []),
+            ...($user->canAny(self::QUOTATION_ACCESS) ? $this->hits('Penawaran', 'file-text', Quotation::visibleTo($user)->with('customer'), ['number', 'subject', 'customer.name'], $term, fn (Quotation $q) => [
+                'label' => $q->number, 'description' => $q->customer?->name, 'url' => route('admin.sales.quotations.show', $q),
+            ]) : []),
+            ...($user->canAny(self::ORDER_ACCESS) ? $this->hits('Pesanan Penjualan', 'shopping-cart', SalesOrder::visibleTo($user)->with('customer'), ['number', 'customer_po_no', 'customer.name'], $term, fn (SalesOrder $o) => [
+                'label' => $o->number, 'description' => $o->customer?->name, 'url' => route('admin.sales.sales-orders.show', $o),
+            ]) : []),
+            ...($user->canAny(self::DELIVERY_ACCESS) ? $this->hits('Surat Jalan', 'truck', DeliveryOrder::visibleTo($user)->with('order.customer'), ['number', 'order.number'], $term, fn (DeliveryOrder $d) => [
+                'label' => $d->number, 'description' => $d->order?->customer?->name, 'url' => route('admin.sales.delivery-orders.show', $d),
+            ]) : []),
+            ...($user->canAny(self::INVOICE_ACCESS) ? $this->hits('Faktur Penjualan', 'file-invoice', Invoice::visibleTo($user)->with('customer'), ['number', 'customer.name'], $term, fn (Invoice $i) => [
+                'label' => $i->number, 'description' => $i->customer?->name, 'url' => route('admin.sales.invoices.show', $i),
+            ]) : []),
         ];
     }
 

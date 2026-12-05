@@ -30,6 +30,15 @@ class InventoryServiceProvider extends DomainProvider
         ];
     }
 
+    public function search(User $user, string $term): array
+    {
+        return $user->canAny(['stok.lihat', 'stok.kelola', 'penjualan.kelola'])
+            ? $this->hits('Barang', 'cube', Item::query(), ['sku', 'name', 'brand', 'model'], $term, fn (Item $i) => [
+                'label' => $i->name, 'description' => $i->sku, 'url' => route('admin.inventory.items.edit', $i),
+            ])
+            : [];
+    }
+
     public function stats(User $user): array
     {
         if (! $user->canAny(['stok.lihat', 'stok.kelola'])) {

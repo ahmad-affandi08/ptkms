@@ -109,6 +109,7 @@ Ikon = nama ikon Tabler tanpa awalan (`file-text`, `users`, ...), dipetakan di f
 ### 4.6 Navigasi, dasbor, notifikasi
 - `DomainProvider::nav()` mengembalikan item `['group','label','route','icon','can'=>[...salah satu...],'badge'=>?Closure,'sort'=>int]`. Urutan grup tetap di `App\Admin\Registry`.
 - `DomainProvider::stats(User $user)` mengembalikan kartu dasbor `['label','value','description'?,'color'?,'url'?]`; koordinator menggabungkannya per judul bagian.
+- `DomainProvider::search(User $user, string $term)` menyumbang data untuk palet Ctrl+K (`GET admin/search?q=`, minimal dua huruf). Pakai `hits($group, $icon, $query, $kolom, $term, $peta)`: kolom pencarian sama dengan `Table::search` daftarnya, paling banyak 5 baris per jenis. Aturan: cek izin menu dulu, dan data berbaris-batas lewat `visibleTo($user)`; hanya jenis data yang punya halaman buka (`show` atau `edit`) yang dicari.
 - `Bell::send()` menyimpan notifikasi `database` berformat `{title, body, actions:[{label,url}]}` (kompatibel dengan baris lama dari Filament).
 
 ### 4.7 PDF dan unduhan

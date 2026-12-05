@@ -3,6 +3,8 @@
 namespace App\Admin;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use ReflectionClass;
@@ -51,6 +53,33 @@ abstract class DomainProvider extends ServiceProvider
     public function dashboard(User $user): array
     {
         return [];
+    }
+
+    /**
+     * Data yang bisa dicari dari palet Ctrl+K: kembalikan hanya yang boleh dibuka pengguna ini (cek izin, dan pakai `visibleTo`
+     * untuk data berbaris-batas). Bentuk tiap hasil: ['group', 'icon', 'label', 'description'?, 'url']; pakai `hits()`.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function search(User $user, string $term): array
+    {
+        return [];
+    }
+
+    /**
+     * Hasil pencarian satu jenis data: paling banyak 5 baris yang cocok dengan kolom `$columns` (kolom Table::search yang sama dengan daftarnya).
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  list<string>  $columns
+     * @param  callable(TModel): array{label: string, description?: ?string, url: string}  $map
+     * @return list<array<string, mixed>>
+     */
+    protected function hits(string $group, string $icon, Builder $query, array $columns, string $term, callable $map): array
+    {
+        return array_values(Table::like($query, $columns, $term)->limit(5)->get()
+            ->map(fn ($m): array => ['group' => $group, 'icon' => $icon, ...$map($m)])->all());
     }
 
     /** Nama rute layar awal untuk pengguna ini (menggantikan dasbor), atau null. */

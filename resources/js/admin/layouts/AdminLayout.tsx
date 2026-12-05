@@ -149,6 +149,7 @@ function Shell({ children }: { children: ReactNode }) {
                     nav={admin.nav}
                     dashboardUrl={dashboard}
                     profileUrl={admin.urls.profile}
+                    searchUrl={admin.urls.search}
                 />
                 <div className="mx-auto max-w-[1500px] px-3 py-4 md:px-6 md:py-6">
                     {children}

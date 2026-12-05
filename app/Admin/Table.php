@@ -154,10 +154,24 @@ final class Table implements JsonSerializable
     /** @param  Builder<Model>  $query */
     private function applySearch(Builder $query, string $term): void
     {
+        self::like($query, $this->search, $term);
+    }
+
+    /**
+     * Setiap kata harus cocok di salah satu kolom (`relasi.kolom` untuk relasi). Dipakai pencarian tabel dan palet Ctrl+K.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  list<string>  $columns
+     * @return Builder<TModel>
+     */
+    public static function like(Builder $query, array $columns, string $term): Builder
+    {
         foreach (preg_split('/\s+/', $term) ?: [] as $word) {
             $like = '%'.addcslashes($word, '\\%_').'%';
-            $query->where(function (Builder $group) use ($like) {
-                foreach ($this->search as $column) {
+            $query->where(function (Builder $group) use ($like, $columns) {
+                foreach ($columns as $column) {
                     if (str_contains($column, '.')) {
                         [$relation, $field] = explode('.', $column, 2);
                         $group->orWhereHas($relation, fn (Builder $q) => $q->where($field, 'like', $like));
@@ -167,5 +181,7 @@ final class Table implements JsonSerializable
                 }
             });
         }
+
+        return $query;
     }
 }

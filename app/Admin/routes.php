@@ -5,6 +5,7 @@ use App\Admin\Http\Controllers\Auth\PasswordResetController;
 use App\Admin\Http\Controllers\DashboardController;
 use App\Admin\Http\Controllers\NotificationController;
 use App\Admin\Http\Controllers\ProfileController;
+use App\Admin\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -21,6 +22,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('search', SearchController::class)->middleware('throttle:60,1')->name('search');
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
 });

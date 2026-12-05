@@ -41,6 +41,21 @@ final class Registry
     }
 
     /**
+     * Data dari semua domain yang cocok dengan `$term` dan boleh dilihat pengguna ini (palet Ctrl+K).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function search(User $user, string $term): array
+    {
+        $hits = [];
+        foreach (self::$providers as $provider) {
+            array_push($hits, ...$provider->search($user, $term));
+        }
+
+        return $hits;
+    }
+
+    /**
      * Menu untuk pengguna ini, dikelompokkan dan diurutkan; hanya item yang boleh dilihatnya.
      *
      * @return list<array<string, mixed>>

@@ -259,7 +259,7 @@ class PayrollSlipsReportsTest extends TestCase
         $this->assertSame('3', $blind[1][$col['Masa akhir']]);
 
         $full = $this->csv($this->actingAs($this->user('', 'gaji.lihat', 'karyawan.data-sensitif'))->get($url)->assertOk());
-        $this->assertSame('3201010101010001', $full[1][$col['NIK']]);
+        $this->assertSame('="3201010101010001"', $full[1][$col['NIK']], 'NIK 16 angka dijaga sebagai teks agar Excel tidak membuatnya notasi ilmiah');
         $this->assertSame('01.234.567.8-901.000', $full[1][$col['NPWP']]);
         $this->assertStringNotContainsString('disembunyikan', $full[1][$col['Catatan']]);
         // Perkiraan: bruto setahun = yang sudah ada saja; PPh terutang dari Pph21::finalMonth.

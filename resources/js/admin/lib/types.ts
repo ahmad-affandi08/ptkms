@@ -19,6 +19,7 @@ export type NavGroup = { group: string; items: NavItem[] };
 export type AdminUrls = {
     dashboard: string;
     notifications: string;
+    search: string;
     notifications_read: string;
     logout: string;
     profile: string;

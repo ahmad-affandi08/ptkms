@@ -4,6 +4,7 @@ namespace App\Domain\Purchasing;
 
 use App\Admin\DomainProvider;
 use App\Domain\Purchasing\Models\PurchaseOrder;
+use App\Domain\Purchasing\Models\Supplier;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Models\SupplierPayment;
 use App\Domain\Purchasing\Support\Dashboard;
@@ -35,6 +36,23 @@ class PurchasingServiceProvider extends DomainProvider
                 'badge' => fn (User $u) => SupplierPayment::where('status', 'pending')->get()->filter(fn (SupplierPayment $p) => $p->canDecideBy($u))->count(),
             ],
             ['group' => 'Pembelian', 'label' => 'Umur Utang', 'route' => 'admin.purchasing.payables-aging', 'icon' => 'clock', 'can' => $see, 'sort' => 5],
+        ];
+    }
+
+    public function search(User $user, string $term): array
+    {
+        $see = ['pembelian.lihat', 'hutang.kelola', 'hutang.setujui'];
+
+        return [
+            ...($user->can('pemasok.kelola') ? $this->hits('Pemasok', 'truck', Supplier::query(), ['code', 'name', 'contact_person', 'phone'], $term, fn (Supplier $s) => [
+                'label' => $s->name, 'description' => $s->code, 'url' => route('admin.purchasing.suppliers.edit', $s),
+            ]) : []),
+            ...($user->canAny(['pembelian.lihat', 'pembelian.kelola', 'pembelian.setujui']) ? $this->hits('Pesanan Pembelian', 'clipboard-list', PurchaseOrder::visibleTo($user)->with('supplier'), ['number', 'subject', 'supplier.name'], $term, fn (PurchaseOrder $o) => [
+                'label' => $o->number, 'description' => $o->supplier?->name, 'url' => route('admin.purchasing.purchase-orders.show', $o),
+            ]) : []),
+            ...($user->canAny($see) ? $this->hits('Tagihan Pemasok', 'receipt-2', SupplierBill::query()->with('supplier'), ['number', 'supplier_invoice_no', 'supplier.name'], $term, fn (SupplierBill $b) => [
+                'label' => $b->number, 'description' => $b->supplier?->name, 'url' => route('admin.purchasing.supplier-bills.show', $b),
+            ]) : []),
         ];
     }
 
