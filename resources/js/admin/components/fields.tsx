@@ -151,6 +151,7 @@ export function SelectField({
     return (
         <Select
             searchable
+            nothingFoundMessage="Tidak ditemukan"
             {...rest}
             name={name}
             data={toOptions(options)}
@@ -184,6 +185,7 @@ export function MultiSelectField({
         <MultiSelect
             searchable
             clearable
+            nothingFoundMessage="Tidak ditemukan"
             {...rest}
             data={toOptions(options)}
             value={(f.value ?? []).map(String)}

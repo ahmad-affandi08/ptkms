@@ -51,6 +51,8 @@ export default function AttendanceRecap({
                 <Select
                     aria-label="Departemen"
                     placeholder="Semua departemen"
+                    searchable
+                    nothingFoundMessage="Tidak ditemukan"
                     data={Object.entries(departments).map(([value, label]) => ({ value, label }))}
                     value={department || null}
                     clearable

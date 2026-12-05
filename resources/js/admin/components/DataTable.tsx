@@ -244,6 +244,8 @@ export function DataTable<T extends object>({
                                 aria-label={f.label}
                                 placeholder={f.placeholder ?? f.label}
                                 data={toOptions(f.options)}
+                                searchable={toOptions(f.options).length > 7}
+                                nothingFoundMessage="Tidak ditemukan"
                                 value={q.filters[f.name] || null}
                                 onChange={(v) => setFilter(f.name, v)}
                                 allowDeselect
@@ -268,9 +270,9 @@ export function DataTable<T extends object>({
                         ) : (
                             <Group key={f.name} gap={6} wrap="nowrap">
                                 <DateInput
+                                    leftSection={<IconCalendar size={16} />}
                                     aria-label={`${f.label} dari`}
                                     placeholder={`${f.label}: dari`}
-                                    leftSection={<IconCalendar size={16} />}
                                     value={q.filters[`${f.name}_from`] || null}
                                     onChange={(v) =>
                                         setFilter(`${f.name}_from`, v || null)
@@ -278,9 +280,9 @@ export function DataTable<T extends object>({
                                     w={{ base: '48%', sm: 140 }}
                                 />
                                 <DateInput
+                                    leftSection={<IconCalendar size={16} />}
                                     aria-label={`${f.label} sampai`}
                                     placeholder="sampai"
-                                    leftSection={<IconCalendar size={16} />}
                                     value={q.filters[`${f.name}_to`] || null}
                                     onChange={(v) =>
                                         setFilter(`${f.name}_to`, v || null)
