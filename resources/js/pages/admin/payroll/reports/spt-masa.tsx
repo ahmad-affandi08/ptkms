@@ -36,6 +36,7 @@ export default function SptMasaReport({ year, month, years, months, sensitive, r
         <>
             <Head title="Rekap SPT Masa PPh 21" />
             <PageHeader
+                printable
                 title="Laporan PPh 21 dan BPJS"
                 description="Rekap bulanan untuk mengisi SPT Masa PPh 21/26 di Coretax; bukan berkas unggah resmi."
                 breadcrumbs={[{ label: 'Penggajian' }, { label: 'Laporan' }]}

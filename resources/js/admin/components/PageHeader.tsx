@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
-import { Anchor, Breadcrumbs, Group, Text, Title } from '@mantine/core';
+import { Anchor, Breadcrumbs, Button, Group, Text, Title } from '@mantine/core';
+import { IconPrinter } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 
 export type Crumb = { label: string; url?: string };
@@ -10,11 +11,14 @@ export function PageHeader({
     description,
     breadcrumbs,
     actions,
+    printable,
 }: {
     title: ReactNode;
     description?: ReactNode;
     breadcrumbs?: Crumb[];
     actions?: ReactNode;
+    /** Tambah tombol Cetak (laporan); kop laporan tampil saat dicetak. */
+    printable?: boolean;
 }) {
     return (
         <div className="mb-4 border-b border-(--mantine-color-gray-2) pb-3 print:hidden">
@@ -57,9 +61,18 @@ export function PageHeader({
                         </Text>
                     )}
                 </div>
-                {actions && (
+                {(actions || printable) && (
                     <Group gap="xs" wrap="wrap">
                         {actions}
+                        {printable && (
+                            <Button
+                                variant="default"
+                                leftSection={<IconPrinter size={16} />}
+                                onClick={() => window.print()}
+                            >
+                                Cetak
+                            </Button>
+                        )}
                     </Group>
                 )}
             </Group>

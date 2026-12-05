@@ -33,6 +33,7 @@ export default function AttendanceRecap({
         <>
             <Head title="Rekap Absensi" />
             <PageHeader
+                printable
                 title="Rekap Absensi Bulanan"
                 description="Angka ini yang dipakai penggajian (potongan alfa, lembur)."
                 breadcrumbs={[{ label: 'SDM' }, { label: 'Rekap Absensi' }]}
@@ -60,7 +61,7 @@ export default function AttendanceRecap({
             <ReportHeader title="Rekap Absensi" label={months[month] ?? month} />
             <Section flush>
                 <Table.ScrollContainer minWidth={900}>
-                    <Table fz="xs" horizontalSpacing="sm" stickyHeader>
+                    <Table fz="sm" horizontalSpacing="sm" stickyHeader>
                         <Table.Thead bg="gray.0">
                             <Table.Tr>
                                 <Table.Th>Karyawan</Table.Th>

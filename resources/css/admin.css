@@ -35,11 +35,7 @@
     }
 }
 
-/* Laporan layar: halaman yang memuat .report-head tampil hitam putih dan rapi saat dicetak. */
-html[data-admin] .mantine-AppShell-main:has(.report-head) {
-    filter: grayscale(1) contrast(1.25);
-}
-
+/* Laporan: halaman yang memuat .report-head tampil hitam putih dan rapi saat dicetak. */
 html[data-admin] .report-head {
     border-bottom: 2px solid #000;
     padding-bottom: 8px;
@@ -47,6 +43,10 @@ html[data-admin] .report-head {
 }
 
 @media print {
+    html[data-admin] .mantine-AppShell-main:has(.report-head) {
+        filter: grayscale(1) contrast(1.25);
+    }
+
     html[data-admin] body {
         background: #fff;
     }

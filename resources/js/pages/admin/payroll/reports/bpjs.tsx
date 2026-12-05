@@ -25,6 +25,7 @@ export default function BpjsReport({ year, month, years, months, columns, run, r
         <>
             <Head title="Laporan BPJS" />
             <PageHeader
+                printable
                 title="Laporan PPh 21 dan BPJS"
                 description="Rekap iuran per karyawan untuk disetor ke BPJS Kesehatan dan BPJS Ketenagakerjaan."
                 breadcrumbs={[{ label: 'Penggajian' }, { label: 'Laporan' }]}
@@ -65,7 +66,7 @@ export default function BpjsReport({ year, month, years, months, columns, run, r
             <ReportHeader title="Rekap Iuran BPJS" label={`${months[String(month)] ?? month} ${year}`} />
             <Section flush>
                 <Table.ScrollContainer minWidth={980}>
-                    <Table fz="xs" horizontalSpacing="sm">
+                    <Table fz="sm" horizontalSpacing="sm">
                         <Table.Thead bg="gray.0">
                             <Table.Tr>
                                 <Table.Th>Karyawan</Table.Th>

@@ -34,6 +34,7 @@ export default function IncomeStatement({
         <>
             <Head title="Laba Rugi" />
             <PageHeader
+                printable
                 title="Laba Rugi"
                 description="Pendapatan, harga pokok, dan beban pada periode."
                 actions={

@@ -20,6 +20,7 @@ export default function Pph21Report({ year, years, rows, totals, urls }: Props) 
         <>
             <Head title="Laporan PPh 21" />
             <PageHeader
+                printable
                 title="Laporan PPh 21 dan BPJS"
                 description="Data untuk mengisi bukti potong 1721-A1 dan e-Bupot; bukan berkas unggah resmi."
                 breadcrumbs={[{ label: 'Penggajian' }, { label: 'Laporan' }]}

@@ -28,6 +28,7 @@ export default function ReceivablesAging({
         <>
             <Head title="Umur Piutang" />
             <PageHeader
+                printable
                 title="Umur Piutang"
                 description="Piutang per pelanggan menurut keterlambatan dari jatuh tempo."
             />

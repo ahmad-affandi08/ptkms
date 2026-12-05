@@ -52,6 +52,7 @@ export default function GeneralLedger({
         <>
             <Head title="Buku Besar" />
             <PageHeader
+                printable
                 title="Buku Besar"
                 description="Mutasi dan saldo berjalan satu akun pada rentang tanggal."
                 actions={

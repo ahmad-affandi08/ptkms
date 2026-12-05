@@ -49,6 +49,7 @@ export default function TrialBalance({
         <>
             <Head title="Neraca Saldo" />
             <PageHeader
+                printable
                 title="Neraca Saldo"
                 description="Saldo awal, mutasi, dan saldo akhir tiap akun pada periode."
                 actions={

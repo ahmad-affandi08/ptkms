@@ -55,6 +55,7 @@ export default function BalanceSheet({
         <>
             <Head title="Neraca" />
             <PageHeader
+                printable
                 title="Neraca"
                 description="Aset, kewajiban, dan ekuitas per tanggal."
                 actions={

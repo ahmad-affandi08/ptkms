@@ -39,6 +39,7 @@ export default function Reconciliation({
         <>
             <Head title="Pemeriksaan Buku" />
             <PageHeader
+                printable
                 title="Pemeriksaan Buku"
                 description="Buku besar dibandingkan dengan buku pembantu (faktur, tagihan, stok). Selisih berarti ada yang belum dijurnalkan atau saldo awal belum dimasukkan."
                 actions={
