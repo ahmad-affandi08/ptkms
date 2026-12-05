@@ -338,7 +338,7 @@ class SiteScreensTest extends TestCase
     {
         $editor = $this->editor();
         $this->actingAs($editor)->get('/admin')->assertOk()->assertInertia(function (Assert $p) {
-            $p->where('admin.nav', fn ($nav) => collect(collect($nav)->firstWhere('group', 'Inbox')['items'])->firstWhere('label', 'Pesan Masuk')['badge'] === null);
+            $p->where('admin.nav', fn ($nav) => collect(collect($nav)->firstWhere('group', 'Konten')['items'])->firstWhere('label', 'Pesan Masuk')['badge'] === null);
         });
 
         $inquiry = $this->inquiry();
@@ -347,16 +347,16 @@ class SiteScreensTest extends TestCase
         $this->get('/admin')->assertInertia(function (Assert $p) {
             $p->where('admin.nav', function ($nav) {
                 $groups = collect($nav)->keyBy('group');
-                $inbox = collect($groups['Inbox']['items'])->firstWhere('label', 'Pesan Masuk');
-                $konten = collect($groups['Konten']['items'])->pluck('label')->all();
+                $konten = collect($groups['Konten']['items']);
+                $inbox = $konten->firstWhere('label', 'Pesan Masuk');
 
-                return $inbox['badge'] === 1 && $konten === ['Layanan', 'Produk', 'Kategori Produk', 'Proyek', 'Galeri', 'Artikel'] && $groups->has('Perusahaan');
+                return $inbox['badge'] === 1 && $konten->pluck('label')->all() === ['Pesan Masuk', 'Layanan', 'Produk', 'Kategori Produk', 'Proyek', 'Galeri', 'Artikel'] && $groups->has('Perusahaan') && ! $groups->has('Inbox');
             })->where('sections', fn ($s) => collect($s)->firstWhere('title', 'Inbox')['cards'][0]['value'] === 1);
         });
 
         // Pengguna tanpa izin konten tidak melihat menu maupun kartu.
         $technician = $this->userWith('technician');
-        $this->assertFalse(collect(Registry::nav($technician, Request::create('/admin')))->contains('group', 'Inbox'));
+        $this->assertFalse(collect(Registry::nav($technician, Request::create('/admin')))->contains('group', 'Konten'));
 
         $mail = (new NewInquiry($inquiry))->toMail($editor);
         $this->assertSame(route('admin.site.inquiries.show', $inquiry), $mail->actionUrl);

@@ -32,7 +32,7 @@ class SiteServiceProvider extends DomainProvider
             $item('Perusahaan', 'Legalitas & Sertifikat', 'certificates', 'shield-check', 1),
             $item('Perusahaan', 'FAQ', 'faqs', 'help', 2),
             $item('Perusahaan', 'Testimoni', 'testimonials', 'message', 3),
-            [...$item('Inbox', 'Pesan Masuk', 'inquiries', 'inbox', 1), 'badge' => fn () => Inquiry::where('status', 'new')->count() ?: null],
+            [...$item('Konten', 'Pesan Masuk', 'inquiries', 'inbox', 0), 'badge' => fn () => Inquiry::where('status', 'new')->count() ?: null],
         ];
     }
 

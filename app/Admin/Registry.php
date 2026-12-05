@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 final class Registry
 {
     /** Urutan grup menu (grup lain ikut di bawahnya). */
-    public const GROUPS = ['Servis', 'Penjualan', 'Stok & Pengiriman', 'Pembelian', 'Keuangan & Akuntansi', 'SDM', 'Penggajian', 'Konten', 'Inbox', 'Pengaturan SDM', 'Perusahaan', 'Sistem'];
+    public const GROUPS = ['Servis', 'Penjualan', 'Stok & Pengiriman', 'Pembelian', 'Keuangan & Akuntansi', 'SDM', 'Penggajian', 'Konten', 'Pengaturan SDM', 'Perusahaan', 'Sistem'];
 
     /** @var array<string, DomainProvider> */
     private static array $providers = [];
