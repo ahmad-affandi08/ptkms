@@ -20,7 +20,7 @@ import type {
 import { DateInput, DateTimePicker } from '@mantine/dates';
 import type { DateInputProps } from '@mantine/dates';
 import { Dropzone } from '@mantine/dropzone';
-import { IconUpload, IconX } from '@tabler/icons-react';
+import { IconCalendar, IconUpload, IconX } from '@tabler/icons-react';
 import type { OptionsInput } from '../lib/types';
 import { toOptions, useField } from './field-utils';
 import type { FieldBase } from './field-utils';
@@ -109,6 +109,7 @@ export function DateField({
     if (time) {
         return (
             <DateTimePicker
+                leftSection={<IconCalendar size={16} />}
                 {...(rest as object)}
                 name={name}
                 valueFormat="D MMM YYYY HH:mm"
@@ -122,6 +123,7 @@ export function DateField({
 
     return (
         <DateInput
+            leftSection={<IconCalendar size={16} />}
             {...rest}
             name={name}
             value={f.value || null}

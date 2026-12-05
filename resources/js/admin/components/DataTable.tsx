@@ -14,6 +14,7 @@ import {
 import { DateInput } from '@mantine/dates';
 import { useDebouncedCallback, useMediaQuery } from '@mantine/hooks';
 import {
+    IconCalendar,
     IconChevronDown,
     IconChevronUp,
     IconSearch,
@@ -269,6 +270,7 @@ export function DataTable<T extends object>({
                                 <DateInput
                                     aria-label={`${f.label} dari`}
                                     placeholder={`${f.label}: dari`}
+                                    leftSection={<IconCalendar size={16} />}
                                     value={q.filters[`${f.name}_from`] || null}
                                     onChange={(v) =>
                                         setFilter(`${f.name}_from`, v || null)
@@ -278,6 +280,7 @@ export function DataTable<T extends object>({
                                 <DateInput
                                     aria-label={`${f.label} sampai`}
                                     placeholder="sampai"
+                                    leftSection={<IconCalendar size={16} />}
                                     value={q.filters[`${f.name}_to`] || null}
                                     onChange={(v) =>
                                         setFilter(`${f.name}_to`, v || null)
