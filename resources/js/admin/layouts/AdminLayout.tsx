@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AdminProviders } from '../app-shell';
 import type { AdminPageProps } from '../lib/types';
+import { CommandPalette, CommandPaletteTrigger } from './CommandPalette';
 import { NotificationBell } from './NotificationBell';
 import { Sidebar } from './Sidebar';
 import { UserMenu } from './UserMenu';
@@ -95,6 +96,7 @@ function Shell({ children }: { children: ReactNode }) {
                         />
                     </Link>
                     <div className="ml-auto flex items-center gap-1">
+                        <CommandPaletteTrigger />
                         <NotificationBell
                             initialUnread={admin.unread}
                             listUrl={admin.urls.notifications}
@@ -143,6 +145,11 @@ function Shell({ children }: { children: ReactNode }) {
 
             <AppShell.Main className="min-h-dvh bg-(--color-paper)">
                 <FlashNotifier />
+                <CommandPalette
+                    nav={admin.nav}
+                    dashboardUrl={dashboard}
+                    profileUrl={admin.urls.profile}
+                />
                 <div className="mx-auto max-w-[1500px] px-3 py-4 md:px-6 md:py-6">
                     {children}
                 </div>

@@ -11,6 +11,7 @@
 @import '@mantine/charts/styles.layer.css';
 @import '@mantine/dropzone/styles.layer.css';
 @import '@mantine/tiptap/styles.layer.css';
+@import '@mantine/spotlight/styles.layer.css';
 
 @source '../js/admin';
 @source '../js/pages/admin';
