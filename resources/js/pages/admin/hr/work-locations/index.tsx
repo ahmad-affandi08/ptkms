@@ -4,6 +4,7 @@ import { notifications } from '@mantine/notifications';
 import { useState } from 'react';
 import {
     ActionButton,
+    RowButton,
     DataTable,
     NumberField,
     PageHeader,
@@ -159,7 +160,7 @@ const columns: Column<Row>[] = [
         key: 'is_active',
         label: 'Aktif',
         render: (r) => (
-            <Badge color={r.is_active ? 'green' : 'gray'} variant="light">
+            <Badge color={r.is_active ? 'green' : 'gray'}>
                 {r.is_active ? 'Aktif' : 'Nonaktif'}
             </Badge>
         ),
@@ -241,13 +242,7 @@ export default function WorkLocations({
                 emptyText="Belum ada lokasi kerja."
                 rowActions={(r) => (
                     <>
-                        <Button
-                            size="xs"
-                            variant="default"
-                            onClick={() => setEditing({ row: r })}
-                        >
-                            Ubah
-                        </Button>
+                        <RowButton label="Ubah" onClick={() => setEditing({ row: r })} />
                         {r.destroy_url && (
                             <ActionButton
                                 label="Hapus"

@@ -85,12 +85,12 @@ export default function Pph21Report({ year, years, rows, totals, urls }: Props) 
                                     </Table.Td>
                                     <Table.Td>{r.method ? METHOD[r.method] : 'Saldo awal'}</Table.Td>
                                     <Table.Td>
-                                        <Badge color={r.is_final ? 'green' : 'gray'} variant="light">
+                                        <Badge color={r.is_final ? 'green' : 'gray'}>
                                             {r.is_final ? 'Sudah final' : 'Belum final'}
                                         </Badge>
                                     </Table.Td>
                                     <Table.Td className="print:hidden">
-                                        <ActionButton label="Ringkasan A1 (PDF)" url={r.a1} method="get" newTab icon="file-text" size="xs" />
+                                        <ActionButton label="Ringkasan A1 (PDF)" url={r.a1} method="get" newTab icon="file-text" iconOnly />
                                     </Table.Td>
                                 </Table.Tr>
                             ))}

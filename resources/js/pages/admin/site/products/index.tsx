@@ -63,7 +63,6 @@ export default function Index({
             label: "Jenis",
             render: (r) => (
                 <Badge
-                    variant="light"
                     color={r.type === "software" ? "cyan" : "gray"}
                 >
                     {filterOptions.type[r.type] ?? r.type}

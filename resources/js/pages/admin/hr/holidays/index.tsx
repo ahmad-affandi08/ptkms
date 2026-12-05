@@ -3,6 +3,7 @@ import { Badge, Button, Group, SimpleGrid } from '@mantine/core';
 import { useState } from 'react';
 import {
     ActionButton,
+    RowButton,
     DataTable,
     DateField,
     DateText,
@@ -174,7 +175,7 @@ export default function Holidays({
             key: 'type',
             label: 'Jenis',
             render: (r) => (
-                <Badge color={TYPE_COLOR[r.type] ?? 'gray'} variant="light">
+                <Badge color={TYPE_COLOR[r.type] ?? 'gray'}>
                     {r.type_label}
                 </Badge>
             ),
@@ -230,7 +231,7 @@ export default function Holidays({
                                 label="Potong cuti"
                                 url={r.deduct_url}
                                 icon="arrows-exchange"
-                                size="xs"
+                                iconOnly
                                 confirm={{
                                     title: 'Potong cuti',
                                     message:
@@ -239,13 +240,7 @@ export default function Holidays({
                                 }}
                             />
                         )}
-                        <Button
-                            size="xs"
-                            variant="default"
-                            onClick={() => setMode(r)}
-                        >
-                            Ubah
-                        </Button>
+                        <RowButton label="Ubah" onClick={() => setMode(r)} />
                         <ActionButton
                             label="Hapus"
                             url={r.destroy_url}

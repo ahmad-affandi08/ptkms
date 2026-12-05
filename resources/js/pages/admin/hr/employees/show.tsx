@@ -3,6 +3,7 @@ import { Badge, Button, Group, SimpleGrid, Table, Text } from '@mantine/core';
 import { useState } from 'react';
 import {
     ActionButton,
+    RowButton,
     DateField,
     DateText,
     KeyValue,
@@ -196,7 +197,7 @@ export default function EmployeeShow({
 
             <Section
                 title="Data pribadi"
-                actions={<Badge color={e.status === 'active' ? 'green' : 'gray'} variant="light">{e.status_label}</Badge>}
+                actions={<Badge color={e.status === 'active' ? 'green' : 'gray'}>{e.status_label}</Badge>}
             >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                     <a
@@ -292,7 +293,7 @@ export default function EmployeeShow({
                             <Table.Tbody>
                                 {contracts.map((c) => (
                                     <Table.Tr key={c.id}>
-                                        <Table.Td><Badge variant="light" color="gray">{c.type_label}</Badge></Table.Td>
+                                        <Table.Td><Badge color="gray">{c.type_label}</Badge></Table.Td>
                                         <Table.Td>{c.number ?? '-'}</Table.Td>
                                         <Table.Td><DateText value={c.start_date} /></Table.Td>
                                         <Table.Td>{c.end_date ? <DateText value={c.end_date} /> : 'Tanpa batas'}</Table.Td>
@@ -300,7 +301,7 @@ export default function EmployeeShow({
                                         {can.manage && (
                                             <Table.Td>
                                                 <Group gap="xs" justify="flex-end" wrap="nowrap">
-                                                    <Button size="xs" variant="default" onClick={() => setContract(c)}>Ubah</Button>
+                                                    <RowButton label="Ubah" onClick={() => setContract(c)} />
                                                     <ActionButton label="Hapus" url={c.destroy_url} method="delete" iconOnly icon="trash" confirm="Hapus kontrak ini?" />
                                                 </Group>
                                             </Table.Td>

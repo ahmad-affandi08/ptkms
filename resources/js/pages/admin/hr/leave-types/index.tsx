@@ -3,6 +3,7 @@ import { Badge, Button, SimpleGrid, Text } from '@mantine/core';
 import { useState } from 'react';
 import {
     ActionButton,
+    RowButton,
     DataTable,
     NumberField,
     PageHeader,
@@ -161,7 +162,7 @@ const columns: Column<Row>[] = [
         key: 'is_paid',
         label: 'Berbayar',
         render: (r) => (
-            <Badge color={r.is_paid ? 'green' : 'gray'} variant="light">
+            <Badge color={r.is_paid ? 'green' : 'gray'}>
                 {r.is_paid ? 'Ya' : 'Tidak'}
             </Badge>
         ),
@@ -176,7 +177,7 @@ const columns: Column<Row>[] = [
         key: 'is_active',
         label: 'Aktif',
         render: (r) => (
-            <Badge color={r.is_active ? 'green' : 'gray'} variant="light">
+            <Badge color={r.is_active ? 'green' : 'gray'}>
                 {r.is_active ? 'Aktif' : 'Nonaktif'}
             </Badge>
         ),
@@ -213,13 +214,7 @@ export default function LeaveTypes({
                 emptyText="Belum ada jenis cuti."
                 rowActions={(r) => (
                     <>
-                        <Button
-                            size="xs"
-                            variant="default"
-                            onClick={() => setEditing(r)}
-                        >
-                            Ubah
-                        </Button>
+                        <RowButton label="Ubah" onClick={() => setEditing(r)} />
                         {r.destroy_url && (
                             <ActionButton
                                 label="Hapus"

@@ -34,7 +34,7 @@ const columns: Column<Row>[] = [
         render: (r) => (
             <Group gap={4}>
                 {r.roles.map((role) => (
-                    <Badge key={role} variant="light" color="gray" radius="sm">
+                    <Badge key={role} color="gray" radius="sm">
                         {role}
                     </Badge>
                 ))}

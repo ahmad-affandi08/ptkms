@@ -1,6 +1,6 @@
-import { Head, Link } from '@inertiajs/react';
-import { Badge, Button, Group, Text, Tooltip } from '@mantine/core';
-import { DataTable, Money, PageHeader } from '@/admin/components';
+import { Head } from '@inertiajs/react';
+import { Badge, Group, Text, Tooltip } from '@mantine/core';
+import { DataTable, Money, PageHeader, RowButton } from '@/admin/components';
 import type { Column } from '@/admin/components';
 import type { Paginated } from '@/admin/lib/types';
 
@@ -31,7 +31,7 @@ function BpjsBadges({ active }: { active: string[] }) {
             {Object.entries(BPJS).map(([key, label]) =>
                 active.includes(key) ? (
                     <Tooltip key={key} label={`BPJS ${label}`}>
-                        <Badge size="sm" variant="light" color="teal">
+                        <Badge size="sm" color="teal">
                             {key.toUpperCase()}
                         </Badge>
                     </Tooltip>
@@ -42,7 +42,7 @@ function BpjsBadges({ active }: { active: string[] }) {
     );
 }
 
-const unfilled = <Badge color="orange" variant="light">Belum diisi</Badge>;
+const unfilled = <Badge color="orange">Belum diisi</Badge>;
 
 const columns: Column<Row>[] = [
     { key: 'employee_no', label: 'No. induk', sortable: true },
@@ -91,9 +91,13 @@ export default function Compensations({
                 rowActions={(r) =>
                     can.manage &&
                     r.url && (
-                        <Button component={Link} href={r.url} size="xs" variant={r.filled ? 'default' : 'filled'}>
-                            {r.filled ? 'Ubah' : 'Isi gaji'}
-                        </Button>
+                        <RowButton
+                            label={r.filled ? 'Ubah' : 'Isi gaji'}
+                            icon={r.filled ? 'edit' : 'plus'}
+                            variant="filled"
+                            color={r.filled ? undefined : 'signal'}
+                            href={r.url}
+                        />
                     )
                 }
             />

@@ -18,7 +18,7 @@ export function StatusBadge({
     const s = map[value] ?? { label: value, color: 'gray' };
 
     return (
-        <Badge variant="light" color={s.color} size={size} radius="sm">
+        <Badge color={s.color} size={size} radius="sm">
             {s.label}
         </Badge>
     );

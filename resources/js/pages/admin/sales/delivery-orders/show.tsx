@@ -163,7 +163,6 @@ export default function DeliveryOrderShow({ delivery: d, lines, urls }: Props) {
                                         {l.serials.map((s) => (
                                             <Badge
                                                 key={s}
-                                                variant="light"
                                                 color="gray"
                                             >
                                                 {s}

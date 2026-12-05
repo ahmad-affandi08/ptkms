@@ -1,7 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import { Badge, Button, Group, Modal, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
-import { ActionButton, DataTable, PageHeader, SwitchField, TextField } from '@/admin/components';
+import { ActionButton, DataTable, RowButton, PageHeader, SwitchField, TextField } from '@/admin/components';
 import type { Column } from '@/admin/components';
 import type { Paginated } from '@/admin/lib/types';
 
@@ -18,7 +18,7 @@ type Row = {
 };
 
 const yesNo = (v: boolean, yes = 'Ya', no = 'Tidak') => (
-    <Badge color={v ? 'green' : 'gray'} variant="light">
+    <Badge color={v ? 'green' : 'gray'}>
         {v ? yes : no}
     </Badge>
 );
@@ -137,9 +137,7 @@ export default function PayrollComponents({
                 rowActions={(r) =>
                     can.manage && (
                         <>
-                            <Button size="xs" variant="default" onClick={() => setEditing(r)}>
-                                Ubah
-                            </Button>
+                            <RowButton label="Ubah" onClick={() => setEditing(r)} />
                             {r.destroy_url && (
                                 <ActionButton
                                     label="Hapus"

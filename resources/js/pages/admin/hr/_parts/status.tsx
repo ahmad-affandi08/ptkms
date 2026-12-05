@@ -39,7 +39,7 @@ export function Decisions({
                     icon="check"
                     color="green"
                     iconOnly={iconOnly}
-                    variant={iconOnly ? 'subtle' : 'filled'}
+                    variant={iconOnly ? 'filled' : 'filled'}
                     fields={approveFields}
                     confirm={approveFields ? undefined : approveConfirm}
                 />
@@ -51,7 +51,7 @@ export function Decisions({
                     icon="x"
                     color="red"
                     iconOnly={iconOnly}
-                    variant={iconOnly ? 'subtle' : 'light'}
+                    variant={iconOnly ? 'filled' : 'light'}
                     fields={[
                         {
                             name: 'note',

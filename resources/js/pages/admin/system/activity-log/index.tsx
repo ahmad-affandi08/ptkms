@@ -36,7 +36,7 @@ const columns: Column<Row>[] = [
         label: "Aksi",
         render: (r) =>
             r.event_label ? (
-                <Badge variant="light" color="gray" radius="sm">
+                <Badge color="gray" radius="sm">
                     {r.event_label}
                 </Badge>
             ) : (

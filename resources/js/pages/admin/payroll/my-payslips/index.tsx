@@ -37,7 +37,7 @@ export default function MyPayslips({ name, rows }: { name: string; rows: Row[] }
                                             <Money value={r.net_pay} />
                                         </Table.Td>
                                         <Table.Td>
-                                            {r.pay_date ? <DateText value={r.pay_date} /> : '-'} {r.paid && <Badge color="green" variant="light" size="sm">Dibayar</Badge>}
+                                            {r.pay_date ? <DateText value={r.pay_date} /> : '-'} {r.paid && <Badge color="green" size="sm">Dibayar</Badge>}
                                         </Table.Td>
                                         <Table.Td ta="right">
                                             <Link href={r.url}>Buka</Link>

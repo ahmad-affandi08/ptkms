@@ -215,7 +215,7 @@ export default function CustomerShow({
                             label: 'Utama',
                             render: (r) =>
                                 r.is_primary ? (
-                                    <Badge variant="light" color="green">
+                                    <Badge color="green">
                                         Utama
                                     </Badge>
                                 ) : (
@@ -303,7 +303,7 @@ export default function CustomerShow({
                         {
                             label: 'Jenis',
                             render: (r) => (
-                                <Badge variant="light" color="gray">
+                                <Badge color="gray">
                                     {activityTypes[r.type] ?? r.type}
                                 </Badge>
                             ),

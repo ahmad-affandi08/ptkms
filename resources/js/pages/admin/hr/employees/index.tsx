@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Anchor, Badge, Button, Text } from '@mantine/core';
-import { DataTable, DateText, PageHeader, PersonAvatar } from '@/admin/components';
+import { DataTable, DateText, PageHeader, PersonAvatar, RowButton } from '@/admin/components';
 import type { Column } from '@/admin/components';
 import type { Paginated } from '@/admin/lib/types';
 
@@ -53,7 +53,7 @@ const columns: Column<Row>[] = [
         key: 'employment_label',
         label: 'Status kerja',
         render: (r) => (
-            <Badge variant="light" color="gray">
+            <Badge color="gray">
                 {r.employment_label}
             </Badge>
         ),
@@ -69,7 +69,7 @@ const columns: Column<Row>[] = [
         key: 'status',
         label: 'Status',
         render: (r) => (
-            <Badge color={r.status === 'active' ? 'green' : 'gray'} variant="light">
+            <Badge color={r.status === 'active' ? 'green' : 'gray'}>
                 {r.status_label}
             </Badge>
         ),
@@ -129,14 +129,7 @@ export default function Employees({
                 ]}
                 rowActions={(r) =>
                     r.edit_url && (
-                        <Button
-                            component={Link}
-                            href={r.edit_url}
-                            size="xs"
-                            variant="default"
-                        >
-                            Ubah
-                        </Button>
+                        <RowButton label="Ubah" href={r.edit_url} />
                     )
                 }
                 searchPlaceholder="Cari NIK karyawan atau nama…"

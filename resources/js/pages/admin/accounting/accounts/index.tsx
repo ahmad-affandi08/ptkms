@@ -3,6 +3,7 @@ import { Button, Group, Modal, Stack } from "@mantine/core";
 import { useState } from "react";
 import {
     ActionButton,
+    RowButton,
     DataTable,
     PageHeader,
     SelectField,
@@ -223,13 +224,7 @@ export default function Accounts({ table, types, urls }: Props) {
                     manage
                         ? (r) => (
                               <Group gap={4} wrap="nowrap">
-                                  <Button
-                                      size="xs"
-                                      variant="subtle"
-                                      onClick={() => setEditing(r)}
-                                  >
-                                      Ubah
-                                  </Button>
+                                  <RowButton label="Ubah" onClick={() => setEditing(r)} />
                                   {!r.in_use && (
                                       <ActionButton
                                           label="Hapus"

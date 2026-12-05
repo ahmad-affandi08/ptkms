@@ -3,6 +3,7 @@ import { Button, SimpleGrid } from '@mantine/core';
 import { useState } from 'react';
 import {
     ActionButton,
+    RowButton,
     DataTable,
     PageHeader,
     TextField,
@@ -101,13 +102,7 @@ export default function Departments({
                 emptyText="Belum ada departemen."
                 rowActions={(r) => (
                     <>
-                        <Button
-                            size="xs"
-                            variant="default"
-                            onClick={() => setEditing(r)}
-                        >
-                            Ubah
-                        </Button>
+                        <RowButton label="Ubah" onClick={() => setEditing(r)} />
                         {r.destroy_url && (
                             <ActionButton
                                 label="Hapus"

@@ -39,13 +39,13 @@ export default function Index({
                     <>
                         <DateText value={r.published_at} time />{" "}
                         {r.scheduled && (
-                            <Badge color="blue" variant="light" size="sm">
+                            <Badge color="blue" size="sm">
                                 Terjadwal
                             </Badge>
                         )}
                     </>
                 ) : (
-                    <Badge color="gray" variant="light" size="sm">
+                    <Badge color="gray" size="sm">
                         Draf
                     </Badge>
                 ),

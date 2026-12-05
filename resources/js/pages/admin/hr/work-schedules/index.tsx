@@ -3,6 +3,7 @@ import { Badge, Button, Checkbox, Input, SimpleGrid } from '@mantine/core';
 import { useState } from 'react';
 import {
     ActionButton,
+    RowButton,
     DataTable,
     NumberField,
     PageHeader,
@@ -151,7 +152,7 @@ const columns: Column<Row>[] = [
         label: 'Bawaan',
         render: (r) =>
             r.is_default ? (
-                <Badge color="green" variant="light">
+                <Badge color="green">
                     Bawaan
                 </Badge>
             ) : (
@@ -192,13 +193,7 @@ export default function WorkSchedules({
                 emptyText="Belum ada jadwal kerja."
                 rowActions={(r) => (
                     <>
-                        <Button
-                            size="xs"
-                            variant="default"
-                            onClick={() => setEditing(r)}
-                        >
-                            Ubah
-                        </Button>
+                        <RowButton label="Ubah" onClick={() => setEditing(r)} />
                         {r.destroy_url && (
                             <ActionButton
                                 label="Hapus"

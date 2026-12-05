@@ -1,4 +1,4 @@
-export { ActionButton } from './ActionButton';
+export { ActionButton, RowButton } from './ActionButton';
 export type { ActionButtonProps, ActionFieldDef } from './ActionButton';
 export { Can, useCan } from './Can';
 export { ConfirmIllustration } from './ConfirmIllustration';

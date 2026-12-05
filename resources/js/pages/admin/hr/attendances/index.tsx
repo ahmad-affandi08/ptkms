@@ -62,7 +62,7 @@ export default function Attendances({
             key: 'mode_label',
             label: 'Tipe',
             render: (r) => (
-                <Badge variant="light" color="gray">
+                <Badge color="gray">
                     {r.mode_label}
                 </Badge>
             ),

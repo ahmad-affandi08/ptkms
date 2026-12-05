@@ -140,7 +140,8 @@ export function MoveButtons({ url }: { url?: string }) {
                     label={direction === "up" ? "Naikkan" : "Turunkan"}
                 >
                     <ActionIcon
-                        variant="subtle"
+                        variant="filled"
+                        size="sm"
                         color="gray"
                         aria-label={direction === "up" ? "Naikkan" : "Turunkan"}
                         onClick={() =>

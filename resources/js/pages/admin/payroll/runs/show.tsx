@@ -501,7 +501,6 @@ export default function PayrollRunShow({
                                                     ml="xs"
                                                     size="xs"
                                                     color="red"
-                                                    variant="light"
                                                 >
                                                     Perlu diperbaiki
                                                 </Badge>
@@ -520,7 +519,6 @@ export default function PayrollRunShow({
                                                         ml="xs"
                                                         size="xs"
                                                         color="orange"
-                                                        variant="light"
                                                         tabIndex={0}
                                                     >
                                                         Peringatan
@@ -663,7 +661,6 @@ export default function PayrollRunShow({
                                         <Table.Td>
                                             <Badge
                                                 size="sm"
-                                                variant="light"
                                                 color={
                                                     a.kind === 'earning'
                                                         ? 'green'

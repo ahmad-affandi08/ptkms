@@ -23,7 +23,7 @@ const columns: Column<Row>[] = [
             <Group gap={6} wrap="nowrap">
                 <span className="font-semibold">{r.name}</span>
                 {r.system && (
-                    <Badge variant="light" color="gray" radius="sm" size="xs">
+                    <Badge color="gray" radius="sm" size="xs">
                         Bawaan
                     </Badge>
                 )}

@@ -151,6 +151,38 @@ export function ActionButton(props: ActionButtonProps) {
     );
 }
 
+/** Ikon aksi baris tabel berlatar (tooltip = label) untuk aksi sisi klien: buka modal ubah, atau tautan. */
+export function RowButton({
+    label,
+    icon = 'edit',
+    color,
+    variant = 'filled',
+    onClick,
+    href,
+}: {
+    label: string;
+    icon?: string;
+    color?: string;
+    variant?: 'light' | 'filled';
+    onClick?: () => void;
+    href?: string;
+}) {
+    return (
+        <Tooltip label={label}>
+            <ActionIcon
+                {...(href ? { component: Link, href } : {})}
+                aria-label={label}
+                color={color ?? 'gray'}
+                variant={variant}
+                size="sm"
+                onClick={onClick}
+            >
+                <Icon name={icon} size={16} />
+            </ActionIcon>
+        </Tooltip>
+    );
+}
+
 function TriggerButton({
     label,
     icon,
@@ -189,7 +221,11 @@ function TriggerButton({
                     {...link}
                     aria-label={label}
                     color={tint ?? 'gray'}
-                    variant={variant === 'default' ? 'subtle' : variant}
+                    variant={
+                        variant === 'default' || variant === 'subtle' || variant === 'light'
+                            ? 'filled'
+                            : variant
+                    }
                     size={size}
                     disabled={disabled}
                     loading={loading}
