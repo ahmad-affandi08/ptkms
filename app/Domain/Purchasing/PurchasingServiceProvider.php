@@ -29,12 +29,12 @@ class PurchasingServiceProvider extends DomainProvider
                 'badge' => fn (User $u) => PurchaseOrder::where('status', 'pending_approval')->get()->filter(fn (PurchaseOrder $o) => $o->canDecideBy($u))->count(),
             ],
             ['group' => 'Pembelian', 'label' => 'Aturan Pembelian', 'route' => 'admin.purchasing.settings', 'icon' => 'adjustments-horizontal', 'can' => ['pembelian.pengaturan'], 'sort' => 9],
-            ['group' => 'Utang Usaha', 'label' => 'Tagihan Pemasok', 'route' => 'admin.purchasing.supplier-bills.index', 'icon' => 'receipt-2', 'can' => $see, 'sort' => 1, 'badge' => fn () => SupplierBill::where('status', 'hold')->count()],
+            ['group' => 'Pembelian', 'label' => 'Tagihan Pemasok', 'route' => 'admin.purchasing.supplier-bills.index', 'icon' => 'receipt-2', 'can' => $see, 'sort' => 3, 'badge' => fn () => SupplierBill::where('status', 'hold')->count()],
             [
-                'group' => 'Utang Usaha', 'label' => 'Pembayaran Pemasok', 'route' => 'admin.purchasing.supplier-payments.index', 'icon' => 'credit-card', 'can' => $see, 'sort' => 2,
+                'group' => 'Pembelian', 'label' => 'Pembayaran Pemasok', 'route' => 'admin.purchasing.supplier-payments.index', 'icon' => 'credit-card', 'can' => $see, 'sort' => 4,
                 'badge' => fn (User $u) => SupplierPayment::where('status', 'pending')->get()->filter(fn (SupplierPayment $p) => $p->canDecideBy($u))->count(),
             ],
-            ['group' => 'Utang Usaha', 'label' => 'Umur Utang', 'route' => 'admin.purchasing.payables-aging', 'icon' => 'clock', 'can' => $see, 'sort' => 3],
+            ['group' => 'Pembelian', 'label' => 'Umur Utang', 'route' => 'admin.purchasing.payables-aging', 'icon' => 'clock', 'can' => $see, 'sort' => 5],
         ];
     }
 

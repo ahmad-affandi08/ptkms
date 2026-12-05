@@ -55,10 +55,10 @@ class SalesServiceProvider extends DomainProvider
             ['group' => 'Penjualan', 'label' => 'Aturan Penjualan', 'route' => 'admin.sales.settings.edit', 'icon' => 'adjustments-horizontal', 'can' => ['penjualan.pengaturan'], 'sort' => 9],
             ['group' => 'Stok & Pengiriman', 'label' => 'Surat Jalan', 'route' => 'admin.sales.delivery-orders.index', 'icon' => 'truck', 'can' => self::DELIVERY_ACCESS, 'sort' => 4],
             [
-                'group' => 'Piutang', 'label' => 'Faktur Penjualan', 'route' => 'admin.sales.invoices.index', 'icon' => 'file-invoice', 'can' => self::INVOICE_ACCESS, 'sort' => 1,
+                'group' => 'Penjualan', 'label' => 'Faktur Penjualan', 'route' => 'admin.sales.invoices.index', 'icon' => 'file-invoice', 'can' => self::INVOICE_ACCESS, 'sort' => 6,
                 'badge' => fn (User $user) => Invoice::visibleTo($user)->open()->whereDate('due_date', '<', today())->count(),
             ],
-            ['group' => 'Piutang', 'label' => 'Umur Piutang', 'route' => 'admin.sales.receivables-aging.index', 'icon' => 'clock', 'can' => self::RECEIVABLES_ACCESS, 'sort' => 2],
+            ['group' => 'Penjualan', 'label' => 'Umur Piutang', 'route' => 'admin.sales.receivables-aging.index', 'icon' => 'clock', 'can' => self::RECEIVABLES_ACCESS, 'sort' => 7],
         ];
     }
 

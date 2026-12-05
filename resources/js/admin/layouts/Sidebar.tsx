@@ -10,10 +10,8 @@ const GROUP_ICONS: Record<string, string> = {
     Penjualan: 'shopping-cart',
     'Stok & Pengiriman': 'truck-delivery',
     Pembelian: 'receipt',
-    Piutang: 'file-invoice',
-    'Utang Usaha': 'wallet',
-    Akuntansi: 'books',
-    Keuangan: 'cash',
+    Penggajian: 'wallet',
+    'Keuangan & Akuntansi': 'books',
     SDM: 'users-group',
     'Pengaturan SDM': 'settings',
     Inbox: 'inbox',
@@ -60,6 +58,20 @@ export function Sidebar({
                     onNavigate={onNavigate}
                 />
                 {nav.map((g) => {
+                    // Kelompok dengan satu menu tampil sebagai tautan langsung, tanpa panah.
+                    if (g.items.length === 1 && !collapsed) {
+                        const only = g.items[0];
+
+                        return (
+                            <NavLink
+                                key={g.group}
+                                item={{ ...only, icon: GROUP_ICONS[g.group] ?? only.icon }}
+                                collapsed={false}
+                                onNavigate={onNavigate}
+                            />
+                        );
+                    }
+
                     const hasActive = g.items.some((it) => it.active);
                     const open = collapsed || (folded[g.group] ?? hasActive);
                     const pending = g.items.filter(hasBadge).length;

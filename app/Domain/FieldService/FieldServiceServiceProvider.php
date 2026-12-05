@@ -26,7 +26,7 @@ class FieldServiceServiceProvider extends DomainProvider
                 // Admin servis melihat yang belum ditugaskan; teknisi melihat yang sedang dikerjakannya.
                 'badge' => fn (User $user) => ServiceReport::visibleTo($user)->where('status', $user->isTechnician() ? 'progress' : 'open')->count(),
             ],
-            ['group' => 'Servis', 'label' => 'Mitra Rumah Sakit (Peta)', 'route' => 'admin.field-service.partner-locations.index', 'icon' => 'map-pin', 'can' => ['servis.kelola'], 'sort' => 20],
+            ['group' => 'Konten', 'label' => 'Mitra Rumah Sakit (Peta)', 'route' => 'admin.field-service.partner-locations.index', 'icon' => 'map-pin', 'can' => ['servis.kelola'], 'sort' => 20],
             ['group' => 'Perusahaan', 'label' => 'Brand & Klien', 'route' => 'admin.field-service.partners.index', 'icon' => 'building', 'can' => ['konten.kelola'], 'sort' => 40],
         ];
     }

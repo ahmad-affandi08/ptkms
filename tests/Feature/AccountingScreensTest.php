@@ -65,7 +65,7 @@ class AccountingScreensTest extends TestCase
         }
 
         $this->get('/admin')->assertInertia(fn (Assert $page) => $page->where('sections', fn ($s) => collect($s)->pluck('title')->contains('Keuangan bulan ini')));
-        $this->get('/admin')->assertInertia(fn (Assert $page) => $page->where('admin.nav', fn ($nav) => collect($nav)->pluck('group')->contains('Akuntansi') && collect($nav)->pluck('group')->contains('Keuangan')));
+        $this->get('/admin')->assertInertia(fn (Assert $page) => $page->where('admin.nav', fn ($nav) => collect($nav)->pluck('group')->contains('Keuangan & Akuntansi') && ! collect($nav)->pluck('group')->contains('Keuangan')));
     }
 
     public function test_access_follows_the_accounting_permissions(): void

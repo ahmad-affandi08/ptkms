@@ -23,16 +23,16 @@ class AccountingServiceProvider extends DomainProvider
         $read = ['akuntansi.lihat'];
 
         return [
-            ['group' => 'Akuntansi', 'label' => 'Jurnal', 'route' => 'admin.accounting.journals.index', 'icon' => 'book', 'can' => $read, 'sort' => 1],
-            ['group' => 'Akuntansi', 'label' => 'Buku Besar', 'route' => 'admin.accounting.general-ledger.index', 'icon' => 'books', 'can' => $read, 'sort' => 2],
-            ['group' => 'Akuntansi', 'label' => 'Neraca Saldo', 'route' => 'admin.accounting.trial-balance.index', 'icon' => 'scale', 'can' => $read, 'sort' => 3],
-            ['group' => 'Akuntansi', 'label' => 'Laba Rugi', 'route' => 'admin.accounting.income-statement.index', 'icon' => 'report-money', 'can' => $read, 'sort' => 4],
-            ['group' => 'Akuntansi', 'label' => 'Neraca', 'route' => 'admin.accounting.balance-sheet.index', 'icon' => 'chart-bar', 'can' => $read, 'sort' => 5],
-            ['group' => 'Akuntansi', 'label' => 'Bagan Akun', 'route' => 'admin.accounting.accounts.index', 'icon' => 'list-details', 'can' => ['akuntansi.lihat', 'akuntansi.pengaturan'], 'sort' => 6],
-            ['group' => 'Akuntansi', 'label' => 'Pemeriksaan Buku', 'route' => 'admin.accounting.reconciliation.index', 'icon' => 'checklist', 'can' => $read, 'sort' => 7],
-            ['group' => 'Akuntansi', 'label' => 'Aturan Akuntansi', 'route' => 'admin.accounting.settings.edit', 'icon' => 'adjustments-horizontal', 'can' => ['akuntansi.pengaturan'], 'sort' => 9],
+            ['group' => 'Keuangan & Akuntansi', 'label' => 'Jurnal', 'route' => 'admin.accounting.journals.index', 'icon' => 'book', 'can' => $read, 'sort' => 2],
+            ['group' => 'Keuangan & Akuntansi', 'label' => 'Buku Besar', 'route' => 'admin.accounting.general-ledger.index', 'icon' => 'books', 'can' => $read, 'sort' => 3],
+            ['group' => 'Keuangan & Akuntansi', 'label' => 'Neraca Saldo', 'route' => 'admin.accounting.trial-balance.index', 'icon' => 'scale', 'can' => $read, 'sort' => 4],
+            ['group' => 'Keuangan & Akuntansi', 'label' => 'Laba Rugi', 'route' => 'admin.accounting.income-statement.index', 'icon' => 'report-money', 'can' => $read, 'sort' => 5],
+            ['group' => 'Keuangan & Akuntansi', 'label' => 'Neraca', 'route' => 'admin.accounting.balance-sheet.index', 'icon' => 'chart-bar', 'can' => $read, 'sort' => 6],
+            ['group' => 'Keuangan & Akuntansi', 'label' => 'Bagan Akun', 'route' => 'admin.accounting.accounts.index', 'icon' => 'list-details', 'can' => ['akuntansi.lihat', 'akuntansi.pengaturan'], 'sort' => 7],
+            ['group' => 'Keuangan & Akuntansi', 'label' => 'Pemeriksaan Buku', 'route' => 'admin.accounting.reconciliation.index', 'icon' => 'checklist', 'can' => $read, 'sort' => 8],
+            ['group' => 'Keuangan & Akuntansi', 'label' => 'Aturan Akuntansi', 'route' => 'admin.accounting.settings.edit', 'icon' => 'adjustments-horizontal', 'can' => ['akuntansi.pengaturan'], 'sort' => 9],
             [
-                'group' => 'Keuangan', 'label' => 'Voucher Pembayaran', 'route' => 'admin.accounting.finance-vouchers.index', 'icon' => 'cash', 'can' => self::VOUCHER_PERMISSIONS, 'sort' => 1,
+                'group' => 'Keuangan & Akuntansi', 'label' => 'Voucher Pembayaran', 'route' => 'admin.accounting.finance-vouchers.index', 'icon' => 'cash', 'can' => self::VOUCHER_PERMISSIONS, 'sort' => 1,
                 'badge' => function (User $user): int {
                     $waiting = array_keys(array_filter(['submitted' => $user->can('voucher.periksa'), 'approved' => $user->can('voucher.tandatangan')]));
 
