@@ -7,14 +7,21 @@ use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Activitylog\LogOptions;
 
 class Supplier extends Model
 {
-    use Audited;
+    use Audited { getActivitylogOptions as private auditedOptions; }
 
     protected $guarded = [];
 
     protected $attributes = ['payment_terms_days' => 30, 'is_active' => true];
+
+    /** Rekening bank terenkripsi di database, jadi tidak boleh masuk log audit sebagai teks biasa. */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return $this->auditedOptions()->logExcept(['bank_account', 'updated_at', 'password']);
+    }
 
     protected function casts(): array
     {

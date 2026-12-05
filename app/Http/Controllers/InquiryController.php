@@ -49,6 +49,9 @@ class InquiryController extends Controller
     {
         $secret = config('services.turnstile.secret_key');
         if (! $secret) {
+            // Tanpa secret verifikasi dilewati dan hanya honeypot dan throttle yang melindungi formulir; di produksi itu hampir pasti kelalaian.
+            app()->isProduction() && Log::warning('TURNSTILE_SECRET_KEY kosong: formulir kontak tanpa verifikasi anti-spam.');
+
             return;
         }
 

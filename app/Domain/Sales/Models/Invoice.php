@@ -138,10 +138,12 @@ class Invoice extends Model
 
     public function recordPayment(float $amount, CarbonInterface $paidOn, string $method, ?string $reference, User $by, ?int $accountId = null): InvoicePayment
     {
-        $this->status === 'issued' || throw new DomainException('Faktur dibatalkan.');
-        ($amount > 0 && $amount - $this->outstanding() <= 0.005) || throw new DomainException('Jumlah harus lebih dari nol dan tidak melebihi sisa tagihan ('.Money::rp($this->outstanding()).').');
-
         return DB::transaction(function () use ($amount, $paidOn, $method, $reference, $by, $accountId) {
+            // Cek setelah baris dikunci: dua pembayaran bersamaan tidak boleh sama-sama lolos dari sisa tagihan yang sama.
+            $this->lockFresh();
+            $this->status === 'issued' || throw new DomainException('Faktur dibatalkan.');
+            ($amount > 0 && $amount - $this->outstanding() <= 0.005) || throw new DomainException('Jumlah harus lebih dari nol dan tidak melebihi sisa tagihan ('.Money::rp($this->outstanding()).').');
+
             $payment = $this->payments()->create(['paid_on' => $paidOn, 'amount' => $amount, 'method' => $method, 'reference' => $reference, 'account_id' => $accountId, 'created_by' => $by->id]);
             $this->update(['paid_total' => round((float) $this->payments()->sum('amount'), 2)]);
             Ledger::invoicePayment($payment);
@@ -150,13 +152,21 @@ class Invoice extends Model
         });
     }
 
+    /** Baca ulang atribut baris ini dengan kunci tulis (hanya di dalam transaksi), supaya keputusan memakai data terbaru. */
+    private function lockFresh(): void
+    {
+        $this->setRawAttributes(static::lockForUpdate()->findOrFail($this->id)->getAttributes(), true);
+    }
+
     /** Faktur yang sudah ada pembayarannya tidak bisa dibatalkan; hapus pembayarannya dulu lewat Keuangan. */
     public function void(string $reason): void
     {
-        ($this->status === 'issued' && $this->paid_total <= 0) || throw new DomainException('Faktur sudah ada pembayaran atau sudah dibatalkan.');
         filled($reason) || throw new DomainException('Alasan wajib diisi.');
 
         DB::transaction(function () use ($reason) {
+            $this->lockFresh();
+            ($this->status === 'issued' && $this->paid_total <= 0) || throw new DomainException('Faktur sudah ada pembayaran atau sudah dibatalkan.');
+
             foreach ($this->lines as $line) {
                 $line->sales_order_line_id && SalesOrderLine::whereKey($line->sales_order_line_id)->decrement('qty_invoiced', $line->qty);
             }

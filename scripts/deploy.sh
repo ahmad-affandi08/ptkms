@@ -33,7 +33,13 @@ COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-
 
 log "Dependensi dan build frontend (JS + SSR)"
 npm ci --no-audit --no-fund 2>&1 | tail -1
-npm run build:ssr 2>&1 | grep -E "built in|rror" || true
+# Build yang gagal harus menghentikan deploy: tanpa ini situs naik dengan PHP baru tetapi aset lama atau setengah jadi.
+BUILD_LOG=$(mktemp)
+if ! npm run build:ssr >"$BUILD_LOG" 2>&1; then tail -25 "$BUILD_LOG"; false; fi
+grep -E "built in" "$BUILD_LOG" | tail -2 || true
+test -s public/build/manifest.json
+test -s bootstrap/ssr/app.js
+rm -f "$BUILD_LOG"
 
 log "Migrasi dan izin"
 php artisan migrate --force 2>&1 | tail -3
@@ -52,7 +58,9 @@ php artisan up
 
 sleep 4
 supervisorctl status
-for url in "$(grep ^APP_URL= .env | cut -d= -f2-)" ; do
-  printf '  %s -> %s\n' "$url" "$(curl -s -o /dev/null -w '%{http_code}' "$url")"
-done
+# Situs sudah hidup: bila bukan 200 (atau pengalihan), laporkan GAGAL supaya tidak terbaca selesai.
+url="$(grep ^APP_URL= .env | cut -d= -f2-)"
+code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
+printf '  %s -> %s\n' "$url" "$code"
+case "$code" in 2*|3*) ;; *) log "GAGAL: $url membalas $code setelah deploy. Periksa storage/logs/laravel-*.log."; exit 1 ;; esac
 log "SELESAI: $(git log --oneline -1)"

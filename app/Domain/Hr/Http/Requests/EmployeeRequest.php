@@ -3,6 +3,8 @@
 namespace App\Domain\Hr\Http\Requests;
 
 use App\Domain\Hr\Models\Employee;
+use App\Domain\System\Support\Accounts;
+use App\Models\User;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -54,7 +56,16 @@ class EmployeeRequest extends FormRequest
             'emergency_relation' => $max255,
             'emergency_phone' => ['nullable', 'string', 'max:32'],
             'employee_no' => ['nullable', 'string', 'max:32', Rule::unique('employees', 'employee_no')->ignore($employee)],
-            'user_id' => ['nullable', 'integer', 'exists:users,id', Rule::unique('employees', 'user_id')->ignore($employee)],
+            'user_id' => [
+                'nullable', 'integer', 'exists:users,id', Rule::unique('employees', 'user_id')->ignore($employee),
+                // Menautkan akun yang hak aksesnya melebihi milik pengubah (mis. Direktur) membuka jalan menonaktifkannya lewat offboard.
+                function (string $attribute, mixed $value, Closure $fail) use ($employee): void {
+                    $account = (int) $value === $employee?->user_id ? null : User::find((int) $value);
+                    if ($account && ! Accounts::offboardable($this->user() ?? abort(403), $account)) {
+                        $fail('Akun pengelola tertinggi (Direktur atau pengelola pengguna) tidak bisa ditautkan oleh SDM.');
+                    }
+                },
+            ],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
             'job_title' => $max255,
             'manager_id' => ['nullable', 'integer', 'exists:employees,id', Rule::notIn([$employee?->id])],

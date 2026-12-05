@@ -52,6 +52,19 @@ final class Accounts
         return FinanceVoucher::where('maker_id', $user->id)->orWhere('checker_id', $user->id)->orWhere('signer_id', $user->id)->exists();
     }
 
+    /**
+     * SDM mematikan akun login saat karyawan berhenti (termasuk staf keuangan dan teknisi). Akun pengelola tertinggi (peran Direktur atau pemegang
+     * pengguna.kelola) dan Direktur aktif terakhir hanya boleh dimatikan dan ditautkan oleh pengelola pengguna yang hak aksesnya mencakup akun itu.
+     */
+    public static function offboardable(User $me, User $target): bool
+    {
+        if (self::isLastDirector($target)) {
+            return false;
+        }
+
+        return ! ($target->hasRole(Access::DIREKTUR) || $target->can('pengguna.kelola')) || ($me->can('pengguna.kelola') && $me->outranks($target));
+    }
+
     /** True bila tidak ada Direktur aktif lain selain akun ini (akun ini tidak boleh kehilangan peran atau dinonaktifkan). */
     public static function isLastDirector(User $user): bool
     {

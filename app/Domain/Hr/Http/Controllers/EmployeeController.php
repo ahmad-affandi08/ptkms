@@ -9,9 +9,11 @@ use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\EmployeeContract;
 use App\Domain\Hr\Models\WorkLocation;
 use App\Domain\Hr\Models\WorkSchedule;
+use App\Domain\System\Support\Accounts;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Access;
+use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -153,8 +155,13 @@ class EmployeeController extends Controller
             'status' => ['required', 'in:resigned,terminated'], 'end_date' => ['required', 'date'], 'end_reason' => ['nullable', 'string', 'max:255'],
         ], [], ['status' => 'jenis', 'end_date' => 'tanggal berhenti', 'end_reason' => 'alasan']);
 
+        // Akun Direktur, pemegang pengguna.kelola, dan Direktur aktif terakhir tidak boleh dimatikan oleh SDM lewat offboard.
+        $account = $employee->user;
+        $account && ! Accounts::offboardable($request->user() ?? abort(403), $account)
+            && throw new DomainException('Akun login karyawan ini adalah akun pengelola tertinggi (Direktur atau pengelola pengguna). Minta Admin Sistem atau Direktur menanganinya.');
+
         $employee->update($data);
-        $employee->user?->update(['is_active' => false]);
+        $account?->update(['is_active' => false]);
 
         return back()->with('success', 'Karyawan dinonaktifkan.'.($employee->user ? ' Akun login juga dinonaktifkan.' : ''));
     }

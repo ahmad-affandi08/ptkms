@@ -49,6 +49,8 @@ class LoginController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        // Setelah sesi baru dibuat: halaman login berikutnya menghapus riwayat peramban yang menyimpan halaman admin.
+        Inertia::clearHistory();
 
         return redirect()->route('admin.login');
     }

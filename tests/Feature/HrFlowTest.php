@@ -405,6 +405,34 @@ class HrFlowTest extends TestCase
         $this->post(route('admin.hr.employees.offboard', $leaver), ['status' => 'resigned', 'end_date' => '2026-12-31'])->assertForbidden();
     }
 
+    public function test_offboarding_cannot_switch_off_an_account_above_the_actor(): void
+    {
+        $hr = $this->staff(Access::SDM);
+        $boss = $this->staff(Access::DIREKTUR);
+        $this->actingAs($hr->user);
+
+        $this->post(route('admin.hr.employees.offboard', $boss), ['status' => 'resigned', 'end_date' => '2026-12-31'])->assertSessionHas('error');
+
+        $this->assertSame('active', $boss->fresh()->status, 'karyawan tidak ikut berhenti bila akunnya tidak boleh dimatikan');
+        $this->assertTrue((bool) $boss->user->fresh()->is_active);
+    }
+
+    public function test_an_account_above_the_actor_cannot_be_linked_to_an_employee(): void
+    {
+        $hr = $this->staff(Access::SDM);
+        $target = Employee::factory()->create(['user_id' => null, 'full_name' => 'Calon Staf']);
+        $director = User::factory()->withRole(Access::DIREKTUR)->create(['is_active' => true]);
+        $plain = User::factory()->withRole(Access::KARYAWAN)->create(['is_active' => true]);
+        $payload = ['full_name' => 'Calon Staf', 'gender' => 'P', 'employment_status' => 'pkwtt', 'attendance_mode' => 'field', 'status' => 'active', 'employee_no' => ''];
+        $this->actingAs($hr->user);
+
+        $this->put(route('admin.hr.employees.update', $target), [...$payload, 'user_id' => $director->id])->assertSessionHasErrors('user_id');
+        $this->assertNull($target->fresh()->user_id);
+
+        $this->put(route('admin.hr.employees.update', $target), [...$payload, 'user_id' => $plain->id])->assertSessionHasNoErrors();
+        $this->assertSame($plain->id, $target->fresh()->user_id);
+    }
+
     public function test_the_recap_page_is_scoped_and_downloads_csv(): void
     {
         $boss = $this->staff(Access::MANAJER, ['full_name' => 'Pak Bos']);

@@ -1,9 +1,19 @@
 import { useForm, usePage } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useT } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+
+declare global {
+    interface Window {
+        turnstile?: {
+            render: (el: HTMLElement, options: { sitekey: string }) => string;
+            remove: (id: string) => void;
+            reset: (id?: string) => void;
+        };
+    }
+}
 
 const TOPICS: [string, TranslationKey][] = [
     ['quotation', 'Permintaan penawaran'],
@@ -31,18 +41,54 @@ export default function InquiryForm({ product, topic }: Props) {
         website: '',
     });
 
+    // Render eksplisit: skrip Turnstile hanya memindai halaman sekali saat dimuat, jadi pada kunjungan kedua lewat navigasi
+    // Inertia kotak verifikasi tidak muncul bila dibiarkan implisit.
+    const box = useRef<HTMLDivElement>(null);
+    const widget = useRef<string | undefined>(undefined);
+
     useEffect(() => {
-        if (
-            !site.turnstile_key ||
-            document.querySelector('script[data-turnstile]')
-        ) {
+        const sitekey = site.turnstile_key;
+
+        if (!sitekey || !box.current) {
             return;
         }
-        const s = document.createElement('script');
-        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
-        s.async = true;
-        s.dataset.turnstile = '1';
-        document.head.appendChild(s);
+
+        let cancelled = false;
+        const mount = () => {
+            if (!cancelled && box.current && window.turnstile) {
+                widget.current = window.turnstile.render(box.current, {
+                    sitekey,
+                });
+            }
+        };
+
+        if (window.turnstile) {
+            mount();
+        } else {
+            let script = document.querySelector<HTMLScriptElement>(
+                'script[data-turnstile]',
+            );
+
+            if (!script) {
+                script = document.createElement('script');
+                script.src =
+                    'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+                script.async = true;
+                script.dataset.turnstile = '1';
+                document.head.appendChild(script);
+            }
+
+            script.addEventListener('load', mount, { once: true });
+        }
+
+        return () => {
+            cancelled = true;
+
+            if (widget.current) {
+                window.turnstile?.remove(widget.current);
+                widget.current = undefined;
+            }
+        };
     }, [site.turnstile_key]);
 
     const err = form.errors as Record<string, string | undefined>;
@@ -61,6 +107,8 @@ export default function InquiryForm({ product, topic }: Props) {
         form.post('/kontak', {
             preserveScroll: true,
             onSuccess: () => form.reset('message'),
+            // Token Turnstile hanya berlaku sekali: minta yang baru bila pengiriman ditolak.
+            onFinish: () => window.turnstile?.reset(widget.current),
         });
     };
 
@@ -204,10 +252,7 @@ export default function InquiryForm({ product, topic }: Props) {
             </div>
 
             {site.turnstile_key && (
-                <div
-                    className="cf-turnstile sm:col-span-2"
-                    data-sitekey={site.turnstile_key}
-                />
+                <div ref={box} className="sm:col-span-2" />
             )}
 
             <div className="sm:col-span-2">

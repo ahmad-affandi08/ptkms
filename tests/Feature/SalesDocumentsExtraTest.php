@@ -127,4 +127,37 @@ class SalesDocumentsExtraTest extends TestCase
         $this->get(route('admin.sales.delivery-orders.show', $delivery))->assertInertia(fn (Assert $page) => $page
             ->where('urls.bast', route('documents.pdf', ['type' => 'bast', 'id' => $delivery->id])));
     }
+
+    public function test_a_stale_copy_of_an_invoice_cannot_overpay_it(): void
+    {
+        [, , $invoice] = $this->documents();
+        $staleA = Invoice::findOrFail($invoice->id);
+        $staleB = Invoice::findOrFail($invoice->id);
+        $finance = $this->user(Access::KEUANGAN);
+
+        $staleA->recordPayment(1220000, today(), 'transfer', 'TRF-2', $finance);
+
+        // Salinan kedua dibaca sebelum pembayaran pertama (paid_total basi 1 juta): sisa sebenarnya sudah nol.
+        $this->expectException(\DomainException::class);
+        try {
+            $staleB->recordPayment(1220000, today(), 'transfer', 'TRF-3', $finance);
+        } finally {
+            $this->assertSame(2, $invoice->payments()->count());
+            $this->assertEquals(2220000.0, (float) $invoice->fresh()->paid_total);
+        }
+    }
+
+    public function test_a_stale_copy_cannot_void_an_invoice_that_has_been_paid(): void
+    {
+        [, , $invoice] = $this->documents();
+        $stale = Invoice::findOrFail($invoice->id);
+        $stale->paid_total = 0; // salinan basi: belum tahu ada pembayaran
+
+        $this->expectException(\DomainException::class);
+        try {
+            $stale->void('salah input');
+        } finally {
+            $this->assertSame('issued', $invoice->fresh()->status);
+        }
+    }
 }

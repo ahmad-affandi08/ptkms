@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Inertia\Middleware\EncryptHistory;
 use ReflectionClass;
 
 /**
@@ -92,7 +93,8 @@ abstract class DomainProvider extends ServiceProvider
     /** @return list<string> */
     protected function middleware(): array
     {
-        return ['web', 'auth', 'admin'];
+        // EncryptHistory: riwayat peramban admin terenkripsi dan tak terbaca lagi setelah logout (data gaji, NIK, rekening).
+        return ['web', 'auth', 'admin', EncryptHistory::class];
     }
 
     public function boot(): void
