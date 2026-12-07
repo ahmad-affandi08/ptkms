@@ -30,7 +30,7 @@ type Item = {
     sku: string;
     name: string;
     kind: string;
-    brand: string;
+    brand_id: string;
     model: string;
     product_category_id: string;
     unit: string;
@@ -102,6 +102,7 @@ export default function ItemForm({
     can_edit: boolean;
     tracking_locked: boolean;
     options: {
+        brands: Record<string, string>;
         kind: Record<string, string>;
         tracking: Record<string, string>;
         categories: Record<string, string>;
@@ -121,7 +122,7 @@ export default function ItemForm({
         sku: item.sku,
         name: item.name,
         kind: item.kind,
-        brand: item.brand,
+        brand_id: item.brand_id,
         model: item.model,
         product_category_id: item.product_category_id,
         unit: item.unit,
@@ -186,11 +187,14 @@ export default function ItemForm({
                             disabled={off}
                             allowDeselect={false}
                         />
-                        <TextField
+                        <SelectField
                             form={form}
-                            name="brand"
+                            name="brand_id"
                             label="Merek"
+                            options={options.brands}
                             disabled={off}
+                            clearable
+                            description="Daftar merek diatur di menu Merek (Brand)."
                         />
                         <TextField
                             form={form}

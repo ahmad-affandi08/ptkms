@@ -243,7 +243,7 @@ class SiteScreensTest extends TestCase
     {
         $this->actingAs($this->editor());
         $category = ProductCategory::create(['name' => $this->loc('Monitor')]);
-        $item = Item::create(['sku' => 'PM-9000', 'name' => 'PM-9000', 'brand' => 'Mindray', 'registration_no' => 'AKL 123']);
+        $item = Item::create(['sku' => 'PM-9000', 'name' => 'PM-9000', 'brand_id' => Partner::create(['type' => 'brand', 'name' => 'Mindray'])->id, 'registration_no' => 'AKL 123']);
         $url = "/admin/items/{$item->id}/website";
 
         $this->put($url, ['specs' => [['label' => 'Daya', 'value' => '']]])->assertSessionHasErrors('specs.0.value');

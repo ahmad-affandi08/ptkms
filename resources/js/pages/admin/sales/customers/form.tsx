@@ -9,6 +9,8 @@ import {
     TextareaField,
     TextField,
 } from '@/admin/components';
+import { ClientWebsiteSection } from './website';
+import type { ClientWebsite } from './website';
 
 type Customer = {
     name: string;
@@ -37,7 +39,8 @@ type Props = {
     };
     canSeeCredit: boolean;
     defaultOwner: number;
-    urls: { submit: string; index: string };
+    website: ClientWebsite | null;
+    urls: { submit: string; index: string; website: string | null };
 };
 
 export default function CustomerForm({
@@ -45,6 +48,7 @@ export default function CustomerForm({
     options,
     canSeeCredit,
     defaultOwner,
+    website,
     urls,
 }: Props) {
     const form = useForm({
@@ -209,6 +213,10 @@ export default function CustomerForm({
                     </Button>
                 </Group>
             </form>
+
+            {website && urls.website && (
+                <ClientWebsiteSection website={website} url={urls.website} />
+            )}
         </>
     );
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Site\Http\Controllers\CertificateController;
+use App\Domain\Site\Http\Controllers\CustomerWebsiteController;
 use App\Domain\Site\Http\Controllers\FaqController;
 use App\Domain\Site\Http\Controllers\GalleryItemController;
 use App\Domain\Site\Http\Controllers\InquiryController;
@@ -25,6 +26,7 @@ Route::middleware('can:konten.kelola')->group(function () {
         $slug === 'posts' || Route::patch("{$slug}/{id}/toggle/{field}", [$controller, 'toggle'])->name("{$slug}.toggle");
     }
 
+    Route::put('customers/{customer}/website', [CustomerWebsiteController::class, 'update'])->name('customers.website');
     Route::put('items/{item}/website', [ItemWebsiteController::class, 'update'])->name('items.website');
 
     Route::resource('inquiries', InquiryController::class)->only(['index', 'show', 'update', 'destroy']);

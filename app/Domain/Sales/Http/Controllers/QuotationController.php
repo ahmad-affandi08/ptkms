@@ -242,8 +242,8 @@ class QuotationController extends SalesController
                 'contacts' => CustomerContact::whereIn('customer_id', $ids)->orderBy('name')->get()->groupBy('customer_id')->map(fn ($g) => $g->map(fn (CustomerContact $c) => ['value' => (string) $c->id, 'label' => $c->name])->values()),
                 'opportunities' => Opportunity::visibleTo($user)->whereIn('customer_id', $ids)->where(fn ($q) => $q->whereNotIn('stage', ['won', 'lost'])->when($quotation?->opportunity_id, fn ($w) => $w->orWhere('id', $quotation?->opportunity_id)))
                     ->orderBy('title')->get()->groupBy('customer_id')->map(fn ($g) => $g->map(fn (Opportunity $o) => ['value' => (string) $o->id, 'label' => $o->title])->values()),
-                'items' => Item::where('is_active', true)->orderBy('name')->get()->map(fn (Item $i) => [
-                    'value' => (string) $i->id, 'label' => $i->name, 'description' => trim(implode(' ', array_filter([$i->name, $i->brand, $i->model]))), 'unit' => $i->unit,
+                'items' => Item::where('is_active', true)->with('brand')->orderBy('name')->get()->map(fn (Item $i) => [
+                    'value' => (string) $i->id, 'label' => $i->name, 'description' => trim(implode(' ', array_filter([$i->name, $i->brand?->name, $i->model]))), 'unit' => $i->unit,
                     'price' => $i->sell_price, 'tax_rate' => $i->tax_exempt ? 0 : $ppn, 'cost' => $showCost ? $i->avg_cost : null,
                 ])->values(),
             ],

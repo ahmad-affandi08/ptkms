@@ -3,6 +3,7 @@
 namespace App\Domain\Sales\Models;
 
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\HasImages;
 use App\Models\User;
 use App\Support\Provinces;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,10 +11,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
+use Spatie\MediaLibrary\HasMedia;
 
-class Customer extends Model
+class Customer extends Model implements HasMedia
 {
     use Audited;
+    use HasImages;
 
     public const TYPES = ['hospital' => 'Rumah sakit', 'clinic' => 'Klinik', 'puskesmas' => 'Puskesmas', 'lab' => 'Laboratorium', 'distributor' => 'Distributor', 'government' => 'Instansi pemerintah', 'other' => 'Lainnya'];
 
@@ -25,7 +28,7 @@ class Customer extends Model
 
     protected function casts(): array
     {
-        return ['credit_limit' => 'float'];
+        return ['credit_limit' => 'float', 'show_on_site' => 'boolean'];
     }
 
     protected static function booted(): void
@@ -49,6 +52,16 @@ class Customer extends Model
     public static function nameTaken(string $name, ?int $ignoreId = null): bool
     {
         return static::where('name_key', self::key($name))->when($ignoreId, fn (Builder $q) => $q->whereKeyNot($ignoreId))->exists();
+    }
+
+    /**
+     * Logo klien di situs publik (hanya pelanggan yang ditandai tampil).
+     *
+     * @return array{name: string, url: string|null, logo: array{thumb: string, large: string, alt: string}|null}
+     */
+    public function toPublic(): array
+    {
+        return ['name' => $this->name, 'url' => $this->site_url, 'logo' => $this->cover()];
     }
 
     /** @return BelongsTo<User, $this> */

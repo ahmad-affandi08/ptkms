@@ -5,14 +5,12 @@ import {
     NumberField,
     PageHeader,
     Section,
-    SelectField,
     SwitchField,
     TextField,
 } from '@/admin/components';
 
 type Partner = {
     id: number;
-    type: string;
     name: string;
     url: string | null;
     is_published: boolean;
@@ -22,16 +20,13 @@ type Partner = {
 
 export default function Form({
     partner,
-    typeOptions,
     urls,
 }: {
     partner: Partner | null;
-    typeOptions: Record<string, string>;
     urls: { index: string; submit: string };
 }) {
     const form = useForm({
         _method: partner ? 'put' : 'post',
-        type: partner?.type ?? 'brand',
         name: partner?.name ?? '',
         url: partner?.url ?? '',
         is_published: partner?.is_published ?? true,
@@ -42,12 +37,12 @@ export default function Form({
 
     return (
         <>
-            <Head title={partner ? 'Ubah Brand/Klien' : 'Tambah Brand/Klien'} />
+            <Head title={partner ? 'Ubah Merek' : 'Tambah Merek'} />
             <PageHeader
-                title={partner ? partner.name : 'Tambah brand/klien'}
+                title={partner ? partner.name : 'Tambah merek'}
                 breadcrumbs={[
                     { label: 'Perusahaan' },
-                    { label: 'Brand & Klien', url: urls.index },
+                    { label: 'Merek (Brand)', url: urls.index },
                     { label: partner ? 'Ubah' : 'Baru' },
                 ]}
             />
@@ -60,13 +55,6 @@ export default function Form({
             >
                 <Section>
                     <SimpleGrid cols={{ base: 1, md: 2 }}>
-                        <SelectField
-                            form={form}
-                            name="type"
-                            label="Jenis"
-                            options={typeOptions}
-                            required
-                        />
                         <TextField
                             form={form}
                             name="name"
@@ -92,7 +80,7 @@ export default function Form({
                             form={form}
                             name="is_published"
                             label="Tampilkan"
-                            description="Tampil di situs publik"
+                            description="Logo tampil di situs publik sebagai prinsipal"
                         />
                         <div>
                             <FileField

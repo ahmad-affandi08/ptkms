@@ -22,15 +22,15 @@ Aturan bisnis hidup di model dan kelas Support tiap domain; layar hanya memanggi
 
 ## Isi dashboard
 
-| Menu                                                               | Untuk                                                                           |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Inbox › Pesan Masuk                                                | Formulir kontak & permintaan penawaran, status baru/diproses/selesai, tombol WA |
-| Konten › Layanan, Proyek, Galeri, Artikel | Konten halaman publik (dua bahasa, SEO per item)                                |
-| Stok › Barang & Stok, Kategori Barang | Satu master barang; bagian "Tampil di website" mengisi katalog produk publik |
-| Perusahaan › Brand & Klien, Testimoni, FAQ, Legalitas              | Kepercayaan: logo prinsipal/klien, izin & sertifikat                            |
-| Sistem › Pengaturan Situs                                          | Logo, hero beranda, profil, kontak, WA, sosial media, SEO per halaman           |
-| Sistem › Pengguna                                                  | Akun dan peran tiap orang (satu orang boleh banyak peran)                       |
-| Sistem › Peran & Hak Akses                                         | Mengatur isi tiap peran lewat centang hak akses; tanpa batas jumlah pengguna    |
+| Menu                                                  | Untuk                                                                           |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Inbox › Pesan Masuk                                   | Formulir kontak & permintaan penawaran, status baru/diproses/selesai, tombol WA |
+| Konten › Layanan, Proyek, Galeri, Artikel             | Konten halaman publik (dua bahasa, SEO per item)                                |
+| Stok › Barang & Stok, Kategori Barang                 | Satu master barang; bagian "Tampil di website" mengisi katalog produk publik    |
+| Perusahaan › Merek (Brand), Testimoni, FAQ, Legalitas | Kepercayaan: logo prinsipal, izin & sertifikat (logo klien: Pelanggan)          |
+| Sistem › Pengaturan Situs                             | Logo, hero beranda, profil, kontak, WA, sosial media, SEO per halaman           |
+| Sistem › Pengguna                                     | Akun dan peran tiap orang (satu orang boleh banyak peran)                       |
+| Sistem › Peran & Hak Akses                            | Mengatur isi tiap peran lewat centang hak akses; tanpa batas jumlah pengguna    |
 
 ## Lokal
 

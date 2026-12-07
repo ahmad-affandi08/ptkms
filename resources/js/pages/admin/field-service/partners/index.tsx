@@ -7,12 +7,11 @@ import {
     StatusBadge,
 } from '@/admin/components';
 import type { Column } from '@/admin/components';
-import type { Paginated, StatusMap } from '@/admin/lib/types';
+import type { Paginated } from '@/admin/lib/types';
 
 type Row = {
     id: number;
     name: string;
-    type: string;
     sort: number | null;
     is_published: boolean;
     logo: string | null;
@@ -21,18 +20,11 @@ type Row = {
     delete_url: string;
 };
 
-const TYPE: StatusMap = {
-    brand: { label: 'Brand / Prinsipal', color: 'blue' },
-    client: { label: 'Klien', color: 'teal' },
-};
-
 export default function Index({
     table,
-    filterOptions,
     urls,
 }: {
     table: Paginated<Row>;
-    filterOptions: { type: Record<string, string> };
     urls: { create: string };
 }) {
     const columns: Column<Row>[] = [
@@ -48,12 +40,6 @@ export default function Index({
                     <span className="font-semibold">{r.name}</span>
                 </div>
             ),
-        },
-        {
-            key: 'type',
-            label: 'Jenis',
-            sortable: true,
-            render: (r) => <StatusBadge value={r.type} map={TYPE} />,
         },
         { key: 'sort', label: 'Urutan', sortable: true, hideOnMobile: true },
         {
@@ -73,13 +59,13 @@ export default function Index({
 
     return (
         <>
-            <Head title="Brand & Klien" />
+            <Head title="Merek (Brand)" />
             <PageHeader
-                title="Brand & Klien"
-                description="Logo brand dan klien yang tampil di situs publik."
+                title="Merek (Brand)"
+                description="Master merek untuk barang; logonya tampil di situs publik. Logo klien diatur di Pelanggan."
                 breadcrumbs={[
                     { label: 'Perusahaan' },
-                    { label: 'Brand & Klien' },
+                    { label: 'Merek (Brand)' },
                 ]}
                 actions={
                     <Button component={Link} href={urls.create}>
@@ -90,16 +76,8 @@ export default function Index({
             <DataTable
                 table={table}
                 columns={columns}
-                filters={[
-                    {
-                        name: 'type',
-                        label: 'Jenis',
-                        type: 'select',
-                        options: filterOptions.type,
-                    },
-                ]}
                 searchPlaceholder="Cari nama…"
-                emptyText="Belum ada brand atau klien."
+                emptyText="Belum ada merek."
                 rowActions={(r) => (
                     <div className="flex justify-end gap-1">
                         <ActionButton

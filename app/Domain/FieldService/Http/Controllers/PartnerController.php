@@ -11,21 +11,19 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Brand/prinsipal dan klien yang logonya tampil di situs publik. */
+/** Master merek/prinsipal: dipakai barang, dan logonya tampil di situs publik. Klien situs ada di Pelanggan. */
 class PartnerController extends Controller
 {
     public function index(Request $request): Response
     {
         return Inertia::render('admin/field-service/partners/index', [
-            'table' => Table::make(Partner::query()->with('media'), $request)
+            'table' => Table::make(Partner::query()->where('type', 'brand')->with('media'), $request)
                 ->search(['name', 'url'])
-                ->sortable(['name', 'type', 'sort'])
+                ->sortable(['name', 'sort'])
                 ->defaultSort('sort', 'asc')
-                ->filter('type', fn ($q, $v) => $q->where('type', $v))
                 ->map(fn (Partner $p) => [
                     'id' => $p->id,
                     'name' => $p->name,
-                    'type' => $p->type,
                     'sort' => $p->sort,
                     'is_published' => (bool) $p->is_published,
                     'logo' => $p->cover()['thumb'] ?? null,
@@ -33,7 +31,6 @@ class PartnerController extends Controller
                     'toggle_url' => route('admin.field-service.partners.toggle', $p),
                     'delete_url' => route('admin.field-service.partners.destroy', $p),
                 ])->get(),
-            'filterOptions' => ['type' => Partner::TYPES],
             'urls' => ['create' => route('admin.field-service.partners.create')],
         ]);
     }
@@ -45,12 +42,12 @@ class PartnerController extends Controller
 
     public function store(PartnerRequest $request): RedirectResponse
     {
-        $data = $request->safe()->except(['logo', 'remove_logo']);
+        $data = $request->safe()->except(['logo', 'remove_logo']) + ['type' => 'brand'];
         $data['sort'] ??= (int) Partner::max('sort') + 1;
         $partner = Partner::create($data);
         $this->saveLogo($request, $partner);
 
-        return redirect()->route('admin.field-service.partners.index')->with('success', 'Brand/klien ditambahkan.');
+        return redirect()->route('admin.field-service.partners.index')->with('success', 'Merek ditambahkan.');
     }
 
     public function edit(Partner $partner): Response
@@ -65,14 +62,14 @@ class PartnerController extends Controller
         $partner->update($data);
         $this->saveLogo($request, $partner);
 
-        return redirect()->route('admin.field-service.partners.index')->with('success', 'Brand/klien disimpan.');
+        return redirect()->route('admin.field-service.partners.index')->with('success', 'Merek disimpan.');
     }
 
     public function destroy(Partner $partner): RedirectResponse
     {
         $partner->delete();
 
-        return redirect()->route('admin.field-service.partners.index')->with('success', 'Brand/klien dihapus.');
+        return redirect()->route('admin.field-service.partners.index')->with('success', 'Merek dihapus.');
     }
 
     /** Tampilkan/sembunyikan di situs publik (kolom "Tampil" di daftar). */
@@ -98,14 +95,12 @@ class PartnerController extends Controller
         return Inertia::render('admin/field-service/partners/form', [
             'partner' => $partner ? [
                 'id' => $partner->id,
-                'type' => $partner->type,
                 'name' => $partner->name,
                 'url' => $partner->url,
                 'is_published' => (bool) $partner->is_published,
                 'sort' => $partner->sort,
                 'logo' => $partner->cover()['thumb'] ?? null,
             ] : null,
-            'typeOptions' => Partner::TYPES,
             'urls' => [
                 'index' => route('admin.field-service.partners.index'),
                 'submit' => $partner ? route('admin.field-service.partners.update', $partner) : route('admin.field-service.partners.store'),

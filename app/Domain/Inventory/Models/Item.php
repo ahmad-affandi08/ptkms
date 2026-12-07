@@ -2,6 +2,7 @@
 
 namespace App\Domain\Inventory\Models;
 
+use App\Domain\FieldService\Models\Partner;
 use App\Domain\Site\Models\ProductCategory;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\AutoFills;
@@ -50,6 +51,12 @@ class Item extends Model implements HasMedia
         return ['sell_price' => 'float', 'avg_cost' => 'float', 'min_stock' => 'float', 'tax_exempt' => 'boolean', 'is_active' => 'boolean', 'registration_expires' => 'date', 'specs' => 'array', 'is_featured' => 'boolean'];
     }
 
+    /** @return BelongsTo<Partner, $this> */
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class, 'brand_id');
+    }
+
     /** @return BelongsTo<ProductCategory, $this> */
     public function category(): BelongsTo
     {
@@ -77,7 +84,7 @@ class Item extends Model implements HasMedia
             'model' => $this->model,
             'excerpt' => $this->tr('excerpt'),
             'category' => $this->category?->toPublic(),
-            'brand' => $this->brand,
+            'brand' => $this->brand?->name,
             'image' => $this->cover(),
             ...$full ? [
                 'description' => $this->tr('web_description'),

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Domain\FieldService\Models\Partner;
 use App\Domain\Inventory\Models\Item;
+use App\Domain\Sales\Models\Customer;
 use App\Domain\Site\Models\Certificate;
 use App\Domain\Site\Models\Faq;
 use App\Domain\Site\Models\GalleryItem;
@@ -40,9 +41,9 @@ class SiteController extends Controller
             'stats' => array_map(fn (array $row) => ['value' => $row['value'], 'label' => Translation::pick($row['label'] ?? null)], $s['stats'] ?? []),
             'services' => Service::visible()->with('media')->get()->map->toPublic(),
             // Produk unggulan dulu, lalu terbaru; hanya yang berfoto, supaya beranda tidak menampilkan kartu kosong.
-            'products' => Item::onSite()->has('media')->reorder()->orderByDesc('is_featured')->orderBy('sort')->latest('id')->with('category', 'media')->limit(8)->get()->map->toPublic(),
+            'products' => Item::onSite()->has('media')->reorder()->orderByDesc('is_featured')->orderBy('sort')->latest('id')->with('category', 'brand', 'media')->limit(8)->get()->map->toPublic(),
             'brands' => Partner::visible()->where('type', 'brand')->with('media')->get()->map->toPublic(),
-            'clients' => Partner::visible()->where('type', 'client')->with('media')->get()->map->toPublic(),
+            'clients' => Customer::query()->where('show_on_site', true)->orderBy('site_sort')->orderBy('id')->with('media')->get()->map->toPublic(),
             'projects' => Project::visible()->with('media')->limit(3)->get()->map->toPublic(),
             'testimonials' => Testimonial::visible()->limit(3)->get()->map->toPublic(),
             'posts' => Post::visible()->with('media')->limit(3)->get()->map->toPublic(),
@@ -56,7 +57,7 @@ class SiteController extends Controller
             'certificates' => Certificate::visible()->with('media')->get()->map->toPublic(),
             'faqs' => Faq::visible()->get()->map->toPublic(),
             'testimonials' => Testimonial::visible()->get()->map->toPublic(),
-            'clients' => Partner::visible()->where('type', 'client')->with('media')->get()->map->toPublic(),
+            'clients' => Customer::query()->where('show_on_site', true)->orderBy('site_sort')->orderBy('id')->with('media')->get()->map->toPublic(),
         ]);
     }
 
@@ -84,13 +85,13 @@ class SiteController extends Controller
         $search = Str::limit($request->string('q')->trim()->toString(), 100, '');
 
         $products = Item::onSite()
-            ->with('category', 'media')
+            ->with('category', 'brand', 'media')
             ->when($type, fn ($q) => $type === 'software' ? $q->where('kind', 'software') : $q->where('kind', '!=', 'software'))
             ->when($category, fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $category)))
             ->when($search, fn ($q) => $q->where(fn ($q) => $q
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('model', 'like', "%{$search}%")
-                ->orWhere('brand', 'like', "%{$search}%")))
+                ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', "%{$search}%"))))
             ->paginate(24)
             ->withQueryString()
             ->through(fn (Item $p) => $p->toPublic());
@@ -105,12 +106,12 @@ class SiteController extends Controller
 
     public function product(string $slug): Response
     {
-        $product = Item::where('slug', $slug)->where('is_published', true)->where('is_active', true)->with('category', 'media')->firstOrFail();
+        $product = Item::where('slug', $slug)->where('is_published', true)->where('is_active', true)->with('category', 'brand', 'media')->firstOrFail();
 
         return $this->detail('products/show', $product, $product->name, $product->tr('excerpt'), [
             'product' => $product->toPublic(full: true) + ['id' => $product->id],
             'related' => Item::onSite()->where('product_category_id', $product->product_category_id)
-                ->whereKeyNot($product->id)->with('category', 'media')->limit(4)->get()->map->toPublic(),
+                ->whereKeyNot($product->id)->with('category', 'brand', 'media')->limit(4)->get()->map->toPublic(),
         ]);
     }
 

@@ -8,13 +8,13 @@ use App\Models\Concerns\Listable;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 
-/** Brand yang didistribusikan (type=brand) atau klien/rumah sakit (type=client). */
+/** Master merek/prinsipal: dipakai barang dan logo prinsipal di situs. (Klien situs ada di Pelanggan.) */
 class Partner extends Model implements HasMedia
 {
     use Audited;
     use HasImages, Listable;
 
-    public const TYPES = ['brand' => 'Brand / Prinsipal', 'client' => 'Klien'];
+    public const TYPES = ['brand' => 'Brand / Prinsipal'];
 
     protected $guarded = [];
 

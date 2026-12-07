@@ -15,7 +15,7 @@ class ItemRequest extends FormRequest
             'name' => ['required', 'string', 'max:160'],
             'sku' => ['required', 'string', 'max:40', Rule::unique('items', 'sku')->ignore($this->route('item'))],
             'kind' => ['required', Rule::in(array_keys(Item::KINDS))],
-            'brand' => ['nullable', 'string', 'max:255'],
+            'brand_id' => ['nullable', Rule::exists('partners', 'id')->where('type', 'brand')],
             'model' => ['nullable', 'string', 'max:255'],
             'product_category_id' => ['nullable', Rule::exists('product_categories', 'id')],
             'unit' => ['required', 'string', 'max:16'],
@@ -34,6 +34,6 @@ class ItemRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['name' => 'nama barang', 'product_category_id' => 'kategori', 'sku' => 'kode (SKU)', 'kind' => 'jenis', 'unit' => 'satuan', 'tracking' => 'pelacakan stok', 'sell_price' => 'harga jual', 'min_stock' => 'stok minimum', 'warranty_months' => 'garansi'];
+        return ['name' => 'nama barang', 'product_category_id' => 'kategori', 'brand_id' => 'merek', 'sku' => 'kode (SKU)', 'kind' => 'jenis', 'unit' => 'satuan', 'tracking' => 'pelacakan stok', 'sell_price' => 'harga jual', 'min_stock' => 'stok minimum', 'warranty_months' => 'garansi'];
     }
 }

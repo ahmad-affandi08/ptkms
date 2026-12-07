@@ -94,7 +94,7 @@ class FieldServiceScreensTest extends TestCase
         $this->assertContains('Laporan Servis', $nav($this->user('service_admin')));
         $this->assertContains('Mitra Rumah Sakit (Peta)', $nav($this->user('service_admin')));
         $this->assertNotContains('Mitra Rumah Sakit (Peta)', $nav($this->user('editor')));
-        $this->assertContains('Brand & Klien', $nav($this->user('editor')));
+        $this->assertContains('Merek (Brand)', $nav($this->user('editor')));
     }
 
     // --- Daftar dan pembatasan baris -----------------------------------------------------------------------------------
@@ -513,42 +513,41 @@ class FieldServiceScreensTest extends TestCase
             ->has('table.data', 4));
     }
 
-    // --- Brand & klien --------------------------------------------------------------------------------------------------
+    // --- Merek (brand) --------------------------------------------------------------------------------------------------
 
-    public function test_brands_and_clients_are_managed_by_content_editors_with_a_logo(): void
+    public function test_brands_are_managed_by_content_editors_with_a_logo(): void
     {
         $this->actingAs($this->user('editor'));
 
-        $this->post($this->url('partners.store'), ['type' => 'brand', 'name' => 'Mindray', 'url' => 'https://mindray.test', 'is_published' => true, 'logo' => UploadedFile::fake()->image('logo.png', 200, 100)])
+        $this->post($this->url('partners.store'), ['name' => 'Mindray', 'url' => 'https://mindray.test', 'is_published' => true, 'logo' => UploadedFile::fake()->image('logo.png', 200, 100)])
             ->assertSessionHasNoErrors()->assertRedirect($this->url('partners.index'));
         $partner = Partner::firstOrFail();
         $this->assertSame(['brand', true], [$partner->type, $partner->is_published]);
         $this->assertCount(1, $partner->getMedia('images'));
         $this->assertSame(1, $partner->sort);
 
-        $this->post($this->url('partners.update', $partner->id), ['_method' => 'put', 'type' => 'client', 'name' => 'RS Maju', 'is_published' => false, 'remove_logo' => true])->assertSessionHasNoErrors();
+        $this->post($this->url('partners.update', $partner->id), ['_method' => 'put', 'name' => 'Mindray Medical', 'is_published' => false, 'remove_logo' => true])->assertSessionHasNoErrors();
         $partner->refresh();
-        $this->assertSame(['client', 'RS Maju', false, 0], [$partner->type, $partner->name, $partner->is_published, $partner->getMedia('images')->count()]);
+        $this->assertSame(['brand', 'Mindray Medical', false, 0], [$partner->type, $partner->name, $partner->is_published, $partner->getMedia('images')->count()]);
 
-        $this->post($this->url('partners.store'), ['type' => 'oops', 'name' => '', 'url' => 'bukan-url'])->assertSessionHasErrors(['type', 'name', 'url']);
-        $this->post($this->url('partners.store'), ['type' => 'client', 'name' => 'X', 'logo' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])->assertSessionHasErrors('logo');
+        $this->post($this->url('partners.store'), ['name' => '', 'url' => 'bukan-url'])->assertSessionHasErrors(['name', 'url']);
+        $this->post($this->url('partners.store'), ['name' => 'X', 'logo' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])->assertSessionHasErrors('logo');
     }
 
-    public function test_brand_list_toggles_visibility_filters_and_deletes(): void
+    public function test_brand_list_toggles_visibility_and_deletes(): void
     {
         $brand = Partner::create(['type' => 'brand', 'name' => 'Mindray', 'sort' => 1, 'is_published' => true]);
-        $client = Partner::create(['type' => 'client', 'name' => 'RS Maju', 'sort' => 2, 'is_published' => true]);
+        $other = Partner::create(['type' => 'brand', 'name' => 'Philips', 'sort' => 2, 'is_published' => true]);
         $this->actingAs($this->user('editor'));
 
-        $this->assertSame([$brand->id, $client->id], $this->ids($this->get($this->url('partners.index'))));
-        $this->assertSame([$client->id], $this->ids($this->get($this->url('partners.index').'?'.http_build_query(['filters' => ['type' => 'client']]))));
+        $this->assertSame([$brand->id, $other->id], $this->ids($this->get($this->url('partners.index'))));
 
         $this->post($this->url('partners.toggle', $brand->id))->assertSessionHas('success');
         $this->assertFalse($brand->fresh()->is_published);
-        $this->assertSame(['RS Maju'], Partner::visible()->pluck('name')->all());
+        $this->assertSame(['Philips'], Partner::visible()->pluck('name')->all());
 
-        $this->delete($this->url('partners.destroy', $client->id))->assertRedirect($this->url('partners.index'));
-        $this->assertModelMissing($client);
+        $this->delete($this->url('partners.destroy', $other->id))->assertRedirect($this->url('partners.index'));
+        $this->assertModelMissing($other);
 
         $this->actingAs($this->user('technician'))->post($this->url('partners.toggle', $brand->id))->assertForbidden();
     }

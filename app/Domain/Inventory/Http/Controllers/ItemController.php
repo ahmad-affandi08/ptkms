@@ -3,6 +3,7 @@
 namespace App\Domain\Inventory\Http\Controllers;
 
 use App\Admin\Table;
+use App\Domain\FieldService\Models\Partner;
 use App\Domain\Inventory\Http\Requests\ItemRequest;
 use App\Domain\Inventory\Models\Item;
 use App\Domain\Inventory\Models\StockBatch;
@@ -27,8 +28,8 @@ class ItemController extends Controller
         $request->query->set('filters', ['active' => 'yes', ...(array) $request->query('filters', [])]);
 
         return Inertia::render('admin/inventory/items/index', [
-            'table' => Table::make(Item::query()->withSum('movements as stock', 'qty'), $request)
-                ->search(['sku', 'name', 'brand', 'model'])
+            'table' => Table::make(Item::query()->with('brand')->withSum('movements as stock', 'qty'), $request)
+                ->search(['sku', 'name', 'brand.name', 'model'])
                 ->sortable(['name', 'sku', 'sell_price'])
                 ->defaultSort('name', 'asc')
                 ->filter('kind', fn ($q, $v) => $q->where('kind', $v))
@@ -36,7 +37,7 @@ class ItemController extends Controller
                 ->filter('active', fn ($q, $v) => $v === 'all' ?: $q->where('is_active', $v === 'yes'))
                 ->filter('web', fn ($q, $v) => $q->where('is_published', $v === 'yes'))
                 ->map(fn (Item $i) => [
-                    'id' => $i->id, 'sku' => $i->sku, 'name' => $i->name, 'description' => collect([$i->brand, $i->model])->filter()->implode(' '),
+                    'id' => $i->id, 'sku' => $i->sku, 'name' => $i->name, 'description' => collect([$i->brand?->name, $i->model])->filter()->implode(' '),
                     'kind' => $i->kind, 'unit' => $i->unit, 'tracked' => $i->tracksStock(), 'stock' => $i->tracksStock() ? (float) ($i->getAttribute('stock') ?? 0) : null,
                     'min_stock' => $i->min_stock, 'low' => $i->tracksStock() && (float) ($i->getAttribute('stock') ?? 0) < $i->min_stock,
                     'sell_price' => $i->sell_price, 'avg_cost' => $cost ? $i->avg_cost : null, 'is_active' => $i->is_active, 'is_published' => $i->is_published,
@@ -85,7 +86,7 @@ class ItemController extends Controller
 
         return Inertia::render('admin/inventory/items/form', [
             'item' => [
-                'id' => $item->id, 'sku' => $item->sku ?? '', 'name' => $item->name ?? '', 'kind' => $item->kind, 'brand' => $item->brand ?? '', 'model' => $item->model ?? '',
+                'id' => $item->id, 'sku' => $item->sku ?? '', 'name' => $item->name ?? '', 'kind' => $item->kind, 'brand_id' => (string) ($item->brand_id ?? ''), 'model' => $item->model ?? '',
                 'product_category_id' => (string) ($item->product_category_id ?? ''), 'unit' => $item->unit, 'tracking' => $item->tracking, 'sell_price' => (float) $item->sell_price, 'min_stock' => (float) $item->min_stock,
                 'warranty_months' => (int) $item->warranty_months, 'registration_no' => $item->registration_no ?? '', 'registration_expires' => $item->registration_expires?->toDateString() ?? '',
                 'tax_exempt' => (bool) $item->tax_exempt, 'is_active' => (bool) $item->is_active, 'description' => $item->description ?? '',
@@ -93,7 +94,7 @@ class ItemController extends Controller
             ],
             'can_edit' => $user->can('stok.kelola'),
             'tracking_locked' => $edit && $item->movements()->exists(),
-            'options' => ['kind' => Item::KINDS, 'tracking' => Item::TRACKING, 'categories' => ProductCategory::query()->orderBy('sort')->get()->mapWithKeys(fn (ProductCategory $c) => [(string) $c->id => (string) $c->tr('name')])->all()],
+            'options' => ['brands' => Partner::query()->where('type', 'brand')->orderBy('name')->pluck('name', 'id')->all(), 'kind' => Item::KINDS, 'tracking' => Item::TRACKING, 'categories' => ProductCategory::query()->orderBy('sort')->get()->mapWithKeys(fn (ProductCategory $c) => [(string) $c->id => (string) $c->tr('name')])->all()],
             'website' => $edit && $user->can('konten.kelola') ? $this->website($item) : null,
             'serials' => $edit && $item->tracking === 'serial' ? $item->serials()->with(['customer', 'warehouse'])->latest('id')->limit(200)->get()->map(fn (StockSerial $s) => [
                 'id' => $s->id, 'serial_no' => $s->serial_no, 'status' => $s->status, 'warehouse' => $s->warehouse?->name, 'customer' => $s->customer?->name,

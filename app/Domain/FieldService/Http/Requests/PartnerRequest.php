@@ -2,9 +2,7 @@
 
 namespace App\Domain\FieldService\Http\Requests;
 
-use App\Domain\FieldService\Models\Partner;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class PartnerRequest extends FormRequest
 {
@@ -17,7 +15,6 @@ class PartnerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', Rule::in(array_keys(Partner::TYPES))],
             'name' => ['required', 'string', 'max:255'],
             'url' => ['nullable', 'url', 'max:255'],
             'is_published' => ['boolean'],
@@ -30,6 +27,6 @@ class PartnerRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['type' => 'jenis', 'name' => 'nama', 'url' => 'website', 'is_published' => 'tampilkan', 'sort' => 'urutan'];
+        return ['name' => 'nama', 'url' => 'website', 'is_published' => 'tampilkan', 'sort' => 'urutan'];
     }
 }

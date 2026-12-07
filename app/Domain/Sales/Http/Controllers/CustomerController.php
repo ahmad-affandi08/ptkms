@@ -130,7 +130,11 @@ class CustomerController extends SalesController
             ],
             'canSeeCredit' => $this->canSeeCredit($user),
             'defaultOwner' => $user->id,
+            'website' => $customer && $user->can('konten.kelola') ? [
+                'show_on_site' => $customer->show_on_site, 'site_url' => $customer->site_url ?? '', 'site_sort' => (int) $customer->site_sort, 'logo' => $customer->cover()['thumb'] ?? null,
+            ] : null,
             'urls' => [
+                'website' => $customer && $user->can('konten.kelola') ? route('admin.site.customers.website', $customer) : null,
                 'submit' => $customer ? route('admin.sales.customers.update', $customer) : route('admin.sales.customers.store'),
                 'index' => route('admin.sales.customers.index'),
             ],
