@@ -5,8 +5,12 @@ namespace App\Domain\FieldService\Http\Controllers;
 use App\Admin\Table;
 use App\Domain\FieldService\Http\Requests\PartnerLocationRequest;
 use App\Domain\FieldService\Models\PartnerLocation;
+use App\Domain\FieldService\Models\ServiceReport;
+use App\Domain\Sales\Models\Customer;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Support\Provinces;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -19,7 +23,7 @@ class PartnerLocationController extends Controller
     public function index(Request $request): Response
     {
         return Inertia::render('admin/field-service/partner-locations/index', [
-            'table' => Table::make(PartnerLocation::query(), $request)
+            'table' => Table::make($this->locations(), $request)
                 ->search(['province_name', 'hospital_name', 'address'])
                 ->sortable(['province_name', 'hospital_name', 'maintenance_count'])
                 ->defaultSort('province_name', 'asc')
@@ -30,6 +34,8 @@ class PartnerLocationController extends Controller
                     'hospital_name' => $l->hospital_name,
                     'address' => $l->address,
                     'maintenance_count' => (int) $l->maintenance_count,
+                    'recorded' => (int) $l->getAttribute('recorded'),
+                    'customer' => $l->customer?->name,
                     'url' => route('admin.field-service.partner-locations.edit', $l),
                     'delete_url' => route('admin.field-service.partner-locations.destroy', $l),
                 ])->get(),
@@ -73,13 +79,33 @@ class PartnerLocationController extends Controller
     private function form(?PartnerLocation $location): Response
     {
         return Inertia::render('admin/field-service/partner-locations/form', [
-            'location' => $location?->only(['id', 'province_code', 'hospital_name', 'address', 'maintenance_count']),
+            'location' => $location ? [...$location->only(['id', 'province_code', 'hospital_name', 'address', 'maintenance_count']), 'customer_id' => (string) ($location->customer_id ?? '')] : null,
+            'customers' => $this->customerOptions(),
             'provinceOptions' => Provinces::ALL,
             'urls' => [
                 'index' => route('admin.field-service.partner-locations.index'),
                 'submit' => $location ? route('admin.field-service.partner-locations.update', $location) : route('admin.field-service.partner-locations.store'),
             ],
         ]);
+    }
+
+    /**
+     * Lokasi beserta jumlah laporan servis selesai milik pelanggan yang tertaut (`recorded`); angka manual `maintenance_count` adalah riwayat sebelum sistem.
+     *
+     * @return Builder<PartnerLocation>
+     */
+    private function locations(): Builder
+    {
+        return PartnerLocation::query()->select('partner_locations.*')->with('customer')->addSelect(['recorded' => ServiceReport::query()->selectRaw('count(*)')
+            ->whereColumn('service_reports.customer_id', 'partner_locations.customer_id')->where('status', 'done')]);
+    }
+
+    /** @return array<int, string>|null */
+    private function customerOptions(): ?array
+    {
+        $user = request()->user();
+
+        return $user instanceof User ? Customer::pickerFor($user) : null;
     }
 
     /**
@@ -92,13 +118,13 @@ class PartnerLocationController extends Controller
         $map = json_decode(File::get(resource_path('data/indonesia-provinces.json')), true);
         $shapes = array_column((array) $map['provinces'], 'path', 'code');
 
-        $byProvince = PartnerLocation::orderBy('hospital_name')->get()->groupBy('province_code')->map(fn ($rows, $code) => [
+        $byProvince = $this->locations()->orderBy('hospital_name')->get()->groupBy('province_code')->map(fn ($rows, $code) => [
             'code' => (string) $code,
             'name' => Provinces::name((string) $code) ?? $rows->first()->province_name,
             'count' => $rows->count(),
-            'maintenance' => (int) $rows->sum('maintenance_count'),
+            'maintenance' => (int) $rows->sum(fn ($r) => $r->maintenance_count + (int) $r->getAttribute('recorded')),
             'shape' => isset($shapes[(string) $code]),
-            'hospitals' => $rows->map(fn ($r) => ['name' => $r->hospital_name, 'address' => $r->address, 'maintenance' => (int) $r->maintenance_count])->values()->all(),
+            'hospitals' => $rows->map(fn ($r) => ['name' => $r->hospital_name, 'address' => $r->address, 'maintenance' => (int) $r->maintenance_count + (int) $r->getAttribute('recorded')])->values()->all(),
         ]);
 
         return [

@@ -4,6 +4,7 @@ namespace App\Domain\FieldService\Models;
 
 use App\Domain\FieldService\Notifications\ReportAssigned;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LinksCustomer;
 use App\Models\User;
 use App\Support\Bell;
 use Database\Factories\ServiceReportFactory;
@@ -32,6 +33,10 @@ class ServiceReport extends Model implements HasMedia
 
     /** @use HasFactory<ServiceReportFactory> */
     use HasFactory, InteractsWithMedia;
+
+    use LinksCustomer;
+
+    public const CUSTOMER_NAME_FIELD = 'customer_name';
 
     public const STATUSES = ['open' => 'Baru', 'progress' => 'Dikerjakan', 'done' => 'Selesai'];
 

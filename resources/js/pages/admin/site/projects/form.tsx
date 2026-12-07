@@ -4,6 +4,7 @@ import {
     NumberField,
     RichTextField,
     Section,
+    SelectField,
     SwitchField,
     TextareaField,
     TextField,
@@ -26,6 +27,7 @@ type ProjectRecord = {
     excerpt: Loc;
     body: Loc;
     client: string;
+    customer_id: string;
     location: string;
     year: number | '';
     is_published: boolean;
@@ -35,15 +37,18 @@ type ProjectRecord = {
 
 export default function Form({
     record,
+    options,
     urls,
 }: {
     record: ProjectRecord | null;
+    options: { customers: Record<string, string> | null };
     urls: FormUrls;
 }) {
     const form = useForm({
         title: record?.title ?? emptyLoc(),
         excerpt: record?.excerpt ?? emptyLoc(),
         body: record?.body ?? emptyLoc(),
+        customer_id: record?.customer_id ?? '',
         client: record?.client ?? '',
         location: record?.location ?? '',
         year: (record?.year ?? new Date().getFullYear()) as number | '',
@@ -99,10 +104,21 @@ export default function Form({
                 <Section>
                     <Stack gap="md">
                         <PublicLink url={record?.public_url} />
+                        {options.customers && (
+                            <SelectField
+                                form={form}
+                                name="customer_id"
+                                label="Pelanggan"
+                                options={options.customers}
+                                clearable
+                                description="Pilih dari data pelanggan bila ada."
+                            />
+                        )}
                         <TextField
                             form={form}
                             name="client"
                             label="Klien / RS"
+                            description="Kosongkan untuk memakai nama pelanggan di atas."
                         />
                         <TextField form={form} name="location" label="Lokasi" />
                         <NumberField

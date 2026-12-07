@@ -12,6 +12,8 @@ type Row = {
     hospital_name: string;
     address: string;
     maintenance_count: number;
+    recorded: number;
+    customer: string | null;
     url: string;
     delete_url: string;
 };
@@ -30,10 +32,29 @@ const columns: Column<Row>[] = [
         ),
     },
     {
+        key: 'customer',
+        label: 'Pelanggan',
+        hideOnMobile: true,
+        render: (r) => r.customer ?? '-',
+    },
+    {
         key: 'maintenance_count',
-        label: 'Maintenance',
+        label: 'Sebelum sistem',
         sortable: true,
         align: 'right',
+        hideOnMobile: true,
+    },
+    {
+        key: 'recorded',
+        label: 'Tercatat di sistem',
+        align: 'right',
+        hideOnMobile: true,
+    },
+    {
+        key: 'total',
+        label: 'Total servis',
+        align: 'right',
+        render: (r) => r.maintenance_count + r.recorded,
     },
 ];
 
@@ -53,7 +74,7 @@ export default function Index({
             <Head title="Mitra Rumah Sakit" />
             <PageHeader
                 title="Mitra Rumah Sakit (Peta)"
-                description="Rumah sakit mitra per provinsi dan jumlah maintenance."
+                description="Rumah sakit mitra per provinsi. Total servis = riwayat sebelum sistem + laporan servis selesai milik pelanggan yang tertaut."
                 breadcrumbs={[
                     { label: 'Servis' },
                     { label: 'Mitra Rumah Sakit' },

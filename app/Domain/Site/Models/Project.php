@@ -6,6 +6,7 @@ use App\Models\Concerns\Audited;
 use App\Models\Concerns\AutoFills;
 use App\Models\Concerns\HasImages;
 use App\Models\Concerns\HasLocalized;
+use App\Models\Concerns\LinksCustomer;
 use App\Models\Concerns\Listable;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
@@ -13,7 +14,9 @@ use Spatie\MediaLibrary\HasMedia;
 class Project extends Model implements HasMedia
 {
     use Audited;
-    use AutoFills, HasImages, HasLocalized, Listable;
+    use AutoFills, HasImages, HasLocalized, LinksCustomer, Listable;
+
+    public const CUSTOMER_NAME_FIELD = 'client';
 
     public const SLUG_FROM = 'title';
 

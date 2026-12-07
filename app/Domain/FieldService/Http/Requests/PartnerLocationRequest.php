@@ -3,6 +3,7 @@
 namespace App\Domain\FieldService\Http\Requests;
 
 use App\Domain\FieldService\Models\PartnerLocation;
+use App\Domain\Sales\Models\Customer;
 use App\Support\Provinces;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,6 +25,7 @@ class PartnerLocationRequest extends FormRequest
             // Satu nama rumah sakit hanya sekali per provinsi.
             'hospital_name' => ['required', 'string', 'max:150', Rule::unique(PartnerLocation::class)
                 ->where('province_code', $this->input('province_code'))->ignore($location instanceof PartnerLocation ? $location->id : null)],
+            'customer_id' => Customer::linkRules(),
             'address' => ['required', 'string', 'max:255'],
             'maintenance_count' => ['required', 'integer', 'min:0', 'max:1000000'],
         ];
@@ -32,6 +34,6 @@ class PartnerLocationRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['province_code' => 'provinsi', 'hospital_name' => 'nama rumah sakit', 'address' => 'alamat', 'maintenance_count' => 'jumlah maintenance'];
+        return ['province_code' => 'provinsi', 'hospital_name' => 'nama rumah sakit', 'address' => 'alamat', 'maintenance_count' => 'servis sebelum sistem', 'customer_id' => 'pelanggan'];
     }
 }

@@ -3,8 +3,10 @@
 namespace App\Domain\Site\Http\Controllers;
 
 use App\Admin\Table;
+use App\Domain\Sales\Models\Customer;
 use App\Domain\Site\Http\Controllers\Concerns\SyncsImages;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -62,6 +64,18 @@ abstract class ContentController extends Controller
     protected function options(): array
     {
         return [];
+    }
+
+    /**
+     * Pilihan pelanggan untuk menautkan data (null bila pengguna tidak punya akses pelanggan: pilihannya disembunyikan).
+     *
+     * @return array<int, string>|null
+     */
+    protected function customerOptions(): ?array
+    {
+        $user = request()->user();
+
+        return $user instanceof User ? Customer::pickerFor($user) : null;
     }
 
     /**

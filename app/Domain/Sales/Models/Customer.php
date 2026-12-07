@@ -2,10 +2,12 @@
 
 namespace App\Domain\Sales\Models;
 
+use App\Domain\Sales\SalesServiceProvider;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\HasImages;
 use App\Models\User;
 use App\Support\Provinces;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,6 +48,15 @@ class Customer extends Model implements HasMedia
     public static function key(string $name): string
     {
         return (string) preg_replace('/^(rumahsakit|rsud|rsu|rs|klinik|pt|cv)/', '', (string) preg_replace('/[^a-z0-9]/', '', Str::lower($name)));
+    }
+
+    /** Id pelanggan bila namanya cocok dengan tepat satu pelanggan; kosong atau lebih dari satu → null (tidak menebak). */
+    public static function matchingName(string $name): ?int
+    {
+        $key = self::key($name);
+        $ids = $key === '' ? [] : static::where('name_key', $key)->limit(2)->pluck('id')->all();
+
+        return count($ids) === 1 ? (int) $ids[0] : null;
     }
 
     /** Pelanggan dengan nama yang sama sudah ada (dicek lintas pemilik tanpa membuka datanya). */
@@ -119,6 +130,29 @@ class Customer extends Model implements HasMedia
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return $query->ownedBy($user->ownerIdsFor('pelanggan.lihat-semua'));
+    }
+
+    /**
+     * Pilihan pelanggan untuk menautkan data lain (proyek, testimoni, mitra RS); null bila pengguna tidak punya akses pelanggan.
+     *
+     * @return array<int, string>|null
+     */
+    public static function pickerFor(User $user): ?array
+    {
+        return $user->canAny(SalesServiceProvider::CUSTOMER_ACCESS) ? static::visibleTo($user)->orderBy('name')->pluck('name', 'id')->all() : null;
+    }
+
+    /**
+     * Aturan validasi `customer_id`: hanya pelanggan yang boleh dilihat pengguna ini yang bisa ditautkan.
+     *
+     * @return list<mixed>
+     */
+    public static function linkRules(): array
+    {
+        return ['nullable', 'integer', function (string $attribute, mixed $value, Closure $fail) {
+            $user = auth()->user();
+            $user instanceof User && static::pickerFor($user) !== null && static::visibleTo($user)->whereKey($value)->exists() || $fail('Pelanggan tidak ditemukan.');
+        }];
     }
 
     /** Boleh diubah: pemegang pelanggan.kelola; hanya miliknya sendiri kecuali ia melihat semua pelanggan. */

@@ -14,19 +14,23 @@ type Location = {
     hospital_name: string;
     address: string;
     maintenance_count: number;
+    customer_id: string;
 };
 
 export default function Form({
     location,
     provinceOptions,
+    customers,
     urls,
 }: {
     location: Location | null;
     provinceOptions: Record<string, string>;
+    customers: Record<string, string> | null;
     urls: { index: string; submit: string };
 }) {
     const form = useForm({
         province_code: location?.province_code ?? '',
+        customer_id: location?.customer_id ?? '',
         hospital_name: location?.hospital_name ?? '',
         address: location?.address ?? '',
         maintenance_count: (location?.maintenance_count ?? 0) as number | '',
@@ -85,13 +89,27 @@ export default function Form({
                                 maxLength={255}
                             />
                         </div>
+                        {customers && (
+                            <div className="sm:col-span-2">
+                                <SelectField
+                                    form={form}
+                                    name="customer_id"
+                                    label="Pelanggan"
+                                    options={customers}
+                                    searchable
+                                    clearable
+                                    description="Menautkan lokasi ke data pelanggan; servis selesai milik pelanggan ini dihitung otomatis."
+                                />
+                            </div>
+                        )}
                         <NumberField
                             form={form}
                             name="maintenance_count"
-                            label="Jumlah maintenance"
+                            label="Servis sebelum sistem"
                             min={0}
                             decimalScale={0}
                             required
+                            description="Riwayat manual; laporan servis di sistem ditambahkan otomatis."
                         />
                     </SimpleGrid>
                 </Section>

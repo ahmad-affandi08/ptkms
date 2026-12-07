@@ -4,13 +4,16 @@ namespace App\Domain\Site\Models;
 
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\HasLocalized;
+use App\Models\Concerns\LinksCustomer;
 use App\Models\Concerns\Listable;
 use Illuminate\Database\Eloquent\Model;
 
 class Testimonial extends Model
 {
     use Audited;
-    use HasLocalized, Listable;
+    use HasLocalized, LinksCustomer, Listable;
+
+    public const CUSTOMER_NAME_FIELD = 'institution';
 
     protected $guarded = [];
 

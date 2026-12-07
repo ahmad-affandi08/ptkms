@@ -29,9 +29,14 @@ class TestimonialController extends ContentController
     {
         /** @var Testimonial $model */
         return [
-            'name' => $model->name, 'position' => $model->position ?? '', 'institution' => $model->institution ?? '',
+            'name' => $model->name, 'position' => $model->position ?? '', 'institution' => $model->institution ?? '', 'customer_id' => (string) ($model->customer_id ?? ''),
             'quote' => $this->loc($model, 'quote'), 'is_published' => $model->is_published,
         ];
+    }
+
+    protected function options(): array
+    {
+        return ['customers' => $this->customerOptions()];
     }
 
     public function store(TestimonialRequest $request): RedirectResponse

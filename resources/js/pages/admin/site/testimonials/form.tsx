@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { SimpleGrid, Stack } from '@mantine/core';
 import {
     Section,
+    SelectField,
     SwitchField,
     TextareaField,
     TextField,
@@ -17,20 +18,24 @@ type TestimonialRecord = {
     name: string;
     position: string;
     institution: string;
+    customer_id: string;
     quote: Loc;
     is_published: boolean;
 };
 
 export default function Form({
     record,
+    options,
     urls,
 }: {
     record: TestimonialRecord | null;
+    options: { customers: Record<string, string> | null };
     urls: FormUrls;
 }) {
     const form = useForm({
         name: record?.name ?? '',
         position: record?.position ?? '',
+        customer_id: record?.customer_id ?? '',
         institution: record?.institution ?? '',
         quote: record?.quote ?? emptyLoc(),
         is_published: record?.is_published ?? true,
@@ -58,10 +63,21 @@ export default function Form({
                             name="position"
                             label="Jabatan"
                         />
+                        {options.customers && (
+                            <SelectField
+                                form={form}
+                                name="customer_id"
+                                label="Pelanggan"
+                                options={options.customers}
+                                clearable
+                                description="Pilih dari data pelanggan bila ada."
+                            />
+                        )}
                         <TextField
                             form={form}
                             name="institution"
                             label="Instansi / RS"
+                            description="Kosongkan untuk memakai nama pelanggan di atas."
                         />
                     </SimpleGrid>
                     <LocalizedTabs

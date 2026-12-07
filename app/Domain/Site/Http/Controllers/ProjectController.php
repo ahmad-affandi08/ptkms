@@ -32,9 +32,14 @@ class ProjectController extends ContentController
         /** @var Project $model */
         return [
             'title' => $this->loc($model, 'title'), 'excerpt' => $this->loc($model, 'excerpt'), 'body' => $this->loc($model, 'body'),
-            'client' => $model->client ?? '', 'location' => $model->location ?? '', 'year' => $model->year ?? '',
+            'client' => $model->client ?? '', 'customer_id' => (string) ($model->customer_id ?? ''), 'location' => $model->location ?? '', 'year' => $model->year ?? '',
             'is_published' => $model->is_published, 'public_url' => $this->publicUrl($model, '/proyek'),
         ];
+    }
+
+    protected function options(): array
+    {
+        return ['customers' => $this->customerOptions()];
     }
 
     public function store(ProjectRequest $request): RedirectResponse
