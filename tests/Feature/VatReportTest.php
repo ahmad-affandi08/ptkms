@@ -1,0 +1,89 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Domain\Accounting\AccountingServiceProvider;
+use App\Domain\Accounting\Support\Chart;
+use App\Domain\Accounting\Support\Vat;
+use App\Domain\Purchasing\Models\Supplier;
+use App\Domain\Purchasing\Models\SupplierBill;
+use App\Domain\Sales\Models\Customer;
+use App\Domain\Sales\Models\Invoice;
+use App\Models\User;
+use App\Support\Access;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+/** Rekap PPN per masa pajak: faktur keluaran, tagihan masukan, selisih dengan buku besar, dan CSV. */
+class VatReportTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+        $this->app->register(AccountingServiceProvider::class);
+        $this->app['router']->getRoutes()->refreshNameLookups();
+        Chart::ensure();
+    }
+
+    private function data(): void
+    {
+        $customer = Customer::create(['name' => 'RS Maju', 'npwp' => '01.234.567.8-901.000']);
+        $supplier = Supplier::create(['name' => 'PT Alkes', 'npwp' => '09.876.543.2-109.000']);
+
+        $make = fn (string $number, string $status, string $date, float $tax, ?string $faktur = null) => Invoice::unguarded(fn () => Invoice::create([
+            'number' => $number, 'customer_id' => $customer->id, 'invoice_date' => $date, 'due_date' => $date, 'status' => $status, 'tax_invoice_no' => $faktur,
+            'subtotal' => 1000000, 'tax_total' => $tax, 'total' => 1000000 + $tax,
+        ]));
+        $make('INV-1', 'issued', '2026-11-10', 110000, '010.000-26.00000001');
+        $make('INV-2', 'issued', '2026-11-20', 220000); // tanpa nomor faktur pajak
+        $make('INV-3', 'void', '2026-11-12', 110000);    // dibatalkan: tidak dihitung
+        $make('INV-4', 'issued', '2026-12-02', 110000);  // masa lain
+        $make('INV-5', 'issued', '2026-11-15', 0);       // tanpa PPN
+
+        foreach ([['B-1', 'open', '2026-11-05', 55000], ['B-2', 'draft', '2026-11-06', 66000], ['B-3', 'hold', '2026-11-25', 11000]] as $i => [$number, $status, $date, $tax]) {
+            SupplierBill::unguarded(fn () => SupplierBill::create([
+                'number' => $number, 'supplier_invoice_no' => "S-$i", 'supplier_id' => $supplier->id, 'bill_date' => $date, 'due_date' => $date, 'status' => $status,
+                'subtotal' => 500000, 'tax_total' => $tax, 'total' => 500000 + $tax, 'tax_invoice_no' => $i === 0 ? '010.000-26.00000099' : null,
+            ]));
+        }
+    }
+
+    public function test_the_month_lists_issued_taxed_invoices_and_posted_bills_with_the_vat_payable(): void
+    {
+        $this->data();
+
+        $result = Vat::month(CarbonImmutable::parse('2026-11-15'));
+
+        $this->assertSame(['INV-1', 'INV-2'], array_column($result['output'], 'number'));
+        $this->assertSame(['B-1', 'B-3'], array_column($result['input'], 'number'));
+        $this->assertSame(330000.0, $result['totals']['output_vat']);
+        $this->assertSame(66000.0, $result['totals']['input_vat']);
+        $this->assertSame(264000.0, $result['totals']['payable']);
+        $this->assertSame(1000000.0, $result['output'][0]['base']);
+        $this->assertSame(2, $result['missing_tax_invoice']); // INV-2 dan B-3 tanpa faktur pajak
+        // Tanpa jurnal PPN, buku besar kosong: selisihnya sebesar rekap.
+        $this->assertSame(-330000.0, $result['ledger']['output_diff']);
+    }
+
+    public function test_the_screen_and_csv_need_the_accounting_view_permission(): void
+    {
+        $this->data();
+
+        $this->actingAs(User::factory()->withRole(Access::KEUANGAN)->create(['is_active' => true]));
+        $this->get('/admin/vat?month=2026-11')->assertInertia(fn (Assert $p) => $p->where('month', '2026-11')->has('output', 2)->has('input', 2)->where('totals.payable', 264000));
+        $csv = $this->get('/admin/vat.csv?month=2026-11')->assertOk()->streamedContent();
+        $this->assertStringContainsString('INV-1', $csv);
+        $this->assertStringContainsString('PPN kurang (lebih) bayar', $csv);
+        $this->assertStringNotContainsString('INV-4', $csv);
+
+        $this->actingAs(User::factory()->withRole(Access::TEKNISI)->create(['is_active' => true]));
+        $this->get('/admin/vat')->assertForbidden();
+    }
+}

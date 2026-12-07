@@ -7,6 +7,7 @@ use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Domain\Accounting\Models\FinanceVoucherItem;
 use App\Domain\Accounting\Models\FinanceVoucherLog;
+use App\Domain\Accounting\Models\FixedAsset;
 use App\Domain\Accounting\Models\Journal;
 use App\Domain\Accounting\Models\JournalLine;
 use App\Domain\FieldService\Models\Partner;
@@ -165,6 +166,7 @@ class AppServiceProvider extends ServiceProvider
             'journal_line' => JournalLine::class,
             'finance_voucher' => FinanceVoucher::class,
             'finance_voucher_item' => FinanceVoucherItem::class,
+            'fixed_asset' => FixedAsset::class,
             'finance_voucher_log' => FinanceVoucherLog::class,
             'attendance' => Attendance::class,
             'attendance_correction' => AttendanceCorrection::class,

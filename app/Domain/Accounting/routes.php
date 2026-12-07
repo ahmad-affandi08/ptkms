@@ -3,8 +3,10 @@
 use App\Domain\Accounting\Http\Controllers\AccountController;
 use App\Domain\Accounting\Http\Controllers\AccountingSettingsController;
 use App\Domain\Accounting\Http\Controllers\FinanceVoucherController;
+use App\Domain\Accounting\Http\Controllers\FixedAssetController;
 use App\Domain\Accounting\Http\Controllers\JournalController;
 use App\Domain\Accounting\Http\Controllers\ReportController;
+use App\Domain\Accounting\Http\Controllers\VatReportController;
 use Illuminate\Support\Facades\Route;
 
 // Dimuat oleh AccountingServiceProvider: awalan `admin`, nama `admin.accounting.`, middleware web+auth+admin.
@@ -37,6 +39,26 @@ Route::middleware('can:akuntansi.lihat')->group(function () {
     Route::get('income-statement', [ReportController::class, 'incomeStatement'])->name('income-statement.index');
     Route::get('balance-sheet', [ReportController::class, 'balanceSheet'])->name('balance-sheet.index');
     Route::get('reconciliation', [ReportController::class, 'reconciliation'])->name('reconciliation.index');
+    Route::get('vat', [VatReportController::class, 'index'])->name('vat.index');
+    Route::get('vat.csv', [VatReportController::class, 'csv'])->name('vat.csv');
+});
+
+// Aset tetap: melihat butuh akuntansi.lihat atau aset.kelola; mengubah, menyusutkan, dan melepas butuh aset.kelola.
+Route::middleware('can:aset.kelola')->group(function () {
+    Route::get('fixed-assets/create', [FixedAssetController::class, 'create'])->name('fixed-assets.create');
+    Route::post('fixed-assets', [FixedAssetController::class, 'store'])->name('fixed-assets.store');
+    Route::post('fixed-assets/depreciation', [FixedAssetController::class, 'run'])->name('fixed-assets.depreciation.run');
+    Route::post('fixed-assets/depreciation/{journal}/undo', [FixedAssetController::class, 'undo'])->whereNumber('journal')->name('fixed-assets.depreciation.undo');
+    Route::get('fixed-assets/{fixed_asset}/edit', [FixedAssetController::class, 'edit'])->whereNumber('fixed_asset')->name('fixed-assets.edit');
+    Route::put('fixed-assets/{fixed_asset}', [FixedAssetController::class, 'update'])->whereNumber('fixed_asset')->name('fixed-assets.update');
+    Route::delete('fixed-assets/{fixed_asset}', [FixedAssetController::class, 'destroy'])->whereNumber('fixed_asset')->name('fixed-assets.destroy');
+    Route::post('fixed-assets/{fixed_asset}/dispose', [FixedAssetController::class, 'dispose'])->whereNumber('fixed_asset')->name('fixed-assets.dispose');
+});
+
+Route::middleware('can_any:akuntansi.lihat,aset.kelola')->group(function () {
+    Route::get('fixed-assets', [FixedAssetController::class, 'index'])->name('fixed-assets.index');
+    Route::get('fixed-assets/depreciation', [FixedAssetController::class, 'depreciation'])->name('fixed-assets.depreciation');
+    Route::get('fixed-assets/{fixed_asset}', [FixedAssetController::class, 'show'])->whereNumber('fixed_asset')->name('fixed-assets.show');
 });
 
 // Voucher pembayaran bank. Izin per aksi diperiksa di controller lewat FinanceVoucher::can*By (pemisahan tugas).

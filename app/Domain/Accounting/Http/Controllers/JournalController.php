@@ -79,6 +79,7 @@ class JournalController extends Controller
     {
         // Jurnal dari dokumen dibalik lewat dokumennya (membatalkan faktur, tagihan, dst.), bukan langsung.
         $journal->source_type && throw new DomainException('Jurnal ini berasal dari dokumen; batalkan dokumennya untuk membaliknya.');
+        $journal->isFixedAssetEntry() && throw new DomainException('Jurnal ini milik aset tetap; batalkan penyusutan lewat Aset Tetap › Penyusutan.');
         $reversal = $journal->reverse($request->validated('reason'), null, $request->user());
 
         return redirect()->route('admin.accounting.journals.show', $reversal)->with('success', "Jurnal pembalik {$reversal->number} dibuat.");
@@ -86,7 +87,7 @@ class JournalController extends Controller
 
     private function canReverse(Journal $journal): bool
     {
-        return auth()->user()->can('akuntansi.jurnal') && ! $journal->reversal_of_id && ! $journal->isReversed() && ! $journal->source_type;
+        return auth()->user()->can('akuntansi.jurnal') && ! $journal->reversal_of_id && ! $journal->isReversed() && ! $journal->source_type && ! $journal->isFixedAssetEntry();
     }
 
     private function sourceLabel(Journal $journal): string

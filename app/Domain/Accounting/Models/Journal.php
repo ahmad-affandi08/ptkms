@@ -87,6 +87,12 @@ class Journal extends Model
         return static::where('reversal_of_id', $this->id)->exists();
     }
 
+    /** Jurnal penyusutan atau pelepasan aset tetap: dibalik lewat halaman Aset Tetap supaya akumulasi asetnya ikut benar. */
+    public function isFixedAssetEntry(): bool
+    {
+        return FixedAssetDepreciation::where('journal_id', $this->id)->exists() || FixedAsset::where('disposal_journal_id', $this->id)->exists();
+    }
+
     public function total(): float
     {
         return round((float) $this->lines()->sum('debit'), 2);

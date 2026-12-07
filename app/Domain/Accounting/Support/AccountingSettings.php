@@ -30,6 +30,11 @@ final class AccountingSettings
         'payroll_payable' => ['2300', 'Utang gaji dan BPJS'],
         'payroll_tax' => ['2210', 'Utang PPh 21'],
         'employee_receivable' => ['1210', 'Piutang karyawan (kasbon)'],
+        'fixed_asset' => ['1500', 'Aset tetap bawaan (harga perolehan)'],
+        'accum_depreciation' => ['1590', 'Akumulasi penyusutan bawaan'],
+        'depreciation_expense' => ['6600', 'Beban penyusutan bawaan'],
+        'asset_gain' => ['4900', 'Laba pelepasan aset tetap'],
+        'asset_loss' => ['6900', 'Rugi pelepasan aset tetap'],
     ];
 
     /** Akun untuk satu kunci; bagan akun bawaan dipasang otomatis bila belum ada. */

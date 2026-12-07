@@ -31,6 +31,8 @@ class AccountingServiceProvider extends DomainProvider
             ['group' => 'Keuangan & Akuntansi', 'label' => 'Laba Rugi', 'route' => 'admin.accounting.income-statement.index', 'icon' => 'report-money', 'can' => $read, 'sort' => 5],
             ['group' => 'Keuangan & Akuntansi', 'label' => 'Neraca', 'route' => 'admin.accounting.balance-sheet.index', 'icon' => 'chart-bar', 'can' => $read, 'sort' => 6],
             ['group' => 'Keuangan & Akuntansi', 'label' => 'Bagan Akun', 'route' => 'admin.accounting.accounts.index', 'icon' => 'list-details', 'can' => ['akuntansi.lihat', 'akuntansi.pengaturan'], 'sort' => 7],
+            ['group' => 'Keuangan & Akuntansi', 'label' => 'Aset Tetap', 'route' => 'admin.accounting.fixed-assets.index', 'icon' => 'package', 'can' => ['akuntansi.lihat', 'aset.kelola'], 'sort' => 7],
+            ['group' => 'Keuangan & Akuntansi', 'label' => 'Rekap PPN', 'route' => 'admin.accounting.vat.index', 'icon' => 'receipt-2', 'can' => $read, 'sort' => 8],
             ['group' => 'Keuangan & Akuntansi', 'label' => 'Pemeriksaan Buku', 'route' => 'admin.accounting.reconciliation.index', 'icon' => 'checklist', 'can' => $read, 'sort' => 8],
             ['group' => 'Keuangan & Akuntansi', 'label' => 'Aturan Akuntansi', 'route' => 'admin.accounting.settings.edit', 'icon' => 'adjustments-horizontal', 'can' => ['akuntansi.pengaturan'], 'sort' => 9],
             [
