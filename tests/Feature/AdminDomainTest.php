@@ -26,9 +26,10 @@ class AdminDomainTest extends TestCase
 
     public function createApplication()
     {
-        foreach (['putenv' => null, '_ENV' => null, '_SERVER' => null] as $kind => $_) {
-            $kind === 'putenv' ? putenv('ADMIN_DOMAIN='.self::ADMIN) : ($GLOBALS[$kind]['ADMIN_DOMAIN'] = self::ADMIN);
-        }
+        // Superglobal ditulis langsung: lewat $GLOBALS['_ENV'] nilainya tidak sampai ke pembaca env bila php.ini tidak memuat $_ENV (seperti di CI).
+        putenv('ADMIN_DOMAIN='.self::ADMIN);
+        $_ENV['ADMIN_DOMAIN'] = self::ADMIN;
+        $_SERVER['ADMIN_DOMAIN'] = self::ADMIN;
 
         return parent::createApplication();
     }
