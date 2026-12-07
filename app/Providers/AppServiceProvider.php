@@ -16,6 +16,8 @@ use App\Domain\FieldService\Models\ServiceReportLog;
 use App\Domain\Hr\Console\HrReminders;
 use App\Domain\Hr\Models\Attendance;
 use App\Domain\Hr\Models\AttendanceCorrection;
+use App\Domain\Hr\Models\BusinessTrip;
+use App\Domain\Hr\Models\BusinessTripDay;
 use App\Domain\Hr\Models\Department;
 use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\EmployeeContract;
@@ -176,6 +178,8 @@ class AppServiceProvider extends ServiceProvider
             'leave_request' => LeaveRequest::class,
             'leave_type' => LeaveType::class,
             'overtime_request' => OvertimeRequest::class,
+            'business_trip' => BusinessTrip::class,
+            'business_trip_day' => BusinessTripDay::class,
             'work_location' => WorkLocation::class,
             'work_schedule' => WorkSchedule::class,
             'user' => User::class,

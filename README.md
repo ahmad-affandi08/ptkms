@@ -50,13 +50,14 @@ Log audit (Sistem › Log audit, izin `audit.lihat`, bawaan hanya Direktur): set
 
 ## SDM dan absensi (pengganti Gawey)
 
-Menu **SDM**: Karyawan (data pribadi, kepegawaian, riwayat kontrak, dokumen, data sensitif terenkripsi), Absensi Saya, Riwayat Absensi, Rekap Absensi (+ CSV), Koreksi Absen, Cuti & Izin, Saldo Cuti, Lembur. Menu **Pengaturan SDM**: Departemen, Lokasi Kerja, Jadwal Kerja, Hari Libur, Jenis Cuti, Aturan Cuti & Absensi. Layanan mandiri (absen, cuti, lembur, saldo) tidak butuh izin: cukup punya data karyawan aktif yang terhubung ke akun login.
+Menu **SDM**: Karyawan (data pribadi, kepegawaian, riwayat kontrak, dokumen, data sensitif terenkripsi), Absensi Saya, Riwayat Absensi, Rekap Absensi (+ CSV), Koreksi Absen, Cuti & Izin, Saldo Cuti, Lembur, Perjalanan Dinas. Menu **Pengaturan SDM**: Departemen, Lokasi Kerja, Jadwal Kerja, Hari Libur, Jenis Cuti, Aturan Cuti & Absensi, Aturan Perjalanan Dinas. Layanan mandiri (absen, cuti, lembur, saldo) tidak butuh izin: cukup punya data karyawan aktif yang terhubung ke akun login.
 
 Urutan menyiapkan (SDM): isi Lokasi Kerja (koordinat dan radius), cek Jadwal Kerja, isi Hari Libur (tombol "Isi libur tetap" menambah 5 libur nasional bertanggal tetap; libur keagamaan dan cuti bersama diisi manual sesuai SKB 3 Menteri), lalu lengkapi tiap karyawan: tanggal masuk, atasan langsung, jadwal, lokasi, tipe absen. Akun yang sudah ada otomatis menjadi karyawan (tanggal masuk sengaja kosong; tanpa itu hak cuti belum dihitung).
 
 Aturan yang dipakai (semua sebagai bawaan, bisa diubah di dashboard bila peraturan perusahaan lebih baik dari undang-undang):
 - Absen: jam server (bukan jam HP), tanggal menurut zona lokasi (WIB/WITA/WIT). Tipe **Kantor** hanya bisa dalam radius lokasi; **Lapangan** (teknisi) bebas lokasi tapi koordinat, akurasi, dan selfie dicatat; **Tidak wajib** untuk direksi. Pemalsuan GPS tidak bisa dideteksi penuh; bukti disimpan untuk ditinjau SDM.
 - Cuti tahunan 12 hari kerja setelah 12 bulan bekerja (UU 13/2003 Pasal 79, diubah UU 6/2023), muncul tiap ulang tahun masa kerja, hangus sesuai Aturan Cuti. Cuti khusus (menikah 3, menikahkan/khitan/baptis anak 2, istri melahirkan 2, keluarga inti meninggal 2, serumah meninggal 1, melahirkan 90 hari kalender, keguguran 45 hari) menurut Pasal 82 dan 93; sakit butuh surat dokter bila lebih dari 1 hari. Alur: karyawan, atasan, SDM; tidak ada yang menyetujui pengajuannya sendiri.
+- Perjalanan dinas (menggantikan formulir Excel 001/HR/Form/2025): rincian per hari, uang muka dihitung di server, persetujuan atasan satu atau dua tahap, PDF formulir, dan voucher pencairan untuk Keuangan. Lihat [docs/PERJALANAN-DINAS.md](docs/PERJALANAN-DINAS.md).
 - Lembur menurut PP 35/2021 dan Kepmenakertrans 102/2004: paling banyak 4 jam sehari dan 18 jam seminggu; jam setara upah dihitung (hari kerja 1,5x lalu 2x; hari libur 2x, 3x, 4x) dan disimpan untuk penggajian nanti.
 - Karyawan tidak dihapus; "Berhenti" mengisi status dan tanggal serta langsung menonaktifkan akun login. NIK, NPWP, BPJS, dan rekening terenkripsi, hanya terlihat dengan izin `karyawan.data-sensitif`, dan tidak masuk log audit.
 

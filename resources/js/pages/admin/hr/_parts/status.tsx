@@ -12,6 +12,16 @@ export const REQUEST_STATUS: StatusMap = {
     cancelled: { label: 'Dibatalkan', color: 'gray' },
 };
 
+/** Warna status perjalanan dinas. */
+export const TRIP_STATUS: StatusMap = {
+    draft: { label: 'Draft', color: 'gray' },
+    pending_1: { label: 'Menunggu atasan', color: 'orange' },
+    pending_2: { label: 'Menunggu persetujuan akhir', color: 'yellow' },
+    approved: { label: 'Disetujui', color: 'green' },
+    rejected: { label: 'Ditolak', color: 'red' },
+    cancelled: { label: 'Dibatalkan', color: 'gray' },
+};
+
 export type Decidable = {
     approve_url?: string | null;
     reject_url?: string | null;

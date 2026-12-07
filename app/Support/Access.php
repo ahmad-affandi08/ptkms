@@ -99,6 +99,9 @@ final class Access
             'cuti.kelola' => 'Melihat semua pengajuan cuti, menyetujui (tahap SDM), mengatur saldo dan jenis cuti',
             'lembur.setujui-tim' => 'Menyetujui lembur bawahan',
             'lembur.kelola' => 'Melihat dan menyetujui semua pengajuan lembur',
+            'perjalanan.setujui' => 'Menjadi atasan penyetuju perjalanan dinas (muncul sebagai pilihan atasan pada pengajuan)',
+            'perjalanan.lihat-semua' => 'Melihat dan mencetak semua pengajuan perjalanan dinas',
+            'perjalanan.cairkan' => 'Membuat voucher pencairan uang muka dari perjalanan dinas yang sudah disetujui',
             'sdm.pengaturan' => 'Mengatur data induk SDM: departemen, lokasi kerja, jadwal, hari libur, dan aturan cuti',
         ],
         'Penggajian' => [
@@ -122,13 +125,13 @@ final class Access
         return [
             self::DIREKTUR => self::all(),
             self::ADMIN_SISTEM => ['pengguna.kelola', 'pengaturan.kelola'],
-            self::MANAJER => ['voucher.periksa', 'absensi.lihat-tim', 'cuti.setujui-tim', 'lembur.setujui-tim', 'penjualan.lihat-tim', 'penjualan.setujui-diskon', 'harga-beli.lihat', 'pembelian.lihat', 'pembelian.setujui', 'hutang.setujui', 'akuntansi.lihat'],
+            self::MANAJER => ['voucher.periksa', 'absensi.lihat-tim', 'cuti.setujui-tim', 'lembur.setujui-tim', 'perjalanan.setujui', 'penjualan.lihat-tim', 'penjualan.setujui-diskon', 'harga-beli.lihat', 'pembelian.lihat', 'pembelian.setujui', 'hutang.setujui', 'akuntansi.lihat'],
             self::SALES => ['pelanggan.kelola', 'penjualan.kelola'],
             self::ADMIN_OPERASIONAL => ['konten.kelola', 'servis.kelola', 'pengguna.kelola-teknisi', 'pelanggan.kelola', 'pelanggan.lihat-semua', 'penjualan.kelola', 'penjualan.lihat-semua', 'stok.lihat', 'pengiriman.kelola'],
             self::TEKNISI => ['servis.kerjakan'],
             self::GUDANG => ['stok.lihat', 'stok.kelola', 'pengiriman.kelola', 'pembelian.lihat', 'pemasok.kelola', 'pembelian.kelola'],
-            self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat', 'pembelian.lihat', 'hutang.kelola', 'akuntansi.lihat', 'akuntansi.jurnal', 'gaji.lihat', 'gaji.setujui'],
-            self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'sdm.pengaturan', 'gaji.lihat', 'gaji.kelola'],
+            self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat', 'pembelian.lihat', 'hutang.kelola', 'akuntansi.lihat', 'akuntansi.jurnal', 'gaji.lihat', 'gaji.setujui', 'perjalanan.lihat-semua', 'perjalanan.cairkan'],
+            self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'perjalanan.lihat-semua', 'sdm.pengaturan', 'gaji.lihat', 'gaji.kelola'],
             self::KARYAWAN => [],
         ];
     }

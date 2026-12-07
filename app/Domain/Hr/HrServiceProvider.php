@@ -5,6 +5,7 @@ namespace App\Domain\Hr;
 use App\Admin\DomainProvider;
 use App\Domain\Hr\Models\Attendance;
 use App\Domain\Hr\Models\AttendanceCorrection;
+use App\Domain\Hr\Models\BusinessTrip;
 use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\OvertimeRequest;
@@ -33,6 +34,7 @@ class HrServiceProvider extends DomainProvider
         Route::bind('attendance_correction', fn (string $id) => AttendanceCorrection::visibleTo($user())->findOrFail($id));
         Route::bind('leave_request', fn (string $id) => LeaveRequest::visibleTo($user())->findOrFail($id));
         Route::bind('overtime_request', fn (string $id) => OvertimeRequest::visibleTo($user())->findOrFail($id));
+        Route::bind('business_trip', fn (string $id) => BusinessTrip::visibleTo($user())->findOrFail($id));
     }
 
     /**
@@ -59,12 +61,14 @@ class HrServiceProvider extends DomainProvider
             $hr('Cuti & Izin', 'admin.hr.leave-requests.index', 'calendar-event', 6, $self(['cuti.kelola', 'cuti.setujui-tim']), fn (User $u) => Staff::pendingLeave($u)),
             $hr('Saldo Cuti', 'admin.hr.leave-balances.index', 'scale', 7, $self(['cuti.kelola'])),
             $hr('Lembur', 'admin.hr.overtime-requests.index', 'clock', 8, $self(['lembur.kelola', 'lembur.setujui-tim']), fn (User $u) => Staff::pendingOvertime($u)),
+            $hr('Perjalanan Dinas', 'admin.hr.business-trips.index', 'plane', 9, $self(['perjalanan.lihat-semua', 'perjalanan.setujui']), fn (User $u) => Staff::pendingTrips($u)),
             $settings('Departemen', 'admin.hr.departments.index', 'building', 1),
             $settings('Lokasi Kerja', 'admin.hr.work-locations.index', 'map-pin', 2),
             $settings('Jadwal Kerja', 'admin.hr.work-schedules.index', 'calendar-time', 3),
             $settings('Hari Libur', 'admin.hr.holidays.index', 'calendar', 4),
             $settings('Jenis Cuti', 'admin.hr.leave-types.index', 'tag', 5),
             $settings('Aturan Cuti & Absensi', 'admin.hr.settings.edit', 'adjustments-horizontal', 6),
+            $settings('Aturan Perjalanan Dinas', 'admin.hr.trip-settings.edit', 'plane', 7),
         ];
     }
 
@@ -101,7 +105,7 @@ class HrServiceProvider extends DomainProvider
                 'description' => $me->join_date ? 'Tersedia untuk diajukan' : 'Tanggal masuk belum diisi SDM',
             ];
         }
-        $pending = Staff::pendingLeave($user) + Staff::pendingOvertime($user) + Staff::pendingCorrections($user);
+        $pending = Staff::pendingLeave($user) + Staff::pendingOvertime($user) + Staff::pendingCorrections($user) + Staff::pendingTrips($user);
         $pending > 0 && $cards[] = ['label' => 'Menunggu persetujuan Anda', 'value' => $pending, 'description' => 'Cuti, lembur, koreksi absen', 'color' => 'warning'];
 
         if ($user->can('absensi.kelola')) {

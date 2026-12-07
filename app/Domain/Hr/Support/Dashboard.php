@@ -117,6 +117,7 @@ final class Dashboard
         $tasks = [
             ['label' => 'Cuti menunggu persetujuan Anda', 'count' => Staff::pendingLeave($user), 'url' => route('admin.hr.leave-requests.index'), 'detail' => 'Pengajuan cuti dan izin'],
             ['label' => 'Lembur menunggu persetujuan Anda', 'count' => Staff::pendingOvertime($user), 'url' => $index('overtime-requests', ['status' => 'pending']), 'detail' => 'Pengajuan lembur'],
+            ['label' => 'Perjalanan dinas menunggu persetujuan Anda', 'count' => Staff::pendingTrips($user), 'url' => route('admin.hr.business-trips.index', ['filters' => ['scope' => 'to_decide']]), 'detail' => 'Pengajuan perjalanan dinas dan uang muka'],
             ['label' => 'Koreksi absen menunggu persetujuan Anda', 'count' => Staff::pendingCorrections($user), 'url' => $index('attendance-corrections', ['status' => 'pending']), 'detail' => 'Pengajuan koreksi absen'],
             [
                 'label' => 'Lupa absen pulang kemarin', 'url' => $index('attendances', ['no_checkout' => 1, 'date_from' => $yesterday, 'date_to' => $yesterday]), 'detail' => 'Absen masuk tanpa absen pulang',

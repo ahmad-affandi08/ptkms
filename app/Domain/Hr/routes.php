@@ -3,6 +3,7 @@
 use App\Domain\Hr\Http\Controllers\AttendanceController;
 use App\Domain\Hr\Http\Controllers\AttendanceCorrectionController;
 use App\Domain\Hr\Http\Controllers\AttendanceRecapController;
+use App\Domain\Hr\Http\Controllers\BusinessTripController;
 use App\Domain\Hr\Http\Controllers\ContractController;
 use App\Domain\Hr\Http\Controllers\DepartmentController;
 use App\Domain\Hr\Http\Controllers\EmployeeController;
@@ -13,6 +14,7 @@ use App\Domain\Hr\Http\Controllers\LeaveRequestController;
 use App\Domain\Hr\Http\Controllers\LeaveTypeController;
 use App\Domain\Hr\Http\Controllers\MyAttendanceController;
 use App\Domain\Hr\Http\Controllers\OvertimeRequestController;
+use App\Domain\Hr\Http\Controllers\TripSettingsController;
 use App\Domain\Hr\Http\Controllers\WorkLocationController;
 use App\Domain\Hr\Http\Controllers\WorkScheduleController;
 use App\Domain\Hr\Http\Middleware\EnsureHrAccess;
@@ -88,6 +90,22 @@ Route::middleware($staff('lembur.kelola', 'lembur.setujui-tim'))->group(function
     Route::post('overtime-requests/{overtime_request}/cancel', [OvertimeRequestController::class, 'cancel'])->name('overtime-requests.cancel');
 });
 
+// Perjalanan dinas: karyawan aktif mengajukan sendiri; atasan yang ditunjuk dan pemegang izin melihat yang relevan (dibatasi visibleTo).
+Route::middleware($staff('perjalanan.lihat-semua', 'perjalanan.setujui'))->group(function () {
+    Route::get('business-trips', [BusinessTripController::class, 'index'])->name('business-trips.index');
+    Route::get('business-trips/create', [BusinessTripController::class, 'create'])->name('business-trips.create');
+    Route::post('business-trips', [BusinessTripController::class, 'store'])->name('business-trips.store');
+    Route::get('business-trips/{business_trip}', [BusinessTripController::class, 'show'])->name('business-trips.show');
+    Route::get('business-trips/{business_trip}/edit', [BusinessTripController::class, 'edit'])->name('business-trips.edit');
+    Route::put('business-trips/{business_trip}', [BusinessTripController::class, 'update'])->name('business-trips.update');
+    Route::get('business-trips/{business_trip}/pdf', [BusinessTripController::class, 'pdf'])->middleware('throttle:20,1')->name('business-trips.pdf');
+    Route::post('business-trips/{business_trip}/submit', [BusinessTripController::class, 'submit'])->name('business-trips.submit');
+    Route::post('business-trips/{business_trip}/approve', [BusinessTripController::class, 'approve'])->middleware('can:perjalanan.setujui')->name('business-trips.approve');
+    Route::post('business-trips/{business_trip}/reject', [BusinessTripController::class, 'reject'])->middleware('can:perjalanan.setujui')->name('business-trips.reject');
+    Route::post('business-trips/{business_trip}/cancel', [BusinessTripController::class, 'cancel'])->name('business-trips.cancel');
+    Route::post('business-trips/{business_trip}/voucher', [BusinessTripController::class, 'voucher'])->middleware('can:perjalanan.cairkan')->name('business-trips.voucher');
+});
+
 // Pengaturan SDM
 Route::middleware('can:sdm.pengaturan')->group(function () {
     Route::resource('departments', DepartmentController::class)->only(['index', 'store', 'update', 'destroy']);
@@ -98,6 +116,8 @@ Route::middleware('can:sdm.pengaturan')->group(function () {
     Route::post('holidays/fixed', [HolidayController::class, 'fixed'])->name('holidays.fixed');
     Route::post('holidays/{holiday}/deduct', [HolidayController::class, 'deduct'])->middleware('can:cuti.kelola')->name('holidays.deduct');
     Route::resource('leave-types', LeaveTypeController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['leave-types' => 'leave_type']);
+    Route::get('trip-settings', [TripSettingsController::class, 'edit'])->name('trip-settings.edit');
+    Route::put('trip-settings', [TripSettingsController::class, 'update'])->name('trip-settings.update');
     Route::get('hr-settings', [HrSettingsController::class, 'edit'])->name('settings.edit');
     Route::put('hr-settings', [HrSettingsController::class, 'update'])->name('settings.update');
 });
