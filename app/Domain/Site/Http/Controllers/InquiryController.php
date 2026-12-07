@@ -22,13 +22,13 @@ class InquiryController extends Controller
     public function index(Request $request): Response
     {
         return Inertia::render('admin/site/inquiries/index', [
-            'table' => Table::make(Inquiry::query()->with('product'), $request)
+            'table' => Table::make(Inquiry::query()->with('item'), $request)
                 ->search(['name', 'institution', 'email', 'phone', 'message'])->sortable(['created_at'])->defaultSort('created_at', 'desc')
                 ->filter('status', fn ($q, $v) => $q->where('status', $v))
                 ->map(fn (Inquiry $i) => [
                     'id' => $i->id, 'url' => route('admin.site.inquiries.show', $i), 'delete_url' => route('admin.site.inquiries.destroy', $i),
                     'created_at' => $i->created_at?->toIso8601String(), 'name' => $i->name, 'institution' => $i->institution,
-                    'topic' => Inquiry::TOPICS[$i->topic] ?? $i->topic, 'product' => $i->product?->name, 'phone' => $i->phone, 'wa_url' => $this->whatsapp($i),
+                    'topic' => Inquiry::TOPICS[$i->topic] ?? $i->topic, 'product' => $i->item?->name, 'phone' => $i->phone, 'wa_url' => $this->whatsapp($i),
                     'email' => $i->email, 'status' => $i->status,
                 ])->get(),
             'filterOptions' => ['status' => Inquiry::STATUSES],
@@ -44,7 +44,7 @@ class InquiryController extends Controller
             'inquiry' => [
                 'id' => $inquiry->id, 'created_at' => $inquiry->created_at?->toIso8601String(), 'name' => $inquiry->name, 'institution' => $inquiry->institution,
                 'email' => $inquiry->email, 'phone' => $inquiry->phone, 'wa_url' => $this->whatsapp($inquiry), 'topic' => Inquiry::TOPICS[$inquiry->topic] ?? $inquiry->topic,
-                'product' => $inquiry->product?->name, 'message' => $inquiry->message, 'status' => $inquiry->status, 'notes' => $inquiry->notes ?? '',
+                'product' => $inquiry->item?->name, 'message' => $inquiry->message, 'status' => $inquiry->status, 'notes' => $inquiry->notes ?? '',
             ],
             'statuses' => Inquiry::STATUSES,
             'opportunity_url' => $opportunity && Route::has('admin.sales.opportunities.show') ? route('admin.sales.opportunities.show', $opportunity) : null,

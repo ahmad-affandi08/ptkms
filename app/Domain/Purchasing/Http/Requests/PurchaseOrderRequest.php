@@ -2,6 +2,7 @@
 
 namespace App\Domain\Purchasing\Http\Requests;
 
+use App\Domain\Inventory\Models\Item;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +20,7 @@ class PurchaseOrderRequest extends FormRequest
             'terms' => ['nullable', 'string', 'max:5000'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'lines' => ['required', 'array', 'min:1'],
-            'lines.*.item_id' => ['required', Rule::exists('items', 'id')->where('is_active', true)->where(fn ($q) => $q->where('kind', '!=', 'service'))],
+            'lines.*.item_id' => ['required', Rule::exists('items', 'id')->where('is_active', true)->where(fn ($q) => $q->whereNotIn('kind', Item::NON_STOCK))],
             'lines.*.description' => ['required', 'string', 'max:255'],
             'lines.*.qty' => ['required', 'numeric', 'min:0.01', 'max:9999999999'],
             'lines.*.unit' => ['required', 'string', 'max:16'],

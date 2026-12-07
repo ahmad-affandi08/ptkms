@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Inventory\Models\Item;
 use App\Domain\Site\Models\Inquiry;
-use App\Domain\Site\Models\Product;
 use App\Domain\Site\Notifications\NewInquiry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -30,14 +30,14 @@ class InquiryTest extends TestCase
     public function test_visitor_can_send_inquiry_and_office_is_notified(): void
     {
         Notification::fake();
-        $product = Product::create(['slug' => 'pm', 'name' => 'Patient Monitor']);
+        $product = Item::create(['sku' => 'PM', 'slug' => 'pm', 'name' => 'Patient Monitor', 'is_published' => true]);
 
         $this->from('/kontak')->post('/kontak', $this->payload(['product_id' => $product->id]))
             ->assertRedirect('/kontak')->assertSessionHas('success');
 
         $inquiry = Inquiry::sole();
         $this->assertSame('new', $inquiry->fresh()->status);
-        $this->assertSame($product->id, $inquiry->product_id);
+        $this->assertSame($product->id, $inquiry->item_id);
         Notification::assertSentOnDemand(NewInquiry::class, fn ($n, $channels, $notifiable) => $notifiable->routes['mail'] === 'kms.office@kmsidn.com');
     }
 

@@ -205,7 +205,7 @@ class PurchaseOrderController extends Controller
             ],
             'suppliers' => $this->suppliers(true),
             'warehouses' => Warehouse::orderBy('name')->get()->map(fn (Warehouse $w) => ['value' => (string) $w->id, 'label' => $w->name])->all(),
-            'items' => Item::where('is_active', true)->where('kind', '!=', 'service')->orderBy('name')->get()->map(fn (Item $i) => [
+            'items' => Item::where('is_active', true)->whereNotIn('kind', Item::NON_STOCK)->orderBy('name')->get()->map(fn (Item $i) => [
                 'value' => (string) $i->id, 'label' => $i->name, 'description' => trim($i->name.' '.$i->brand.' '.$i->model), 'unit' => $i->unit, 'cost' => (float) $i->avg_cost, 'tax_rate' => $i->tax_exempt ? 0 : $ppn,
             ])->all(),
             'ppn_rate' => $ppn,

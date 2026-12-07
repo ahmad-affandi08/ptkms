@@ -23,7 +23,8 @@ class InventoryServiceProvider extends DomainProvider
         $group = 'Stok & Pengiriman';
 
         return [
-            ['group' => $group, 'label' => 'Barang & Stok', 'route' => 'admin.inventory.items.index', 'icon' => 'cube', 'can' => ['stok.lihat', 'stok.kelola', 'penjualan.kelola'], 'sort' => 1],
+            ['group' => $group, 'label' => 'Barang & Stok', 'route' => 'admin.inventory.items.index', 'icon' => 'cube', 'can' => ['stok.lihat', 'stok.kelola', 'penjualan.kelola', 'konten.kelola'], 'sort' => 1],
+            ['group' => $group, 'label' => 'Kategori Barang', 'route' => 'admin.site.product-categories.index', 'icon' => 'tag', 'can' => ['konten.kelola', 'stok.kelola'], 'sort' => 4],
             ['group' => $group, 'label' => 'Penerimaan Barang', 'route' => 'admin.inventory.stock-receipts.index', 'icon' => 'download', 'can' => ['stok.kelola', 'stok.lihat'], 'sort' => 2],
             ['group' => $group, 'label' => 'Penyesuaian Stok (Opname)', 'route' => 'admin.inventory.stock-adjustments.index', 'icon' => 'adjustments-horizontal', 'can' => ['stok.kelola'], 'sort' => 3],
             ['group' => $group, 'label' => 'Pergerakan Stok', 'route' => 'admin.inventory.stock-movements.index', 'icon' => 'list-details', 'can' => ['stok.lihat', 'stok.kelola'], 'sort' => 5],
@@ -33,7 +34,7 @@ class InventoryServiceProvider extends DomainProvider
 
     public function search(User $user, string $term): array
     {
-        return $user->canAny(['stok.lihat', 'stok.kelola', 'penjualan.kelola'])
+        return $user->canAny(['stok.lihat', 'stok.kelola', 'penjualan.kelola', 'konten.kelola'])
             ? $this->hits('Barang', 'cube', Item::query(), ['sku', 'name', 'brand', 'model'], $term, fn (Item $i) => [
                 'label' => $i->name, 'description' => $i->sku, 'url' => route('admin.inventory.items.edit', $i),
             ])
@@ -47,7 +48,7 @@ class InventoryServiceProvider extends DomainProvider
         }
 
         $days = (int) SalesSettings::get('expiry_alert_days');
-        $low = Item::where('is_active', true)->where('kind', '!=', 'service')->where('min_stock', '>', 0)
+        $low = Item::where('is_active', true)->whereNotIn('kind', Item::NON_STOCK)->where('min_stock', '>', 0)
             ->whereRaw('COALESCE((select sum(qty) from stock_movements where stock_movements.item_id = items.id), 0) < items.min_stock')->orderBy('name')->pluck('name');
         // Stok per batch dihitung dalam satu query (dulu satu query per batch).
         $batches = StockBatch::with('item')->whereNotNull('expiry_date')->where('expiry_date', '<=', Biz::today()->addDays($days)->toDateString())

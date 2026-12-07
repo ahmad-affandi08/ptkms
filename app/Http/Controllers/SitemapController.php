@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Inventory\Models\Item;
 use App\Domain\Site\Models\Post;
-use App\Domain\Site\Models\Product;
 use App\Domain\Site\Models\Project;
 use App\Domain\Site\Models\Service;
 use Spatie\Sitemap\Sitemap;
@@ -19,7 +19,7 @@ class SitemapController extends Controller
             $entries[] = [$path, null];
         }
 
-        foreach (['layanan' => Service::visible(), 'produk' => Product::visible(), 'proyek' => Project::visible(), 'artikel' => Post::visible()] as $prefix => $query) {
+        foreach (['layanan' => Service::visible(), 'produk' => Item::onSite(), 'proyek' => Project::visible(), 'artikel' => Post::visible()] as $prefix => $query) {
             foreach ($query->get(['slug', 'updated_at']) as $record) {
                 $entries[] = ["/{$prefix}/{$record->slug}", $record->updated_at];
             }

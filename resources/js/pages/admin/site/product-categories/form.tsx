@@ -21,7 +21,7 @@ export default function Form({
         <FormPage
             form={form}
             urls={urls}
-            label="Kategori Produk"
+            label="Kategori Barang"
             noun="kategori"
             isNew={!record}
         >

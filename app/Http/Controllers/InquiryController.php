@@ -7,6 +7,7 @@ use App\Domain\Site\Notifications\NewInquiry;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -23,14 +24,14 @@ class InquiryController extends Controller
             'email' => ['required', 'email', 'max:160'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
             'topic' => ['required', Rule::in(array_keys(Inquiry::TOPICS))],
-            'product_id' => ['nullable', Rule::exists('products', 'id')->where('is_published', true)],
+            'product_id' => ['nullable', Rule::exists('items', 'id')->where('is_published', true)->where('is_active', true)],
             'message' => ['required', 'string', 'min:10', 'max:5000'],
             'website' => ['prohibited'], // honeypot: field tersembunyi, hanya bot yang mengisi
         ]);
 
         $this->verifyTurnstile($request);
 
-        $inquiry = Inquiry::create($data + ['ip' => $request->ip()]);
+        $inquiry = Inquiry::create(Arr::except($data, 'product_id') + ['item_id' => $data['product_id'] ?? null, 'ip' => $request->ip()]);
 
         $to = config('services.inquiry_notify_email') ?: (Setting::get()['email'] ?? null);
         if ($to) {

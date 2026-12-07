@@ -18,7 +18,13 @@ type Row = {
     sell_price: number;
     avg_cost: number | null;
     is_active: boolean;
+    is_published: boolean;
     url: string;
+};
+
+const WEB: StatusMap = {
+    true: { label: 'Tampil', color: 'blue' },
+    false: { label: 'Tidak', color: 'gray' },
 };
 
 const ACTIVE: StatusMap = {
@@ -37,6 +43,7 @@ export default function ItemsIndex({
         kind: Record<string, string>;
         low: Record<string, string>;
         active: Record<string, string>;
+        web: Record<string, string>;
     };
     can_cost: boolean;
     urls: { create: string | null };
@@ -117,6 +124,14 @@ export default function ItemsIndex({
                 <StatusBadge value={String(r.is_active)} map={ACTIVE} />
             ),
         },
+        {
+            key: 'is_published',
+            label: 'Website',
+            hideOnMobile: true,
+            render: (r) => (
+                <StatusBadge value={String(r.is_published)} map={WEB} />
+            ),
+        },
     ];
 
     return (
@@ -154,6 +169,12 @@ export default function ItemsIndex({
                         label: 'Status',
                         type: 'select',
                         options: filterOptions.active,
+                    },
+                    {
+                        name: 'web',
+                        label: 'Di website',
+                        type: 'select',
+                        options: filterOptions.web,
                     },
                 ]}
                 emptyText="Belum ada barang."

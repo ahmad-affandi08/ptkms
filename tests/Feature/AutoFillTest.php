@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Inventory\Models\Item;
 use App\Domain\Site\Models\Post;
-use App\Domain\Site\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,8 +13,8 @@ class AutoFillTest extends TestCase
 
     public function test_slug_is_generated_unique_and_kept_on_rename(): void
     {
-        $a = Product::create(['name' => 'Patient Monitor PM-9000']);
-        $b = Product::create(['name' => 'Patient Monitor PM-9000']);
+        $a = Item::create(['sku' => 'A', 'name' => 'Patient Monitor PM-9000']);
+        $b = Item::create(['sku' => 'B', 'name' => 'Patient Monitor PM-9000']);
 
         $this->assertSame('patient-monitor-pm-9000', $a->slug);
         $this->assertSame('patient-monitor-pm-9000-2', $b->slug);

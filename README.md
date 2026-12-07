@@ -25,7 +25,8 @@ Aturan bisnis hidup di model dan kelas Support tiap domain; layar hanya memanggi
 | Menu                                                               | Untuk                                                                           |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | Inbox › Pesan Masuk                                                | Formulir kontak & permintaan penawaran, status baru/diproses/selesai, tombol WA |
-| Konten › Layanan, Produk, Kategori Produk, Proyek, Galeri, Artikel | Konten halaman publik (dua bahasa, SEO per item)                                |
+| Konten › Layanan, Proyek, Galeri, Artikel | Konten halaman publik (dua bahasa, SEO per item)                                |
+| Stok › Barang & Stok, Kategori Barang | Satu master barang; bagian "Tampil di website" mengisi katalog produk publik |
 | Perusahaan › Brand & Klien, Testimoni, FAQ, Legalitas              | Kepercayaan: logo prinsipal/klien, izin & sertifikat                            |
 | Sistem › Pengaturan Situs                                          | Logo, hero beranda, profil, kontak, WA, sosial media, SEO per halaman           |
 | Sistem › Pengguna                                                  | Akun dan peran tiap orang (satu orang boleh banyak peran)                       |

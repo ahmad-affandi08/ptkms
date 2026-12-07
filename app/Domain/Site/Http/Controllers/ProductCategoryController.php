@@ -21,8 +21,8 @@ class ProductCategoryController extends ContentController
 
     protected function table(Request $request): Table
     {
-        return Table::make(ProductCategory::query()->withCount('products'), $request)->search(['name'])->defaultSort('sort')
-            ->map(fn (ProductCategory $c) => [...$this->links($c), 'name' => $c->tr('name'), 'products_count' => $c->products_count]);
+        return Table::make(ProductCategory::query()->withCount('items'), $request)->search(['name'])->defaultSort('sort')
+            ->map(fn (ProductCategory $c) => [...$this->links($c), 'name' => $c->tr('name'), 'items_count' => $c->items_count]);
     }
 
     protected function record(Model $model): array

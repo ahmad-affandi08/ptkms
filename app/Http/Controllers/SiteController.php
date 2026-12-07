@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Domain\FieldService\Models\Partner;
+use App\Domain\Inventory\Models\Item;
 use App\Domain\Site\Models\Certificate;
 use App\Domain\Site\Models\Faq;
 use App\Domain\Site\Models\GalleryItem;
 use App\Domain\Site\Models\Inquiry;
 use App\Domain\Site\Models\Post;
-use App\Domain\Site\Models\Product;
 use App\Domain\Site\Models\ProductCategory;
 use App\Domain\Site\Models\Project;
 use App\Domain\Site\Models\Service;
@@ -40,7 +40,7 @@ class SiteController extends Controller
             'stats' => array_map(fn (array $row) => ['value' => $row['value'], 'label' => Translation::pick($row['label'] ?? null)], $s['stats'] ?? []),
             'services' => Service::visible()->with('media')->get()->map->toPublic(),
             // Produk unggulan dulu, lalu terbaru; hanya yang berfoto, supaya beranda tidak menampilkan kartu kosong.
-            'products' => Product::visible()->has('media')->reorder()->orderByDesc('is_featured')->orderBy('sort')->latest('id')->with('category', 'brand', 'media')->limit(8)->get()->map->toPublic(),
+            'products' => Item::onSite()->has('media')->reorder()->orderByDesc('is_featured')->orderBy('sort')->latest('id')->with('category', 'media')->limit(8)->get()->map->toPublic(),
             'brands' => Partner::visible()->where('type', 'brand')->with('media')->get()->map->toPublic(),
             'clients' => Partner::visible()->where('type', 'client')->with('media')->get()->map->toPublic(),
             'projects' => Project::visible()->with('media')->limit(3)->get()->map->toPublic(),
@@ -83,34 +83,34 @@ class SiteController extends Controller
         $type = ['alat' => 'device', 'software' => 'software'][$request->string('jenis')->toString()] ?? null;
         $search = Str::limit($request->string('q')->trim()->toString(), 100, '');
 
-        $products = Product::visible()
-            ->with('category', 'brand', 'media')
-            ->when($type, fn ($q) => $q->where('type', $type))
+        $products = Item::onSite()
+            ->with('category', 'media')
+            ->when($type, fn ($q) => $type === 'software' ? $q->where('kind', 'software') : $q->where('kind', '!=', 'software'))
             ->when($category, fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $category)))
             ->when($search, fn ($q) => $q->where(fn ($q) => $q
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('model', 'like', "%{$search}%")
-                ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', "%{$search}%"))))
+                ->orWhere('brand', 'like', "%{$search}%")))
             ->paginate(24)
             ->withQueryString()
-            ->through(fn (Product $p) => $p->toPublic());
+            ->through(fn (Item $p) => $p->toPublic());
 
         return $this->page('products/index', 'products', [
             'products' => $products,
-            'categories' => ProductCategory::orderBy('sort')->has('products')->get()->map->toPublic(),
+            'categories' => ProductCategory::orderBy('sort')->whereHas('items', fn ($q) => $q->onSite())->get()->map->toPublic(),
             'filters' => ['kategori' => $category ?: null, 'q' => $search ?: null, 'jenis' => $type ? array_search($type, ['alat' => 'device', 'software' => 'software']) : null],
-            'hasSoftware' => Product::visible()->where('type', 'software')->exists(),
+            'hasSoftware' => Item::onSite()->where('kind', 'software')->exists(),
         ]);
     }
 
     public function product(string $slug): Response
     {
-        $product = Product::where('slug', $slug)->where('is_published', true)->with('category', 'brand', 'media')->firstOrFail();
+        $product = Item::where('slug', $slug)->where('is_published', true)->where('is_active', true)->with('category', 'media')->firstOrFail();
 
         return $this->detail('products/show', $product, $product->name, $product->tr('excerpt'), [
             'product' => $product->toPublic(full: true) + ['id' => $product->id],
-            'related' => Product::visible()->where('product_category_id', $product->product_category_id)
-                ->whereKeyNot($product->id)->with('category', 'brand', 'media')->limit(4)->get()->map->toPublic(),
+            'related' => Item::onSite()->where('product_category_id', $product->product_category_id)
+                ->whereKeyNot($product->id)->with('category', 'media')->limit(4)->get()->map->toPublic(),
         ]);
     }
 
@@ -155,7 +155,7 @@ class SiteController extends Controller
 
     public function contact(Request $request): Response
     {
-        $product = $request->integer('produk') ? Product::where('is_published', true)->find($request->integer('produk')) : null;
+        $product = $request->integer('produk') ? Item::where('is_published', true)->where('is_active', true)->find($request->integer('produk')) : null;
 
         return $this->page('contact', 'contact', [
             'product' => $product ? ['id' => $product->id, 'name' => $product->name] : null,
@@ -177,7 +177,7 @@ class SiteController extends Controller
 
     /** Halaman detail: SEO dari field SEO record, fallback ke judul & ringkasan. */
     /** @param array<string, mixed> $props */
-    private function detail(string $component, Service|Product|Project|Post $record, ?string $title, ?string $description, array $props): Response
+    private function detail(string $component, Service|Item|Project|Post $record, ?string $title, ?string $description, array $props): Response
     {
         $seo = $record->tr('seo') ?? [];
 

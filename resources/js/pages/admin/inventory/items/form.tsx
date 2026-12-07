@@ -21,6 +21,8 @@ import {
     TextField,
 } from '@/admin/components';
 import { formatNumber, formatRupiah } from '@/admin/lib/format';
+import { WebsiteSection } from './website';
+import type { Website } from './website';
 import type { StatusMap } from '@/admin/lib/types';
 
 type Item = {
@@ -30,7 +32,7 @@ type Item = {
     kind: string;
     brand: string;
     model: string;
-    category: string;
+    product_category_id: string;
     unit: string;
     tracking: string;
     sell_price: number | '';
@@ -90,6 +92,7 @@ export default function ItemForm({
     can_edit,
     tracking_locked,
     options,
+    website,
     serials,
     batches,
     movements,
@@ -101,12 +104,18 @@ export default function ItemForm({
     options: {
         kind: Record<string, string>;
         tracking: Record<string, string>;
-        categories: string[];
+        categories: Record<string, string>;
     };
+    website: Website | null;
     serials: Serial[] | null;
     batches: Batch[] | null;
     movements: Movement[];
-    urls: { index: string; save: string };
+    urls: {
+        index: string;
+        save: string;
+        website: string | null;
+        categories: string;
+    };
 }) {
     const form = useForm({
         sku: item.sku,
@@ -114,7 +123,7 @@ export default function ItemForm({
         kind: item.kind,
         brand: item.brand,
         model: item.model,
-        category: item.category,
+        product_category_id: item.product_category_id,
         unit: item.unit,
         tracking: item.tracking,
         sell_price: item.sell_price,
@@ -189,18 +198,15 @@ export default function ItemForm({
                             label="Tipe / model"
                             disabled={off}
                         />
-                        <TextField
+                        <SelectField
                             form={form}
-                            name="category"
+                            name="product_category_id"
                             label="Kategori"
+                            options={options.categories}
                             disabled={off}
-                            list="item-categories"
+                            clearable
+                            description="Daftar kategori diatur di menu Kategori Barang."
                         />
-                        <datalist id="item-categories">
-                            {options.categories.map((c) => (
-                                <option key={c} value={c} />
-                            ))}
-                        </datalist>
                         <TextField
                             form={form}
                             name="unit"
@@ -305,6 +311,14 @@ export default function ItemForm({
                     )}
                 </Group>
             </form>
+
+            {website && urls.website && (
+                <WebsiteSection
+                    website={website}
+                    url={urls.website}
+                    software={item.kind === 'software'}
+                />
+            )}
 
             {serials && (
                 <Section title="Nomor seri" flush>

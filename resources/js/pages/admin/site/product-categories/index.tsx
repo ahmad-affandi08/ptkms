@@ -11,7 +11,7 @@ type Row = {
     delete_url: string;
     move_url?: string;
     name: string;
-    products_count: number;
+    items_count: number;
 };
 
 export default function Index({
@@ -24,18 +24,18 @@ export default function Index({
     const columns: Column<Row>[] = [
         { key: 'name', label: 'Nama' },
         {
-            key: 'products_count',
-            label: 'Jumlah produk',
+            key: 'items_count',
+            label: 'Jumlah barang',
             align: 'right',
         },
     ];
 
     return (
         <>
-            <Head title="Kategori Produk" />
+            <Head title="Kategori Barang" />
             <PageHeader
-                title="Kategori Produk"
-                description="Pengelompokan produk di katalog. Urutan di sini = urutan di situs."
+                title="Kategori Barang"
+                description="Pengelompokan barang, juga dipakai di katalog situs. Urutan di sini = urutan di situs."
                 actions={
                     <Button component={Link} href={urls.create}>
                         Tambah

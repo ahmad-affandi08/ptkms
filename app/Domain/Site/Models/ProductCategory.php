@@ -2,6 +2,7 @@
 
 namespace App\Domain\Site\Models;
 
+use App\Domain\Inventory\Models\Item;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\AutoFills;
 use App\Models\Concerns\HasLocalized;
@@ -20,10 +21,10 @@ class ProductCategory extends Model
     /** @var list<string> */
     protected array $localized = ['name'];
 
-    /** @return HasMany<Product, $this> */
-    public function products(): HasMany
+    /** @return HasMany<Item, $this> */
+    public function items(): HasMany
     {
-        return $this->hasMany(Product::class);
+        return $this->hasMany(Item::class);
     }
 
     /** @return array<string, mixed> */

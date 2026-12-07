@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Admin\Registry;
 use App\Domain\FieldService\Models\Partner;
+use App\Domain\Inventory\Models\Item;
 use App\Domain\Sales\Models\Customer;
 use App\Domain\Sales\Models\Opportunity;
 use App\Domain\Site\Models\Certificate;
@@ -11,7 +12,6 @@ use App\Domain\Site\Models\Faq;
 use App\Domain\Site\Models\GalleryItem;
 use App\Domain\Site\Models\Inquiry;
 use App\Domain\Site\Models\Post;
-use App\Domain\Site\Models\Product;
 use App\Domain\Site\Models\ProductCategory;
 use App\Domain\Site\Models\Project;
 use App\Domain\Site\Models\Service;
@@ -19,6 +19,7 @@ use App\Domain\Site\Models\Testimonial;
 use App\Domain\Site\Notifications\NewInquiry;
 use App\Domain\Site\SiteServiceProvider;
 use App\Models\User;
+use App\Support\Access;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -46,7 +47,7 @@ class SiteScreensTest extends TestCase
         $this->withoutVite(); // berkas build bersama belum memuat halaman baru
 
         // Seeder mengisi konten contoh; tes ini memulai dari kosong (dibatalkan bersama transaksi tes).
-        foreach ([Inquiry::class, Product::class, ProductCategory::class, Partner::class, Post::class, Project::class, Service::class, GalleryItem::class, Certificate::class, Faq::class, Testimonial::class] as $model) {
+        foreach ([Inquiry::class, Item::class, ProductCategory::class, Partner::class, Post::class, Project::class, Service::class, GalleryItem::class, Certificate::class, Faq::class, Testimonial::class] as $model) {
             $model::query()->delete();
         }
     }
@@ -73,7 +74,7 @@ class SiteScreensTest extends TestCase
     {
         $this->get('/admin/faqs')->assertRedirect('/admin/login');
 
-        $screens = ['services', 'products', 'product-categories', 'projects', 'gallery-items', 'posts', 'certificates', 'faqs', 'testimonials', 'inquiries'];
+        $screens = ['services', 'product-categories', 'projects', 'gallery-items', 'posts', 'certificates', 'faqs', 'testimonials', 'inquiries'];
         $this->actingAs($this->editor());
         foreach ($screens as $slug) {
             $this->get("/admin/{$slug}")->assertOk()->assertInertia(fn (Assert $p) => $p->component("admin/site/{$slug}/index")->has('table.data'));
@@ -133,8 +134,8 @@ class SiteScreensTest extends TestCase
         $this->post('/admin/product-categories', ['name' => $this->loc('Radiologi', 'Radiology')])->assertRedirect('/admin/product-categories');
         $category = ProductCategory::sole();
         $this->assertSame('radiologi', $category->slug);
-        Product::create(['name' => 'USG', 'product_category_id' => $category->id]);
-        $this->get('/admin/product-categories')->assertInertia(fn (Assert $p) => $p->where('table.data.0.products_count', 1));
+        Item::create(['sku' => 'USG', 'name' => 'USG', 'product_category_id' => $category->id]);
+        $this->get('/admin/product-categories')->assertInertia(fn (Assert $p) => $p->where('table.data.0.items_count', 1));
 
         $this->post('/admin/certificates', [
             'title' => $this->loc('Izin Distribusi Alkes'), 'number' => 'IDAK-1', 'valid_until' => '2030-01-31', 'is_published' => true,
@@ -238,46 +239,49 @@ class SiteScreensTest extends TestCase
         $this->post("/admin/posts/{$post->id}/move", ['direction' => 'up'])->assertNotFound();
     }
 
-    public function test_product_form_validation_filters_and_toggles(): void
+    public function test_item_website_section_validation_saving_and_filters(): void
     {
         $this->actingAs($this->editor());
         $category = ProductCategory::create(['name' => $this->loc('Monitor')]);
-        $brand = Partner::create(['type' => 'brand', 'name' => 'Mindray']);
-        $client = Partner::create(['type' => 'client', 'name' => 'RS Sehat']);
+        $item = Item::create(['sku' => 'PM-9000', 'name' => 'PM-9000', 'brand' => 'Mindray', 'registration_no' => 'AKL 123']);
+        $url = "/admin/items/{$item->id}/website";
 
-        $this->post('/admin/products', ['type' => 'hack', 'name' => ''])->assertSessionHasErrors(['type', 'name']);
-        $this->post('/admin/products', ['type' => 'device', 'name' => 'PM-9000', 'brand_id' => $client->id])->assertSessionHasErrors('brand_id');
-        $this->post('/admin/products', ['type' => 'device', 'name' => 'PM-9000', 'specs' => [['label' => 'Daya', 'value' => '']]])->assertSessionHasErrors('specs.0.value');
-        $this->post('/admin/products', ['type' => 'device', 'name' => 'PM-9000', 'demo_url' => 'bukan url'])->assertSessionHasErrors('demo_url');
+        $this->put($url, ['specs' => [['label' => 'Daya', 'value' => '']]])->assertSessionHasErrors('specs.0.value');
+        $this->put($url, ['demo_url' => 'bukan url'])->assertSessionHasErrors('demo_url');
+        $this->put($url, ['product_category_id' => 999])->assertSessionHasErrors('product_category_id');
 
-        $this->post('/admin/products', [
-            'type' => 'device', 'name' => 'PM-9000', 'model' => 'PM', 'akl_number' => 'AKL 123', 'product_category_id' => $category->id, 'brand_id' => $brand->id,
-            'description' => $this->loc('<p>Monitor pasien.</p>'), 'specs' => [['label' => 'Daya', 'value' => '220V']], 'is_published' => true, 'is_featured' => false,
+        $this->put($url, [
+            'product_category_id' => $category->id, 'web_description' => $this->loc('<p>Monitor pasien.</p>'),
+            'specs' => [['label' => 'Daya', 'value' => '220V']], 'is_published' => true, 'is_featured' => false,
             'images' => [UploadedFile::fake()->image('pm.jpg')], 'tokopedia_url' => 'https://tokopedia.com/kms/pm',
-        ])->assertRedirect('/admin/products');
-        $this->post('/admin/products', ['type' => 'software', 'name' => 'PACS Cloud', 'demo_url' => 'https://demo.kmsidn.com'])->assertRedirect();
+        ])->assertRedirect();
 
-        $product = Product::where('name', 'PM-9000')->sole();
-        $this->assertSame('pm-9000', $product->slug);
-        $this->assertSame('Monitor pasien.', $product->excerpt['id']);
-        $this->assertSame([['label' => 'Daya', 'value' => '220V']], $product->specs);
-        $this->assertCount(1, $product->getMedia('images'));
+        $item->refresh();
+        $this->assertSame('pm-9000', $item->slug);
+        $this->assertSame('Monitor pasien.', $item->excerpt['id']);
+        $this->assertSame([['label' => 'Daya', 'value' => '220V']], $item->specs);
+        $this->assertSame($category->id, $item->product_category_id);
+        $this->assertCount(1, $item->getMedia('images'));
 
-        $this->get("/admin/products/{$product->id}/edit")->assertInertia(fn (Assert $p) => $p->where('record.specs.0.label', 'Daya')
-            ->where('record.brand_id', (string) $brand->id)->has('options.brands', 1)->has('options.categories', 1));
+        $this->get("/admin/items/{$item->id}/edit")->assertInertia(fn (Assert $p) => $p->where('website.specs.0.label', 'Daya')
+            ->where('website.is_published', true)->has('website.images', 1)->has('options.categories', 1));
+        $this->get('/admin/items?filters[web]=yes')->assertInertia(fn (Assert $p) => $p->has('table.data', 1)->where('table.data.0.is_published', true));
+        $this->get('/admin/items?filters[web]=no')->assertInertia(fn (Assert $p) => $p->has('table.data', 0));
 
-        $this->get('/admin/products?filters[type]=software')->assertInertia(fn (Assert $p) => $p->has('table.data', 1)->where('table.data.0.name', 'PACS Cloud'));
-        $this->get("/admin/products?filters[brand_id]={$brand->id}")->assertInertia(fn (Assert $p) => $p->has('table.data', 1)->where('table.data.0.brand', 'Mindray'));
-        $this->get("/admin/products?filters[product_category_id]={$category->id}")->assertInertia(fn (Assert $p) => $p->has('table.data', 1));
-        $this->get('/admin/products?search=AKL')->assertInertia(fn (Assert $p) => $p->has('table.data', 1));
+        // Mengosongkan spesifikasi dan foto lewat form.
+        $this->put($url, ['keep_images' => []])->assertRedirect();
+        $this->assertSame([], $item->fresh()->specs);
+        $this->assertCount(0, $item->fresh()->getMedia('images'));
+    }
 
-        $this->patch("/admin/products/{$product->id}/toggle/is_featured")->assertRedirect();
-        $this->assertTrue($product->fresh()->is_featured);
+    public function test_the_website_section_needs_the_content_permission(): void
+    {
+        $item = Item::create(['sku' => 'X', 'name' => 'X']);
 
-        // Menghapus semua spesifikasi lewat form mengosongkannya.
-        $this->put("/admin/products/{$product->id}", ['type' => 'device', 'name' => 'PM-9000', 'keep_images' => []])->assertRedirect('/admin/products');
-        $this->assertSame([], $product->fresh()->specs);
-        $this->assertCount(0, $product->fresh()->getMedia('images'));
+        // Pemegang stok.kelola tanpa konten.kelola: tidak boleh menyimpan tampilan website dan tidak diberi bagian itu.
+        $this->actingAs(User::factory()->withRole(Access::GUDANG)->create(['is_active' => true]));
+        $this->put("/admin/items/{$item->id}/website", ['is_published' => true])->assertForbidden();
+        $this->get("/admin/items/{$item->id}/edit")->assertInertia(fn (Assert $p) => $p->where('website', null)->where('can_edit', true));
     }
 
     public function test_inquiry_inbox_view_status_and_delete(): void
@@ -350,7 +354,7 @@ class SiteScreensTest extends TestCase
                 $konten = collect($groups['Konten']['items']);
                 $inbox = $konten->firstWhere('label', 'Pesan Masuk');
 
-                return $inbox['badge'] === 1 && $konten->pluck('label')->all() === ['Pesan Masuk', 'Layanan', 'Produk', 'Kategori Produk', 'Proyek', 'Galeri', 'Artikel'] && $groups->has('Perusahaan') && ! $groups->has('Inbox');
+                return $inbox['badge'] === 1 && $konten->pluck('label')->all() === ['Pesan Masuk', 'Layanan', 'Proyek', 'Galeri', 'Artikel'] && $groups->has('Perusahaan') && ! $groups->has('Inbox');
             })->where('sections', fn ($s) => collect($s)->firstWhere('title', 'Inbox')['cards'][0]['value'] === 1);
         });
 

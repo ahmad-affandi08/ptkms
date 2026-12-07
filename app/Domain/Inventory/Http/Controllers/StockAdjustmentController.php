@@ -127,7 +127,7 @@ class StockAdjustmentController extends Controller
     /** @param  array<int, array<string, mixed>>  $lines */
     private function form(StockAdjustment $adjustment, array $lines): Response
     {
-        $items = Item::where('kind', '!=', 'service')->where('tracking', '!=', 'serial')->orderBy('name')->get();
+        $items = Item::whereNotIn('kind', Item::NON_STOCK)->where('tracking', '!=', 'serial')->orderBy('name')->get();
 
         return Inertia::render('admin/inventory/stock-adjustments/form', [
             'adjustment' => [

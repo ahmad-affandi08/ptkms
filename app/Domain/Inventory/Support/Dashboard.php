@@ -25,7 +25,7 @@ final class Dashboard
         $url = route('admin.inventory.items.index');
         $tasks = [];
 
-        $low = Item::where('is_active', true)->where('kind', '!=', 'service')->where('min_stock', '>', 0)->whereRaw('COALESCE('.self::ON_HAND.', 0) < items.min_stock')->orderBy('name')->pluck('name');
+        $low = Item::where('is_active', true)->whereNotIn('kind', Item::NON_STOCK)->where('min_stock', '>', 0)->whereRaw('COALESCE('.self::ON_HAND.', 0) < items.min_stock')->orderBy('name')->pluck('name');
         $low->isNotEmpty() && $tasks[] = ['label' => 'Stok di bawah minimum', 'count' => $low->count(), 'url' => route('admin.inventory.items.index', ['filters' => ['low' => '1']]), 'tone' => 'bad', 'detail' => $low->take(3)->implode(', ')];
 
         $batches = StockBatch::join('items', 'items.id', '=', 'stock_batches.item_id')->whereNotNull('expiry_date')->whereDate('expiry_date', '<=', Biz::today()->addDays($days))
@@ -37,7 +37,7 @@ final class Dashboard
 
         $kpis = [];
         if ($user->can('harga-beli.lihat')) { // nilai persediaan memakai harga pokok rata-rata, yang hanya boleh dilihat pemegang izin ini
-            $value = Item::where('kind', '!=', 'service')->selectRaw('COALESCE(SUM(avg_cost * GREATEST(COALESCE('.self::ON_HAND.', 0), 0)), 0) as v')->value('v');
+            $value = Item::whereNotIn('kind', Item::NON_STOCK)->selectRaw('COALESCE(SUM(avg_cost * GREATEST(COALESCE('.self::ON_HAND.', 0), 0)), 0) as v')->value('v');
             $kpis[] = ['label' => 'Nilai persediaan', 'value' => Money::rp($value), 'hint' => 'Harga pokok rata-rata × stok', 'url' => $url, 'priority' => 20];
         }
 

@@ -20,7 +20,7 @@ Route::middleware('can:stok.kelola')->group(function () {
     Route::post('stock-adjustments/{stock_adjustment}/post', [StockAdjustmentController::class, 'post'])->name('stock-adjustments.post');
 });
 
-Route::middleware('can_any:stok.lihat,stok.kelola,penjualan.kelola')->group(function () {
+Route::middleware('can_any:stok.lihat,stok.kelola,penjualan.kelola,konten.kelola')->group(function () {
     Route::resource('items', ItemController::class)->only(['index', 'edit']);
 });
 

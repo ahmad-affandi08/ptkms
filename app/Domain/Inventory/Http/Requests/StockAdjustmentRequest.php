@@ -18,7 +18,7 @@ class StockAdjustmentRequest extends FormRequest
             'adjusted_on' => ['required', 'date'],
             'reason' => ['required', 'string', 'max:200'],
             'lines' => ['required', 'array', 'min:1'],
-            'lines.*.item_id' => ['required', Rule::exists('items', 'id')->where(fn ($q) => $q->where('tracking', '!=', 'serial')->where('kind', '!=', 'service'))],
+            'lines.*.item_id' => ['required', Rule::exists('items', 'id')->where(fn ($q) => $q->where('tracking', '!=', 'serial')->whereNotIn('kind', Item::NON_STOCK))],
             'lines.*.batch_id' => ['nullable', 'integer'],
             'lines.*.qty_diff' => ['required', 'numeric', 'min:-9999999999', 'max:9999999999'],
         ];

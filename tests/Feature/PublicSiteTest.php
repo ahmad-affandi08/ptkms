@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Inventory\Models\Item;
 use App\Domain\Site\Models\Post;
-use App\Domain\Site\Models\Product;
 use App\Domain\Site\Models\ProductCategory;
 use App\Domain\Site\Models\Project;
 use App\Domain\Site\Models\Service;
@@ -18,10 +18,18 @@ class PublicSiteTest extends TestCase
 
     protected bool $seed = true;
 
+    /** @param array<string, mixed> $attributes */
+    private function item(array $attributes): Item
+    {
+        static $n = 0;
+
+        return Item::create($attributes + ['sku' => 'SKU-'.++$n, 'is_published' => true]);
+    }
+
     public function test_every_public_page_renders_in_both_languages(): void
     {
         $category = ProductCategory::create(['slug' => 'monitor', 'name' => ['id' => 'Monitor pasien', 'en' => 'Patient monitors']]);
-        Product::create(['slug' => 'pm-1', 'name' => 'Patient Monitor PM-1', 'product_category_id' => $category->id, 'specs' => [['label' => 'Layar', 'value' => '12 inci']]]);
+        $this->item(['slug' => 'pm-1', 'name' => 'Patient Monitor PM-1', 'product_category_id' => $category->id, 'specs' => [['label' => 'Layar', 'value' => '12 inci']]]);
         Project::create(['slug' => 'rs-a', 'title' => ['id' => 'Instalasi ICU RS A']]);
         Post::create(['slug' => 'tips', 'title' => ['id' => 'Tips perawatan'], 'published_at' => now()->subDay()]);
 
@@ -47,7 +55,7 @@ class PublicSiteTest extends TestCase
 
     public function test_unpublished_and_draft_content_is_hidden(): void
     {
-        Product::create(['slug' => 'hidden', 'name' => 'Hidden', 'is_published' => false]);
+        $this->item(['slug' => 'hidden', 'name' => 'Hidden', 'is_published' => false]);
         Post::create(['slug' => 'draft', 'title' => ['id' => 'Draf']]);
         Post::create(['slug' => 'later', 'title' => ['id' => 'Nanti'], 'published_at' => now()->addWeek()]);
 
@@ -61,8 +69,8 @@ class PublicSiteTest extends TestCase
     {
         $a = ProductCategory::create(['slug' => 'a', 'name' => ['id' => 'A']]);
         $b = ProductCategory::create(['slug' => 'b', 'name' => ['id' => 'B']]);
-        Product::create(['slug' => 'x', 'name' => 'Suction Pump', 'product_category_id' => $a->id]);
-        Product::create(['slug' => 'y', 'name' => 'Infusion Pump', 'product_category_id' => $b->id]);
+        $this->item(['slug' => 'x', 'name' => 'Suction Pump', 'product_category_id' => $a->id]);
+        $this->item(['slug' => 'y', 'name' => 'Infusion Pump', 'product_category_id' => $b->id]);
 
         $this->get('/produk?kategori=a')->assertInertia(fn (Assert $page) => $page->where('products.total', 1)->where('products.data.0.slug', 'x'));
         $this->get('/produk?q=infusion')->assertInertia(fn (Assert $page) => $page->where('products.total', 1)->where('products.data.0.slug', 'y'));
@@ -70,8 +78,8 @@ class PublicSiteTest extends TestCase
 
     public function test_catalogue_separates_software_and_shows_demo_link(): void
     {
-        Product::create(['slug' => 'pm', 'name' => 'Patient Monitor']);
-        Product::create(['slug' => 'pacs', 'name' => 'KMS PACS', 'type' => 'software', 'demo_url' => 'https://demo.example.com']);
+        $this->item(['slug' => 'pm', 'name' => 'Patient Monitor']);
+        $this->item(['slug' => 'pacs', 'name' => 'KMS PACS', 'kind' => 'software', 'demo_url' => 'https://demo.example.com']);
 
         $this->get('/produk')->assertInertia(fn (Assert $page) => $page->where('products.total', 2)->where('hasSoftware', true));
         $this->get('/produk?jenis=software')->assertInertia(fn (Assert $page) => $page->where('products.total', 1)->where('products.data.0.slug', 'pacs')->where('filters.jenis', 'software'));

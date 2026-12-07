@@ -136,7 +136,7 @@ class StockReceiptController extends Controller
                 'id' => $receipt->id, 'number' => $receipt->number, 'warehouse_id' => $receipt->warehouse_id ? (string) $receipt->warehouse_id : '', 'received_on' => $receipt->received_on->toDateString(),
                 'supplier_name' => $receipt->supplier_name ?? '', 'supplier_doc_no' => $receipt->supplier_doc_no ?? '', 'notes' => $receipt->notes ?? '', 'purchase_order' => $receipt->purchaseOrder?->number, 'lines' => $lines,
             ],
-            'items' => Item::where('is_active', true)->where('kind', '!=', 'service')->orderBy('name')->get()->map(fn (Item $i) => ['value' => (string) $i->id, 'label' => $i->name, 'tracking' => $i->tracking, 'cost' => (float) $i->avg_cost])->all(),
+            'items' => Item::where('is_active', true)->whereNotIn('kind', Item::NON_STOCK)->orderBy('name')->get()->map(fn (Item $i) => ['value' => (string) $i->id, 'label' => $i->name, 'tracking' => $i->tracking, 'cost' => (float) $i->avg_cost])->all(),
             'warehouses' => $this->warehouses(),
             'urls' => [
                 'index' => route('admin.inventory.stock-receipts.index'),

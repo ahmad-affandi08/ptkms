@@ -69,7 +69,6 @@ use App\Domain\Site\Models\Faq;
 use App\Domain\Site\Models\GalleryItem;
 use App\Domain\Site\Models\Inquiry;
 use App\Domain\Site\Models\Post;
-use App\Domain\Site\Models\Product;
 use App\Domain\Site\Models\ProductCategory;
 use App\Domain\Site\Models\Project;
 use App\Domain\Site\Models\Service;
@@ -124,7 +123,6 @@ class AppServiceProvider extends ServiceProvider
             'gallery_item' => GalleryItem::class,
             'inquiry' => Inquiry::class,
             'post' => Post::class,
-            'product' => Product::class,
             'product_category' => ProductCategory::class,
             'project' => Project::class,
             'service' => Service::class,
@@ -189,7 +187,7 @@ class AppServiceProvider extends ServiceProvider
             'media' => Media::class,
         ]);
 
-        foreach ([Certificate::class, Faq::class, GalleryItem::class, Inquiry::class, Partner::class, Post::class, Product::class,
+        foreach ([Certificate::class, Faq::class, GalleryItem::class, Inquiry::class, Partner::class, Post::class,
             ProductCategory::class, Project::class, Service::class, Testimonial::class] as $model) {
             Gate::policy($model, ContentPolicy::class);
         }

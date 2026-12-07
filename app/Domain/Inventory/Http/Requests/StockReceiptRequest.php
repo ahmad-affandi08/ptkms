@@ -20,7 +20,7 @@ class StockReceiptRequest extends FormRequest
             'supplier_doc_no' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'lines' => ['required', 'array', 'min:1'],
-            'lines.*.item_id' => ['required', Rule::exists('items', 'id')->where('is_active', true)->where(fn ($q) => $q->where('kind', '!=', 'service'))],
+            'lines.*.item_id' => ['required', Rule::exists('items', 'id')->where('is_active', true)->where(fn ($q) => $q->whereNotIn('kind', Item::NON_STOCK))],
             'lines.*.qty' => ['required', 'numeric', 'min:0.01', 'max:9999999999'],
             'lines.*.unit_cost' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
             'lines.*.batch_no' => ['nullable', 'string', 'max:64'],

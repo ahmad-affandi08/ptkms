@@ -24,8 +24,6 @@ class SiteServiceProvider extends DomainProvider
 
         return [
             $item('Konten', 'Layanan', 'services', 'tool', 1),
-            $item('Konten', 'Produk', 'products', 'cube', 2),
-            $item('Konten', 'Kategori Produk', 'product-categories', 'tag', 3),
             $item('Konten', 'Proyek', 'projects', 'briefcase', 4),
             $item('Konten', 'Galeri', 'gallery-items', 'photo', 5),
             $item('Konten', 'Artikel', 'posts', 'news', 6),
