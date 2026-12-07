@@ -1,15 +1,15 @@
-import { Head, Link } from "@inertiajs/react";
-import { Button, Text } from "@mantine/core";
+import { Head, Link } from '@inertiajs/react';
+import { Button, Text } from '@mantine/core';
 import {
     ActionButton,
     DataTable,
     DateText,
     PageHeader,
     StatusBadge,
-} from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated } from "@/admin/lib/types";
-import { REPORT_STATUS } from "../parts/types";
+} from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated } from '@/admin/lib/types';
+import { REPORT_STATUS } from '../parts/types';
 
 type Row = {
     id: number;
@@ -29,8 +29,8 @@ type Row = {
 
 const columns: Column<Row>[] = [
     {
-        key: "customer_name",
-        label: "Pelanggan",
+        key: 'customer_name',
+        label: 'Pelanggan',
         sortable: true,
         render: (r) => (
             <div>
@@ -44,21 +44,21 @@ const columns: Column<Row>[] = [
         ),
     },
     {
-        key: "dispatch_no",
-        label: "No. dispatch",
+        key: 'dispatch_no',
+        label: 'No. dispatch',
         sortable: true,
         hideOnMobile: true,
     },
     {
-        key: "opened_at",
-        label: "Tanggal",
+        key: 'opened_at',
+        label: 'Tanggal',
         sortable: true,
         hideOnMobile: true,
         render: (r) => <DateText value={r.opened_at} />,
     },
     {
-        key: "technician",
-        label: "Teknisi",
+        key: 'technician',
+        label: 'Teknisi',
         hideOnMobile: true,
         render: (r) =>
             r.technician ?? (
@@ -68,8 +68,8 @@ const columns: Column<Row>[] = [
             ),
     },
     {
-        key: "status",
-        label: "Status",
+        key: 'status',
+        label: 'Status',
         sortable: true,
         render: (r) => <StatusBadge value={r.status} map={REPORT_STATUS} />,
     },
@@ -97,7 +97,7 @@ export default function Index({
             <PageHeader
                 title="Laporan Servis"
                 description="Dispatch servis alat dan hasil pekerjaan teknisi."
-                breadcrumbs={[{ label: "Servis" }, { label: "Laporan Servis" }]}
+                breadcrumbs={[{ label: 'Servis' }, { label: 'Laporan Servis' }]}
                 actions={
                     urls.create && (
                         <Button component={Link} href={urls.create}>
@@ -113,22 +113,22 @@ export default function Index({
                 emptyText="Belum ada laporan servis."
                 filters={[
                     {
-                        name: "status",
-                        label: "Status",
-                        type: "select",
+                        name: 'status',
+                        label: 'Status',
+                        type: 'select',
                         options: filterOptions.status,
                     },
                     {
-                        name: "opened",
-                        label: "Tanggal dispatch",
-                        type: "date-range",
+                        name: 'opened',
+                        label: 'Tanggal dispatch',
+                        type: 'date-range',
                     },
                     ...(hasTechnicians
                         ? [
                               {
-                                  name: "technician_id",
-                                  label: "Teknisi",
-                                  type: "select" as const,
+                                  name: 'technician_id',
+                                  label: 'Teknisi',
+                                  type: 'select' as const,
                                   options: filterOptions.technician,
                               },
                           ]
@@ -144,9 +144,9 @@ export default function Index({
                                 url={r.assign_url}
                                 fields={[
                                     {
-                                        name: "technician_id",
-                                        label: "Teknisi",
-                                        type: "select",
+                                        name: 'technician_id',
+                                        label: 'Teknisi',
+                                        type: 'select',
                                         options: technicians,
                                         required: true,
                                     },
@@ -161,27 +161,27 @@ export default function Index({
                                 url={r.progress_url}
                                 fields={[
                                     {
-                                        name: "status",
-                                        label: "Status",
-                                        type: "select",
+                                        name: 'status',
+                                        label: 'Status',
+                                        type: 'select',
                                         options: {
-                                            progress: "Dikerjakan",
-                                            done: "Selesai",
+                                            progress: 'Dikerjakan',
+                                            done: 'Selesai',
                                         },
                                         required: true,
                                     },
                                     {
-                                        name: "job_summary",
-                                        label: "Ringkasan pekerjaan",
-                                        type: "textarea",
+                                        name: 'job_summary',
+                                        label: 'Ringkasan pekerjaan',
+                                        type: 'textarea',
                                         required: true,
                                     },
                                     {
-                                        name: "action_taken",
-                                        label: "Tindakan",
-                                        type: "textarea",
+                                        name: 'action_taken',
+                                        label: 'Tindakan',
+                                        type: 'textarea',
                                         required: true,
-                                        defaultValue: r.action_taken ?? "",
+                                        defaultValue: r.action_taken ?? '',
                                     },
                                 ]}
                             />
@@ -196,9 +196,9 @@ export default function Index({
                                 confirm="Laporan akan kembali ke status Dikerjakan dan bisa diubah lagi. Alasannya dicatat di riwayat."
                                 fields={[
                                     {
-                                        name: "note",
-                                        label: "Alasan membuka kembali",
-                                        type: "textarea",
+                                        name: 'note',
+                                        label: 'Alasan membuka kembali',
+                                        type: 'textarea',
                                         required: true,
                                     },
                                 ]}

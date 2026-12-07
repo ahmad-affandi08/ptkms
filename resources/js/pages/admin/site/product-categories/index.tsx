@@ -1,9 +1,9 @@
-import { Head, Link } from "@inertiajs/react";
-import { Button } from "@mantine/core";
-import { DataTable, PageHeader } from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated } from "@/admin/lib/types";
-import { RowActions } from "@/pages/admin/site/_shared/parts";
+import { Head, Link } from '@inertiajs/react';
+import { Button } from '@mantine/core';
+import { DataTable, PageHeader } from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated } from '@/admin/lib/types';
+import { RowActions } from '@/pages/admin/site/_shared/parts';
 
 type Row = {
     id: number;
@@ -22,11 +22,11 @@ export default function Index({
     urls: { create: string };
 }) {
     const columns: Column<Row>[] = [
-        { key: "name", label: "Nama" },
+        { key: 'name', label: 'Nama' },
         {
-            key: "products_count",
-            label: "Jumlah produk",
-            align: "right",
+            key: 'products_count',
+            label: 'Jumlah produk',
+            align: 'right',
         },
     ];
 

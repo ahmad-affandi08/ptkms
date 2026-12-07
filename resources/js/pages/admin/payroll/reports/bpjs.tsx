@@ -3,7 +3,12 @@ import { Alert, SegmentedControl, Select, Table, Text } from '@mantine/core';
 import { ActionButton, Money, PageHeader, Section } from '@/admin/components';
 import { ReportHeader } from '@/admin/components';
 
-type Row = { id: number; employee_no: string | null; name: string; total: number } & Record<string, string | number | null>;
+type Row = {
+    id: number;
+    employee_no: string | null;
+    name: string;
+    total: number;
+} & Record<string, string | number | null>;
 
 type Props = {
     year: number;
@@ -17,9 +22,23 @@ type Props = {
     urls: { index: string; csv: string; pph21: string; sptMasa: string };
 };
 
-export default function BpjsReport({ year, month, years, months, columns, run, rows, totals, urls }: Props) {
+export default function BpjsReport({
+    year,
+    month,
+    years,
+    months,
+    columns,
+    run,
+    rows,
+    totals,
+    urls,
+}: Props) {
     const go = (next: { year?: string; month?: string }) =>
-        router.get(urls.index, { year: next.year ?? year, month: next.month ?? month }, { preserveState: true, replace: true });
+        router.get(
+            urls.index,
+            { year: next.year ?? year, month: next.month ?? month },
+            { preserveState: true, replace: true },
+        );
 
     return (
         <>
@@ -29,12 +48,24 @@ export default function BpjsReport({ year, month, years, months, columns, run, r
                 title="Laporan PPh 21 dan BPJS"
                 description="Rekap iuran per karyawan untuk disetor ke BPJS Kesehatan dan BPJS Ketenagakerjaan."
                 breadcrumbs={[{ label: 'Penggajian' }, { label: 'Laporan' }]}
-                actions={rows.length > 0 && <ActionButton label="Unduh CSV" url={urls.csv} method="get" newTab icon="download" />}
+                actions={
+                    rows.length > 0 && (
+                        <ActionButton
+                            label="Unduh CSV"
+                            url={urls.csv}
+                            method="get"
+                            newTab
+                            icon="download"
+                        />
+                    )
+                }
             />
             <div className="mb-3 flex flex-wrap gap-2 print:hidden">
                 <SegmentedControl
                     value="bpjs"
-                    onChange={(v) => router.get(v === 'pph21' ? urls.pph21 : urls.sptMasa)}
+                    onChange={(v) =>
+                        router.get(v === 'pph21' ? urls.pph21 : urls.sptMasa)
+                    }
                     data={[
                         { value: 'pph21', label: 'PPh 21' },
                         { value: 'spt', label: 'SPT Masa' },
@@ -43,7 +74,10 @@ export default function BpjsReport({ year, month, years, months, columns, run, r
                 />
                 <Select
                     aria-label="Bulan"
-                    data={Object.entries(months).map(([value, label]) => ({ value, label }))}
+                    data={Object.entries(months).map(([value, label]) => ({
+                        value,
+                        label,
+                    }))}
                     value={String(month)}
                     allowDeselect={false}
                     onChange={(v) => v && go({ month: v })}
@@ -58,12 +92,17 @@ export default function BpjsReport({ year, month, years, months, columns, run, r
                     w={{ base: '100%', sm: 120 }}
                 />
             </div>
-            {run && (run.status === 'calculated') && (
+            {run && run.status === 'calculated' && (
                 <Alert color="orange" mb="md">
-                    Periode ini sudah dihitung tetapi belum disetujui; angka bisa berubah bila dihitung ulang. <Link href={run.url}>Buka periode</Link>
+                    Periode ini sudah dihitung tetapi belum disetujui; angka
+                    bisa berubah bila dihitung ulang.{' '}
+                    <Link href={run.url}>Buka periode</Link>
                 </Alert>
             )}
-            <ReportHeader title="Rekap Iuran BPJS" label={`${months[String(month)] ?? month} ${year}`} />
+            <ReportHeader
+                title="Rekap Iuran BPJS"
+                label={`${months[String(month)] ?? month} ${year}`}
+            />
             <Section flush>
                 <Table.ScrollContainer minWidth={980}>
                     <Table fz="sm" horizontalSpacing="sm">
@@ -81,9 +120,14 @@ export default function BpjsReport({ year, month, years, months, columns, run, r
                         <Table.Tbody>
                             {rows.length === 0 && (
                                 <Table.Tr>
-                                    <Table.Td colSpan={Object.keys(columns).length + 2}>
+                                    <Table.Td
+                                        colSpan={
+                                            Object.keys(columns).length + 2
+                                        }
+                                    >
                                         <Text size="sm" c="dimmed" p="sm">
-                                            Periode gaji bulan ini belum dihitung.
+                                            Periode gaji bulan ini belum
+                                            dihitung.
                                         </Text>
                                     </Table.Td>
                                 </Table.Tr>
@@ -93,7 +137,9 @@ export default function BpjsReport({ year, month, years, months, columns, run, r
                                     <Table.Td className="whitespace-nowrap">
                                         <strong>{r.name}</strong>
                                         <br />
-                                        <span className="text-stone-500">{r.employee_no}</span>
+                                        <span className="text-stone-500">
+                                            {r.employee_no}
+                                        </span>
                                     </Table.Td>
                                     {Object.keys(columns).map((key) => (
                                         <Table.Td key={key} ta="right">
@@ -125,7 +171,9 @@ export default function BpjsReport({ year, month, years, months, columns, run, r
                 </Table.ScrollContainer>
             </Section>
             <Text size="xs" c="dimmed">
-                Total disetor = bagian perusahaan + bagian pegawai (yang dipotong dari gaji). Tarif dan batas upah ada di Aturan Penggajian.
+                Total disetor = bagian perusahaan + bagian pegawai (yang
+                dipotong dari gaji). Tarif dan batas upah ada di Aturan
+                Penggajian.
             </Text>
         </>
     );

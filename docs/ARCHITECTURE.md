@@ -67,12 +67,14 @@ Nama kelas disimpan sebagai teks di kolom polimorfik (jurnal, pergerakan stok, l
 ## 4. Kontrak HTTP admin
 
 ### 4.1 Rute
+
 - Tiap domain punya `routes.php`, dimuat oleh `DomainProvider` dengan: prefiks `admin` (atau tanpa prefiks + domain `config('app.admin_domain')` bila diisi, sama seperti perilaku lama), middleware `['web', 'auth', 'admin']`, dan nama `admin.<domain>.` (contoh `admin.sales.quotations.index`).
 - Satu resource = `Route::resource` (index/create/store/show/edit/update/destroy sesuai kebutuhan) + rute aksi `POST .../{model}/submit` dst. Hanya buat rute yang dipakai.
 - Hak akses di rute: `->middleware('can:penjualan.kelola')` (nama izin dari `App\Support\Access`; Spatie sudah mendaftarkan Gate). Untuk "salah satu dari": `->middleware('can_any:izin1,izin2')`. Pembatasan **baris** (milik sendiri, bawahan) tetap di query controller, memakai `User::ownerIdsFor()` / `employeeIdsFor()` yang sudah ada, dan model di luar cakupan **404** (bukan 403).
 - URL tidak pernah dibangun di frontend: controller mengirim URL jadi di props (`urls`, dan `url`/`edit_url` per baris).
 
 ### 4.2 Tabel (daftar)
+
 `App\Admin\Table` (milik koordinator) membangun daftar sisi-server:
 
 ```php
@@ -90,45 +92,52 @@ return Inertia::render('admin/sales/quotations/index', [
     'urls' => ['create' => route('admin.sales.quotations.create')],
 ]);
 ```
+
 `table` = `{ data: [...], meta: {page,last_page,per_page,total}, query: {search, sort, dir, filters:{}, page} }`. Frontend `DataTable` membacanya dan menulis balik ke URL (`router.get`, `preserveState`).
 
 ### 4.3 Form
+
 `useForm` Inertia di frontend; validasi di `FormRequest`; setelah sukses `redirect()->route(...)->with('success', '...')`. Galat validasi tampil di bawah input oleh komponen field. Unggah berkas memakai `forceFormData`. Media pakai `spatie/laravel-medialibrary` apa adanya (hapus hanya plugin Filament-nya).
 
 ### 4.4 Aksi dan galat bisnis
+
 Aksi (ajukan, setujui, posting, batalkan…) = `POST` ke rute aksi yang memanggil method model yang sudah ada. **Jangan** membungkus `try/catch DomainException`: handler global (bootstrap/app.php) mengubah `DomainException` (hanya itu) pada permintaan admin menjadi `back()->with('error', $e->getMessage())`. Sukses: `->with('success', '...')`. `flash` dibagikan ke semua halaman; layout menampilkannya sebagai notifikasi Mantine.
 
 ### 4.5 Props yang dibagikan (sudah dikerjakan koordinator di `HandleInertiaRequests`)
+
 ```
 auth:  { user: {id,name,email} | null, can: string[] }      // can = semua nama izin pengguna
 admin: { brand, nav: [{group, items:[{label,url,icon,active,badge}]}], unread: number }   // hanya halaman admin
 flash: { success?, error?, warning? }
 ```
+
 Ikon = nama ikon Tabler tanpa awalan (`file-text`, `users`, ...), dipetakan di frontend (`components/icon.tsx`).
 
 ### 4.6 Navigasi, dasbor, notifikasi
+
 - `DomainProvider::nav()` mengembalikan item `['group','label','route','icon','can'=>[...salah satu...],'badge'=>?Closure,'sort'=>int]`. Urutan grup tetap di `App\Admin\Registry`.
 - `DomainProvider::stats(User $user)` mengembalikan kartu dasbor `['label','value','description'?,'color'?,'url'?]`; koordinator menggabungkannya per judul bagian.
 - `DomainProvider::search(User $user, string $term)` menyumbang data untuk palet Ctrl+K (`GET admin/search?q=`, minimal dua huruf). Pakai `hits($group, $icon, $query, $kolom, $term, $peta)`: kolom pencarian sama dengan `Table::search` daftarnya, paling banyak 5 baris per jenis. Aturan: cek izin menu dulu, dan data berbaris-batas lewat `visibleTo($user)`; hanya jenis data yang punya halaman buka (`show` atau `edit`) yang dicari.
 - `Bell::send()` menyimpan notifikasi `database` berformat `{title, body, actions:[{label,url}]}` (kompatibel dengan baris lama dari Filament).
 
 ### 4.7 PDF dan unduhan
+
 Rute `documents.pdf`, `service-reports.pdf`, ekspor CSV dipertahankan (pindah ke controller domain bila perlu, nama rute tetap).
 
 ### 4.8 Peta nama rute (agar antar-domain saling menaut)
 
 Format `admin.<domain>.<resource>.<aksi>`; slug resource = jamak, kebab-case. Domain kunci: `site`, `field-service`, `sales`, `inventory`, `purchasing`, `accounting`, `hr`, `system`.
 
-| Domain | Resource / halaman (slug) |
-|---|---|
-| site | certificates, faqs, gallery-items, inquiries (Pesan Masuk), posts, product-categories, products, projects, services, testimonials |
-| field-service | service-reports, partners (peta mitra, termasuk lokasinya), partner-locations |
-| sales | customers, opportunities, crm-activities, quotations, sales-orders, delivery-orders, invoices, receivables-aging, settings |
-| inventory | items, warehouses, stock-receipts, stock-adjustments, stock-movements |
-| purchasing | suppliers, purchase-orders, supplier-bills, supplier-payments, payables-aging, settings |
-| accounting | accounts, journals, finance-vouchers, general-ledger, trial-balance, income-statement, balance-sheet, reconciliation, settings |
-| hr | employees, departments, work-locations, work-schedules, holidays, leave-types, leave-requests, overtime-requests, attendances, attendance-corrections, my-attendance, attendance-recap, leave-balances, settings |
-| system | users, roles, activity-log, site-settings |
+| Domain        | Resource / halaman (slug)                                                                                                                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| site          | certificates, faqs, gallery-items, inquiries (Pesan Masuk), posts, product-categories, products, projects, services, testimonials                                                                                |
+| field-service | service-reports, partners (peta mitra, termasuk lokasinya), partner-locations                                                                                                                                    |
+| sales         | customers, opportunities, crm-activities, quotations, sales-orders, delivery-orders, invoices, receivables-aging, settings                                                                                       |
+| inventory     | items, warehouses, stock-receipts, stock-adjustments, stock-movements                                                                                                                                            |
+| purchasing    | suppliers, purchase-orders, supplier-bills, supplier-payments, payables-aging, settings                                                                                                                          |
+| accounting    | accounts, journals, finance-vouchers, general-ledger, trial-balance, income-statement, balance-sheet, reconciliation, settings                                                                                   |
+| hr            | employees, departments, work-locations, work-schedules, holidays, leave-types, leave-requests, overtime-requests, attendances, attendance-corrections, my-attendance, attendance-recap, leave-balances, settings |
+| system        | users, roles, activity-log, site-settings                                                                                                                                                                        |
 
 Rute inti (milik koordinator, sudah ada): `admin.login`, `admin.logout`, `admin.dashboard`, `admin.profile.edit/update`, `admin.password.*`, `admin.notifications.index/read`.
 
@@ -138,31 +147,37 @@ Pintasan lintas domain yang HARUS ada: dari Pesan Masuk (site) "Jadikan prospek"
 
 Dasbor admin bukan lagi deretan kartu: tiap domain menyumbang potongan lewat `dashboard(User $user)`, `Registry::dashboard()` menggabungkannya, `DashboardController` mengirim `kpis`, `tasks`, `charts`, `tables`, dan `sections` (kartu `stats()` lama, ditampilkan paling bawah sebagai "Ringkasan per modul"). Semua kunci opsional. Aturan: cek izin dulu (`$user->can...`) dan kembalikan `[]` bila pengguna tidak berhak; data berbaris-batas lewat `visibleTo($user)`; satu query per widget, tanpa N+1; hitungan berat dibungkus `Cache::remember("dash:<widget>:{$user->id}", 120, ...)` hanya bila perlu.
 
-| Kunci | Bentuk satu elemen | Catatan |
-|---|---|---|
-| `kpis` | `['label','value' (teks siap tampil, mis. Money::rp),'hint'?,'url'?,'tone'? good/warn/bad,'priority' int]` | Halaman menampilkan 4 teratas menurut `priority` (kecil = penting). Sumbang paling banyak 2 per domain. |
-| `tasks` | `['label','count' int > 0,'url','tone'? warn/bad/info,'detail'?]` | Daftar "Perlu tindakan Anda"; hanya yang `count > 0`. `url` menuju daftar yang sudah terfilter bila ada. |
+| Kunci    | Bentuk satu elemen                                                                                                                                | Catatan                                                                                                                                                                                                                                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `kpis`   | `['label','value' (teks siap tampil, mis. Money::rp),'hint'?,'url'?,'tone'? good/warn/bad,'priority' int]`                                        | Halaman menampilkan 4 teratas menurut `priority` (kecil = penting). Sumbang paling banyak 2 per domain.                                                                                                                                                                                                                        |
+| `tasks`  | `['label','count' int > 0,'url','tone'? warn/bad/info,'detail'?]`                                                                                 | Daftar "Perlu tindakan Anda"; hanya yang `count > 0`. `url` menuju daftar yang sudah terfilter bila ada.                                                                                                                                                                                                                       |
 | `charts` | `['key','title','type' line/bar/stacked/funnel,'x' kunci sumbu,'series' [['name','label','color'?]],'data' [baris],'money'? bool,'url'?,'note'?]` | `data` berisi satu array per titik, mis. `['bulan'=>'Jul','pendapatan'=>1200000,'biaya'=>800000]`; angka mentah (bukan teks), `money` memformat sebagai Rp. Warna: nama palet Mantine (`signal`, `green`, `orange`, `cyan`, `gray`). `funnel` dirender sebagai batang mendatar (satu seri; `x` = label tahap, urut dari atas). |
-| `tables` | `['title','url'?,'columns' [['key','label','align'? right,'money'? bool]],'rows' [baris + 'url'?]]` | Paling banyak 5 baris; `url` per baris membuat baris dapat diklik. |
+| `tables` | `['title','url'?,'columns' [['key','label','align'? right,'money'? bool]],'rows' [baris + 'url'?]]`                                               | Paling banyak 5 baris; `url` per baris membuat baris dapat diklik.                                                                                                                                                                                                                                                             |
 
 Judul, label, dan teks dalam bahasa Indonesia. Tiap domain punya tes di `tests/Feature/*ScreensTest.php` yang memeriksa bentuk keluarannya dan bahwa pengguna tanpa izin mendapat `[]`.
+
+### 4.10 Transisi status dan penguncian baris
+
+Setiap aksi yang mengubah status atau jumlah uang dan stok (setujui, tolak, batalkan, posting, kirim, bayar, hitung) berjalan di dalam `DB::transaction` yang dimulai dengan `$this->lockFresh()` (trait `App\Models\Concerns\LocksRow`), lalu mengecek ulang status dan jumlah pada data terbaru. Tanpa itu, klik ganda atau dua pengguna bersamaan sama-sama lolos cek dari salinan basi di memori. Untuk stok, kunci juga barangnya lewat `Stock::lockItems($itemIds)` sebelum membaca stok dan harga pokok; untuk periode gaji pakai `PayrollRun::lockEditable($run)`. Urutan kunci: dokumen dulu, baru baris di bawahnya (barang dengan urutan id tetap). Uji dengan salinan basi: baca satu salinan, ubah baris lewat jalur lain, lalu jalankan aksi pada salinan lama (lihat `tests/Feature/ConcurrencyGuardsTest.php`).
+
+Hitungan lencana menu dan dasbor dibuat di SQL, bukan dengan memuat baris lalu menyaringnya di PHP; kunjungan tabel (cari, urut, saring) memakai `except: ['admin']` supaya menu dan lencananya tidak dihitung ulang.
 
 ## 5. Kit komponen frontend (`resources/js/admin/components`)
 
 Semua layar admin memakai kit ini; **jangan** menulis ulang tabel/form sendiri. Komponen Mantine dipakai langsung untuk hal sederhana.
 
-| Komponen | Fungsi |
-|---|---|
-| `PageHeader` | judul, deskripsi, breadcrumb, slot tombol aksi |
-| `DataTable` | `table`, `columns`, `filters`, `rowActions`, `emptyText`; cari, urut, filter, paginasi lewat URL |
-| `Field` family | `TextField` `NumberField` `MoneyField` `DateField` `SelectField` `MultiSelectField` `TextareaField` `SwitchField` `FileField` `RichTextField` (props: `form`, `name`, `label`, …; galat otomatis) |
-| `LinesField` | repeater baris (penawaran, pesanan, tagihan, jurnal…): tambah, hapus, urut; kolom didefinisikan per halaman; total hidup lewat callback |
-| `ActionButton` | tombol aksi `POST/PUT/DELETE` ke URL, dengan `confirm` dan/atau `fields` (modal isian, mis. alasan) |
-| `StatusBadge` | warna status dari peta `{nilai: {label,color}}` |
-| `Money`, `DateText` | format Rupiah dan tanggal Indonesia |
-| `KeyValue`, `Section` | blok detail dokumen |
-| `ConfirmModal`, `EmptyState`, `Can` | pembantu |
-| `useCan()` | `can('izin')`, `canAny([...])` dari `auth.can` |
+| Komponen                            | Fungsi                                                                                                                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageHeader`                        | judul, deskripsi, breadcrumb, slot tombol aksi                                                                                                                                                    |
+| `DataTable`                         | `table`, `columns`, `filters`, `rowActions`, `emptyText`; cari, urut, filter, paginasi lewat URL                                                                                                  |
+| `Field` family                      | `TextField` `NumberField` `MoneyField` `DateField` `SelectField` `MultiSelectField` `TextareaField` `SwitchField` `FileField` `RichTextField` (props: `form`, `name`, `label`, …; galat otomatis) |
+| `LinesField`                        | repeater baris (penawaran, pesanan, tagihan, jurnal…): tambah, hapus, urut; kolom didefinisikan per halaman; total hidup lewat callback                                                           |
+| `ActionButton`                      | tombol aksi `POST/PUT/DELETE` ke URL, dengan `confirm` dan/atau `fields` (modal isian, mis. alasan)                                                                                               |
+| `StatusBadge`                       | warna status dari peta `{nilai: {label,color}}`                                                                                                                                                   |
+| `Money`, `DateText`                 | format Rupiah dan tanggal Indonesia                                                                                                                                                               |
+| `KeyValue`, `Section`               | blok detail dokumen                                                                                                                                                                               |
+| `ConfirmModal`, `EmptyState`, `Can` | pembantu                                                                                                                                                                                          |
+| `useCan()`                          | `can('izin')`, `canAny([...])` dari `auth.can`                                                                                                                                                    |
 
 Sembunyikan tombol dengan `useCan()`, tetapi **server tetap penegak izin** (middleware dan pemeriksaan di controller).
 

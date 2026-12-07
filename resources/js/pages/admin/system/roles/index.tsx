@@ -1,8 +1,8 @@
-import { Head, Link } from "@inertiajs/react";
-import { Badge, Button, Group } from "@mantine/core";
-import { ActionButton, DataTable, PageHeader } from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated } from "@/admin/lib/types";
+import { Head, Link } from '@inertiajs/react';
+import { Badge, Button, Group } from '@mantine/core';
+import { ActionButton, DataTable, PageHeader } from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated } from '@/admin/lib/types';
 
 type Row = {
     id: number;
@@ -16,8 +16,8 @@ type Row = {
 
 const columns: Column<Row>[] = [
     {
-        key: "name",
-        label: "Peran",
+        key: 'name',
+        label: 'Peran',
         sortable: true,
         render: (r) => (
             <Group gap={6} wrap="nowrap">
@@ -30,8 +30,8 @@ const columns: Column<Row>[] = [
             </Group>
         ),
     },
-    { key: "users_count", label: "Pengguna", align: "right" },
-    { key: "permissions_count", label: "Hak akses", align: "right" },
+    { key: 'users_count', label: 'Pengguna', align: 'right' },
+    { key: 'permissions_count', label: 'Hak akses', align: 'right' },
 ];
 
 export default function RolesIndex({

@@ -49,23 +49,27 @@ export default function Attendances({
             label: 'Tanggal',
             sortable: true,
             render: (r) => (
-                <Anchor component={Link} href={r.url} fw={600} c="inherit" underline="hover">
+                <Anchor
+                    component={Link}
+                    href={r.url}
+                    fw={600}
+                    c="inherit"
+                    underline="hover"
+                >
                     <DateText value={r.date} />
                 </Anchor>
             ),
         },
-        ...(showEmployee ? [{ key: 'employee', label: 'Karyawan' } as Column<Row>] : []),
+        ...(showEmployee
+            ? [{ key: 'employee', label: 'Karyawan' } as Column<Row>]
+            : []),
         { key: 'in', label: 'Masuk', render: (r) => cell(r.in, r.in_note) },
         { key: 'out', label: 'Pulang', render: (r) => cell(r.out, r.out_note) },
         { key: 'work', label: 'Jam kerja', sortable: true, hideOnMobile: true },
         {
             key: 'mode_label',
             label: 'Tipe',
-            render: (r) => (
-                <Badge color="gray">
-                    {r.mode_label}
-                </Badge>
-            ),
+            render: (r) => <Badge color="gray">{r.mode_label}</Badge>,
         },
         { key: 'source_label', label: 'Sumber', hideOnMobile: true },
     ];
@@ -78,7 +82,11 @@ export default function Attendances({
                 description="Catatan kehadiran tidak diubah dari sini; perbaikan lewat Koreksi Absen."
                 breadcrumbs={[{ label: 'SDM' }, { label: 'Riwayat Absensi' }]}
                 actions={
-                    <Button component={Link} href={urls.correction} variant="default">
+                    <Button
+                        component={Link}
+                        href={urls.correction}
+                        variant="default"
+                    >
                         Koreksi absen
                     </Button>
                 }
@@ -91,10 +99,27 @@ export default function Attendances({
                 filters={[
                     { name: 'date', label: 'Periode', type: 'date-range' },
                     ...(showEmployee
-                        ? [{ name: 'employee_id', label: 'Karyawan', type: 'select' as const, options: filterOptions.employees }]
+                        ? [
+                              {
+                                  name: 'employee_id',
+                                  label: 'Karyawan',
+                                  type: 'select' as const,
+                                  options: filterOptions.employees,
+                              },
+                          ]
                         : []),
-                    { name: 'no_checkout', label: 'Belum absen pulang', type: 'select', options: filterOptions.no_checkout },
-                    { name: 'late', label: 'Terlambat', type: 'select', options: filterOptions.late },
+                    {
+                        name: 'no_checkout',
+                        label: 'Belum absen pulang',
+                        type: 'select',
+                        options: filterOptions.no_checkout,
+                    },
+                    {
+                        name: 'late',
+                        label: 'Terlambat',
+                        type: 'select',
+                        options: filterOptions.late,
+                    },
                 ]}
                 emptyText="Belum ada absensi."
             />

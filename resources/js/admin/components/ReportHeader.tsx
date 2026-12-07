@@ -1,6 +1,6 @@
-import { usePage } from "@inertiajs/react";
-import { formatDate } from "../lib/format";
-import type { AdminPageProps } from "../lib/types";
+import { usePage } from '@inertiajs/react';
+import { formatDate } from '../lib/format';
+import type { AdminPageProps } from '../lib/types';
 
 /**
  * Kop laporan yang sama di semua laporan layar: perusahaan, judul, periode, dan tanggal cetak, hitam putih.
@@ -32,7 +32,7 @@ export function ReportHeader({
                 <div>
                     <div className="text-[0.8125rem] font-bold">
                         {admin.company ??
-                            "PT Kanda Medical Solutions Indonesia"}
+                            'PT Kanda Medical Solutions Indonesia'}
                     </div>
                     <div className="mt-0.5 text-[1.375rem] leading-tight font-extrabold tracking-[0.08em] uppercase">
                         {title}

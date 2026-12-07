@@ -1,12 +1,12 @@
-import { useForm } from "@inertiajs/react";
-import { SimpleGrid, Stack } from "@mantine/core";
+import { useForm } from '@inertiajs/react';
+import { SimpleGrid, Stack } from '@mantine/core';
 import {
     DateField,
     RichTextField,
     Section,
     TextareaField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 import {
     emptyLoc,
     emptySeo,
@@ -15,13 +15,13 @@ import {
     LocalizedTabs,
     PublicLink,
     SeoSection,
-} from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
 import type {
     ExistingImage,
     FormUrls,
     Loc,
     SeoValue,
-} from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
 
 type PostRecord = {
     title: Loc;
@@ -36,7 +36,7 @@ type PostRecord = {
 /** "YYYY-MM-DD HH:mm:00" waktu setempat, format DateField. */
 function nowStamp(): string {
     const d = new Date();
-    const p = (n: number) => String(n).padStart(2, "0");
+    const p = (n: number) => String(n).padStart(2, '0');
 
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:00`;
 }

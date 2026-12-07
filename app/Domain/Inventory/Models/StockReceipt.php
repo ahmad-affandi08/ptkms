@@ -7,6 +7,7 @@ use App\Domain\Inventory\Support\Stock;
 use App\Domain\Purchasing\Models\PurchaseOrder;
 use App\Domain\Purchasing\Models\PurchaseOrderLine;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 class StockReceipt extends Model
 {
-    use Audited;
+    use Audited, LocksRow;
 
     public const STATUSES = ['draft' => 'Draf', 'posted' => 'Diposting'];
 
@@ -54,9 +55,11 @@ class StockReceipt extends Model
     /** Memasukkan barang ke stok. Setelah diposting dokumen terkunci; salah input dikoreksi lewat penyesuaian stok. */
     public function post(User $by): void
     {
-        ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Dokumen kosong atau sudah diposting.');
-
         DB::transaction(function () use ($by) {
+            $this->lockFresh();
+            ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Dokumen kosong atau sudah diposting.');
+            Stock::lockItems($this->lines()->pluck('item_id'));
+
             foreach ($this->lines()->with('item')->get() as $line) {
                 $item = $line->item;
                 $item->tracksStock() || throw new DomainException("{$item->name} adalah jasa dan tidak punya stok.");

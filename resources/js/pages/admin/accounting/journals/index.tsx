@@ -1,14 +1,14 @@
-import { Head, Link } from "@inertiajs/react";
-import { Button, Text } from "@mantine/core";
+import { Head, Link } from '@inertiajs/react';
+import { Button, Text } from '@mantine/core';
 import {
     DataTable,
     DateText,
     Money,
     PageHeader,
     useCan,
-} from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated } from "@/admin/lib/types";
+} from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated } from '@/admin/lib/types';
 
 type Row = {
     id: number;
@@ -33,33 +33,33 @@ export default function Journals({
 }) {
     const { can } = useCan();
     const columns: Column<Row>[] = [
-        { key: "number", label: "Nomor", sortable: true },
+        { key: 'number', label: 'Nomor', sortable: true },
         {
-            key: "date",
-            label: "Tanggal",
+            key: 'date',
+            label: 'Tanggal',
             sortable: true,
             render: (r) => <DateText value={r.date} />,
         },
-        { key: "description", label: "Keterangan" },
+        { key: 'description', label: 'Keterangan' },
         {
-            key: "source",
-            label: "Sumber",
+            key: 'source',
+            label: 'Sumber',
             hideOnMobile: true,
             render: (r) => (
-                <Text size="sm" c={r.manual ? "orange.8" : undefined}>
+                <Text size="sm" c={r.manual ? 'orange.8' : undefined}>
                     {r.source}
                 </Text>
             ),
         },
         {
-            key: "total",
-            label: "Total",
-            align: "right",
+            key: 'total',
+            label: 'Total',
+            align: 'right',
             render: (r) => <Money value={r.total} />,
         },
         {
-            key: "reversed",
-            label: "",
+            key: 'reversed',
+            label: '',
             render: (r) =>
                 r.reversed ? (
                     <Text size="sm" c="red.7">
@@ -76,7 +76,7 @@ export default function Journals({
                 title="Jurnal"
                 description="Jurnal otomatis dari dokumen dan jurnal manual. Jurnal tidak diubah atau dihapus; salah catat dikoreksi dengan jurnal pembalik."
                 actions={
-                    can("akuntansi.jurnal") && (
+                    can('akuntansi.jurnal') && (
                         <Button component={Link} href={urls.create}>
                             Jurnal manual
                         </Button>
@@ -88,12 +88,12 @@ export default function Journals({
                 columns={columns}
                 filters={[
                     {
-                        name: "kind",
-                        label: "Jenis",
-                        type: "select",
+                        name: 'kind',
+                        label: 'Jenis',
+                        type: 'select',
                         options: filterOptions.kind,
                     },
-                    { name: "date", label: "Tanggal", type: "date-range" },
+                    { name: 'date', label: 'Tanggal', type: 'date-range' },
                 ]}
                 searchPlaceholder="Cari nomor atau keterangan…"
                 emptyText="Belum ada jurnal."

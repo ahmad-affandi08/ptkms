@@ -1,7 +1,7 @@
-import { Head, useForm } from "@inertiajs/react";
-import { SimpleGrid, Table, Text } from "@mantine/core";
-import { ActionButton, Money, PageHeader, Section } from "@/admin/components";
-import { RangeBar, ReportTable } from "../shared";
+import { Head, useForm } from '@inertiajs/react';
+import { SimpleGrid, Table, Text } from '@mantine/core';
+import { ActionButton, Money, PageHeader, Section } from '@/admin/components';
+import { RangeBar, ReportTable } from '../shared';
 import { ReportHeader } from '@/admin/components';
 
 type Row = { code: string; name: string; amount: number };
@@ -71,7 +71,7 @@ export default function BalanceSheet({
             <RangeBar form={form} url={urls.index} asOf />
             <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
                 <ReportHeader title="Neraca" to={range.to} />
-            <Section flush>
+                <Section flush>
                     <ReportTable>
                         <Table.Tbody>
                             <Table.Tr>
@@ -112,7 +112,7 @@ export default function BalanceSheet({
                             <Rows rows={equity} />
                             <Table.Tr>
                                 <Table.Td pl="lg">
-                                    Laba berjalan{" "}
+                                    Laba berjalan{' '}
                                     <Text span c="dimmed">
                                         (belum ditutup)
                                     </Text>

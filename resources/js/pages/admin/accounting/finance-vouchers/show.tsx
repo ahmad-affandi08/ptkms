@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from "@inertiajs/react";
+import { Head, Link, useForm } from '@inertiajs/react';
 import {
     Anchor,
     Button,
@@ -7,8 +7,8 @@ import {
     Stack,
     Table,
     Text,
-} from "@mantine/core";
-import { useState } from "react";
+} from '@mantine/core';
+import { useState } from 'react';
 import {
     ActionButton,
     DateText,
@@ -18,9 +18,9 @@ import {
     PageHeader,
     Section,
     StatusBadge,
-} from "@/admin/components";
-import { formatDate } from "@/admin/lib/format";
-import { voucherStatusMap } from "../shared";
+} from '@/admin/components';
+import { formatDate } from '@/admin/lib/format';
+import { voucherStatusMap } from '../shared';
 
 type Props = {
     voucher: {
@@ -65,7 +65,7 @@ type Props = {
     };
 };
 
-const QR_TYPES = "image/jpeg,image/png,image/webp,application/pdf";
+const QR_TYPES = 'image/jpeg,image/png,image/webp,application/pdf';
 
 /** Modal unggah QR (setujui: opsional, tandatangani: wajib); dikirim sebagai multipart. */
 function QrModal({
@@ -127,7 +127,7 @@ export default function FinanceVoucherShow({
     statuses,
     urls,
 }: Props) {
-    const [modal, setModal] = useState<"approve" | "sign" | null>(null);
+    const [modal, setModal] = useState<'approve' | 'sign' | null>(null);
     const map = voucherStatusMap(statuses);
 
     return (
@@ -137,8 +137,8 @@ export default function FinanceVoucherShow({
                 title={voucher.voucher_no}
                 description={<StatusBadge value={voucher.status} map={map} />}
                 breadcrumbs={[
-                    { label: "Keuangan" },
-                    { label: "Voucher Pembayaran", url: urls.index },
+                    { label: 'Keuangan' },
+                    { label: 'Voucher Pembayaran', url: urls.index },
                     { label: voucher.voucher_no },
                 ]}
                 actions={
@@ -164,7 +164,7 @@ export default function FinanceVoucherShow({
                             <>
                                 <Button
                                     color="green"
-                                    onClick={() => setModal("approve")}
+                                    onClick={() => setModal('approve')}
                                 >
                                     Setujui
                                 </Button>
@@ -175,9 +175,9 @@ export default function FinanceVoucherShow({
                                     color="red"
                                     fields={[
                                         {
-                                            name: "note",
-                                            label: "Alasan penolakan",
-                                            type: "textarea",
+                                            name: 'note',
+                                            label: 'Alasan penolakan',
+                                            type: 'textarea',
                                             required: true,
                                         },
                                     ]}
@@ -187,7 +187,7 @@ export default function FinanceVoucherShow({
                         {can.sign && (
                             <Button
                                 color="green"
-                                onClick={() => setModal("sign")}
+                                onClick={() => setModal('sign')}
                             >
                                 Tandatangani
                             </Button>
@@ -200,22 +200,22 @@ export default function FinanceVoucherShow({
                     columns={3}
                     items={[
                         {
-                            label: "Tanggal",
+                            label: 'Tanggal',
                             value: (
                                 <DateText value={voucher.voucher_date} long />
                             ),
                         },
-                        { label: "Dibayarkan kepada", value: voucher.pay_to },
-                        { label: "Bank", value: voucher.bank_name },
-                        { label: "Maker", value: voucher.maker },
-                        { label: "Checker", value: voucher.checker },
-                        { label: "Signer", value: voucher.signer },
+                        { label: 'Dibayarkan kepada', value: voucher.pay_to },
+                        { label: 'Bank', value: voucher.bank_name },
+                        { label: 'Maker', value: voucher.maker },
+                        { label: 'Checker', value: voucher.checker },
+                        { label: 'Signer', value: voucher.signer },
                         {
-                            label: "Terbilang",
+                            label: 'Terbilang',
                             value: voucher.amount_in_words,
                             wide: true,
                         },
-                        { label: "Catatan", value: voucher.note, wide: true },
+                        { label: 'Catatan', value: voucher.note, wide: true },
                     ]}
                 />
             </Section>
@@ -235,7 +235,7 @@ export default function FinanceVoucherShow({
                                 <Table.Tr key={i.id}>
                                     <Table.Td>{i.acc_no}</Table.Td>
                                     <Table.Td>{i.account_name}</Table.Td>
-                                    <Table.Td>{i.description ?? "-"}</Table.Td>
+                                    <Table.Td>{i.description ?? '-'}</Table.Td>
                                     <Table.Td ta="right">
                                         <Money value={i.amount} />
                                     </Table.Td>
@@ -288,11 +288,11 @@ export default function FinanceVoucherShow({
                                     <Table.Td>
                                         {formatDate(l.at, { time: true })}
                                     </Table.Td>
-                                    <Table.Td>{l.user ?? "-"}</Table.Td>
+                                    <Table.Td>{l.user ?? '-'}</Table.Td>
                                     <Table.Td>{l.action}</Table.Td>
                                     <Table.Td>{l.status}</Table.Td>
                                     <Table.Td>
-                                        <Text size="sm">{l.note ?? "-"}</Text>
+                                        <Text size="sm">{l.note ?? '-'}</Text>
                                     </Table.Td>
                                 </Table.Tr>
                             ))}
@@ -307,7 +307,7 @@ export default function FinanceVoucherShow({
                     </Table>
                 </Table.ScrollContainer>
             </Section>
-            {modal === "approve" && (
+            {modal === 'approve' && (
                 <QrModal
                     title="Setujui"
                     label="QR checker (opsional)"
@@ -316,7 +316,7 @@ export default function FinanceVoucherShow({
                     onClose={() => setModal(null)}
                 />
             )}
-            {modal === "sign" && (
+            {modal === 'sign' && (
                 <QrModal
                     title="Tandatangani"
                     label="QR signer (bukti diterima)"

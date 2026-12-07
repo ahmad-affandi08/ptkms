@@ -26,7 +26,13 @@ const columns: Column<Row>[] = [
         key: 'employee',
         label: 'Karyawan',
         render: (r) => (
-            <Anchor component={Link} href={r.url} fw={600} c="inherit" underline="hover">
+            <Anchor
+                component={Link}
+                href={r.url}
+                fw={600}
+                c="inherit"
+                underline="hover"
+            >
                 {r.employee}
             </Anchor>
         ),
@@ -91,12 +97,19 @@ export default function LeaveRequests({
                 table={table}
                 columns={columns}
                 filters={[
-                    { name: 'status', label: 'Status', type: 'select', options: filterOptions.status },
+                    {
+                        name: 'status',
+                        label: 'Status',
+                        type: 'select',
+                        options: filterOptions.status,
+                    },
                 ]}
                 rowActions={(r) => (
                     <Decisions
                         row={r}
-                        approveFields={[{ name: 'note', label: 'Catatan (opsional)' }]}
+                        approveFields={[
+                            { name: 'note', label: 'Catatan (opsional)' },
+                        ]}
                     />
                 )}
                 searchPlaceholder="Cari karyawan atau jenis…"

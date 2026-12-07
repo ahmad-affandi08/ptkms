@@ -1,5 +1,5 @@
-import { Head } from "@inertiajs/react";
-import { Table, Text } from "@mantine/core";
+import { Head } from '@inertiajs/react';
+import { Table, Text } from '@mantine/core';
 import {
     ActionButton,
     DateText,
@@ -7,8 +7,8 @@ import {
     PageHeader,
     Section,
     useCan,
-} from "@/admin/components";
-import { ReportTable } from "../shared";
+} from '@/admin/components';
+import { ReportTable } from '../shared';
 import { ReportHeader } from '@/admin/components';
 
 type Props = {
@@ -44,7 +44,7 @@ export default function Reconciliation({
                 description="Buku besar dibandingkan dengan buku pembantu (faktur, tagihan, stok). Selisih berarti ada yang belum dijurnalkan atau saldo awal belum dimasukkan."
                 actions={
                     <>
-                        {can("akuntansi.pengaturan") && (
+                        {can('akuntansi.pengaturan') && (
                             <ActionButton
                                 label="Jurnalkan dokumen yang belum"
                                 url={urls.backfill}
@@ -96,10 +96,10 @@ export default function Reconciliation({
                                     <Table.Td
                                         ta="right"
                                         fw={700}
-                                        c={ok ? "green.8" : "red.7"}
+                                        c={ok ? 'green.8' : 'red.7'}
                                     >
                                         {ok ? (
-                                            "Cocok"
+                                            'Cocok'
                                         ) : (
                                             <Money value={c.difference} />
                                         )}
@@ -125,14 +125,14 @@ export default function Reconciliation({
                     </Text>
                 )}
                 <Text c="dimmed" size="sm" mt="sm">
-                    Tanggal mulai pencatatan:{" "}
+                    Tanggal mulai pencatatan:{' '}
                     {start ? (
                         <DateText value={start} />
                     ) : (
-                        "belum diatur (semua dokumen dijurnalkan)"
-                    )}{" "}
-                    · Buku ditutup sampai:{" "}
-                    {locked ? <DateText value={locked} /> : "belum ada"}.
+                        'belum diatur (semua dokumen dijurnalkan)'
+                    )}{' '}
+                    · Buku ditutup sampai:{' '}
+                    {locked ? <DateText value={locked} /> : 'belum ada'}.
                 </Text>
             </Section>
         </>

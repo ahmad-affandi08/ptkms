@@ -7,6 +7,7 @@ use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Domain\Hr\Support\TripSettings;
 use App\Domain\Sales\Models\SalesOrder;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use App\Support\Bell;
 use App\Support\DocumentNumber;
@@ -42,6 +43,7 @@ use Spatie\Activitylog\LogOptions;
 class BusinessTrip extends Model
 {
     use Audited { getActivitylogOptions as private auditedOptions; }
+    use LocksRow;
 
     public const STATUSES = [
         'draft' => 'Draft', 'pending_1' => 'Menunggu atasan', 'pending_2' => 'Menunggu persetujuan akhir',
@@ -363,12 +365,6 @@ class BusinessTrip extends Model
     }
 
     // --- Pembantu -----------------------------------------------------------------------------------------------
-
-    /** Baca ulang baris ini dengan kunci tulis (hanya di dalam transaksi), supaya keputusan memakai data terbaru dan klik ganda tidak lolos. */
-    private function lockFresh(): void
-    {
-        $this->setRawAttributes(static::lockForUpdate()->findOrFail($this->id)->getAttributes(), true);
-    }
 
     public function url(): string
     {

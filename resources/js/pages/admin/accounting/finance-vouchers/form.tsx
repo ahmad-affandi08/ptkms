@@ -1,5 +1,5 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Button, Group, SimpleGrid, Text } from "@mantine/core";
+import { Head, useForm } from '@inertiajs/react';
+import { Button, Group, SimpleGrid, Text } from '@mantine/core';
 import {
     DateField,
     FileField,
@@ -10,14 +10,14 @@ import {
     Section,
     TextareaField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 
 type Item = {
     id: number | null;
     acc_no: string;
     account_name: string;
     description: string;
-    amount: number | "";
+    amount: number | '';
 };
 
 type Props = {
@@ -37,7 +37,7 @@ type Props = {
     urls: { index: string; save: string };
 };
 
-const QR_TYPES = "image/jpeg,image/png,image/webp,application/pdf";
+const QR_TYPES = 'image/jpeg,image/png,image/webp,application/pdf';
 
 export default function FinanceVoucherForm({
     voucher,
@@ -47,7 +47,7 @@ export default function FinanceVoucherForm({
     urls,
 }: Props) {
     const form = useForm({
-        _method: editing ? "put" : "post",
+        _method: editing ? 'put' : 'post',
         voucher_no: voucher.voucher_no,
         voucher_date: voucher.voucher_date,
         pay_to: voucher.pay_to,
@@ -57,7 +57,7 @@ export default function FinanceVoucherForm({
         items: voucher.items,
         processed: null as File | null,
     });
-    const title = editing ? "Ubah voucher" : "Buat voucher";
+    const title = editing ? 'Ubah voucher' : 'Buat voucher';
 
     return (
         <>
@@ -65,8 +65,8 @@ export default function FinanceVoucherForm({
             <PageHeader
                 title={title}
                 breadcrumbs={[
-                    { label: "Keuangan" },
-                    { label: "Voucher Pembayaran", url: urls.index },
+                    { label: 'Keuangan' },
+                    { label: 'Voucher Pembayaran', url: urls.index },
                     { label: title },
                 ]}
             />
@@ -123,57 +123,57 @@ export default function FinanceVoucherForm({
                         addLabel="Tambah baris"
                         newLine={() => ({
                             id: null,
-                            acc_no: "",
-                            account_name: "",
-                            description: "",
-                            amount: "",
+                            acc_no: '',
+                            account_name: '',
+                            description: '',
+                            amount: '',
                         })}
                         columns={[
                             {
-                                key: "acc_no",
-                                label: "Acc No",
+                                key: 'acc_no',
+                                label: 'Acc No',
                                 width: 130,
                                 render: (c) => (
                                     <TextField
                                         form={form}
-                                        name={c.path("acc_no")}
+                                        name={c.path('acc_no')}
                                         aria-label="Acc No"
                                         maxLength={32}
                                     />
                                 ),
                             },
                             {
-                                key: "account_name",
-                                label: "Account Name",
+                                key: 'account_name',
+                                label: 'Account Name',
                                 render: (c) => (
                                     <TextField
                                         form={form}
-                                        name={c.path("account_name")}
+                                        name={c.path('account_name')}
                                         aria-label="Account Name"
                                         maxLength={160}
                                     />
                                 ),
                             },
                             {
-                                key: "description",
-                                label: "Description",
+                                key: 'description',
+                                label: 'Description',
                                 render: (c) => (
                                     <TextField
                                         form={form}
-                                        name={c.path("description")}
+                                        name={c.path('description')}
                                         aria-label="Description"
                                         maxLength={255}
                                     />
                                 ),
                             },
                             {
-                                key: "amount",
-                                label: "Amount (Rp)",
+                                key: 'amount',
+                                label: 'Amount (Rp)',
                                 width: 170,
                                 render: (c) => (
                                     <MoneyField
                                         form={form}
-                                        name={c.path("amount")}
+                                        name={c.path('amount')}
                                         aria-label="Amount"
                                     />
                                 ),
@@ -181,7 +181,7 @@ export default function FinanceVoucherForm({
                         ]}
                         footer={(items) => (
                             <Text fw={600} mt="xs">
-                                Total:{" "}
+                                Total:{' '}
                                 <Money
                                     value={items.reduce(
                                         (s, i) => s + (Number(i.amount) || 0),

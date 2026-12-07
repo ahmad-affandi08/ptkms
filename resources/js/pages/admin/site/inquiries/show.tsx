@@ -1,5 +1,5 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import { Anchor, Button, Group, SimpleGrid } from "@mantine/core";
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Anchor, Button, Group, SimpleGrid } from '@mantine/core';
 import {
     ActionButton,
     DateText,
@@ -10,8 +10,8 @@ import {
     StatusBadge,
     TextareaField,
     useCan,
-} from "@/admin/components";
-import { STATUS } from "@/pages/admin/site/_shared/parts";
+} from '@/admin/components';
+import { STATUS } from '@/pages/admin/site/_shared/parts';
 
 type Inquiry = {
     id: number;
@@ -58,12 +58,12 @@ export default function Show({
             <PageHeader
                 title={`Pesan dari ${inquiry.name}`}
                 breadcrumbs={[
-                    { label: "Pesan Masuk", url: urls.index },
+                    { label: 'Pesan Masuk', url: urls.index },
                     { label: inquiry.name },
                 ]}
                 actions={
                     <>
-                        {can_lead && can("penjualan.kelola") && (
+                        {can_lead && can('penjualan.kelola') && (
                             <ActionButton
                                 label="Jadikan prospek"
                                 url={urls.lead}
@@ -80,7 +80,7 @@ export default function Show({
                                 Buka prospek
                             </Button>
                         )}
-                        {inquiry.status !== "done" && (
+                        {inquiry.status !== 'done' && (
                             <ActionButton
                                 label="Tandai selesai"
                                 url={urls.done}
@@ -102,10 +102,10 @@ export default function Show({
                 <KeyValue
                     columns={2}
                     items={[
-                        { label: "Nama", value: inquiry.name },
-                        { label: "Instansi", value: inquiry.institution },
+                        { label: 'Nama', value: inquiry.name },
+                        { label: 'Instansi', value: inquiry.institution },
                         {
-                            label: "Email",
+                            label: 'Email',
                             value: (
                                 <Anchor href={`mailto:${inquiry.email}`}>
                                     {inquiry.email}
@@ -113,7 +113,7 @@ export default function Show({
                             ),
                         },
                         {
-                            label: "Telepon / WA",
+                            label: 'Telepon / WA',
                             value: inquiry.wa_url ? (
                                 <Anchor
                                     href={inquiry.wa_url}
@@ -124,14 +124,14 @@ export default function Show({
                                 </Anchor>
                             ) : null,
                         },
-                        { label: "Keperluan", value: inquiry.topic },
-                        { label: "Produk", value: inquiry.product },
+                        { label: 'Keperluan', value: inquiry.topic },
+                        { label: 'Produk', value: inquiry.product },
                         {
-                            label: "Masuk",
+                            label: 'Masuk',
                             value: <DateText value={inquiry.created_at} time />,
                         },
                         {
-                            label: "Status",
+                            label: 'Status',
                             value: (
                                 <StatusBadge
                                     value={inquiry.status}
@@ -140,7 +140,7 @@ export default function Show({
                             ),
                         },
                         {
-                            label: "Pesan",
+                            label: 'Pesan',
                             value: (
                                 <div className="whitespace-pre-wrap">
                                     {inquiry.message}

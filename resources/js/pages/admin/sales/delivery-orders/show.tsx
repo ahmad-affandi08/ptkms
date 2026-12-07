@@ -161,10 +161,7 @@ export default function DeliveryOrderShow({ delivery: d, lines, urls }: Props) {
                                 l.serials.length ? (
                                     <span className="inline-flex flex-wrap gap-1">
                                         {l.serials.map((s) => (
-                                            <Badge
-                                                key={s}
-                                                color="gray"
-                                            >
+                                            <Badge key={s} color="gray">
                                                 {s}
                                             </Badge>
                                         ))}

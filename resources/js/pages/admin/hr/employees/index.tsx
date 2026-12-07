@@ -1,6 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
 import { Anchor, Badge, Button, Text } from '@mantine/core';
-import { DataTable, DateText, PageHeader, PersonAvatar, RowButton } from '@/admin/components';
+import {
+    DataTable,
+    DateText,
+    PageHeader,
+    PersonAvatar,
+    RowButton,
+} from '@/admin/components';
 import type { Column } from '@/admin/components';
 import type { Paginated } from '@/admin/lib/types';
 
@@ -21,7 +27,12 @@ type Row = {
 };
 
 const columns: Column<Row>[] = [
-    { key: 'employee_no', label: 'NIK Karyawan', sortable: true, hideOnMobile: true },
+    {
+        key: 'employee_no',
+        label: 'NIK Karyawan',
+        sortable: true,
+        hideOnMobile: true,
+    },
     {
         key: 'full_name',
         label: 'Nama',
@@ -52,11 +63,7 @@ const columns: Column<Row>[] = [
     {
         key: 'employment_label',
         label: 'Status kerja',
-        render: (r) => (
-            <Badge color="gray">
-                {r.employment_label}
-            </Badge>
-        ),
+        render: (r) => <Badge color="gray">{r.employment_label}</Badge>,
     },
     { key: 'manager', label: 'Atasan', hideOnMobile: true },
     {
@@ -128,9 +135,7 @@ export default function Employees({
                     },
                 ]}
                 rowActions={(r) =>
-                    r.edit_url && (
-                        <RowButton label="Ubah" href={r.edit_url} />
-                    )
+                    r.edit_url && <RowButton label="Ubah" href={r.edit_url} />
                 }
                 searchPlaceholder="Cari NIK karyawan atau nama…"
                 emptyText="Belum ada karyawan."

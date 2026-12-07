@@ -1,6 +1,6 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Button, Group, Modal, Stack } from "@mantine/core";
-import { useState } from "react";
+import { Head, useForm } from '@inertiajs/react';
+import { Button, Group, Modal, Stack } from '@mantine/core';
+import { useState } from 'react';
 import {
     ActionButton,
     RowButton,
@@ -11,9 +11,9 @@ import {
     TextareaField,
     TextField,
     useCan,
-} from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated } from "@/admin/lib/types";
+} from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated } from '@/admin/lib/types';
 
 type Row = {
     id: number;
@@ -45,9 +45,9 @@ function AccountModal({
     onClose: () => void;
 }) {
     const form = useForm({
-        code: row?.code ?? "",
-        name: row?.name ?? "",
-        type: row?.type ?? "",
+        code: row?.code ?? '',
+        name: row?.name ?? '',
+        type: row?.type ?? '',
         is_bank: row?.is_bank ?? false,
         is_active: row?.is_active ?? true,
     });
@@ -65,7 +65,7 @@ function AccountModal({
         <Modal
             opened
             onClose={onClose}
-            title={row ? "Ubah akun" : "Tambah akun"}
+            title={row ? 'Ubah akun' : 'Tambah akun'}
         >
             <form
                 onSubmit={(e) => {
@@ -119,7 +119,7 @@ function AccountModal({
 }
 
 function ImportModal({ url, onClose }: { url: string; onClose: () => void }) {
-    const form = useForm({ list: "" });
+    const form = useForm({ list: '' });
 
     return (
         <Modal opened onClose={onClose} title="Tempel daftar akun" size="lg">
@@ -159,29 +159,29 @@ function ImportModal({ url, onClose }: { url: string; onClose: () => void }) {
 
 export default function Accounts({ table, types, urls }: Props) {
     const { can } = useCan();
-    const manage = can("akuntansi.pengaturan");
-    const [editing, setEditing] = useState<Row | "new" | null>(null);
+    const manage = can('akuntansi.pengaturan');
+    const [editing, setEditing] = useState<Row | 'new' | null>(null);
     const [importing, setImporting] = useState(false);
 
     const columns: Column<Row>[] = [
-        { key: "code", label: "Kode", sortable: true },
-        { key: "name", label: "Akun", sortable: true },
+        { key: 'code', label: 'Kode', sortable: true },
+        { key: 'name', label: 'Akun', sortable: true },
         {
-            key: "type",
-            label: "Jenis",
+            key: 'type',
+            label: 'Jenis',
             sortable: true,
             render: (r) => types[r.type] ?? r.type,
         },
         {
-            key: "is_bank",
-            label: "Kas/bank",
+            key: 'is_bank',
+            label: 'Kas/bank',
             hideOnMobile: true,
-            render: (r) => (r.is_bank ? "Ya" : "-"),
+            render: (r) => (r.is_bank ? 'Ya' : '-'),
         },
         {
-            key: "is_active",
-            label: "Aktif",
-            render: (r) => (r.is_active ? "Ya" : "Nonaktif"),
+            key: 'is_active',
+            label: 'Aktif',
+            render: (r) => (r.is_active ? 'Ya' : 'Nonaktif'),
         },
     ];
 
@@ -200,7 +200,7 @@ export default function Accounts({ table, types, urls }: Props) {
                             >
                                 Tempel daftar
                             </Button>
-                            <Button onClick={() => setEditing("new")}>
+                            <Button onClick={() => setEditing('new')}>
                                 Tambah akun
                             </Button>
                         </>
@@ -212,9 +212,9 @@ export default function Accounts({ table, types, urls }: Props) {
                 columns={columns}
                 filters={[
                     {
-                        name: "type",
-                        label: "Jenis",
-                        type: "select",
+                        name: 'type',
+                        label: 'Jenis',
+                        type: 'select',
                         options: types,
                     },
                 ]}
@@ -224,7 +224,10 @@ export default function Accounts({ table, types, urls }: Props) {
                     manage
                         ? (r) => (
                               <Group gap={4} wrap="nowrap">
-                                  <RowButton label="Ubah" onClick={() => setEditing(r)} />
+                                  <RowButton
+                                      label="Ubah"
+                                      onClick={() => setEditing(r)}
+                                  />
                                   {!r.in_use && (
                                       <ActionButton
                                           label="Hapus"
@@ -242,8 +245,8 @@ export default function Accounts({ table, types, urls }: Props) {
             />
             {editing && (
                 <AccountModal
-                    key={editing === "new" ? "new" : editing.id}
-                    row={editing === "new" ? null : editing}
+                    key={editing === 'new' ? 'new' : editing.id}
+                    row={editing === 'new' ? null : editing}
                     types={types}
                     storeUrl={urls.store}
                     onClose={() => setEditing(null)}

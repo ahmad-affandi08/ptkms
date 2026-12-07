@@ -51,6 +51,8 @@ final class PayrollCalculator
         $history = self::history($run, $ids);
 
         DB::transaction(function () use ($run, $employees, $from, $to, $s, $recap, $adjustments, $history) {
+            // Dikunci dan dicek ulang: persetujuan yang baru commit tidak boleh dibuka lagi oleh hitung ulang.
+            $run = PayrollRun::lockEditable($run, 'Periode yang sudah disetujui tidak bisa dihitung ulang.');
             $run->payslips()->delete();
             $totals = ['gross' => 0, 'employer' => 0, 'pph' => 0, 'net' => 0];
 
@@ -88,6 +90,7 @@ final class PayrollCalculator
         $count = 0;
 
         DB::transaction(function () use ($run, $reference, $roundDays, &$count) {
+            $run = PayrollRun::lockEditable($run);
             $run->adjustments()->where('type', 'thr')->delete();
             foreach (Employee::active()->whereNotNull('join_date')->with('compensation.items.component')->whereHas('compensation')->get() as $employee) {
                 $amount = Thr::amount(self::fixedWage($employee), $employee->join_date, $reference, $roundDays);

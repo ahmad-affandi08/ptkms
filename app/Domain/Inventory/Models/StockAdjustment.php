@@ -5,6 +5,7 @@ namespace App\Domain\Inventory\Models;
 use App\Domain\Accounting\Support\Ledger;
 use App\Domain\Inventory\Support\Stock;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 class StockAdjustment extends Model
 {
-    use Audited;
+    use Audited, LocksRow;
 
     protected $guarded = [];
 
@@ -45,9 +46,11 @@ class StockAdjustment extends Model
 
     public function post(User $by): void
     {
-        ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Dokumen kosong atau sudah diposting.');
-
         DB::transaction(function () use ($by) {
+            $this->lockFresh();
+            ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Dokumen kosong atau sudah diposting.');
+            Stock::lockItems($this->lines()->pluck('item_id'));
+
             foreach ($this->lines()->with('item')->get() as $line) {
                 $item = $line->item;
                 ($item->tracksStock() && $item->tracking !== 'serial') || throw new DomainException("{$item->name} tidak bisa disesuaikan di sini (jasa atau bernomor seri).");

@@ -251,9 +251,7 @@ export default function InquiryForm({ product, topic }: Props) {
                 </label>
             </div>
 
-            {site.turnstile_key && (
-                <div ref={box} className="sm:col-span-2" />
-            )}
+            {site.turnstile_key && <div ref={box} className="sm:col-span-2" />}
 
             <div className="sm:col-span-2">
                 <button

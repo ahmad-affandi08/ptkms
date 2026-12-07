@@ -23,8 +23,7 @@ export default function PayablesAging({
     return (
         <>
             <Head title="Umur Utang" />
-            <PageHeader
-                printable title="Umur Utang" description={note} />
+            <PageHeader printable title="Umur Utang" description={note} />
             <ReportHeader title="Umur Utang" />
             <Section flush>
                 {rows.length === 0 ? (

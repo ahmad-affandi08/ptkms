@@ -1,18 +1,18 @@
-import { useForm } from "@inertiajs/react";
-import { SimpleGrid, Stack } from "@mantine/core";
+import { useForm } from '@inertiajs/react';
+import { SimpleGrid, Stack } from '@mantine/core';
 import {
     DateField,
     FileField,
     Section,
     SwitchField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 import {
     emptyLoc,
     FormPage,
     LocalizedTabs,
-} from "@/pages/admin/site/_shared/parts";
-import type { FormUrls, Loc } from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
+import type { FormUrls, Loc } from '@/pages/admin/site/_shared/parts';
 
 type CertificateRecord = {
     title: Loc;
@@ -32,9 +32,9 @@ export default function Form({
 }) {
     const form = useForm({
         title: record?.title ?? emptyLoc(),
-        number: record?.number ?? "",
-        issuer: record?.issuer ?? "",
-        valid_until: record?.valid_until ?? "",
+        number: record?.number ?? '',
+        issuer: record?.issuer ?? '',
+        valid_until: record?.valid_until ?? '',
         file: null as File | null,
         remove_file: false,
         is_published: record?.is_published ?? true,

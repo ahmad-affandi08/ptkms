@@ -1,9 +1,9 @@
-import { Table } from "@mantine/core";
-import { DateText, EmptyState, Section, StatusBadge } from "@/admin/components";
-import { REPORT_STATUS } from "./types";
-import type { ReportDetail } from "./types";
+import { Table } from '@mantine/core';
+import { DateText, EmptyState, Section, StatusBadge } from '@/admin/components';
+import { REPORT_STATUS } from './types';
+import type { ReportDetail } from './types';
 
-export function LogsSection({ logs }: { logs: ReportDetail["logs"] }) {
+export function LogsSection({ logs }: { logs: ReportDetail['logs'] }) {
     return (
         <Section title="Riwayat status" flush>
             {logs.length === 0 ? (
@@ -25,7 +25,7 @@ export function LogsSection({ logs }: { logs: ReportDetail["logs"] }) {
                                     <Table.Td>
                                         <DateText value={l.at} time />
                                     </Table.Td>
-                                    <Table.Td>{l.by ?? "-"}</Table.Td>
+                                    <Table.Td>{l.by ?? '-'}</Table.Td>
                                     <Table.Td>
                                         <StatusBadge
                                             value={l.to_status}
@@ -33,7 +33,7 @@ export function LogsSection({ logs }: { logs: ReportDetail["logs"] }) {
                                         />
                                     </Table.Td>
                                     <Table.Td className="whitespace-pre-line">
-                                        {l.note ?? "-"}
+                                        {l.note ?? '-'}
                                     </Table.Td>
                                 </Table.Tr>
                             ))}

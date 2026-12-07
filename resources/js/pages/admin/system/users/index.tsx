@@ -1,13 +1,13 @@
-import { Head, Link } from "@inertiajs/react";
-import { Badge, Button, Group } from "@mantine/core";
+import { Head, Link } from '@inertiajs/react';
+import { Badge, Button, Group } from '@mantine/core';
 import {
     ActionButton,
     DataTable,
     PageHeader,
     StatusBadge,
-} from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { OptionsInput, Paginated, StatusMap } from "@/admin/lib/types";
+} from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { OptionsInput, Paginated, StatusMap } from '@/admin/lib/types';
 
 type Row = {
     id: number;
@@ -21,16 +21,16 @@ type Row = {
 };
 
 const ACTIVE: StatusMap = {
-    "1": { label: "Aktif", color: "green" },
-    "0": { label: "Nonaktif", color: "gray" },
+    '1': { label: 'Aktif', color: 'green' },
+    '0': { label: 'Nonaktif', color: 'gray' },
 };
 
 const columns: Column<Row>[] = [
-    { key: "name", label: "Nama", sortable: true },
-    { key: "email", label: "Email", sortable: true },
+    { key: 'name', label: 'Nama', sortable: true },
+    { key: 'email', label: 'Email', sortable: true },
     {
-        key: "roles",
-        label: "Peran",
+        key: 'roles',
+        label: 'Peran',
         render: (r) => (
             <Group gap={4}>
                 {r.roles.map((role) => (
@@ -42,11 +42,11 @@ const columns: Column<Row>[] = [
         ),
     },
     {
-        key: "is_active",
-        label: "Aktif",
+        key: 'is_active',
+        label: 'Aktif',
         sortable: true,
         render: (r) => (
-            <StatusBadge value={r.is_active ? "1" : "0"} map={ACTIVE} />
+            <StatusBadge value={r.is_active ? '1' : '0'} map={ACTIVE} />
         ),
     },
 ];
@@ -79,15 +79,15 @@ export default function UsersIndex({
                 emptyText="Belum ada pengguna."
                 filters={[
                     {
-                        name: "active",
-                        label: "Status",
-                        type: "select",
+                        name: 'active',
+                        label: 'Status',
+                        type: 'select',
                         options: filterOptions.active,
                     },
                     {
-                        name: "role",
-                        label: "Peran",
-                        type: "select",
+                        name: 'role',
+                        label: 'Peran',
+                        type: 'select',
                         options: filterOptions.role,
                     },
                 ]}
@@ -104,10 +104,10 @@ export default function UsersIndex({
                         )}
                         {r.toggle_url && (
                             <ActionButton
-                                label={r.is_active ? "Nonaktifkan" : "Aktifkan"}
+                                label={r.is_active ? 'Nonaktifkan' : 'Aktifkan'}
                                 url={r.toggle_url}
                                 iconOnly
-                                icon={r.is_active ? "lock" : "lock-open"}
+                                icon={r.is_active ? 'lock' : 'lock-open'}
                                 confirm={
                                     r.is_active
                                         ? `Nonaktifkan akun ${r.name}? Akun ini tidak bisa masuk lagi sampai diaktifkan.`

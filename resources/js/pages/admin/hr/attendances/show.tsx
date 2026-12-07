@@ -37,11 +37,17 @@ function SideCard({ side, timezone }: { side: Side; timezone: string }) {
                 <>
                     <Text size="sm" c="dimmed" mt={4}>
                         Akurasi GPS ±{side.accuracy ?? '?'} m
-                        {side.distance !== null && ` · ${side.distance} m dari lokasi kerja`}
+                        {side.distance !== null &&
+                            ` · ${side.distance} m dari lokasi kerja`}
                         {side.map && (
                             <>
                                 {' · '}
-                                <a href={side.map} target="_blank" rel="noreferrer" className="underline">
+                                <a
+                                    href={side.map}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="underline"
+                                >
                                     Lihat di peta
                                 </a>
                             </>
@@ -75,17 +81,34 @@ export default function AttendanceShow({
             <PageHeader
                 title={a.employee}
                 description="Detail absensi"
-                breadcrumbs={[{ label: 'SDM' }, { label: 'Riwayat Absensi', url: urls.index }, { label: a.employee }]}
+                breadcrumbs={[
+                    { label: 'SDM' },
+                    { label: 'Riwayat Absensi', url: urls.index },
+                    { label: a.employee },
+                ]}
             />
             <Section title="Ringkasan">
                 <KeyValue
                     columns={3}
                     items={[
-                        { label: 'Tanggal', value: <DateText value={a.date} long /> },
+                        {
+                            label: 'Tanggal',
+                            value: <DateText value={a.date} long />,
+                        },
                         { label: 'Jadwal', value: a.scheduled },
                         { label: 'Jam kerja', value: hm(a.work_minutes) },
-                        { label: 'Terlambat', value: a.late_minutes ? `${a.late_minutes} menit` : null },
-                        { label: 'Pulang lebih cepat', value: a.early_leave_minutes ? `${a.early_leave_minutes} menit` : null },
+                        {
+                            label: 'Terlambat',
+                            value: a.late_minutes
+                                ? `${a.late_minutes} menit`
+                                : null,
+                        },
+                        {
+                            label: 'Pulang lebih cepat',
+                            value: a.early_leave_minutes
+                                ? `${a.early_leave_minutes} menit`
+                                : null,
+                        },
                         { label: 'Tipe', value: a.mode_label },
                         { label: 'Sumber', value: a.source_label },
                         { label: 'Catatan', value: a.note, wide: true },

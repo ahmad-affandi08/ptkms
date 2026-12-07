@@ -60,9 +60,7 @@ function ScheduleModal({
             processing={form.processing}
             onClose={onClose}
             onSubmit={() =>
-                row
-                    ? form.put(row.update_url, done)
-                    : form.post(storeUrl, done)
+                row ? form.put(row.update_url, done) : form.post(storeUrl, done)
             }
         >
             <TextField
@@ -151,13 +149,7 @@ const columns: Column<Row>[] = [
         key: 'is_default',
         label: 'Bawaan',
         render: (r) =>
-            r.is_default ? (
-                <Badge color="green">
-                    Bawaan
-                </Badge>
-            ) : (
-                '-'
-            ),
+            r.is_default ? <Badge color="green">Bawaan</Badge> : '-',
     },
 ];
 

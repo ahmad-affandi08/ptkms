@@ -139,8 +139,9 @@ class PayrollRunController extends Controller
 
     public function destroy(PayrollRun $run): RedirectResponse
     {
-        $run->isEditable() || throw new DomainException('Periode yang sudah disetujui tidak bisa dihapus.');
-        $run->delete(); // slip, baris slip, dan penyesuaian ikut terhapus (cascade)
+        DB::transaction(function () use ($run) {
+            PayrollRun::lockEditable($run, 'Periode yang sudah disetujui tidak bisa dihapus.')->delete(); // slip, baris slip, dan penyesuaian ikut terhapus (cascade)
+        });
 
         return redirect()->route('admin.payroll.runs.index')->with('success', 'Periode gaji dihapus.');
     }

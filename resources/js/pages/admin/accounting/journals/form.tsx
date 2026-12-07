@@ -1,5 +1,5 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Button, Group, SimpleGrid, Text } from "@mantine/core";
+import { Head, useForm } from '@inertiajs/react';
+import { Button, Group, SimpleGrid, Text } from '@mantine/core';
 import {
     DateField,
     LinesField,
@@ -9,17 +9,17 @@ import {
     Section,
     SelectField,
     TextField,
-} from "@/admin/components";
-import type { SelectOption } from "@/admin/lib/types";
+} from '@/admin/components';
+import type { SelectOption } from '@/admin/lib/types';
 
 type Line = {
     account_id: string;
-    debit: number | "";
-    credit: number | "";
+    debit: number | '';
+    credit: number | '';
     memo: string;
 };
 
-const blank = (): Line => ({ account_id: "", debit: "", credit: "", memo: "" });
+const blank = (): Line => ({ account_id: '', debit: '', credit: '', memo: '' });
 
 export default function JournalForm({
     accounts,
@@ -32,7 +32,7 @@ export default function JournalForm({
 }) {
     const form = useForm({
         date: defaults.date,
-        description: "",
+        description: '',
         lines: [blank(), blank()] as Line[],
     });
 
@@ -43,9 +43,9 @@ export default function JournalForm({
                 title="Jurnal manual"
                 description="Saldo awal, penyesuaian, atau koreksi. Total debit harus sama dengan total kredit."
                 breadcrumbs={[
-                    { label: "Akuntansi" },
-                    { label: "Jurnal", url: urls.index },
-                    { label: "Jurnal manual" },
+                    { label: 'Akuntansi' },
+                    { label: 'Jurnal', url: urls.index },
+                    { label: 'Jurnal manual' },
                 ]}
             />
             <form
@@ -78,12 +78,12 @@ export default function JournalForm({
                         newLine={blank}
                         columns={[
                             {
-                                key: "account",
-                                label: "Akun",
+                                key: 'account',
+                                label: 'Akun',
                                 render: (c) => (
                                     <SelectField
                                         form={form}
-                                        name={c.path("account_id")}
+                                        name={c.path('account_id')}
                                         options={accounts}
                                         aria-label="Akun"
                                         placeholder="Pilih akun"
@@ -91,36 +91,36 @@ export default function JournalForm({
                                 ),
                             },
                             {
-                                key: "debit",
-                                label: "Debit (Rp)",
+                                key: 'debit',
+                                label: 'Debit (Rp)',
                                 width: 170,
                                 render: (c) => (
                                     <MoneyField
                                         form={form}
-                                        name={c.path("debit")}
+                                        name={c.path('debit')}
                                         aria-label="Debit"
                                     />
                                 ),
                             },
                             {
-                                key: "credit",
-                                label: "Kredit (Rp)",
+                                key: 'credit',
+                                label: 'Kredit (Rp)',
                                 width: 170,
                                 render: (c) => (
                                     <MoneyField
                                         form={form}
-                                        name={c.path("credit")}
+                                        name={c.path('credit')}
                                         aria-label="Kredit"
                                     />
                                 ),
                             },
                             {
-                                key: "memo",
-                                label: "Catatan",
+                                key: 'memo',
+                                label: 'Catatan',
                                 render: (c) => (
                                     <TextField
                                         form={form}
-                                        name={c.path("memo")}
+                                        name={c.path('memo')}
                                         aria-label="Catatan"
                                     />
                                 ),
@@ -151,10 +151,10 @@ function Balance({ lines }: { lines: Line[] }) {
 
     return (
         <Text size="sm" mt="xs">
-            Debit <Money value={debit} /> · Kredit <Money value={credit} /> ·{" "}
-            <Text span fw={600} c={balanced ? "green.8" : "orange.8"}>
+            Debit <Money value={debit} /> · Kredit <Money value={credit} /> ·{' '}
+            <Text span fw={600} c={balanced ? 'green.8' : 'orange.8'}>
                 {balanced ? (
-                    "seimbang"
+                    'seimbang'
                 ) : (
                     <>
                         selisih <Money value={Math.abs(diff)} />

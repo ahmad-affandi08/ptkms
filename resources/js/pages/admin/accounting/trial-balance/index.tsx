@@ -1,13 +1,13 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Table, Text } from "@mantine/core";
+import { Head, useForm } from '@inertiajs/react';
+import { Table, Text } from '@mantine/core';
 import {
     ActionButton,
     EmptyState,
     Money,
     PageHeader,
     Section,
-} from "@/admin/components";
-import { RangeBar, ReportTable } from "../shared";
+} from '@/admin/components';
+import { RangeBar, ReportTable } from '../shared';
 import { ReportHeader } from '@/admin/components';
 
 type Row = {
@@ -34,7 +34,7 @@ type Props = {
     urls: { index: string; csv: string };
 };
 
-const dash = (n: number) => (Math.abs(n) < 0.005 ? "-" : <Money value={n} />);
+const dash = (n: number) => (Math.abs(n) < 0.005 ? '-' : <Money value={n} />);
 
 export default function TrialBalance({
     range,
@@ -63,7 +63,11 @@ export default function TrialBalance({
                 }
             />
             <RangeBar form={form} url={urls.index} />
-            <ReportHeader title="Neraca Saldo" from={range.from} to={range.to} />
+            <ReportHeader
+                title="Neraca Saldo"
+                from={range.from}
+                to={range.to}
+            />
             <Section flush>
                 {rows.length === 0 ? (
                     <EmptyState
@@ -94,13 +98,13 @@ export default function TrialBalance({
                                     </Table.Td>
                                     <Table.Td ta="right" c="dimmed">
                                         {Math.abs(r.opening) < 0.005 ? (
-                                            "-"
+                                            '-'
                                         ) : (
                                             <>
                                                 <Money
                                                     value={Math.abs(r.opening)}
                                                 />
-                                                {r.opening < 0 ? " K" : " D"}
+                                                {r.opening < 0 ? ' K' : ' D'}
                                             </>
                                         )}
                                     </Table.Td>

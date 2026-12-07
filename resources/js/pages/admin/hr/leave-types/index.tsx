@@ -64,9 +64,7 @@ function LeaveTypeModal({
             processing={form.processing}
             onClose={onClose}
             onSubmit={() =>
-                row
-                    ? form.put(row.update_url, done)
-                    : form.post(storeUrl, done)
+                row ? form.put(row.update_url, done) : form.post(storeUrl, done)
             }
         >
             <SimpleGrid cols={{ base: 1, sm: 2 }}>

@@ -1,5 +1,5 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import { Button, Group, SimpleGrid } from "@mantine/core";
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Button, Group, SimpleGrid } from '@mantine/core';
 import {
     FileField,
     NumberField,
@@ -8,7 +8,7 @@ import {
     SelectField,
     SwitchField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 
 type Partner = {
     id: number;
@@ -30,25 +30,25 @@ export default function Form({
     urls: { index: string; submit: string };
 }) {
     const form = useForm({
-        _method: partner ? "put" : "post",
-        type: partner?.type ?? "brand",
-        name: partner?.name ?? "",
-        url: partner?.url ?? "",
+        _method: partner ? 'put' : 'post',
+        type: partner?.type ?? 'brand',
+        name: partner?.name ?? '',
+        url: partner?.url ?? '',
         is_published: partner?.is_published ?? true,
-        sort: (partner?.sort ?? "") as number | "",
+        sort: (partner?.sort ?? '') as number | '',
         logo: null as File | null,
         remove_logo: false,
     });
 
     return (
         <>
-            <Head title={partner ? "Ubah Brand/Klien" : "Tambah Brand/Klien"} />
+            <Head title={partner ? 'Ubah Brand/Klien' : 'Tambah Brand/Klien'} />
             <PageHeader
-                title={partner ? partner.name : "Tambah brand/klien"}
+                title={partner ? partner.name : 'Tambah brand/klien'}
                 breadcrumbs={[
-                    { label: "Perusahaan" },
-                    { label: "Brand & Klien", url: urls.index },
-                    { label: partner ? "Ubah" : "Baru" },
+                    { label: 'Perusahaan' },
+                    { label: 'Brand & Klien', url: urls.index },
+                    { label: partner ? 'Ubah' : 'Baru' },
                 ]}
             />
             <form

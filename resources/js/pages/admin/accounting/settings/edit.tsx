@@ -1,12 +1,12 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Button, Group, SimpleGrid } from "@mantine/core";
+import { Head, useForm } from '@inertiajs/react';
+import { Button, Group, SimpleGrid } from '@mantine/core';
 import {
     DateField,
     PageHeader,
     Section,
     SelectField,
-} from "@/admin/components";
-import type { SelectOption } from "@/admin/lib/types";
+} from '@/admin/components';
+import type { SelectOption } from '@/admin/lib/types';
 
 type Props = {
     values: Record<string, string>;

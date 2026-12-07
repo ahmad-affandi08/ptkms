@@ -1,17 +1,17 @@
-import { useForm } from "@inertiajs/react";
-import { SimpleGrid, Stack } from "@mantine/core";
+import { useForm } from '@inertiajs/react';
+import { SimpleGrid, Stack } from '@mantine/core';
 import {
     Section,
     SwitchField,
     TextareaField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 import {
     emptyLoc,
     FormPage,
     LocalizedTabs,
-} from "@/pages/admin/site/_shared/parts";
-import type { FormUrls, Loc } from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
+import type { FormUrls, Loc } from '@/pages/admin/site/_shared/parts';
 
 type TestimonialRecord = {
     name: string;
@@ -29,9 +29,9 @@ export default function Form({
     urls: FormUrls;
 }) {
     const form = useForm({
-        name: record?.name ?? "",
-        position: record?.position ?? "",
-        institution: record?.institution ?? "",
+        name: record?.name ?? '',
+        position: record?.position ?? '',
+        institution: record?.institution ?? '',
         quote: record?.quote ?? emptyLoc(),
         is_published: record?.is_published ?? true,
     });

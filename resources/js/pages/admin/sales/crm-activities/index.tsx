@@ -49,9 +49,7 @@ export default function CrmActivitiesIndex({
             key: 'type',
             label: 'Jenis',
             render: (r) => (
-                <Badge color="gray">
-                    {types[r.type] ?? r.type}
-                </Badge>
+                <Badge color="gray">{types[r.type] ?? r.type}</Badge>
             ),
         },
         { key: 'summary', label: 'Ringkasan' },

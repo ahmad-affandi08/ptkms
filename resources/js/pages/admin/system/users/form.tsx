@@ -1,12 +1,12 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import { Button, Group, SimpleGrid } from "@mantine/core";
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Button, Group, SimpleGrid } from '@mantine/core';
 import {
     MultiSelectField,
     PageHeader,
     Section,
     SwitchField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 
 type UserData = {
     id: number | null;
@@ -29,19 +29,19 @@ export default function UserForm({
     const form = useForm({
         name: user.name,
         email: user.email,
-        password: "",
+        password: '',
         is_active: user.is_active,
         roles: user.roles,
     });
 
     return (
         <>
-            <Head title={editing ? "Ubah pengguna" : "Tambah pengguna"} />
+            <Head title={editing ? 'Ubah pengguna' : 'Tambah pengguna'} />
             <PageHeader
-                title={editing ? "Ubah pengguna" : "Tambah pengguna"}
+                title={editing ? 'Ubah pengguna' : 'Tambah pengguna'}
                 breadcrumbs={[
-                    { label: "Pengguna", url: urls.index },
-                    { label: editing ? user.name : "Baru" },
+                    { label: 'Pengguna', url: urls.index },
+                    { label: editing ? user.name : 'Baru' },
                 ]}
             />
             <form
@@ -80,8 +80,8 @@ export default function UserForm({
                             autoComplete="new-password"
                             description={
                                 editing
-                                    ? "Kosongkan bila tidak diganti. Minimal 10 karakter."
-                                    : "Minimal 10 karakter."
+                                    ? 'Kosongkan bila tidak diganti. Minimal 10 karakter.'
+                                    : 'Minimal 10 karakter.'
                             }
                         />
                         <MultiSelectField

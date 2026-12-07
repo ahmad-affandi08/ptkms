@@ -5,6 +5,7 @@ namespace App\Domain\Purchasing\Models;
 use App\Domain\Accounting\Support\Ledger;
 use App\Domain\Purchasing\Support\PurchaseSettings;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
 use App\Support\Bell;
@@ -32,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  */
 class SupplierBill extends Model
 {
-    use Audited, PricedDocument;
+    use Audited, LocksRow, PricedDocument;
 
     public const STATUSES = ['draft' => 'Draf', 'hold' => 'Ditahan', 'open' => 'Terbuka', 'void' => 'Dibatalkan'];
 
@@ -121,11 +122,12 @@ class SupplierBill extends Model
      */
     public function post(User $by): void
     {
-        ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Tagihan harus berstatus draf dan punya minimal satu baris.');
-        $this->lines()->where('qty', '<=', 0)->exists() && throw new DomainException('Jumlah tiap baris harus lebih dari nol.');
-        $this->total > 0 || throw new DomainException('Total tagihan harus lebih dari nol.');
-
         DB::transaction(function () use ($by) {
+            $this->lockFresh();
+            ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Tagihan harus berstatus draf dan punya minimal satu baris.');
+            $this->lines()->where('qty', '<=', 0)->exists() && throw new DomainException('Jumlah tiap baris harus lebih dari nol.');
+            $this->total > 0 || throw new DomainException('Total tagihan harus lebih dari nol.');
+
             $variance = 0.0;
             $baseline = 0.0;
             foreach ($this->lines()->whereNotNull('purchase_order_line_id')->get() as $line) {
@@ -158,18 +160,23 @@ class SupplierBill extends Model
 
     public function release(User $by, string $note): void
     {
-        ($this->canReleaseBy($by) && filled($note)) || throw new DomainException('Anda tidak berwenang melepas tagihan ini.');
-        $this->update(['status' => 'open', 'released_by' => $by->id, 'hold_reason' => trim("{$this->hold_reason} Dilepas: $note")]);
+        DB::transaction(function () use ($by, $note) {
+            $this->lockFresh();
+            ($this->canReleaseBy($by) && filled($note)) || throw new DomainException('Anda tidak berwenang melepas tagihan ini.');
+            $this->update(['status' => 'open', 'released_by' => $by->id, 'hold_reason' => trim("{$this->hold_reason} Dilepas: $note")]);
+        });
     }
 
     /** Tagihan yang belum dibayar sama sekali dan belum masuk pengajuan pembayaran dibatalkan; jumlah tertagih dikembalikan ke pesanan. */
     public function void(string $reason): void
     {
-        (in_array($this->status, ['open', 'hold'], true) && $this->paid_total <= 0) || throw new DomainException('Tagihan sudah dibayar sebagian atau sudah dibatalkan.');
         filled($reason) || throw new DomainException('Alasan wajib diisi.');
-        $this->allocations()->whereHas('payment', fn ($q) => $q->where('status', 'pending'))->exists() && throw new DomainException('Tagihan ada dalam pengajuan pembayaran; batalkan pengajuannya dulu.');
 
         DB::transaction(function () use ($reason) {
+            $this->lockFresh();
+            (in_array($this->status, ['open', 'hold'], true) && $this->paid_total <= 0) || throw new DomainException('Tagihan sudah dibayar sebagian atau sudah dibatalkan.');
+            $this->allocations()->whereHas('payment', fn ($q) => $q->where('status', 'pending'))->exists() && throw new DomainException('Tagihan ada dalam pengajuan pembayaran; batalkan pengajuannya dulu.');
+
             foreach ($this->lines()->whereNotNull('purchase_order_line_id')->get() as $line) {
                 PurchaseOrderLine::whereKey($line->purchase_order_line_id)->decrement('qty_billed', $line->qty);
             }

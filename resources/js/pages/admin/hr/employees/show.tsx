@@ -27,7 +27,13 @@ type Contract = {
     update_url: string;
     destroy_url: string;
 };
-type Doc = { id: number; name: string; size: number; url: string; destroy_url: string | null };
+type Doc = {
+    id: number;
+    name: string;
+    size: number;
+    url: string;
+    destroy_url: string | null;
+};
 
 type Employee = {
     photo_url: string | null;
@@ -106,14 +112,28 @@ function ContractModal({
             }
         >
             <SimpleGrid cols={{ base: 1, sm: 2 }}>
-                <SelectField form={form} name="type" label="Jenis" required options={employment} allowDeselect={false} />
+                <SelectField
+                    form={form}
+                    name="type"
+                    label="Jenis"
+                    required
+                    options={employment}
+                    allowDeselect={false}
+                />
                 <TextField form={form} name="number" label="Nomor perjanjian" />
-                <DateField form={form} name="start_date" label="Mulai" required />
+                <DateField
+                    form={form}
+                    name="start_date"
+                    label="Mulai"
+                    required
+                />
                 <DateField
                     form={form}
                     name="end_date"
                     label="Berakhir"
-                    required={['pkwt', 'magang', 'probation'].includes(form.data.type)}
+                    required={['pkwt', 'magang', 'probation'].includes(
+                        form.data.type,
+                    )}
                     description="Kosong untuk PKWTT. Percobaan paling lama 3 bulan; PKWT paling lama 5 tahun termasuk perpanjangan (PP 35/2021)."
                 />
             </SimpleGrid>
@@ -150,19 +170,30 @@ export default function EmployeeShow({
     defaults: { account_email: string; today: string };
 }) {
     const [contract, setContract] = useState<Contract | 'new' | null>(null);
-    const gender = e.gender === 'L' ? 'Laki-laki' : e.gender === 'P' ? 'Perempuan' : null;
+    const gender =
+        e.gender === 'L' ? 'Laki-laki' : e.gender === 'P' ? 'Perempuan' : null;
 
     return (
         <>
             <Head title={e.full_name} />
             <PageHeader
                 title={e.full_name}
-                description={[e.employee_no, e.job_title].filter(Boolean).join(' · ')}
-                breadcrumbs={[{ label: 'SDM' }, { label: 'Karyawan', url: urls.index }, { label: e.full_name }]}
+                description={[e.employee_no, e.job_title]
+                    .filter(Boolean)
+                    .join(' · ')}
+                breadcrumbs={[
+                    { label: 'SDM' },
+                    { label: 'Karyawan', url: urls.index },
+                    { label: e.full_name },
+                ]}
                 actions={
                     <>
                         {urls.edit && (
-                            <Button component={Link} href={urls.edit} variant="default">
+                            <Button
+                                component={Link}
+                                href={urls.edit}
+                                variant="default"
+                            >
                                 Ubah
                             </Button>
                         )}
@@ -173,7 +204,14 @@ export default function EmployeeShow({
                                 icon="key"
                                 modalTitle="Buat akun login"
                                 confirm="Karyawan menerima email berisi tautan untuk membuat kata sandi, lalu bisa absen dan mengajukan cuti. Hak akses lain diberikan Admin Sistem."
-                                fields={[{ name: 'email', label: 'Email kerja', required: true, defaultValue: defaults.account_email }]}
+                                fields={[
+                                    {
+                                        name: 'email',
+                                        label: 'Email kerja',
+                                        required: true,
+                                        defaultValue: defaults.account_email,
+                                    },
+                                ]}
                             />
                         )}
                         {can.offboard && (
@@ -185,8 +223,20 @@ export default function EmployeeShow({
                                 modalTitle="Karyawan berhenti"
                                 confirm="Akun login karyawan ini akan dinonaktifkan segera. Riwayat absensi dan cuti tetap tersimpan."
                                 fields={[
-                                    { name: 'status', label: 'Jenis', type: 'select', options: options.offboard, required: true },
-                                    { name: 'end_date', label: 'Tanggal berhenti', type: 'date', required: true, defaultValue: defaults.today },
+                                    {
+                                        name: 'status',
+                                        label: 'Jenis',
+                                        type: 'select',
+                                        options: options.offboard,
+                                        required: true,
+                                    },
+                                    {
+                                        name: 'end_date',
+                                        label: 'Tanggal berhenti',
+                                        type: 'date',
+                                        required: true,
+                                        defaultValue: defaults.today,
+                                    },
                                     { name: 'end_reason', label: 'Alasan' },
                                 ]}
                             />
@@ -197,33 +247,81 @@ export default function EmployeeShow({
 
             <Section
                 title="Data pribadi"
-                actions={<Badge color={e.status === 'active' ? 'green' : 'gray'}>{e.status_label}</Badge>}
+                actions={
+                    <Badge color={e.status === 'active' ? 'green' : 'gray'}>
+                        {e.status_label}
+                    </Badge>
+                }
             >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                     <a
                         href={e.photo_full_url ?? undefined}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label={e.photo_full_url ? 'Lihat foto ukuran penuh' : undefined}
+                        aria-label={
+                            e.photo_full_url
+                                ? 'Lihat foto ukuran penuh'
+                                : undefined
+                        }
                         className={`shrink-0 ${e.photo_full_url ? '' : 'pointer-events-none'}`}
                     >
-                        <PersonAvatar name={e.full_name} src={e.photo_url} size={104} />
+                        <PersonAvatar
+                            name={e.full_name}
+                            src={e.photo_url}
+                            size={104}
+                        />
                     </a>
                     <div className="min-w-0 flex-1">
-                <KeyValue
-                    columns={3}
-                    items={[
-                        { label: 'Jenis kelamin', value: gender },
-                        { label: 'Agama', value: e.religion },
-                        { label: 'Tempat, tanggal lahir', value: e.birth_place || e.birth_date ? <>{e.birth_place}{e.birth_place && e.birth_date ? ', ' : ''}<DateText value={e.birth_date} long /></> : null },
-                        { label: 'Status perkawinan', value: e.marital_label },
-                        { label: 'Tanggungan', value: e.dependents },
-                        { label: 'No. HP / WhatsApp', value: e.phone },
-                        { label: 'Email pribadi', value: e.personal_email },
-                        { label: 'Alamat domisili', value: e.address, wide: true },
-                        { label: 'Kontak darurat', value: [e.emergency_name, e.emergency_relation && `(${e.emergency_relation})`, e.emergency_phone].filter(Boolean).join(' '), wide: true },
-                    ]}
-                />
+                        <KeyValue
+                            columns={3}
+                            items={[
+                                { label: 'Jenis kelamin', value: gender },
+                                { label: 'Agama', value: e.religion },
+                                {
+                                    label: 'Tempat, tanggal lahir',
+                                    value:
+                                        e.birth_place || e.birth_date ? (
+                                            <>
+                                                {e.birth_place}
+                                                {e.birth_place && e.birth_date
+                                                    ? ', '
+                                                    : ''}
+                                                <DateText
+                                                    value={e.birth_date}
+                                                    long
+                                                />
+                                            </>
+                                        ) : null,
+                                },
+                                {
+                                    label: 'Status perkawinan',
+                                    value: e.marital_label,
+                                },
+                                { label: 'Tanggungan', value: e.dependents },
+                                { label: 'No. HP / WhatsApp', value: e.phone },
+                                {
+                                    label: 'Email pribadi',
+                                    value: e.personal_email,
+                                },
+                                {
+                                    label: 'Alamat domisili',
+                                    value: e.address,
+                                    wide: true,
+                                },
+                                {
+                                    label: 'Kontak darurat',
+                                    value: [
+                                        e.emergency_name,
+                                        e.emergency_relation &&
+                                            `(${e.emergency_relation})`,
+                                        e.emergency_phone,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' '),
+                                    wide: true,
+                                },
+                            ]}
+                        />
                     </div>
                 </div>
             </Section>
@@ -235,17 +333,36 @@ export default function EmployeeShow({
                         { label: 'Departemen', value: e.department },
                         { label: 'Jabatan', value: e.job_title },
                         { label: 'Atasan langsung', value: e.manager },
-                        { label: 'Status kepegawaian', value: e.employment_label },
-                        { label: 'Tanggal masuk', value: <DateText value={e.join_date} long /> },
-                        { label: 'Kontrak berakhir', value: <DateText value={e.contract_end_date} long /> },
+                        {
+                            label: 'Status kepegawaian',
+                            value: e.employment_label,
+                        },
+                        {
+                            label: 'Tanggal masuk',
+                            value: <DateText value={e.join_date} long />,
+                        },
+                        {
+                            label: 'Kontrak berakhir',
+                            value: (
+                                <DateText value={e.contract_end_date} long />
+                            ),
+                        },
                         { label: 'Jadwal kerja', value: e.schedule },
                         { label: 'Lokasi kerja', value: e.location },
                         { label: 'Tipe absen', value: e.attendance_label },
                         { label: 'Akun login', value: e.account },
                         ...(e.status !== 'active'
                             ? [
-                                  { label: 'Tanggal berhenti', value: <DateText value={e.end_date} long /> },
-                                  { label: 'Alasan berhenti', value: e.end_reason },
+                                  {
+                                      label: 'Tanggal berhenti',
+                                      value: (
+                                          <DateText value={e.end_date} long />
+                                      ),
+                                  },
+                                  {
+                                      label: 'Alasan berhenti',
+                                      value: e.end_reason,
+                                  },
                               ]
                             : []),
                     ]}
@@ -253,17 +370,32 @@ export default function EmployeeShow({
             </Section>
 
             {sensitive && (
-                <Section title="Data sensitif" description="Disimpan terenkripsi dan tidak dicatat di log audit.">
+                <Section
+                    title="Data sensitif"
+                    description="Disimpan terenkripsi dan tidak dicatat di log audit."
+                >
                     <KeyValue
                         columns={3}
                         items={[
                             { label: 'NIK (KTP)', value: sensitive.nik },
                             { label: 'NPWP', value: sensitive.npwp },
-                            { label: 'No. BPJS Kesehatan', value: sensitive.bpjs_kesehatan_no },
-                            { label: 'No. BPJS Ketenagakerjaan', value: sensitive.bpjs_ketenagakerjaan_no },
+                            {
+                                label: 'No. BPJS Kesehatan',
+                                value: sensitive.bpjs_kesehatan_no,
+                            },
+                            {
+                                label: 'No. BPJS Ketenagakerjaan',
+                                value: sensitive.bpjs_ketenagakerjaan_no,
+                            },
                             { label: 'Bank', value: sensitive.bank_name },
-                            { label: 'No. rekening', value: sensitive.bank_account_no },
-                            { label: 'Nama pemilik rekening', value: sensitive.bank_account_name },
+                            {
+                                label: 'No. rekening',
+                                value: sensitive.bank_account_no,
+                            },
+                            {
+                                label: 'Nama pemilik rekening',
+                                value: sensitive.bank_account_name,
+                            },
                         ]}
                     />
                 </Section>
@@ -273,10 +405,18 @@ export default function EmployeeShow({
                 title="Riwayat kontrak"
                 description={contractNote ?? undefined}
                 flush
-                actions={can.manage && <Button size="xs" onClick={() => setContract('new')}>Tambah kontrak</Button>}
+                actions={
+                    can.manage && (
+                        <Button size="xs" onClick={() => setContract('new')}>
+                            Tambah kontrak
+                        </Button>
+                    )
+                }
             >
                 {contracts.length === 0 ? (
-                    <Text size="sm" c="dimmed" p="md">Belum ada kontrak tercatat.</Text>
+                    <Text size="sm" c="dimmed" p="md">
+                        Belum ada kontrak tercatat.
+                    </Text>
                 ) : (
                     <Table.ScrollContainer minWidth={560}>
                         <Table fz="sm">
@@ -293,16 +433,44 @@ export default function EmployeeShow({
                             <Table.Tbody>
                                 {contracts.map((c) => (
                                     <Table.Tr key={c.id}>
-                                        <Table.Td><Badge color="gray">{c.type_label}</Badge></Table.Td>
+                                        <Table.Td>
+                                            <Badge color="gray">
+                                                {c.type_label}
+                                            </Badge>
+                                        </Table.Td>
                                         <Table.Td>{c.number ?? '-'}</Table.Td>
-                                        <Table.Td><DateText value={c.start_date} /></Table.Td>
-                                        <Table.Td>{c.end_date ? <DateText value={c.end_date} /> : 'Tanpa batas'}</Table.Td>
+                                        <Table.Td>
+                                            <DateText value={c.start_date} />
+                                        </Table.Td>
+                                        <Table.Td>
+                                            {c.end_date ? (
+                                                <DateText value={c.end_date} />
+                                            ) : (
+                                                'Tanpa batas'
+                                            )}
+                                        </Table.Td>
                                         <Table.Td>{c.notes ?? '-'}</Table.Td>
                                         {can.manage && (
                                             <Table.Td>
-                                                <Group gap="xs" justify="flex-end" wrap="nowrap">
-                                                    <RowButton label="Ubah" onClick={() => setContract(c)} />
-                                                    <ActionButton label="Hapus" url={c.destroy_url} method="delete" iconOnly icon="trash" confirm="Hapus kontrak ini?" />
+                                                <Group
+                                                    gap="xs"
+                                                    justify="flex-end"
+                                                    wrap="nowrap"
+                                                >
+                                                    <RowButton
+                                                        label="Ubah"
+                                                        onClick={() =>
+                                                            setContract(c)
+                                                        }
+                                                    />
+                                                    <ActionButton
+                                                        label="Hapus"
+                                                        url={c.destroy_url}
+                                                        method="delete"
+                                                        iconOnly
+                                                        icon="trash"
+                                                        confirm="Hapus kontrak ini?"
+                                                    />
                                                 </Group>
                                             </Table.Td>
                                         )}
@@ -316,13 +484,25 @@ export default function EmployeeShow({
 
             <Section title="Dokumen">
                 {documents.length === 0 ? (
-                    <Text size="sm" c="dimmed">Belum ada berkas.</Text>
+                    <Text size="sm" c="dimmed">
+                        Belum ada berkas.
+                    </Text>
                 ) : (
                     <ul className="m-0 grid list-none gap-1.5 p-0 text-sm">
                         {documents.map((doc) => (
                             <li key={doc.id}>
-                                <a href={doc.url} target="_blank" rel="noreferrer" className="underline">{doc.name}</a>{' '}
-                                <span className="text-stone-500">({Math.max(1, Math.round(doc.size / 1024))} KB)</span>
+                                <a
+                                    href={doc.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="underline"
+                                >
+                                    {doc.name}
+                                </a>{' '}
+                                <span className="text-stone-500">
+                                    ({Math.max(1, Math.round(doc.size / 1024))}{' '}
+                                    KB)
+                                </span>
                             </li>
                         ))}
                     </ul>

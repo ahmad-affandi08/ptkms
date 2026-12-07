@@ -1,9 +1,9 @@
-import type { StatusMap } from "@/admin/lib/types";
+import type { StatusMap } from '@/admin/lib/types';
 
 export const REPORT_STATUS: StatusMap = {
-    open: { label: "Baru", color: "red" },
-    progress: { label: "Dikerjakan", color: "orange" },
-    done: { label: "Selesai", color: "green" },
+    open: { label: 'Baru', color: 'red' },
+    progress: { label: 'Dikerjakan', color: 'orange' },
+    done: { label: 'Selesai', color: 'green' },
 };
 
 export type MediaItem = {
@@ -15,7 +15,7 @@ export type MediaItem = {
     delete_url: string;
 };
 
-export type MediaCollection = "before" | "after" | "problem" | "attachments";
+export type MediaCollection = 'before' | 'after' | 'problem' | 'attachments';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Details = Record<string, any>;
@@ -88,12 +88,12 @@ export const MEDIA_SECTIONS: {
     max: number | null;
     photo: boolean;
 }[] = [
-    { key: "before", label: "Foto sebelum", max: 6, photo: true },
-    { key: "after", label: "Foto sesudah", max: 6, photo: true },
-    { key: "problem", label: "Foto masalah", max: 4, photo: true },
+    { key: 'before', label: 'Foto sebelum', max: 6, photo: true },
+    { key: 'after', label: 'Foto sesudah', max: 6, photo: true },
+    { key: 'problem', label: 'Foto masalah', max: 4, photo: true },
     {
-        key: "attachments",
-        label: "Lampiran (PDF/dokumen)",
+        key: 'attachments',
+        label: 'Lampiran (PDF/dokumen)',
         max: null,
         photo: false,
     },

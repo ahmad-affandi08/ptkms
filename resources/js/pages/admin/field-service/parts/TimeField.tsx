@@ -1,5 +1,5 @@
-import { TimeInput } from "@mantine/dates";
-import type { FormLike } from "@/admin/components";
+import { TimeInput } from '@mantine/dates';
+import type { FormLike } from '@/admin/components';
 
 /** Jam `HH:mm` pada objek form (kit belum punya field jam). Mengambil 5 karakter pertama bila server mengirim `HH:mm:ss`. */
 export function TimeField({
@@ -14,7 +14,7 @@ export function TimeField({
     ariaLabel?: string;
 }) {
     const value = name
-        .split(".")
+        .split('.')
         .reduce<unknown>(
             (o, k) => (o as Record<string, unknown> | undefined)?.[k],
             form.data,
@@ -24,7 +24,7 @@ export function TimeField({
         <TimeInput
             label={label}
             aria-label={ariaLabel ?? label}
-            value={typeof value === "string" ? value.slice(0, 5) : ""}
+            value={typeof value === 'string' ? value.slice(0, 5) : ''}
             onChange={(e) => form.setData(name, e.currentTarget.value)}
             error={form.errors[name]}
         />

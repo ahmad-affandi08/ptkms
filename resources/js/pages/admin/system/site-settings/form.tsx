@@ -1,4 +1,4 @@
-import { Head, useForm } from "@inertiajs/react";
+import { Head, useForm } from '@inertiajs/react';
 import {
     Accordion,
     Button,
@@ -6,7 +6,7 @@ import {
     SimpleGrid,
     Stack,
     Text,
-} from "@mantine/core";
+} from '@mantine/core';
 import {
     FileField,
     LinesField,
@@ -17,7 +17,7 @@ import {
     SwitchField,
     TextareaField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 
 type Pair = { id: string; en: string };
 type Stat = { value: string; label: Pair };
@@ -41,7 +41,7 @@ type Settings = {
     company_name: string;
     short_name: string;
     company_npwp: string;
-    founded_year: number | "";
+    founded_year: number | '';
     hero_title: Pair;
     hero_subtitle: Pair;
     about_short: Pair;
@@ -59,7 +59,7 @@ type Settings = {
     seo: Seo;
 };
 
-const IMAGES = ["logo", "og_image", "hero_image"] as const;
+const IMAGES = ['logo', 'og_image', 'hero_image'] as const;
 
 export default function SiteSettingsForm({
     settings,
@@ -112,7 +112,7 @@ export default function SiteSettingsForm({
 
     // Dua bahasa berdampingan; bahasa Inggris boleh kosong (otomatis memakai teks Indonesia).
     const pair = (
-        name: "hero_title" | "hero_subtitle" | "about_short" | "about",
+        name: 'hero_title' | 'hero_subtitle' | 'about_short' | 'about',
         label: string,
         opts: {
             textarea?: number;
@@ -121,13 +121,13 @@ export default function SiteSettingsForm({
         } = {},
     ) => (
         <SimpleGrid cols={{ base: 1, md: 2 }}>
-            {(["id", "en"] as const).map((l) =>
+            {(['id', 'en'] as const).map((l) =>
                 opts.textarea ? (
                     <TextareaField
                         key={l}
                         form={form}
                         name={`${name}.${l}`}
-                        label={`${label} (${l === "id" ? "Indonesia" : "English"})`}
+                        label={`${label} (${l === 'id' ? 'Indonesia' : 'English'})`}
                         minRows={opts.textarea}
                         maxLength={opts.maxLength}
                     />
@@ -136,8 +136,8 @@ export default function SiteSettingsForm({
                         key={l}
                         form={form}
                         name={`${name}.${l}`}
-                        label={`${label} (${l === "id" ? "Indonesia" : "English"})`}
-                        required={opts.required && l === "id"}
+                        label={`${label} (${l === 'id' ? 'Indonesia' : 'English'})`}
+                        required={opts.required && l === 'id'}
                         maxLength={opts.maxLength}
                     />
                 ),
@@ -156,18 +156,18 @@ export default function SiteSettingsForm({
                 onSubmit={(e) => {
                     e.preventDefault();
                     // PHP tidak membaca multipart lewat PUT, jadi dikirim sebagai POST dengan _method.
-                    form.transform((d) => ({ ...d, _method: "put" }) as never);
+                    form.transform((d) => ({ ...d, _method: 'put' }) as never);
                     form.post(urls.update, {
                         forceFormData: true,
                         preserveScroll: true,
                         onSuccess: () =>
                             form.reset(
-                                "logo",
-                                "og_image",
-                                "hero_image",
-                                "remove_logo",
-                                "remove_og_image",
-                                "remove_hero_image",
+                                'logo',
+                                'og_image',
+                                'hero_image',
+                                'remove_logo',
+                                'remove_og_image',
+                                'remove_hero_image',
                             ),
                     });
                 }}
@@ -193,11 +193,11 @@ export default function SiteSettingsForm({
                             description="Dicetak di bukti potong PPh 21. 15 atau 16 angka."
                             placeholder="01.234.567.8-901.000"
                         />
-                        {image("logo", "Logo", "Maksimal 2 MB.")}
+                        {image('logo', 'Logo', 'Maksimal 2 MB.')}
                         {image(
-                            "og_image",
-                            "Gambar share (WhatsApp/Facebook, 1200×630)",
-                            "Maksimal 4 MB.",
+                            'og_image',
+                            'Gambar share (WhatsApp/Facebook, 1200×630)',
+                            'Maksimal 4 MB.',
                         )}
                         <NumberField
                             form={form}
@@ -226,12 +226,12 @@ export default function SiteSettingsForm({
 
                 <Section title="Hero beranda">
                     <Stack>
-                        {image("hero_image", "Foto hero", "Maksimal 6 MB.")}
-                        {pair("hero_title", "Judul", {
+                        {image('hero_image', 'Foto hero', 'Maksimal 6 MB.')}
+                        {pair('hero_title', 'Judul', {
                             required: true,
                             maxLength: 120,
                         })}
-                        {pair("hero_subtitle", "Sub judul", {
+                        {pair('hero_subtitle', 'Sub judul', {
                             textarea: 2,
                             maxLength: 300,
                         })}
@@ -244,10 +244,10 @@ export default function SiteSettingsForm({
 
                 <Section title="Tentang perusahaan">
                     <Stack>
-                        {pair("about_short", "Ringkasan (beranda & footer)", {
+                        {pair('about_short', 'Ringkasan (beranda & footer)', {
                             textarea: 3,
                         })}
-                        {pair("about", "Profil lengkap (halaman Tentang)", {
+                        {pair('about', 'Profil lengkap (halaman Tentang)', {
                             textarea: 8,
                         })}
                         <LinesField<Stat>
@@ -257,42 +257,42 @@ export default function SiteSettingsForm({
                             max={4}
                             addLabel="Tambah angka"
                             newLine={() => ({
-                                value: "",
-                                label: { id: "", en: "" },
+                                value: '',
+                                label: { id: '', en: '' },
                             })}
                             columns={[
                                 {
-                                    key: "value",
-                                    label: "Angka",
+                                    key: 'value',
+                                    label: 'Angka',
                                     width: 140,
                                     render: (c) => (
                                         <TextField
                                             form={form}
-                                            name={c.path("value")}
+                                            name={c.path('value')}
                                             aria-label="Angka"
                                             placeholder="18+"
                                         />
                                     ),
                                 },
                                 {
-                                    key: "label_id",
-                                    label: "Keterangan (ID)",
+                                    key: 'label_id',
+                                    label: 'Keterangan (ID)',
                                     render: (c) => (
                                         <TextField
                                             form={form}
-                                            name={c.path("label.id")}
+                                            name={c.path('label.id')}
                                             aria-label="Keterangan (ID)"
                                             placeholder="Tahun pengalaman"
                                         />
                                     ),
                                 },
                                 {
-                                    key: "label_en",
-                                    label: "Keterangan (EN)",
+                                    key: 'label_en',
+                                    label: 'Keterangan (EN)',
                                     render: (c) => (
                                         <TextField
                                             form={form}
-                                            name={c.path("label.en")}
+                                            name={c.path('label.en')}
                                             aria-label="Keterangan (EN)"
                                         />
                                     ),
@@ -368,67 +368,67 @@ export default function SiteSettingsForm({
                         name="extra_offices"
                         addLabel="Tambah kantor"
                         newLine={() => ({
-                            name: "",
-                            hours: "",
-                            address: "",
-                            maps_query: "",
-                            maps_url: "",
+                            name: '',
+                            hours: '',
+                            address: '',
+                            maps_query: '',
+                            maps_url: '',
                         })}
                         columns={[
                             {
-                                key: "name",
-                                label: "Nama kantor",
+                                key: 'name',
+                                label: 'Nama kantor',
                                 render: (c) => (
                                     <TextField
                                         form={form}
-                                        name={c.path("name")}
+                                        name={c.path('name')}
                                         aria-label="Nama kantor"
                                         placeholder="Workshop"
                                     />
                                 ),
                             },
                             {
-                                key: "hours",
-                                label: "Jam operasional",
+                                key: 'hours',
+                                label: 'Jam operasional',
                                 render: (c) => (
                                     <TextField
                                         form={form}
-                                        name={c.path("hours")}
+                                        name={c.path('hours')}
                                         aria-label="Jam operasional"
                                         placeholder="Kosongkan bila sama"
                                     />
                                 ),
                             },
                             {
-                                key: "address",
-                                label: "Alamat",
+                                key: 'address',
+                                label: 'Alamat',
                                 render: (c) => (
                                     <TextareaField
                                         form={form}
-                                        name={c.path("address")}
+                                        name={c.path('address')}
                                         aria-label="Alamat"
                                         minRows={2}
                                     />
                                 ),
                             },
                             {
-                                key: "maps_query",
-                                label: "Nama tempat di Google Maps",
+                                key: 'maps_query',
+                                label: 'Nama tempat di Google Maps',
                                 render: (c) => (
                                     <TextField
                                         form={form}
-                                        name={c.path("maps_query")}
+                                        name={c.path('maps_query')}
                                         aria-label="Nama tempat di Google Maps"
                                     />
                                 ),
                             },
                             {
-                                key: "maps_url",
-                                label: "Link Google Maps",
+                                key: 'maps_url',
+                                label: 'Link Google Maps',
                                 render: (c) => (
                                     <TextField
                                         form={form}
-                                        name={c.path("maps_url")}
+                                        name={c.path('maps_url')}
                                         aria-label="Link Google Maps"
                                         type="url"
                                     />
@@ -463,18 +463,18 @@ export default function SiteSettingsForm({
                                 <Accordion.Control>{label}</Accordion.Control>
                                 <Accordion.Panel>
                                     <SimpleGrid cols={{ base: 1, md: 2 }}>
-                                        {(["id", "en"] as const).map((l) => (
+                                        {(['id', 'en'] as const).map((l) => (
                                             <Stack key={l} gap="xs">
                                                 <TextField
                                                     form={form}
                                                     name={`seo.${page}.${l}.title`}
-                                                    label={`Judul (${l === "id" ? "Indonesia" : "English"})`}
+                                                    label={`Judul (${l === 'id' ? 'Indonesia' : 'English'})`}
                                                     maxLength={70}
                                                 />
                                                 <TextareaField
                                                     form={form}
                                                     name={`seo.${page}.${l}.description`}
-                                                    label={`Deskripsi (${l === "id" ? "Indonesia" : "English"})`}
+                                                    label={`Deskripsi (${l === 'id' ? 'Indonesia' : 'English'})`}
                                                     minRows={2}
                                                     maxLength={160}
                                                 />

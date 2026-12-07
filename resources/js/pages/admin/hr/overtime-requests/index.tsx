@@ -1,6 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
 import { Button, Text } from '@mantine/core';
-import { DataTable, DateText, PageHeader, StatusBadge } from '@/admin/components';
+import {
+    DataTable,
+    DateText,
+    PageHeader,
+    StatusBadge,
+} from '@/admin/components';
 import type { Column } from '@/admin/components';
 import type { Paginated } from '@/admin/lib/types';
 import { Decisions, REQUEST_STATUS } from '../_parts/status';
@@ -98,9 +103,16 @@ export default function OvertimeRequests({
                 table={table}
                 columns={columns}
                 filters={[
-                    { name: 'status', label: 'Status', type: 'select', options: filterOptions.status },
+                    {
+                        name: 'status',
+                        label: 'Status',
+                        type: 'select',
+                        options: filterOptions.status,
+                    },
                 ]}
-                rowActions={(r) => <Decisions row={r} approveConfirm="Setujui lembur ini?" />}
+                rowActions={(r) => (
+                    <Decisions row={r} approveConfirm="Setujui lembur ini?" />
+                )}
                 searchPlaceholder="Cari karyawan atau pekerjaan…"
                 emptyText="Belum ada pengajuan lembur."
             />

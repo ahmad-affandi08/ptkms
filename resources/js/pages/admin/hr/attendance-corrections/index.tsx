@@ -1,6 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
 import { Button, Text } from '@mantine/core';
-import { DataTable, DateText, PageHeader, StatusBadge } from '@/admin/components';
+import {
+    DataTable,
+    DateText,
+    PageHeader,
+    StatusBadge,
+} from '@/admin/components';
 import type { Column } from '@/admin/components';
 import type { Paginated } from '@/admin/lib/types';
 import { Decisions, REQUEST_STATUS } from '../_parts/status';
@@ -74,9 +79,19 @@ export default function AttendanceCorrections({
                 table={table}
                 columns={columns}
                 filters={[
-                    { name: 'status', label: 'Status', type: 'select', options: filterOptions.status },
+                    {
+                        name: 'status',
+                        label: 'Status',
+                        type: 'select',
+                        options: filterOptions.status,
+                    },
                 ]}
-                rowActions={(r) => <Decisions row={r} approveConfirm="Setujui koreksi ini? Catatan absensi akan diperbarui." />}
+                rowActions={(r) => (
+                    <Decisions
+                        row={r}
+                        approveConfirm="Setujui koreksi ini? Catatan absensi akan diperbarui."
+                    />
+                )}
                 searchPlaceholder="Cari karyawan atau alasan…"
                 emptyText="Belum ada pengajuan koreksi."
             />

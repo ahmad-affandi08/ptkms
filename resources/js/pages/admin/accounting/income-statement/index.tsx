@@ -1,7 +1,7 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Table, Text } from "@mantine/core";
-import { ActionButton, Money, PageHeader, Section } from "@/admin/components";
-import { RangeBar, ReportTable } from "../shared";
+import { Head, useForm } from '@inertiajs/react';
+import { Table, Text } from '@mantine/core';
+import { ActionButton, Money, PageHeader, Section } from '@/admin/components';
+import { RangeBar, ReportTable } from '../shared';
 import { ReportHeader } from '@/admin/components';
 
 type Group = {
@@ -56,7 +56,7 @@ export default function IncomeStatement({
                             <GroupRows
                                 key={g.key}
                                 group={g}
-                                gross={g.key === "cogs" ? gross : null}
+                                gross={g.key === 'cogs' ? gross : null}
                             />
                         ))}
                         <Table.Tr fw={700} fz="md">

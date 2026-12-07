@@ -5,6 +5,7 @@ namespace App\Domain\Payroll\Models;
 use App\Models\Concerns\Audited;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -48,6 +49,18 @@ class PayrollRun extends Model
     public function isEditable(): bool
     {
         return in_array($this->status, ['draft', 'calculated'], true);
+    }
+
+    /**
+     * Periode ini dibaca ulang dengan kunci dan harus masih bisa diubah; panggil di dalam transaksi. Menutup celah hitung ulang, hapus, atau
+     * penyesuaian yang berjalan bersamaan dengan persetujuan (slip berubah setelah jurnal gaji terbentuk).
+     */
+    public static function lockEditable(self $run, string $message = 'Periode yang sudah disetujui tidak bisa diubah.'): self
+    {
+        $fresh = static::lockForUpdate()->findOrFail($run->id);
+        $fresh->isEditable() || throw new DomainException($message);
+
+        return $fresh;
     }
 
     /** Slip hanya terlihat oleh karyawannya setelah periode disetujui. */

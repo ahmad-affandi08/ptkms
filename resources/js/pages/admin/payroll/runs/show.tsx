@@ -566,7 +566,9 @@ export default function PayrollRunShow({
                                         <Money value={totals.pph21} />
                                     </Table.Th>
                                     <Table.Th ta="right" visibleFrom="sm">
-                                        <Money value={totals.deductions_other} />
+                                        <Money
+                                            value={totals.deductions_other}
+                                        />
                                     </Table.Th>
                                     <Table.Th ta="right">
                                         <Money value={totals.net_pay} />
@@ -597,7 +599,8 @@ export default function PayrollRunShow({
                                         name: 'type',
                                         label: 'Tipe',
                                         type: 'select',
-                                        options: adjustmentOptions.earning_types,
+                                        options:
+                                            adjustmentOptions.earning_types,
                                         required: true,
                                         defaultValue: 'bonus',
                                     },
@@ -644,7 +647,11 @@ export default function PayrollRunShow({
                     />
                 ) : (
                     <Table.ScrollContainer minWidth={560}>
-                        <Table verticalSpacing="xs" horizontalSpacing="md" striped>
+                        <Table
+                            verticalSpacing="xs"
+                            horizontalSpacing="md"
+                            striped
+                        >
                             <Table.Thead>
                                 <Table.Tr>
                                     <Table.Th>Karyawan</Table.Th>

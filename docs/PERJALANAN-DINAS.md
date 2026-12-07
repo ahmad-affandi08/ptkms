@@ -21,13 +21,13 @@ Menggantikan formulir Excel `001/HR/Form/2025` (Form Pengajuan Perjalanan Dinas)
 
 ## Izin
 
-| Izin | Isi | Peran bawaan |
-|---|---|---|
-| (tanpa izin) | Mengajukan dan melihat pengajuan sendiri | Semua karyawan aktif |
-| `perjalanan.setujui` | Menjadi atasan penyetuju | Manajer, Direktur |
+| Izin                     | Isi                                                                      | Peran bawaan            |
+| ------------------------ | ------------------------------------------------------------------------ | ----------------------- |
+| (tanpa izin)             | Mengajukan dan melihat pengajuan sendiri                                 | Semua karyawan aktif    |
+| `perjalanan.setujui`     | Menjadi atasan penyetuju                                                 | Manajer, Direktur       |
 | `perjalanan.lihat-semua` | Melihat dan mencetak semua pengajuan, membatalkan sebelum uang muka cair | SDM, Keuangan, Direktur |
-| `perjalanan.cairkan` | Membuat voucher uang muka | Keuangan, Direktur |
-| `sdm.pengaturan` | Mengubah aturan perjalanan dinas | SDM, Direktur |
+| `perjalanan.cairkan`     | Membuat voucher uang muka                                                | Keuangan, Direktur      |
+| `sdm.pengaturan`         | Mengubah aturan perjalanan dinas                                         | SDM, Direktur           |
 
 ## Belum ada
 

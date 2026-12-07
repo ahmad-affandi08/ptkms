@@ -1,15 +1,15 @@
-import { Head } from "@inertiajs/react";
-import { Anchor, Text } from "@mantine/core";
+import { Head } from '@inertiajs/react';
+import { Anchor, Text } from '@mantine/core';
 import {
     ActionButton,
     DataTable,
     PageHeader,
     StatusBadge,
-} from "@/admin/components";
-import type { Column } from "@/admin/components";
-import { formatAgo } from "@/admin/lib/format";
-import type { Paginated } from "@/admin/lib/types";
-import { STATUS } from "@/pages/admin/site/_shared/parts";
+} from '@/admin/components';
+import type { Column } from '@/admin/components';
+import { formatAgo } from '@/admin/lib/format';
+import type { Paginated } from '@/admin/lib/types';
+import { STATUS } from '@/pages/admin/site/_shared/parts';
 
 type Row = {
     id: number;
@@ -35,8 +35,8 @@ export default function Index({
 }) {
     const columns: Column<Row>[] = [
         {
-            key: "name",
-            label: "Nama",
+            key: 'name',
+            label: 'Nama',
             render: (r) => (
                 <div>
                     <Text fw={600} size="sm">
@@ -51,16 +51,16 @@ export default function Index({
             ),
         },
         {
-            key: "created_at",
-            label: "Masuk",
+            key: 'created_at',
+            label: 'Masuk',
             sortable: true,
             render: (r) => formatAgo(r.created_at),
         },
-        { key: "topic", label: "Keperluan", hideOnMobile: true },
-        { key: "product", label: "Produk", hideOnMobile: true },
+        { key: 'topic', label: 'Keperluan', hideOnMobile: true },
+        { key: 'product', label: 'Produk', hideOnMobile: true },
         {
-            key: "phone",
-            label: "WA",
+            key: 'phone',
+            label: 'WA',
             hideOnMobile: true,
             render: (r) =>
                 r.wa_url ? (
@@ -73,13 +73,13 @@ export default function Index({
                         {r.phone}
                     </Anchor>
                 ) : (
-                    "-"
+                    '-'
                 ),
         },
-        { key: "email", label: "Email", hideOnMobile: true },
+        { key: 'email', label: 'Email', hideOnMobile: true },
         {
-            key: "status",
-            label: "Status",
+            key: 'status',
+            label: 'Status',
             render: (r) => <StatusBadge value={r.status} map={STATUS} />,
         },
     ];
@@ -96,9 +96,9 @@ export default function Index({
                 columns={columns}
                 filters={[
                     {
-                        name: "status",
-                        label: "Status",
-                        type: "select",
+                        name: 'status',
+                        label: 'Status',
+                        type: 'select',
                         options: filterOptions.status,
                     },
                 ]}

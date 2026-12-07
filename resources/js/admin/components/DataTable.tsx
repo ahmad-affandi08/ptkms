@@ -146,6 +146,8 @@ export function DataTable<T extends object>({
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            // Menu dan lencananya tidak berubah saat mencari atau menyaring tabel; jangan hitung ulang di server.
+            except: ['admin'],
             onStart: () => setLoading(true),
             onFinish: () => setLoading(false),
         });

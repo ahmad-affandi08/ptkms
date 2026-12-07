@@ -40,9 +40,7 @@ function DepartmentModal({
             onClose={onClose}
             size="md"
             onSubmit={() =>
-                row
-                    ? form.put(row.update_url, done)
-                    : form.post(storeUrl, done)
+                row ? form.put(row.update_url, done) : form.post(storeUrl, done)
             }
         >
             <SimpleGrid cols={{ base: 1, sm: 2 }}>
@@ -90,7 +88,10 @@ export default function Departments({
             <PageHeader
                 title="Departemen"
                 description="Pengelompokan karyawan."
-                breadcrumbs={[{ label: 'Pengaturan SDM' }, { label: 'Departemen' }]}
+                breadcrumbs={[
+                    { label: 'Pengaturan SDM' },
+                    { label: 'Departemen' },
+                ]}
                 actions={
                     <Button onClick={() => setEditing('new')}>Tambah</Button>
                 }

@@ -1,5 +1,5 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import { Anchor, Table, Text } from "@mantine/core";
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Anchor, Table, Text } from '@mantine/core';
 import {
     ActionButton,
     DateText,
@@ -8,9 +8,9 @@ import {
     PageHeader,
     Section,
     SelectField,
-} from "@/admin/components";
-import type { SelectOption } from "@/admin/lib/types";
-import { RangeBar, ReportTable } from "../shared";
+} from '@/admin/components';
+import type { SelectOption } from '@/admin/lib/types';
+import { RangeBar, ReportTable } from '../shared';
 import { ReportHeader } from '@/admin/components';
 
 type LedgerRow = {
@@ -33,7 +33,7 @@ type Props = {
     urls: { index: string; csv: string };
 };
 
-const dash = (n: number) => (Math.abs(n) < 0.005 ? "-" : <Money value={n} />);
+const dash = (n: number) => (Math.abs(n) < 0.005 ? '-' : <Money value={n} />);
 
 export default function GeneralLedger({
     range,
@@ -43,7 +43,7 @@ export default function GeneralLedger({
     urls,
 }: Props) {
     const form = useForm({
-        account: account?.id ?? "",
+        account: account?.id ?? '',
         from: range.from,
         to: range.to,
     });
@@ -74,7 +74,7 @@ export default function GeneralLedger({
                     label="Akun"
                     options={accounts}
                     placeholder="Pilih akun…"
-                    w={{ base: "100%", sm: 320 }}
+                    w={{ base: '100%', sm: 320 }}
                 />
             </RangeBar>
             <ReportHeader title="Buku Besar" from={range.from} to={range.to} />
@@ -122,7 +122,7 @@ export default function GeneralLedger({
                                         {r.description}
                                         {r.memo && (
                                             <Text span c="dimmed">
-                                                {" · "}
+                                                {' · '}
                                                 {r.memo}
                                             </Text>
                                         )}

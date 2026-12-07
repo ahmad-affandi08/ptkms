@@ -4,12 +4,7 @@ import { Paper, Table, Text } from '@mantine/core';
 import { IconCheck, IconChevronRight } from '@tabler/icons-react';
 import { EmptyState } from '../components/EmptyState';
 import { formatNumber, formatRupiah } from '../lib/format';
-import type {
-    DashChart,
-    DashKpi,
-    DashTable,
-    DashTask,
-} from '../lib/types';
+import type { DashChart, DashKpi, DashTable, DashTask } from '../lib/types';
 
 const TONE: Record<string, string> = {
     good: 'green',
@@ -80,7 +75,11 @@ export function KpiCard({ kpi }: { kpi: DashKpi }) {
                 {kpi.value}
             </Text>
             {kpi.hint && (
-                <Text size="xs" c={kpi.tone === 'bad' ? 'red.7' : 'dimmed'} mt={4}>
+                <Text
+                    size="xs"
+                    c={kpi.tone === 'bad' ? 'red.7' : 'dimmed'}
+                    mt={4}
+                >
                     {kpi.hint}
                 </Text>
             )}
@@ -207,7 +206,9 @@ export function ChartCard({ chart }: { chart: DashChart }) {
                         withLegend={false}
                         xAxisProps={{
                             tickFormatter: (v: number) =>
-                                chart.money ? compactRupiah(v) : formatNumber(v),
+                                chart.money
+                                    ? compactRupiah(v)
+                                    : formatNumber(v),
                         }}
                         yAxisProps={{ width: 96 }}
                     />
@@ -253,7 +254,11 @@ export function TableCard({ table }: { table: DashTable }) {
                                 {table.columns.map((c) => (
                                     <Table.Th
                                         key={c.key}
-                                        ta={c.align === 'right' ? 'right' : undefined}
+                                        ta={
+                                            c.align === 'right'
+                                                ? 'right'
+                                                : undefined
+                                        }
                                     >
                                         {c.label}
                                     </Table.Th>
@@ -280,7 +285,9 @@ export function TableCard({ table }: { table: DashTable }) {
                                                         ? 'right'
                                                         : undefined
                                                 }
-                                                className={c.money ? 'tnum' : undefined}
+                                                className={
+                                                    c.money ? 'tnum' : undefined
+                                                }
                                             >
                                                 {ci === 0 && row.url ? (
                                                     <Link

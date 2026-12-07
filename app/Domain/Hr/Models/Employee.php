@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
@@ -190,19 +191,18 @@ class Employee extends Model implements HasMedia
      */
     public function subordinateIds(): array
     {
-        $byManager = static::whereNotNull('manager_id')->get(['id', 'manager_id'])->groupBy('manager_id');
-        $found = [];
-        $queue = [$this->id];
-        while ($queue) {
-            foreach ($byManager[array_shift($queue)] ?? [] as $child) {
-                if (! in_array($child->id, $found, true) && $child->id !== $this->id) {
-                    $found[] = $child->id;
-                    $queue[] = $child->id;
-                }
-            }
+        // Satu query rekursif (UNION menghentikan putaran bila data atasan saling menunjuk); dulu memuat seluruh tabel karyawan di PHP.
+        $rows = DB::select(
+            'with recursive sub (id) as (select id from employees where manager_id = ? union select e.id from employees e join sub on e.manager_id = sub.id) select id from sub where id <> ?',
+            [$this->id, $this->id],
+        );
+
+        $ids = [];
+        foreach ($rows as $row) {
+            $ids[] = (int) $row->id;
         }
 
-        return $found;
+        return $ids;
     }
 
     public function isSubordinate(self $other): bool

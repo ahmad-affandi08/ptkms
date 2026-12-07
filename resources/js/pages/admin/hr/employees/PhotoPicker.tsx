@@ -46,14 +46,17 @@ export function PhotoPicker({
                     Foto karyawan
                 </Text>
                 <Text size="xs" c="dimmed" mb={6}>
-                    JPG, PNG, atau WebP, maks. 4 MB. Wajah terlihat jelas, latar polos.
+                    JPG, PNG, atau WebP, maks. 4 MB. Wajah terlihat jelas, latar
+                    polos.
                 </Text>
                 <Group gap="xs">
                     <FileButton
                         accept="image/jpeg,image/png,image/webp"
                         onChange={(f) => {
                             onFile(f);
-                            f && onRemove(false);
+                            if (f) {
+                                onRemove(false);
+                            }
                         }}
                     >
                         {(props) => (
@@ -75,7 +78,9 @@ export function PhotoPicker({
                             leftSection={<IconTrash size={14} />}
                             onClick={() => {
                                 onFile(null);
-                                current && onRemove(true);
+                                if (current) {
+                                    onRemove(true);
+                                }
                             }}
                         >
                             Hapus foto

@@ -1,5 +1,5 @@
-import { Head, Link } from "@inertiajs/react";
-import { Button, Text } from "@mantine/core";
+import { Head, Link } from '@inertiajs/react';
+import { Button, Text } from '@mantine/core';
 import {
     ActionButton,
     DataTable,
@@ -9,10 +9,10 @@ import {
     Section,
     StatusBadge,
     useCan,
-} from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated } from "@/admin/lib/types";
-import { voucherStatusMap } from "../shared";
+} from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated } from '@/admin/lib/types';
+import { voucherStatusMap } from '../shared';
 
 type Row = {
     id: number;
@@ -49,28 +49,28 @@ export default function FinanceVouchers({
     const max = Math.max(1, ...monthly.map((m) => m.count));
 
     const columns: Column<Row>[] = [
-        { key: "voucher_no", label: "No. voucher", sortable: true },
+        { key: 'voucher_no', label: 'No. voucher', sortable: true },
         {
-            key: "voucher_date",
-            label: "Tanggal",
+            key: 'voucher_date',
+            label: 'Tanggal',
             sortable: true,
             hideOnMobile: true,
             render: (r) => <DateText value={r.voucher_date} />,
         },
-        { key: "pay_to", label: "Pay To" },
+        { key: 'pay_to', label: 'Pay To' },
         {
-            key: "total_amount",
-            label: "Jumlah",
-            align: "right",
+            key: 'total_amount',
+            label: 'Jumlah',
+            align: 'right',
             sortable: true,
             render: (r) => <Money value={r.total_amount} />,
         },
         ...(sees_all
-            ? [{ key: "maker", label: "Maker", hideOnMobile: true }]
+            ? [{ key: 'maker', label: 'Maker', hideOnMobile: true }]
             : []),
         {
-            key: "status",
-            label: "Status",
+            key: 'status',
+            label: 'Status',
             render: (r) => <StatusBadge value={r.status} map={map} />,
         },
     ];
@@ -82,7 +82,7 @@ export default function FinanceVouchers({
                 title="Voucher Pembayaran"
                 description="Bank payment voucher: dibuat maker, diperiksa checker, ditandatangani signer."
                 actions={
-                    can("voucher.buat") && (
+                    can('voucher.buat') && (
                         <Button component={Link} href={urls.create}>
                             Buat voucher
                         </Button>
@@ -117,9 +117,9 @@ export default function FinanceVouchers({
                 columns={columns}
                 filters={[
                     {
-                        name: "status",
-                        label: "Status",
-                        type: "select",
+                        name: 'status',
+                        label: 'Status',
+                        type: 'select',
                         options: statuses,
                     },
                 ]}
@@ -155,9 +155,9 @@ export default function FinanceVouchers({
                                 iconOnly
                                 fields={[
                                     {
-                                        name: "note",
-                                        label: "Alasan penolakan",
-                                        type: "textarea",
+                                        name: 'note',
+                                        label: 'Alasan penolakan',
+                                        type: 'textarea',
                                         required: true,
                                     },
                                 ]}

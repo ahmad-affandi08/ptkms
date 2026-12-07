@@ -1,17 +1,17 @@
-import { useForm } from "@inertiajs/react";
-import { Stack } from "@mantine/core";
+import { useForm } from '@inertiajs/react';
+import { Stack } from '@mantine/core';
 import {
     Section,
     SwitchField,
     TextareaField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 import {
     emptyLoc,
     FormPage,
     LocalizedTabs,
-} from "@/pages/admin/site/_shared/parts";
-import type { FormUrls, Loc } from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
+import type { FormUrls, Loc } from '@/pages/admin/site/_shared/parts';
 
 type FaqRecord = {
     question: Loc;

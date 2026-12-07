@@ -1,12 +1,12 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import { Button, Group, SimpleGrid } from "@mantine/core";
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Button, Group, SimpleGrid } from '@mantine/core';
 import {
     NumberField,
     PageHeader,
     Section,
     SelectField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 
 type Location = {
     id: number;
@@ -26,33 +26,37 @@ export default function Form({
     urls: { index: string; submit: string };
 }) {
     const form = useForm({
-        province_code: location?.province_code ?? "",
-        hospital_name: location?.hospital_name ?? "",
-        address: location?.address ?? "",
-        maintenance_count: (location?.maintenance_count ?? 0) as number | "",
+        province_code: location?.province_code ?? '',
+        hospital_name: location?.hospital_name ?? '',
+        address: location?.address ?? '',
+        maintenance_count: (location?.maintenance_count ?? 0) as number | '',
     });
 
     return (
         <>
             <Head
-                title={location ? "Ubah Rumah Sakit" : "Tambah Rumah Sakit"}
+                title={location ? 'Ubah Rumah Sakit' : 'Tambah Rumah Sakit'}
             />
             <PageHeader
                 title={
                     location
                         ? location.hospital_name
-                        : "Tambah rumah sakit mitra"
+                        : 'Tambah rumah sakit mitra'
                 }
                 breadcrumbs={[
-                    { label: "Servis" },
-                    { label: "Mitra Rumah Sakit", url: urls.index },
-                    { label: location ? "Ubah" : "Baru" },
+                    { label: 'Servis' },
+                    { label: 'Mitra Rumah Sakit', url: urls.index },
+                    { label: location ? 'Ubah' : 'Baru' },
                 ]}
             />
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
-                    location ? form.put(urls.submit) : form.post(urls.submit);
+                    if (location) {
+                        form.put(urls.submit);
+                    } else {
+                        form.post(urls.submit);
+                    }
                 }}
             >
                 <Section>

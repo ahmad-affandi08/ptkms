@@ -8,9 +8,9 @@ use App\Domain\Payroll\Models\PayrollAdjustment;
 use App\Domain\Payroll\Models\PayrollRun;
 use App\Http\Controllers\Controller;
 use Carbon\CarbonImmutable;
-use DomainException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 
 /** Penyesuaian per karyawan (bonus, THR, kasbon, potongan); setiap perubahan membuat slip yang sudah dihitung basi. */
 class AdjustmentController extends Controller
@@ -33,11 +33,12 @@ class AdjustmentController extends Controller
 
     public function store(AdjustmentRequest $request, PayrollRun $run): RedirectResponse
     {
-        $run->isEditable() || throw new DomainException('Periode yang sudah disetujui tidak bisa diubah.');
-
         $data = $request->validated();
-        $run->adjustments()->create([...$data, 'taxable' => $data['kind'] === 'earning' && ($data['taxable'] ?? true), 'created_by' => $request->user()->id]);
-        $this->markStale($run);
+        DB::transaction(function () use ($run, $data, $request) {
+            $run = PayrollRun::lockEditable($run);
+            $run->adjustments()->create([...$data, 'taxable' => $data['kind'] === 'earning' && ($data['taxable'] ?? true), 'created_by' => $request->user()->id]);
+            $this->markStale($run);
+        });
 
         return back()->with('success', 'Penyesuaian ditambahkan. Hitung ulang periode agar slip memuatnya.');
     }
@@ -45,10 +46,11 @@ class AdjustmentController extends Controller
     public function destroy(PayrollRun $run, PayrollAdjustment $adjustment): RedirectResponse
     {
         abort_unless($adjustment->payroll_run_id === $run->id, 404);
-        $run->isEditable() || throw new DomainException('Periode yang sudah disetujui tidak bisa diubah.');
-
-        $adjustment->delete();
-        $this->markStale($run);
+        DB::transaction(function () use ($run, $adjustment) {
+            $run = PayrollRun::lockEditable($run);
+            $adjustment->delete();
+            $this->markStale($run);
+        });
 
         return back()->with('success', 'Penyesuaian dihapus. Hitung ulang periode agar slip diperbarui.');
     }

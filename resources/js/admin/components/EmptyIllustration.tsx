@@ -32,8 +32,22 @@ export function EmptyIllustration({
                     fill="#fff"
                     stroke="#d6d3d1"
                 />
-                <rect x="68" y="46" width="34" height="5" rx="2.5" fill="#ecebe8" />
-                <rect x="68" y="58" width="52" height="5" rx="2.5" fill="#ecebe8" />
+                <rect
+                    x="68"
+                    y="46"
+                    width="34"
+                    height="5"
+                    rx="2.5"
+                    fill="#ecebe8"
+                />
+                <rect
+                    x="68"
+                    y="58"
+                    width="52"
+                    height="5"
+                    rx="2.5"
+                    fill="#ecebe8"
+                />
             </g>
 
             {/* kartu depan */}

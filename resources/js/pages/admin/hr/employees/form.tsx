@@ -1,5 +1,13 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Alert, Button, Group, SimpleGrid, Stack, Tabs, Text } from '@mantine/core';
+import {
+    Alert,
+    Button,
+    Group,
+    SimpleGrid,
+    Stack,
+    Tabs,
+    Text,
+} from '@mantine/core';
 import {
     ActionButton,
     DateField,
@@ -65,12 +73,29 @@ type Values = {
 
 // Tab tempat tiap isian berada, supaya galat di tab tersembunyi tetap ketahuan.
 const TAB_OF: Record<string, string> = {
-    full_name: 'pribadi', gender: 'pribadi', religion: 'pribadi', birth_place: 'pribadi', birth_date: 'pribadi', marital_status: 'pribadi',
-    dependents: 'pribadi', phone: 'pribadi', personal_email: 'pribadi', address: 'pribadi', emergency_name: 'pribadi', emergency_relation: 'pribadi',
+    full_name: 'pribadi',
+    gender: 'pribadi',
+    religion: 'pribadi',
+    birth_place: 'pribadi',
+    birth_date: 'pribadi',
+    marital_status: 'pribadi',
+    dependents: 'pribadi',
+    phone: 'pribadi',
+    personal_email: 'pribadi',
+    address: 'pribadi',
+    emergency_name: 'pribadi',
+    emergency_relation: 'pribadi',
     emergency_phone: 'pribadi',
-    nik: 'sensitif', npwp: 'sensitif', bpjs_kesehatan_no: 'sensitif', bpjs_ketenagakerjaan_no: 'sensitif', bank_name: 'sensitif', bank_account_no: 'sensitif',
+    nik: 'sensitif',
+    npwp: 'sensitif',
+    bpjs_kesehatan_no: 'sensitif',
+    bpjs_ketenagakerjaan_no: 'sensitif',
+    bank_name: 'sensitif',
+    bank_account_no: 'sensitif',
     bank_account_name: 'sensitif',
-    photo: 'pribadi', notes: 'dokumen', documents: 'dokumen',
+    photo: 'pribadi',
+    notes: 'dokumen',
+    documents: 'dokumen',
 };
 const TAB_LABEL: Record<string, string> = {
     pribadi: 'Data pribadi',
@@ -86,8 +111,17 @@ export default function EmployeeForm({
     canSensitive,
     urls,
 }: {
-    employee: { id: number; full_name: string; photo_url: string | null; documents: Doc[] } | null;
-    values: Omit<Values, 'documents' | 'photo' | 'remove_photo'> & { documents: never[]; photo: null; remove_photo: boolean };
+    employee: {
+        id: number;
+        full_name: string;
+        photo_url: string | null;
+        documents: Doc[];
+    } | null;
+    values: Omit<Values, 'documents' | 'photo' | 'remove_photo'> & {
+        documents: never[];
+        photo: null;
+        remove_photo: boolean;
+    };
     options: {
         gender: Opt;
         religion: string[];
@@ -117,7 +151,9 @@ export default function EmployeeForm({
     ];
 
     const submit = () => {
-        form.transform((data) => (employee ? { ...data, _method: 'put' } : data));
+        form.transform((data) =>
+            employee ? { ...data, _method: 'put' } : data,
+        );
         form.post(urls.submit, { forceFormData: true, preserveScroll: true });
     };
 
@@ -125,7 +161,9 @@ export default function EmployeeForm({
         <>
             <Head title={employee ? 'Ubah karyawan' : 'Tambah karyawan'} />
             <PageHeader
-                title={employee ? `Ubah ${employee.full_name}` : 'Tambah karyawan'}
+                title={
+                    employee ? `Ubah ${employee.full_name}` : 'Tambah karyawan'
+                }
                 breadcrumbs={[
                     { label: 'SDM' },
                     { label: 'Karyawan', url: urls.index },
@@ -139,15 +177,22 @@ export default function EmployeeForm({
                 }}
             >
                 {tabsWithErrors.length > 0 && (
-                    <Alert color="red" mb="md" title="Ada isian yang belum benar">
-                        Periksa tab: {tabsWithErrors.map((t) => TAB_LABEL[t]).join(', ')}.
+                    <Alert
+                        color="red"
+                        mb="md"
+                        title="Ada isian yang belum benar"
+                    >
+                        Periksa tab:{' '}
+                        {tabsWithErrors.map((t) => TAB_LABEL[t]).join(', ')}.
                     </Alert>
                 )}
                 <Tabs defaultValue="pribadi" keepMounted>
                     <Tabs.List mb="md">
                         <Tabs.Tab value="pribadi">Data pribadi</Tabs.Tab>
                         <Tabs.Tab value="kepegawaian">Kepegawaian</Tabs.Tab>
-                        {canSensitive && <Tabs.Tab value="sensitif">Data sensitif</Tabs.Tab>}
+                        {canSensitive && (
+                            <Tabs.Tab value="sensitif">Data sensitif</Tabs.Tab>
+                        )}
                         <Tabs.Tab value="dokumen">Dokumen</Tabs.Tab>
                     </Tabs.List>
 
@@ -162,16 +207,44 @@ export default function EmployeeForm({
                                         remove={d.remove_photo}
                                         error={form.errors.photo}
                                         onFile={(f) => form.setData('photo', f)}
-                                        onRemove={(r) => form.setData('remove_photo', r)}
+                                        onRemove={(r) =>
+                                            form.setData('remove_photo', r)
+                                        }
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <TextField form={form} name="full_name" label="Nama lengkap (sesuai KTP)" required maxLength={150} />
+                                    <TextField
+                                        form={form}
+                                        name="full_name"
+                                        label="Nama lengkap (sesuai KTP)"
+                                        required
+                                        maxLength={150}
+                                    />
                                 </div>
-                                <SelectField form={form} name="gender" label="Jenis kelamin" required options={options.gender} />
-                                <SelectField form={form} name="religion" label="Agama" clearable options={options.religion} />
-                                <TextField form={form} name="birth_place" label="Tempat lahir" />
-                                <DateField form={form} name="birth_date" label="Tanggal lahir" />
+                                <SelectField
+                                    form={form}
+                                    name="gender"
+                                    label="Jenis kelamin"
+                                    required
+                                    options={options.gender}
+                                />
+                                <SelectField
+                                    form={form}
+                                    name="religion"
+                                    label="Agama"
+                                    clearable
+                                    options={options.religion}
+                                />
+                                <TextField
+                                    form={form}
+                                    name="birth_place"
+                                    label="Tempat lahir"
+                                />
+                                <DateField
+                                    form={form}
+                                    name="birth_date"
+                                    label="Tanggal lahir"
+                                />
                                 <SelectField
                                     form={form}
                                     name="marital_status"
@@ -189,18 +262,46 @@ export default function EmployeeForm({
                                     decimalScale={0}
                                     description="Anak/keluarga sedarah yang ditanggung, paling banyak 3 untuk PTKP."
                                 />
-                                <TextField form={form} name="phone" label="No. HP / WhatsApp" type="tel" />
-                                <TextField form={form} name="personal_email" label="Email pribadi" type="email" />
+                                <TextField
+                                    form={form}
+                                    name="phone"
+                                    label="No. HP / WhatsApp"
+                                    type="tel"
+                                />
+                                <TextField
+                                    form={form}
+                                    name="personal_email"
+                                    label="Email pribadi"
+                                    type="email"
+                                />
                                 <div className="sm:col-span-2">
-                                    <TextareaField form={form} name="address" label="Alamat domisili" minRows={2} />
+                                    <TextareaField
+                                        form={form}
+                                        name="address"
+                                        label="Alamat domisili"
+                                        minRows={2}
+                                    />
                                 </div>
                             </SimpleGrid>
                         </Section>
                         <Section title="Kontak darurat">
                             <SimpleGrid cols={{ base: 1, sm: 3 }}>
-                                <TextField form={form} name="emergency_name" label="Nama" />
-                                <TextField form={form} name="emergency_relation" label="Hubungan" />
-                                <TextField form={form} name="emergency_phone" label="No. HP" type="tel" />
+                                <TextField
+                                    form={form}
+                                    name="emergency_name"
+                                    label="Nama"
+                                />
+                                <TextField
+                                    form={form}
+                                    name="emergency_relation"
+                                    label="Hubungan"
+                                />
+                                <TextField
+                                    form={form}
+                                    name="emergency_phone"
+                                    label="No. HP"
+                                    type="tel"
+                                />
                             </SimpleGrid>
                         </Section>
                     </Tabs.Panel>
@@ -223,8 +324,18 @@ export default function EmployeeForm({
                                     options={options.users}
                                     description="Karyawan dengan akun bisa absen, mengajukan cuti, dan lembur sendiri. Akun juga bisa dibuat dari halaman karyawan."
                                 />
-                                <SelectField form={form} name="department_id" label="Departemen" clearable options={options.departments} />
-                                <TextField form={form} name="job_title" label="Jabatan" />
+                                <SelectField
+                                    form={form}
+                                    name="department_id"
+                                    label="Departemen"
+                                    clearable
+                                    options={options.departments}
+                                />
+                                <TextField
+                                    form={form}
+                                    name="job_title"
+                                    label="Jabatan"
+                                />
                                 <SelectField
                                     form={form}
                                     name="manager_id"
@@ -233,9 +344,23 @@ export default function EmployeeForm({
                                     options={options.managers}
                                     description="Atasan menyetujui cuti, lembur, dan koreksi absen karyawan ini."
                                 />
-                                <SelectField form={form} name="employment_status" label="Status kepegawaian" required options={options.employment} allowDeselect={false} />
-                                <DateField form={form} name="join_date" label="Tanggal masuk" description="Dasar hak cuti tahunan (setelah 12 bulan)." />
-                                {['probation', 'pkwt', 'magang'].includes(d.employment_status) && (
+                                <SelectField
+                                    form={form}
+                                    name="employment_status"
+                                    label="Status kepegawaian"
+                                    required
+                                    options={options.employment}
+                                    allowDeselect={false}
+                                />
+                                <DateField
+                                    form={form}
+                                    name="join_date"
+                                    label="Tanggal masuk"
+                                    description="Dasar hak cuti tahunan (setelah 12 bulan)."
+                                />
+                                {['probation', 'pkwt', 'magang'].includes(
+                                    d.employment_status,
+                                ) && (
                                     <DateField
                                         form={form}
                                         name="contract_end_date"
@@ -243,7 +368,13 @@ export default function EmployeeForm({
                                         description="Diperbarui otomatis dari riwayat kontrak."
                                     />
                                 )}
-                                <SelectField form={form} name="work_schedule_id" label="Jadwal kerja" clearable options={options.schedules} />
+                                <SelectField
+                                    form={form}
+                                    name="work_schedule_id"
+                                    label="Jadwal kerja"
+                                    clearable
+                                    options={options.schedules}
+                                />
                                 <SelectField
                                     form={form}
                                     name="work_location_id"
@@ -253,12 +384,34 @@ export default function EmployeeForm({
                                     options={options.locations}
                                     description="Wajib untuk tipe absen Kantor."
                                 />
-                                <SelectField form={form} name="attendance_mode" label="Tipe absen" required options={options.attendance_modes} allowDeselect={false} />
-                                <SelectField form={form} name="status" label="Status" required options={options.statuses} allowDeselect={false} />
+                                <SelectField
+                                    form={form}
+                                    name="attendance_mode"
+                                    label="Tipe absen"
+                                    required
+                                    options={options.attendance_modes}
+                                    allowDeselect={false}
+                                />
+                                <SelectField
+                                    form={form}
+                                    name="status"
+                                    label="Status"
+                                    required
+                                    options={options.statuses}
+                                    allowDeselect={false}
+                                />
                                 {d.status !== 'active' && (
                                     <>
-                                        <DateField form={form} name="end_date" label="Tanggal berhenti" />
-                                        <TextField form={form} name="end_reason" label="Alasan berhenti" />
+                                        <DateField
+                                            form={form}
+                                            name="end_date"
+                                            label="Tanggal berhenti"
+                                        />
+                                        <TextField
+                                            form={form}
+                                            name="end_reason"
+                                            label="Alasan berhenti"
+                                        />
                                     </>
                                 )}
                             </SimpleGrid>
@@ -267,38 +420,106 @@ export default function EmployeeForm({
 
                     {canSensitive && (
                         <Tabs.Panel value="sensitif">
-                            <Section title="Data sensitif" description="Disimpan terenkripsi dan tidak dicatat di log audit.">
+                            <Section
+                                title="Data sensitif"
+                                description="Disimpan terenkripsi dan tidak dicatat di log audit."
+                            >
                                 <SimpleGrid cols={{ base: 1, sm: 2 }}>
-                                    <TextField form={form} name="nik" label="NIK (KTP)" placeholder="Angka saja" inputMode="numeric" autoComplete="off" />
-                                    <TextField form={form} name="npwp" label="NPWP" placeholder="Angka saja" inputMode="numeric" autoComplete="off" />
-                                    <TextField form={form} name="bpjs_kesehatan_no" label="No. BPJS Kesehatan" placeholder="Angka saja" inputMode="numeric" autoComplete="off" />
-                                    <TextField form={form} name="bpjs_ketenagakerjaan_no" label="No. BPJS Ketenagakerjaan" placeholder="Angka saja" inputMode="numeric" autoComplete="off" />
-                                    <TextField form={form} name="bank_name" label="Bank" autoComplete="off" />
-                                    <TextField form={form} name="bank_account_no" label="No. rekening" placeholder="Angka saja" inputMode="numeric" autoComplete="off" />
-                                    <TextField form={form} name="bank_account_name" label="Nama pemilik rekening" autoComplete="off" />
+                                    <TextField
+                                        form={form}
+                                        name="nik"
+                                        label="NIK (KTP)"
+                                        placeholder="Angka saja"
+                                        inputMode="numeric"
+                                        autoComplete="off"
+                                    />
+                                    <TextField
+                                        form={form}
+                                        name="npwp"
+                                        label="NPWP"
+                                        placeholder="Angka saja"
+                                        inputMode="numeric"
+                                        autoComplete="off"
+                                    />
+                                    <TextField
+                                        form={form}
+                                        name="bpjs_kesehatan_no"
+                                        label="No. BPJS Kesehatan"
+                                        placeholder="Angka saja"
+                                        inputMode="numeric"
+                                        autoComplete="off"
+                                    />
+                                    <TextField
+                                        form={form}
+                                        name="bpjs_ketenagakerjaan_no"
+                                        label="No. BPJS Ketenagakerjaan"
+                                        placeholder="Angka saja"
+                                        inputMode="numeric"
+                                        autoComplete="off"
+                                    />
+                                    <TextField
+                                        form={form}
+                                        name="bank_name"
+                                        label="Bank"
+                                        autoComplete="off"
+                                    />
+                                    <TextField
+                                        form={form}
+                                        name="bank_account_no"
+                                        label="No. rekening"
+                                        placeholder="Angka saja"
+                                        inputMode="numeric"
+                                        autoComplete="off"
+                                    />
+                                    <TextField
+                                        form={form}
+                                        name="bank_account_name"
+                                        label="Nama pemilik rekening"
+                                        autoComplete="off"
+                                    />
                                 </SimpleGrid>
                             </Section>
                         </Tabs.Panel>
                     )}
 
                     <Tabs.Panel value="dokumen">
-                        <Section title="Dokumen" description="KTP, KK, ijazah, kontrak, dan sebagainya (PDF, gambar, Word; maks. 8 MB per berkas).">
+                        <Section
+                            title="Dokumen"
+                            description="KTP, KK, ijazah, kontrak, dan sebagainya (PDF, gambar, Word; maks. 8 MB per berkas)."
+                        >
                             <Stack gap="md">
                                 {employee && employee.documents.length > 0 && (
                                     <Stack gap={6}>
                                         {employee.documents.map((doc) => (
-                                            <Group key={doc.id} justify="space-between" wrap="nowrap">
-                                                <a href={doc.url} target="_blank" rel="noreferrer" className="min-w-0 truncate underline">
+                                            <Group
+                                                key={doc.id}
+                                                justify="space-between"
+                                                wrap="nowrap"
+                                            >
+                                                <a
+                                                    href={doc.url}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="min-w-0 truncate underline"
+                                                >
                                                     {doc.name}
                                                 </a>
                                                 <Group gap="xs" wrap="nowrap">
                                                     <Text size="xs" c="dimmed">
-                                                        {Math.max(1, Math.round(doc.size / 1024))} KB
+                                                        {Math.max(
+                                                            1,
+                                                            Math.round(
+                                                                doc.size / 1024,
+                                                            ),
+                                                        )}{' '}
+                                                        KB
                                                     </Text>
                                                     {doc.destroy_url && (
                                                         <ActionButton
                                                             label="Hapus berkas"
-                                                            url={doc.destroy_url}
+                                                            url={
+                                                                doc.destroy_url
+                                                            }
                                                             method="delete"
                                                             iconOnly
                                                             icon="trash"
@@ -319,14 +540,23 @@ export default function EmployeeForm({
                                     maxSizeMb={8}
                                     accept="application/pdf,image/png,image/jpeg,image/webp,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                                 />
-                                <TextareaField form={form} name="notes" label="Catatan internal" minRows={3} />
+                                <TextareaField
+                                    form={form}
+                                    name="notes"
+                                    label="Catatan internal"
+                                    minRows={3}
+                                />
                             </Stack>
                         </Section>
                     </Tabs.Panel>
                 </Tabs>
 
                 <Group justify="flex-end" mt="md">
-                    <Button component={Link} href={urls.cancel} variant="default">
+                    <Button
+                        component={Link}
+                        href={urls.cancel}
+                        variant="default"
+                    >
                         Batal
                     </Button>
                     <Button type="submit" loading={form.processing}>

@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from "@inertiajs/react";
+import { Head, Link, useForm } from '@inertiajs/react';
 import {
     Button,
     Checkbox,
@@ -6,8 +6,8 @@ import {
     SimpleGrid,
     Stack,
     Text,
-} from "@mantine/core";
-import { PageHeader, Section, TextField } from "@/admin/components";
+} from '@mantine/core';
+import { PageHeader, Section, TextField } from '@/admin/components';
 
 type Module = {
     module: string;
@@ -34,7 +34,7 @@ export default function RoleForm({
     const form = useForm({ name: role.name, permissions: role.permissions });
     const toggle = (name: string, on: boolean) =>
         form.setData(
-            "permissions",
+            'permissions',
             on
                 ? [...form.data.permissions, name]
                 : form.data.permissions.filter((p) => p !== name),
@@ -42,12 +42,12 @@ export default function RoleForm({
 
     return (
         <>
-            <Head title={editing ? "Ubah peran" : "Tambah peran"} />
+            <Head title={editing ? 'Ubah peran' : 'Tambah peran'} />
             <PageHeader
-                title={editing ? `Ubah peran: ${role.name}` : "Tambah peran"}
+                title={editing ? `Ubah peran: ${role.name}` : 'Tambah peran'}
                 breadcrumbs={[
-                    { label: "Peran & hak akses", url: urls.index },
-                    { label: editing ? role.name : "Baru" },
+                    { label: 'Peran & hak akses', url: urls.index },
+                    { label: editing ? role.name : 'Baru' },
                 ]}
             />
             <form
@@ -93,11 +93,11 @@ export default function RoleForm({
                     </Section>
                 ))}
                 {Object.keys(form.errors).some((k) =>
-                    k.startsWith("permissions"),
+                    k.startsWith('permissions'),
                 ) && (
                     <Stack gap={2} mb="md">
                         {Object.entries(form.errors)
-                            .filter(([k]) => k.startsWith("permissions"))
+                            .filter(([k]) => k.startsWith('permissions'))
                             .map(([k, v]) => (
                                 <Text key={k} size="sm" c="red">
                                     {v}

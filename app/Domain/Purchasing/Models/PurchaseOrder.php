@@ -6,6 +6,7 @@ use App\Domain\Inventory\Models\StockReceipt;
 use App\Domain\Inventory\Models\Warehouse;
 use App\Domain\Purchasing\Support\PurchaseSettings;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
 use App\Support\Bell;
@@ -30,7 +31,7 @@ use Illuminate\Support\Facades\DB;
  */
 class PurchaseOrder extends Model
 {
-    use Audited, PricedDocument;
+    use Audited, LocksRow, PricedDocument;
 
     public const STATUSES = [
         'draft' => 'Draf', 'pending_approval' => 'Menunggu persetujuan', 'approved' => 'Disetujui', 'partial' => 'Diterima sebagian',
@@ -122,12 +123,17 @@ class PurchaseOrder extends Model
     /** Pesanan kecil langsung disetujui; di atas batas, kecuali yang mengajukan berwenang, menunggu pemberi persetujuan lain. */
     public function submit(User $by): void
     {
-        ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Pesanan harus berstatus draf dan punya minimal satu baris.');
-        $this->lines()->where('qty', '<=', 0)->exists() && throw new DomainException('Jumlah tiap baris harus lebih dari nol.');
-        $this->supplier->is_active || throw new DomainException('Pemasok tidak aktif.');
+        $ok = DB::transaction(function () use ($by) {
+            $this->lockFresh();
+            ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Pesanan harus berstatus draf dan punya minimal satu baris.');
+            $this->lines()->where('qty', '<=', 0)->exists() && throw new DomainException('Jumlah tiap baris harus lebih dari nol.');
+            $this->supplier->is_active || throw new DomainException('Pemasok tidak aktif.');
 
-        $ok = ! $this->needsApproval() || $by->can('pembelian.setujui');
-        $this->update(['status' => $ok ? 'approved' : 'pending_approval', 'approved_by' => $ok && $this->needsApproval() ? $by->id : null, 'approved_at' => $ok && $this->needsApproval() ? now() : null, 'approval_note' => null]);
+            $ok = ! $this->needsApproval() || $by->can('pembelian.setujui');
+            $this->update(['status' => $ok ? 'approved' : 'pending_approval', 'approved_by' => $ok && $this->needsApproval() ? $by->id : null, 'approved_at' => $ok && $this->needsApproval() ? now() : null, 'approval_note' => null]);
+
+            return $ok;
+        });
 
         $ok || User::permission('pembelian.setujui')->where('is_active', true)->whereKeyNot($by->id)->get()->each(
             fn (User $user) => Bell::send($user, 'Pesanan pembelian butuh persetujuan', "{$this->number} ({$this->supplier->name}).", route('admin.purchasing.purchase-orders.show', $this)),
@@ -136,24 +142,33 @@ class PurchaseOrder extends Model
 
     public function approve(User $by, ?string $note = null): void
     {
-        $this->canDecideBy($by) || throw new DomainException('Anda tidak berwenang menyetujui pesanan ini.');
-        $this->update(['status' => 'approved', 'approved_by' => $by->id, 'approved_at' => now(), 'approval_note' => $note]);
+        DB::transaction(function () use ($by, $note) {
+            $this->lockFresh();
+            $this->canDecideBy($by) || throw new DomainException('Anda tidak berwenang menyetujui pesanan ini (mungkin sudah diputuskan).');
+            $this->update(['status' => 'approved', 'approved_by' => $by->id, 'approved_at' => now(), 'approval_note' => $note]);
+        });
         Bell::send($this->creator, 'Pesanan pembelian disetujui', "{$this->number} disetujui oleh {$by->name}.", route('admin.purchasing.purchase-orders.show', $this));
     }
 
     public function sendBack(User $by, string $note): void
     {
-        ($this->canDecideBy($by) && filled($note)) || throw new DomainException('Pesanan tidak bisa dikembalikan.');
-        $this->update(['status' => 'draft', 'approval_note' => $note]);
+        DB::transaction(function () use ($by, $note) {
+            $this->lockFresh();
+            ($this->canDecideBy($by) && filled($note)) || throw new DomainException('Pesanan tidak bisa dikembalikan.');
+            $this->update(['status' => 'draft', 'approval_note' => $note]);
+        });
         Bell::send($this->creator, 'Pesanan pembelian dikembalikan', "{$this->number}: $note", route('admin.purchasing.purchase-orders.edit', $this));
     }
 
     /** Hanya sebelum ada barang diterima atau tagihan. */
     public function cancel(): void
     {
-        (in_array($this->status, ['draft', 'pending_approval', 'approved'], true) && ! $this->lines()->where(fn ($q) => $q->where('qty_received', '>', 0)->orWhere('qty_billed', '>', 0))->exists())
-            || throw new DomainException('Pesanan sudah ada penerimaan atau tagihan; tutup saja bila sisanya tidak akan dikirim.');
-        $this->update(['status' => 'cancelled']);
+        DB::transaction(function () {
+            $this->lockFresh();
+            (in_array($this->status, ['draft', 'pending_approval', 'approved'], true) && ! $this->lines()->where(fn ($q) => $q->where('qty_received', '>', 0)->orWhere('qty_billed', '>', 0))->exists())
+                || throw new DomainException('Pesanan sudah ada penerimaan atau tagihan; tutup saja bila sisanya tidak akan dikirim.');
+            $this->update(['status' => 'cancelled']);
+        });
     }
 
     /** Sisa barang tidak akan dikirim pemasok: tutup pesanan. */
@@ -180,10 +195,12 @@ class PurchaseOrder extends Model
     /** Draf penerimaan barang berisi sisa yang belum diterima, dengan harga beli bersih dari pesanan. */
     public function receive(): StockReceipt
     {
-        in_array($this->status, ['approved', 'partial'], true) || throw new DomainException('Pesanan belum disetujui atau sudah selesai diterima.');
-        $this->receipts()->where('status', 'draft')->exists() && throw new DomainException('Masih ada penerimaan barang berstatus draf untuk pesanan ini; posting atau hapus dulu.');
-
         return DB::transaction(function () {
+            // Dikunci: klik ganda tidak membuat dua draf penerimaan untuk pesanan yang sama.
+            $this->lockFresh();
+            in_array($this->status, ['approved', 'partial'], true) || throw new DomainException('Pesanan belum disetujui atau sudah selesai diterima.');
+            $this->receipts()->where('status', 'draft')->exists() && throw new DomainException('Masih ada penerimaan barang berstatus draf untuk pesanan ini; posting atau hapus dulu.');
+
             $receipt = StockReceipt::create([
                 'number' => DocumentNumber::next('GR'), 'warehouse_id' => $this->warehouse_id, 'purchase_order_id' => $this->id, 'received_on' => today(),
                 'supplier_name' => $this->supplier->name, 'created_by' => auth()->user()?->id,

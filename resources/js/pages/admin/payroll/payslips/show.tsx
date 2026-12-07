@@ -1,11 +1,23 @@
 import { Head, Link } from '@inertiajs/react';
 import { Alert, Button, SimpleGrid, Table, Text } from '@mantine/core';
-import { ActionButton, KeyValue, Money, PageHeader, Section } from '@/admin/components';
+import {
+    ActionButton,
+    KeyValue,
+    Money,
+    PageHeader,
+    Section,
+} from '@/admin/components';
 
 type Line = { label: string; amount: number };
 
 type Tax =
-    | { method: 'ter'; category: string | null; taxable_gross: number; rate: number | null; pph21: number }
+    | {
+          method: 'ter';
+          category: string | null;
+          taxable_gross: number;
+          rate: number | null;
+          pph21: number;
+      }
     | {
           method: 'final';
           gross: number;
@@ -47,14 +59,26 @@ type Props = {
     urls: { back: string; pdf: string };
 };
 
-function LineTable({ lines, total, totalLabel, empty }: { lines: Line[]; total?: number; totalLabel?: string; empty: string }) {
+function LineTable({
+    lines,
+    total,
+    totalLabel,
+    empty,
+}: {
+    lines: Line[];
+    total?: number;
+    totalLabel?: string;
+    empty: string;
+}) {
     return (
         <Table fz="sm" horizontalSpacing="md">
             <Table.Tbody>
                 {lines.length === 0 && (
                     <Table.Tr>
                         <Table.Td>
-                            <Text size="sm" c="dimmed">{empty}</Text>
+                            <Text size="sm" c="dimmed">
+                                {empty}
+                            </Text>
                         </Table.Td>
                     </Table.Tr>
                 )}
@@ -89,9 +113,21 @@ function TaxBlock({ tax }: { tax: Tax }) {
                 items={[
                     { label: 'Metode', value: 'Tarif efektif rata-rata (TER)' },
                     { label: 'Kategori TER', value: tax.category },
-                    { label: 'Penghasilan bruto kena pajak', value: <Money value={tax.taxable_gross} /> },
-                    { label: 'Tarif', value: tax.rate === null ? null : `${String(tax.rate).replace('.', ',')}%` },
-                    { label: 'PPh 21 bulan ini', value: <Money value={tax.pph21} colorize /> },
+                    {
+                        label: 'Penghasilan bruto kena pajak',
+                        value: <Money value={tax.taxable_gross} />,
+                    },
+                    {
+                        label: 'Tarif',
+                        value:
+                            tax.rate === null
+                                ? null
+                                : `${String(tax.rate).replace('.', ',')}%`,
+                    },
+                    {
+                        label: 'PPh 21 bulan ini',
+                        value: <Money value={tax.pph21} colorize />,
+                    },
                 ]}
             />
         );
@@ -107,17 +143,25 @@ function TaxBlock({ tax }: { tax: Tax }) {
         ['Sudah dipotong bulan sebelumnya', -tax.withheld],
         ['PPh 21 dipotong bulan ini', tax.due],
     ];
-    const bold = new Set(['Penghasilan neto', 'Penghasilan kena pajak (PKP)', 'PPh 21 dipotong bulan ini']);
+    const bold = new Set([
+        'Penghasilan neto',
+        'Penghasilan kena pajak (PKP)',
+        'PPh 21 dipotong bulan ini',
+    ]);
 
     return (
         <>
             <Text size="sm" c="dimmed" mb="xs">
-                Masa pajak terakhir: PPh 21 dihitung ulang untuk setahun dengan tarif Pasal 17, lalu dikurangi yang sudah dipotong.
+                Masa pajak terakhir: PPh 21 dihitung ulang untuk setahun dengan
+                tarif Pasal 17, lalu dikurangi yang sudah dipotong.
             </Text>
             <Table fz="sm" horizontalSpacing="md" maw={520}>
                 <Table.Tbody>
                     {rows.map(([label, value]) => (
-                        <Table.Tr key={label} fw={bold.has(label) ? 700 : undefined}>
+                        <Table.Tr
+                            key={label}
+                            fw={bold.has(label) ? 700 : undefined}
+                        >
                             <Table.Td>{label}</Table.Td>
                             <Table.Td ta="right">
                                 <Money value={value} />
@@ -140,10 +184,20 @@ export default function PayslipShow({ slip, warnings, urls }: Props) {
                 breadcrumbs={[{ label: 'Penggajian' }, { label: 'Slip Gaji' }]}
                 actions={
                     <>
-                        <Button component={Link} href={urls.back} variant="default">
+                        <Button
+                            component={Link}
+                            href={urls.back}
+                            variant="default"
+                        >
                             Kembali
                         </Button>
-                        <ActionButton label="Unduh PDF" url={urls.pdf} method="get" newTab icon="download" />
+                        <ActionButton
+                            label="Unduh PDF"
+                            url={urls.pdf}
+                            method="get"
+                            newTab
+                            icon="download"
+                        />
                     </>
                 }
             />
@@ -165,32 +219,83 @@ export default function PayslipShow({ slip, warnings, urls }: Props) {
                         { label: 'No. induk', value: slip.employee_no },
                         { label: 'Departemen', value: slip.department },
                         { label: 'Jabatan', value: slip.job_title },
-                        { label: 'Status PTKP', value: slip.tax_category ? `${slip.tax_status} (TER kategori ${slip.tax_category})` : slip.tax_status },
+                        {
+                            label: 'Status PTKP',
+                            value: slip.tax_category
+                                ? `${slip.tax_status} (TER kategori ${slip.tax_category})`
+                                : slip.tax_status,
+                        },
                     ]}
                 />
             </Section>
             <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
                 <Section title="Penghasilan" flush>
-                    <LineTable lines={slip.earnings} total={slip.total_earnings} totalLabel="Total penghasilan" empty="Tidak ada penghasilan." />
+                    <LineTable
+                        lines={slip.earnings}
+                        total={slip.total_earnings}
+                        totalLabel="Total penghasilan"
+                        empty="Tidak ada penghasilan."
+                    />
                 </Section>
                 <Section title="Potongan" flush>
-                    <LineTable lines={slip.deductions} total={slip.total_deductions} totalLabel="Total potongan" empty="Tidak ada potongan." />
+                    <LineTable
+                        lines={slip.deductions}
+                        total={slip.total_deductions}
+                        totalLabel="Total potongan"
+                        empty="Tidak ada potongan."
+                    />
                 </Section>
             </SimpleGrid>
             <Section title="Ringkasan">
                 <KeyValue
                     columns={4}
                     items={[
-                        { label: 'Penghasilan tunai', value: <Money value={slip.gross_cash} /> },
-                        { label: 'Total potongan', value: <Money value={slip.total_deductions} /> },
-                        ...(slip.rounding !== 0 ? [{ label: 'Pembulatan', value: <Money value={-slip.rounding} colorize /> }] : []),
-                        { label: 'Gaji bersih', value: <strong className="text-lg"><Money value={slip.net_pay} colorize /></strong> },
-                        ...(slip.net_words ? [{ label: 'Terbilang', value: slip.net_words, wide: true }] : []),
+                        {
+                            label: 'Penghasilan tunai',
+                            value: <Money value={slip.gross_cash} />,
+                        },
+                        {
+                            label: 'Total potongan',
+                            value: <Money value={slip.total_deductions} />,
+                        },
+                        ...(slip.rounding !== 0
+                            ? [
+                                  {
+                                      label: 'Pembulatan',
+                                      value: (
+                                          <Money
+                                              value={-slip.rounding}
+                                              colorize
+                                          />
+                                      ),
+                                  },
+                              ]
+                            : []),
+                        {
+                            label: 'Gaji bersih',
+                            value: (
+                                <strong className="text-lg">
+                                    <Money value={slip.net_pay} colorize />
+                                </strong>
+                            ),
+                        },
+                        ...(slip.net_words
+                            ? [
+                                  {
+                                      label: 'Terbilang',
+                                      value: slip.net_words,
+                                      wide: true,
+                                  },
+                              ]
+                            : []),
                     ]}
                 />
             </Section>
             {slip.employer.length > 0 && (
-                <Section title="Iuran perusahaan (bukan potongan)" description="Dibayar perusahaan di luar gaji; tidak mengurangi gaji bersih.">
+                <Section
+                    title="Iuran perusahaan (bukan potongan)"
+                    description="Dibayar perusahaan di luar gaji; tidak mengurangi gaji bersih."
+                >
                     <LineTable lines={slip.employer} empty="" />
                 </Section>
             )}

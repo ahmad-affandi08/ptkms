@@ -130,7 +130,9 @@ function Shell({ children }: { children: ReactNode }) {
                 >
                     <UnstyledButton
                         visibleFrom="sm"
-                        aria-label={collapsed ? 'Lebarkan menu' : 'Ciutkan menu'}
+                        aria-label={
+                            collapsed ? 'Lebarkan menu' : 'Ciutkan menu'
+                        }
                         onClick={() => setCollapsed(!collapsed)}
                         className="absolute top-4 -right-3 z-10 flex size-6 items-center justify-center rounded-full border border-(--color-line) bg-white text-(--color-steel) shadow-sm hover:text-(--color-ink)"
                     >

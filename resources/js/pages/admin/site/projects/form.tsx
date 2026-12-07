@@ -1,5 +1,5 @@
-import { useForm } from "@inertiajs/react";
-import { SimpleGrid, Stack } from "@mantine/core";
+import { useForm } from '@inertiajs/react';
+import { SimpleGrid, Stack } from '@mantine/core';
 import {
     NumberField,
     RichTextField,
@@ -7,19 +7,19 @@ import {
     SwitchField,
     TextareaField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 import {
     emptyLoc,
     FormPage,
     ImagesField,
     LocalizedTabs,
     PublicLink,
-} from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
 import type {
     ExistingImage,
     FormUrls,
     Loc,
-} from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
 
 type ProjectRecord = {
     title: Loc;
@@ -27,7 +27,7 @@ type ProjectRecord = {
     body: Loc;
     client: string;
     location: string;
-    year: number | "";
+    year: number | '';
     is_published: boolean;
     public_url: string | null;
     images: ExistingImage[];
@@ -44,9 +44,9 @@ export default function Form({
         title: record?.title ?? emptyLoc(),
         excerpt: record?.excerpt ?? emptyLoc(),
         body: record?.body ?? emptyLoc(),
-        client: record?.client ?? "",
-        location: record?.location ?? "",
-        year: (record?.year ?? new Date().getFullYear()) as number | "",
+        client: record?.client ?? '',
+        location: record?.location ?? '',
+        year: (record?.year ?? new Date().getFullYear()) as number | '',
         is_published: record?.is_published ?? true,
         images: [] as File[],
         keep_images: (record?.images ?? []).map((i) => i.id),

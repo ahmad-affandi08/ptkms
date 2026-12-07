@@ -222,7 +222,9 @@ function TriggerButton({
                     aria-label={label}
                     color={tint ?? 'gray'}
                     variant={
-                        variant === 'default' || variant === 'subtle' || variant === 'light'
+                        variant === 'default' ||
+                        variant === 'subtle' ||
+                        variant === 'light'
                             ? 'filled'
                             : variant
                     }

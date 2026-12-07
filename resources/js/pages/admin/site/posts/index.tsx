@@ -1,9 +1,9 @@
-import { Head, Link } from "@inertiajs/react";
-import { Badge, Button } from "@mantine/core";
-import { DataTable, DateText, PageHeader } from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated } from "@/admin/lib/types";
-import { RowActions, Thumb } from "@/pages/admin/site/_shared/parts";
+import { Head, Link } from '@inertiajs/react';
+import { Badge, Button } from '@mantine/core';
+import { DataTable, DateText, PageHeader } from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated } from '@/admin/lib/types';
+import { RowActions, Thumb } from '@/pages/admin/site/_shared/parts';
 
 type Row = {
     id: number;
@@ -23,21 +23,21 @@ export default function Index({
     urls: { create: string };
 }) {
     const columns: Column<Row>[] = [
-        { key: "title", label: "Judul" },
+        { key: 'title', label: 'Judul' },
         {
-            key: "thumb",
-            label: "Foto",
+            key: 'thumb',
+            label: 'Foto',
             hideOnMobile: true,
             render: (r) => <Thumb src={r.thumb} />,
         },
         {
-            key: "published_at",
-            label: "Terbit",
+            key: 'published_at',
+            label: 'Terbit',
             sortable: true,
             render: (r) =>
                 r.published_at ? (
                     <>
-                        <DateText value={r.published_at} time />{" "}
+                        <DateText value={r.published_at} time />{' '}
                         {r.scheduled && (
                             <Badge color="blue" size="sm">
                                 Terjadwal

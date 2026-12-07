@@ -1,8 +1,8 @@
-import { Head } from "@inertiajs/react";
-import { Badge, Text } from "@mantine/core";
-import { DataTable, DateText, PageHeader } from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { OptionsInput, Paginated } from "@/admin/lib/types";
+import { Head } from '@inertiajs/react';
+import { Badge, Text } from '@mantine/core';
+import { DataTable, DateText, PageHeader } from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { OptionsInput, Paginated } from '@/admin/lib/types';
 
 type Row = {
     id: number;
@@ -18,34 +18,34 @@ type Row = {
 
 const columns: Column<Row>[] = [
     {
-        key: "created_at",
-        label: "Waktu",
+        key: 'created_at',
+        label: 'Waktu',
         sortable: true,
         render: (r) => <DateText value={r.time} time />,
     },
     {
-        key: "causer",
-        label: "Oleh",
+        key: 'causer',
+        label: 'Oleh',
         render: (r) =>
             r.causer ?? (
                 <span className="text-stone-500">Sistem / pengunjung</span>
             ),
     },
     {
-        key: "event",
-        label: "Aksi",
+        key: 'event',
+        label: 'Aksi',
         render: (r) =>
             r.event_label ? (
                 <Badge color="gray" radius="sm">
                     {r.event_label}
                 </Badge>
             ) : (
-                "-"
+                '-'
             ),
     },
     {
-        key: "subject",
-        label: "Objek",
+        key: 'subject',
+        label: 'Objek',
         render: (r) =>
             r.subject ? (
                 <div>
@@ -57,22 +57,22 @@ const columns: Column<Row>[] = [
                     )}
                 </div>
             ) : (
-                "-"
+                '-'
             ),
     },
     {
-        key: "description",
-        label: "Keterangan",
+        key: 'description',
+        label: 'Keterangan',
         render: (r) => (
             <div>
-                <div>{r.description ?? "-"}</div>
+                <div>{r.description ?? '-'}</div>
                 {r.changes.length > 0 && (
                     <Text
                         size="xs"
                         c="dimmed"
                         className="break-words whitespace-pre-line"
                     >
-                        {r.changes.join("\n")}
+                        {r.changes.join('\n')}
                     </Text>
                 )}
             </div>
@@ -106,24 +106,24 @@ export default function ActivityLogIndex({
                 emptyText="Belum ada catatan."
                 filters={[
                     {
-                        name: "event",
-                        label: "Aksi",
-                        type: "select",
+                        name: 'event',
+                        label: 'Aksi',
+                        type: 'select',
                         options: filterOptions.event,
                     },
                     {
-                        name: "subject_type",
-                        label: "Objek",
-                        type: "select",
+                        name: 'subject_type',
+                        label: 'Objek',
+                        type: 'select',
                         options: filterOptions.subject_type,
                     },
                     {
-                        name: "causer_id",
-                        label: "Oleh",
-                        type: "select",
+                        name: 'causer_id',
+                        label: 'Oleh',
+                        type: 'select',
                         options: filterOptions.causer_id,
                     },
-                    { name: "date", label: "Periode", type: "date-range" },
+                    { name: 'date', label: 'Periode', type: 'date-range' },
                 ]}
             />
         </>

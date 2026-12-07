@@ -21,7 +21,10 @@ const GROUP_ICONS: Record<string, string> = {
 };
 
 const hasBadge = (it: NavItem) =>
-    it.badge !== null && it.badge !== undefined && it.badge !== 0 && it.badge !== '';
+    it.badge !== null &&
+    it.badge !== undefined &&
+    it.badge !== 0 &&
+    it.badge !== '';
 
 /**
  * Navigasi berkelompok. Kelompok bisa dilipat (pilihan diingat); yang berisi halaman aktif
@@ -65,7 +68,10 @@ export function Sidebar({
                         return (
                             <NavLink
                                 key={g.group}
-                                item={{ ...only, icon: GROUP_ICONS[g.group] ?? only.icon }}
+                                item={{
+                                    ...only,
+                                    icon: GROUP_ICONS[g.group] ?? only.icon,
+                                }}
                                 collapsed={false}
                                 onNavigate={onNavigate}
                             />
@@ -85,7 +91,10 @@ export function Sidebar({
                                     type="button"
                                     aria-expanded={open}
                                     onClick={() =>
-                                        setFolded({ ...folded, [g.group]: !open })
+                                        setFolded({
+                                            ...folded,
+                                            [g.group]: !open,
+                                        })
                                     }
                                     className="flex w-full cursor-pointer items-center gap-2.5 rounded-[3px] border-0 bg-transparent px-2.5 py-2 text-left font-sans text-[0.875rem] font-semibold text-(--color-ink) hover:bg-black/[0.045]"
                                 >
@@ -106,7 +115,9 @@ export function Sidebar({
                                 </button>
                             )}
                             <Collapse expanded={open}>
-                                <ul className={`m-0 grid list-none gap-px p-0 pb-1 ${collapsed ? '' : 'ml-[19px] border-l border-(--color-line) pl-2'}`}>
+                                <ul
+                                    className={`m-0 grid list-none gap-px p-0 pb-1 ${collapsed ? '' : 'ml-[19px] border-l border-(--color-line) pl-2'}`}
+                                >
                                     {g.items.map((it) => (
                                         <li key={it.url + it.label}>
                                             <NavLink

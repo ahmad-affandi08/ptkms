@@ -55,6 +55,7 @@ Menu **SDM**: Karyawan (data pribadi, kepegawaian, riwayat kontrak, dokumen, dat
 Urutan menyiapkan (SDM): isi Lokasi Kerja (koordinat dan radius), cek Jadwal Kerja, isi Hari Libur (tombol "Isi libur tetap" menambah 5 libur nasional bertanggal tetap; libur keagamaan dan cuti bersama diisi manual sesuai SKB 3 Menteri), lalu lengkapi tiap karyawan: tanggal masuk, atasan langsung, jadwal, lokasi, tipe absen. Akun yang sudah ada otomatis menjadi karyawan (tanggal masuk sengaja kosong; tanpa itu hak cuti belum dihitung).
 
 Aturan yang dipakai (semua sebagai bawaan, bisa diubah di dashboard bila peraturan perusahaan lebih baik dari undang-undang):
+
 - Absen: jam server (bukan jam HP), tanggal menurut zona lokasi (WIB/WITA/WIT). Tipe **Kantor** hanya bisa dalam radius lokasi; **Lapangan** (teknisi) bebas lokasi tapi koordinat, akurasi, dan selfie dicatat; **Tidak wajib** untuk direksi. Pemalsuan GPS tidak bisa dideteksi penuh; bukti disimpan untuk ditinjau SDM.
 - Cuti tahunan 12 hari kerja setelah 12 bulan bekerja (UU 13/2003 Pasal 79, diubah UU 6/2023), muncul tiap ulang tahun masa kerja, hangus sesuai Aturan Cuti. Cuti khusus (menikah 3, menikahkan/khitan/baptis anak 2, istri melahirkan 2, keluarga inti meninggal 2, serumah meninggal 1, melahirkan 90 hari kalender, keguguran 45 hari) menurut Pasal 82 dan 93; sakit butuh surat dokter bila lebih dari 1 hari. Alur: karyawan, atasan, SDM; tidak ada yang menyetujui pengajuannya sendiri.
 - Perjalanan dinas (menggantikan formulir Excel 001/HR/Form/2025): rincian per hari, uang muka dihitung di server, persetujuan atasan satu atau dua tahap, PDF formulir, dan voucher pencairan untuk Keuangan. Lihat [docs/PERJALANAN-DINAS.md](docs/PERJALANAN-DINAS.md).
@@ -70,6 +71,7 @@ Belum ada: penggajian (PPh 21, BPJS, THR), jadwal shift bergilir, shift lewat te
 Alur: **Prospek** (pipeline) → **Penawaran** (PDF) → **Pesanan** (dari penawaran yang diterima) → **Surat Jalan** (stok keluar) → **Faktur** (PDF, pembayaran) → **Umur Piutang**. Menu: grup Penjualan (Pelanggan, Prospek & Pipeline, Aktivitas & Tindak Lanjut, Penawaran, Pesanan, Aturan Penjualan), Stok & Pengiriman (Barang & Stok, Penerimaan Barang, Penyesuaian Stok, Surat Jalan, Pergerakan Stok, Gudang), dan Piutang (Faktur, Umur Piutang). Pesan dari situs bisa dijadikan prospek lewat tombol "Jadikan prospek" di Pesan Masuk.
 
 Aturan yang dijaga kode (angkanya diatur di Penjualan › Aturan Penjualan, bawaan bisa diubah):
+
 - **Pelanggan**: sales hanya melihat miliknya (manajer: plus bawahannya; admin operasional dan keuangan: semua). Nama yang sama dengan pelanggan sales lain ditolak walau ditulis berbeda ("RS. Abdi" = "rs abdi"), dan pemiliknya disebut supaya bisa berkoordinasi.
 - **Diskon**: sampai 5% sales sendiri; sampai 10% perlu manajer; lebih dari itu, atau harga di bawah harga pokok, perlu Direktur. Yang berwenang menyetujui sendiri sesuai batasnya; tidak ada yang menyetujui penawaran yang butuh orang lain atas namanya. Harga pokok diambil server dan hanya terlihat dengan izin `harga-beli.lihat`.
 - **PPN**: bawaan 11% (tarif efektif barang/jasa kena pajak umum), bisa 0% per baris atau per barang (bebas PPN). Periksa ketentuan terbaru dengan konsultan pajak; nomor faktur pajak diisi manual sampai Fase 6.
@@ -85,6 +87,7 @@ Belum ada: jurnal akuntansi otomatis dari faktur dan pembayaran (Fase 4), e-Fakt
 Alur: **Pemasok** → **Pesanan Pembelian** (PDF) → **Terima barang** (masuk stok lewat Penerimaan Barang) → **Tagihan Pemasok** → **Pembayaran Pemasok** → **Umur Utang**. Menu: grup Pembelian (Pemasok, Pesanan Pembelian, Aturan Pembelian) dan Utang Usaha (Tagihan Pemasok, Pembayaran Pemasok, Umur Utang). Penerimaan Barang yang sudah ada tetap dipakai: tombol "Terima barang" di pesanan membuat drafnya berisi sisa pesanan, lalu gudang mengisi batch/nomor seri dan memposting.
 
 Aturan yang dijaga kode (angkanya di Pembelian › Aturan Pembelian):
+
 - **Persetujuan pesanan**: di bawah Rp 10.000.000 (termasuk PPN) langsung disetujui saat diajukan; di atasnya menunggu pemegang `pembelian.setujui` selain pembuatnya (pembuat yang berwenang disetujui saat mengajukan). Pesanan hanya berisi barang berstok; jasa dan biaya langsung dicatat sebagai tagihan tanpa pesanan.
 - **Penerimaan**: jumlah diterima tidak boleh melebihi sisa pesanan; satu draf penerimaan terbuka per pesanan; pesanan diterima sebagian bisa ditutup bila sisanya batal dikirim. Harga pokok barang memakai harga beli bersih (setelah diskon, tanpa PPN).
 - **Pencocokan tiga arah**: tagihan hanya bisa menagih yang sudah diterima dan belum ditagih. Selisih harga terhadap pesanan lebih dari 2% menahan tagihan (status Ditahan, tidak bisa dibayar) sampai pemegang `hutang.setujui` yang BUKAN pemostingnya melepasnya dengan alasan. Nomor faktur pemasok tidak boleh ganda untuk pemasok yang sama.
@@ -99,12 +102,14 @@ Belum ada: retur pembelian dan nota debit/kredit pemasok, uang muka pemasok, pem
 Buku besar berganda yang diisi **otomatis** dari dokumen, plus jurnal manual. Menu grup Akuntansi: Jurnal, Buku Besar, Neraca Saldo, Laba Rugi, Neraca, Bagan Akun, Pemeriksaan Buku, Aturan Akuntansi. Laporan bisa diunduh CSV (pemisah titik koma, buka dengan Excel).
 
 Jurnal otomatis (satu dokumen satu jurnal, di transaksi yang sama dengan dokumennya):
+
 - **Faktur penjualan**: Dr Piutang usaha; Cr Penjualan (DPP) dan PPN keluaran. Pembayaran pelanggan: Dr Kas/Bank (akun bisa dipilih, bawaan menurut cara bayar); Cr Piutang. Faktur dibatalkan: jurnal dibalik.
 - **Surat jalan terkirim**: Dr Harga pokok penjualan; Cr Persediaan (jumlah keluar x harga pokok rata-rata saat itu).
 - **Penerimaan barang**: Dr Persediaan; Cr Barang diterima belum ditagih. **Tagihan pemasok** dari pesanan: Dr Barang diterima belum ditagih (nilai pesanan), Dr/Cr Selisih harga pembelian, Dr PPN masukan; Cr Utang usaha. Tagihan langsung (jasa, biaya): Dr akun biaya yang dipilih per baris (bawaan Beban Umum). Pembayaran pemasok disetujui: Dr Utang usaha; Cr Kas/Bank.
 - **Penyesuaian stok**: selisih x harga pokok ke Persediaan dan Selisih Persediaan. **Voucher pembayaran bank** yang ditandatangani: tiap item ke akun dengan kode sama dengan nomor akun item (bila ada di bagan akun, selain itu Beban Umum); Cr Bank.
 
 Aturan yang dijaga kode:
+
 - Jurnal harus seimbang, minimal dua baris, satu sisi per baris, akun aktif. Jurnal dan barisnya **tidak bisa diubah atau dihapus**; salah catat dikoreksi dengan jurnal pembalik (jurnal manual dari layar jurnal, jurnal otomatis lewat pembatalan dokumennya).
 - **Tutup buku**: Aturan Akuntansi › "Buku ditutup sampai" menolak jurnal bertanggal sampai tanggal itu, termasuk dari dokumen (dokumen bertanggal di periode tertutup tidak bisa diposting; pembatalan memakai tanggal hari ini).
 - **Tanggal mulai pencatatan**: dokumen bertanggal sebelumnya tidak dijurnalkan; saldonya dimasukkan sebagai jurnal manual saldo awal. `php artisan accounting:backfill` (atau tombol di Pemeriksaan Buku) menjurnalkan dokumen aktif yang belum berjurnal; aman diulang.

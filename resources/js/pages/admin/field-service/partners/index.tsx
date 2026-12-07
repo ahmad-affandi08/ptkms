@@ -1,13 +1,13 @@
-import { Head, Link } from "@inertiajs/react";
-import { Avatar, Button } from "@mantine/core";
+import { Head, Link } from '@inertiajs/react';
+import { Avatar, Button } from '@mantine/core';
 import {
     ActionButton,
     DataTable,
     PageHeader,
     StatusBadge,
-} from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated, StatusMap } from "@/admin/lib/types";
+} from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated, StatusMap } from '@/admin/lib/types';
 
 type Row = {
     id: number;
@@ -22,8 +22,8 @@ type Row = {
 };
 
 const TYPE: StatusMap = {
-    brand: { label: "Brand / Prinsipal", color: "blue" },
-    client: { label: "Klien", color: "teal" },
+    brand: { label: 'Brand / Prinsipal', color: 'blue' },
+    client: { label: 'Klien', color: 'teal' },
 };
 
 export default function Index({
@@ -37,8 +37,8 @@ export default function Index({
 }) {
     const columns: Column<Row>[] = [
         {
-            key: "name",
-            label: "Nama",
+            key: 'name',
+            label: 'Nama',
             sortable: true,
             render: (r) => (
                 <div className="flex items-center gap-2">
@@ -50,21 +50,21 @@ export default function Index({
             ),
         },
         {
-            key: "type",
-            label: "Jenis",
+            key: 'type',
+            label: 'Jenis',
             sortable: true,
             render: (r) => <StatusBadge value={r.type} map={TYPE} />,
         },
-        { key: "sort", label: "Urutan", sortable: true, hideOnMobile: true },
+        { key: 'sort', label: 'Urutan', sortable: true, hideOnMobile: true },
         {
-            key: "is_published",
-            label: "Tampil",
+            key: 'is_published',
+            label: 'Tampil',
             render: (r) => (
                 <StatusBadge
-                    value={r.is_published ? "yes" : "no"}
+                    value={r.is_published ? 'yes' : 'no'}
                     map={{
-                        yes: { label: "Tampil", color: "green" },
-                        no: { label: "Disembunyikan", color: "gray" },
+                        yes: { label: 'Tampil', color: 'green' },
+                        no: { label: 'Disembunyikan', color: 'gray' },
                     }}
                 />
             ),
@@ -78,8 +78,8 @@ export default function Index({
                 title="Brand & Klien"
                 description="Logo brand dan klien yang tampil di situs publik."
                 breadcrumbs={[
-                    { label: "Perusahaan" },
-                    { label: "Brand & Klien" },
+                    { label: 'Perusahaan' },
+                    { label: 'Brand & Klien' },
                 ]}
                 actions={
                     <Button component={Link} href={urls.create}>
@@ -92,9 +92,9 @@ export default function Index({
                 columns={columns}
                 filters={[
                     {
-                        name: "type",
-                        label: "Jenis",
-                        type: "select",
+                        name: 'type',
+                        label: 'Jenis',
+                        type: 'select',
                         options: filterOptions.type,
                     },
                 ]}
@@ -103,7 +103,7 @@ export default function Index({
                 rowActions={(r) => (
                     <div className="flex justify-end gap-1">
                         <ActionButton
-                            label={r.is_published ? "Sembunyikan" : "Tampilkan"}
+                            label={r.is_published ? 'Sembunyikan' : 'Tampilkan'}
                             iconOnly
                             icon="eye"
                             url={r.toggle_url}

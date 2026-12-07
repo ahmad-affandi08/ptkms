@@ -1,5 +1,5 @@
-import { useForm } from "@inertiajs/react";
-import { SimpleGrid, Stack } from "@mantine/core";
+import { useForm } from '@inertiajs/react';
+import { SimpleGrid, Stack } from '@mantine/core';
 import {
     LinesField,
     RichTextField,
@@ -8,7 +8,7 @@ import {
     SwitchField,
     TextareaField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 import {
     emptyLoc,
     emptySeo,
@@ -17,13 +17,13 @@ import {
     LocalizedTabs,
     PublicLink,
     SeoSection,
-} from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
 import type {
     ExistingImage,
     FormUrls,
     Loc,
     SeoValue,
-} from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
 
 type Spec = { label: string; value: string };
 
@@ -61,25 +61,25 @@ export default function Form({
     urls: FormUrls;
 }) {
     const form = useForm({
-        type: record?.type ?? "device",
-        name: record?.name ?? "",
-        model: record?.model ?? "",
-        akl_number: record?.akl_number ?? "",
-        product_category_id: record?.product_category_id ?? "",
-        brand_id: record?.brand_id ?? "",
+        type: record?.type ?? 'device',
+        name: record?.name ?? '',
+        model: record?.model ?? '',
+        akl_number: record?.akl_number ?? '',
+        product_category_id: record?.product_category_id ?? '',
+        brand_id: record?.brand_id ?? '',
         excerpt: record?.excerpt ?? emptyLoc(),
         description: record?.description ?? emptyLoc(),
         specs: (record?.specs ?? []) as Spec[],
         seo: record?.seo ?? emptySeo(),
         is_published: record?.is_published ?? true,
         is_featured: record?.is_featured ?? false,
-        demo_url: record?.demo_url ?? "",
-        tokopedia_url: record?.tokopedia_url ?? "",
-        shopee_url: record?.shopee_url ?? "",
+        demo_url: record?.demo_url ?? '',
+        tokopedia_url: record?.tokopedia_url ?? '',
+        shopee_url: record?.shopee_url ?? '',
         images: [] as File[],
         keep_images: (record?.images ?? []).map((i) => i.id),
     });
-    const software = form.data.type === "software";
+    const software = form.data.type === 'software';
 
     return (
         <FormPage
@@ -168,27 +168,27 @@ export default function Form({
                                 name="specs"
                                 label="Spesifikasi"
                                 addLabel="Tambah parameter"
-                                newLine={() => ({ label: "", value: "" })}
+                                newLine={() => ({ label: '', value: '' })}
                                 columns={[
                                     {
-                                        key: "label",
-                                        label: "Parameter",
+                                        key: 'label',
+                                        label: 'Parameter',
                                         render: (c) => (
                                             <TextField
                                                 form={form}
-                                                name={c.path("label")}
+                                                name={c.path('label')}
                                                 aria-label="Parameter"
                                                 placeholder="Daya"
                                             />
                                         ),
                                     },
                                     {
-                                        key: "value",
-                                        label: "Nilai",
+                                        key: 'value',
+                                        label: 'Nilai',
                                         render: (c) => (
                                             <TextField
                                                 form={form}
-                                                name={c.path("value")}
+                                                name={c.path('value')}
                                                 aria-label="Nilai"
                                                 placeholder="220V / 50Hz"
                                             />
@@ -225,7 +225,7 @@ export default function Form({
                         <ImagesField
                             form={form}
                             existing={record?.images ?? []}
-                            label={software ? "Gambar / screenshot" : "Foto"}
+                            label={software ? 'Gambar / screenshot' : 'Foto'}
                         />
                         {!software && (
                             <>

@@ -1,6 +1,6 @@
-import { Input } from "@mantine/core";
-import type { PointerEvent } from "react";
-import { useEffect, useRef } from "react";
+import { Input } from '@mantine/core';
+import type { PointerEvent } from 'react';
+import { useEffect, useRef } from 'react';
 
 /** Kanvas tanda tangan (jari/stylus/mouse). Nilai: PNG data URL, atau null bila kosong. */
 export function SignaturePad({
@@ -22,7 +22,7 @@ export function SignaturePad({
     // Kanvas hanya menggambar nilai awal sekali; setelah itu sumber kebenarannya goresan pengguna.
     useEffect(() => {
         const c = canvas.current;
-        const ctx = c?.getContext("2d");
+        const ctx = c?.getContext('2d');
 
         if (!c || !ctx) return;
 
@@ -31,9 +31,9 @@ export function SignaturePad({
         c.height = c.offsetHeight * ratio;
         ctx.scale(ratio, ratio);
         ctx.lineWidth = 2;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.strokeStyle = "#111827";
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#111827';
 
         if (value) {
             const img = new Image();
@@ -50,7 +50,7 @@ export function SignaturePad({
     };
 
     const start = (e: PointerEvent<HTMLCanvasElement>) => {
-        const ctx = e.currentTarget.getContext("2d");
+        const ctx = e.currentTarget.getContext('2d');
 
         if (!ctx || disabled) return;
 
@@ -64,7 +64,7 @@ export function SignaturePad({
     };
 
     const move = (e: PointerEvent<HTMLCanvasElement>) => {
-        const ctx = e.currentTarget.getContext("2d");
+        const ctx = e.currentTarget.getContext('2d');
 
         if (!drawing.current || !ctx) return;
 
@@ -77,13 +77,13 @@ export function SignaturePad({
         if (!drawing.current || !canvas.current) return;
 
         drawing.current = false;
-        onChange(canvas.current.toDataURL("image/png"));
+        onChange(canvas.current.toDataURL('image/png'));
     };
 
     const clear = () => {
         const c = canvas.current;
 
-        c?.getContext("2d")?.clearRect(0, 0, c.width, c.height);
+        c?.getContext('2d')?.clearRect(0, 0, c.width, c.height);
         onChange(null);
     };
 
@@ -96,7 +96,7 @@ export function SignaturePad({
                 onPointerMove={move}
                 onPointerUp={end}
                 onPointerCancel={end}
-                className={`mt-1 block h-[140px] w-full touch-none rounded-md border border-dashed border-stone-400 bg-white ${disabled ? "" : "cursor-crosshair"}`}
+                className={`mt-1 block h-[140px] w-full touch-none rounded-md border border-dashed border-stone-400 bg-white ${disabled ? '' : 'cursor-crosshair'}`}
             />
             {!disabled && (
                 <button

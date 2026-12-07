@@ -8,6 +8,7 @@ use App\Domain\Inventory\Models\StockSerial;
 use App\Domain\Inventory\Models\Warehouse;
 use App\Domain\Inventory\Support\Stock;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  */
 class DeliveryOrder extends Model
 {
-    use Audited;
+    use Audited, LocksRow;
 
     public const STATUSES = ['draft' => 'Draf', 'shipped' => 'Terkirim'];
 
@@ -69,10 +70,13 @@ class DeliveryOrder extends Model
      */
     public function ship(User $by): void
     {
-        ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Surat jalan kosong atau sudah dikirim.');
-        in_array($this->order->status, ['confirmed', 'partial'], true) || throw new DomainException('Pesanan tidak bisa dikirim (sudah selesai atau dibatalkan).');
-
         DB::transaction(function () use ($by) {
+            // Dikunci dulu: klik ganda tidak mengirim dua kali, dan barang dikunci sebelum cek stok dan harga pokok dibaca.
+            $this->lockFresh();
+            ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Surat jalan kosong atau sudah dikirim.');
+            in_array($this->order->refresh()->status, ['confirmed', 'partial'], true) || throw new DomainException('Pesanan tidak bisa dikirim (sudah selesai atau dibatalkan).');
+            Stock::lockItems($this->lines()->pluck('item_id'));
+
             foreach ($this->lines()->with(['orderLine', 'item'])->get() as $line) {
                 $orderLine = SalesOrderLine::lockForUpdate()->findOrFail($line->sales_order_line_id);
                 $qty = (float) $line->qty;

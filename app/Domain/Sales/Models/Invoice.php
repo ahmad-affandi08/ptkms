@@ -4,6 +4,7 @@ namespace App\Domain\Sales\Models;
 
 use App\Domain\Accounting\Support\Ledger;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
 use App\Support\DocumentNumber;
@@ -28,7 +29,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Invoice extends Model
 {
-    use Audited, PricedDocument;
+    use Audited, LocksRow, PricedDocument;
 
     public const STATUSES = ['issued' => 'Terbit', 'void' => 'Dibatalkan'];
 
@@ -150,12 +151,6 @@ class Invoice extends Model
 
             return $payment;
         });
-    }
-
-    /** Baca ulang atribut baris ini dengan kunci tulis (hanya di dalam transaksi), supaya keputusan memakai data terbaru. */
-    private function lockFresh(): void
-    {
-        $this->setRawAttributes(static::lockForUpdate()->findOrFail($this->id)->getAttributes(), true);
     }
 
     /** Faktur yang sudah ada pembayarannya tidak bisa dibatalkan; hapus pembayarannya dulu lewat Keuangan. */

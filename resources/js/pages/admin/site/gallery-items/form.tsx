@@ -1,17 +1,17 @@
-import { useForm } from "@inertiajs/react";
-import { Stack } from "@mantine/core";
-import { Section, SwitchField, TextField } from "@/admin/components";
+import { useForm } from '@inertiajs/react';
+import { Stack } from '@mantine/core';
+import { Section, SwitchField, TextField } from '@/admin/components';
 import {
     emptyLoc,
     FormPage,
     ImagesField,
     LocalizedTabs,
-} from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
 import type {
     ExistingImage,
     FormUrls,
     Loc,
-} from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
 
 type GalleryRecord = {
     caption: Loc;

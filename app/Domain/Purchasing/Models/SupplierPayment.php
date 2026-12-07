@@ -4,6 +4,7 @@ namespace App\Domain\Purchasing\Models;
 
 use App\Domain\Accounting\Support\Ledger;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use App\Support\Bell;
 use App\Support\DocumentNumber;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  */
 class SupplierPayment extends Model
 {
-    use Audited;
+    use Audited, LocksRow;
 
     public const STATUSES = ['pending' => 'Menunggu persetujuan', 'paid' => 'Dibayar', 'cancelled' => 'Dibatalkan'];
 
@@ -85,12 +86,14 @@ class SupplierPayment extends Model
     /** Menyetujui = membayar: tiap tagihan diperiksa ulang (milik pemasok yang sama, terbuka, jumlah tidak melebihi sisa) dan terbayar. */
     public function approve(User $by): void
     {
-        $this->canDecideBy($by) || throw new DomainException('Anda tidak berwenang menyetujui pembayaran ini (pembuat pembayaran tidak boleh menyetujuinya sendiri).');
-        $this->allocations()->exists() || throw new DomainException('Pembayaran belum memuat tagihan.');
-        $this->refreshTotal();
-
         DB::transaction(function () use ($by) {
-            foreach ($this->allocations()->get() as $allocation) {
+            // Pembayaran dikunci dulu, baru tagihannya (urutan id tetap): dua klik "Setujui" tidak bisa sama-sama membayar.
+            $this->lockFresh();
+            $this->canDecideBy($by) || throw new DomainException('Anda tidak berwenang menyetujui pembayaran ini (pembuat pembayaran tidak boleh menyetujuinya sendiri), atau pembayaran sudah diproses.');
+            $this->allocations()->exists() || throw new DomainException('Pembayaran belum memuat tagihan.');
+            $this->refreshTotal();
+
+            foreach ($this->allocations()->orderBy('supplier_bill_id')->get() as $allocation) {
                 $bill = SupplierBill::lockForUpdate()->findOrFail($allocation->supplier_bill_id);
                 $bill->supplier_id === $this->supplier_id || throw new DomainException("Tagihan {$bill->number} bukan milik pemasok ini.");
                 $bill->status === 'open' || throw new DomainException("Tagihan {$bill->number} tidak terbuka (status: ".(SupplierBill::STATUSES[$bill->status] ?? $bill->status).').');
@@ -105,8 +108,11 @@ class SupplierPayment extends Model
 
     public function cancel(User $by, string $reason): void
     {
-        ($this->status === 'pending' && filled($reason)) || throw new DomainException('Hanya pengajuan yang belum dibayar yang bisa dibatalkan, dan alasan wajib diisi.');
-        ($this->created_by === $by->id || $by->can('hutang.setujui')) || throw new DomainException('Anda tidak berwenang membatalkan pembayaran ini.');
-        $this->update(['status' => 'cancelled', 'notes' => trim("{$this->notes} Dibatalkan: $reason")]);
+        DB::transaction(function () use ($by, $reason) {
+            $this->lockFresh();
+            ($this->status === 'pending' && filled($reason)) || throw new DomainException('Hanya pengajuan yang belum dibayar yang bisa dibatalkan, dan alasan wajib diisi.');
+            ($this->created_by === $by->id || $by->can('hutang.setujui')) || throw new DomainException('Anda tidak berwenang membatalkan pembayaran ini.');
+            $this->update(['status' => 'cancelled', 'notes' => trim("{$this->notes} Dibatalkan: $reason")]);
+        });
     }
 }

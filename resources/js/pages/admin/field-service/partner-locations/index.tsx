@@ -1,10 +1,10 @@
-import { Head, Link } from "@inertiajs/react";
-import { Button } from "@mantine/core";
-import { ActionButton, DataTable, PageHeader } from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated } from "@/admin/lib/types";
-import { PartnerMap } from "../parts/PartnerMap";
-import type { MapData } from "../parts/PartnerMap";
+import { Head, Link } from '@inertiajs/react';
+import { Button } from '@mantine/core';
+import { ActionButton, DataTable, PageHeader } from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated } from '@/admin/lib/types';
+import { PartnerMap } from '../parts/PartnerMap';
+import type { MapData } from '../parts/PartnerMap';
 
 type Row = {
     id: number;
@@ -17,10 +17,10 @@ type Row = {
 };
 
 const columns: Column<Row>[] = [
-    { key: "province_name", label: "Provinsi", sortable: true },
+    { key: 'province_name', label: 'Provinsi', sortable: true },
     {
-        key: "hospital_name",
-        label: "Rumah sakit",
+        key: 'hospital_name',
+        label: 'Rumah sakit',
         sortable: true,
         render: (r) => (
             <div>
@@ -30,10 +30,10 @@ const columns: Column<Row>[] = [
         ),
     },
     {
-        key: "maintenance_count",
-        label: "Maintenance",
+        key: 'maintenance_count',
+        label: 'Maintenance',
         sortable: true,
-        align: "right",
+        align: 'right',
     },
 ];
 
@@ -55,8 +55,8 @@ export default function Index({
                 title="Mitra Rumah Sakit (Peta)"
                 description="Rumah sakit mitra per provinsi dan jumlah maintenance."
                 breadcrumbs={[
-                    { label: "Servis" },
-                    { label: "Mitra Rumah Sakit" },
+                    { label: 'Servis' },
+                    { label: 'Mitra Rumah Sakit' },
                 ]}
                 actions={
                     <Button component={Link} href={urls.create}>
@@ -70,9 +70,9 @@ export default function Index({
                 columns={columns}
                 filters={[
                     {
-                        name: "province_code",
-                        label: "Provinsi",
-                        type: "select",
+                        name: 'province_code',
+                        label: 'Provinsi',
+                        type: 'select',
                         options: filterOptions.province_code,
                     },
                 ]}

@@ -1,9 +1,9 @@
-import { Head, Link } from "@inertiajs/react";
-import { Button } from "@mantine/core";
-import { DataTable, PageHeader } from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated } from "@/admin/lib/types";
-import { RowActions, RowSwitch } from "@/pages/admin/site/_shared/parts";
+import { Head, Link } from '@inertiajs/react';
+import { Button } from '@mantine/core';
+import { DataTable, PageHeader } from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated } from '@/admin/lib/types';
+import { RowActions, RowSwitch } from '@/pages/admin/site/_shared/parts';
 
 type Row = {
     id: number;
@@ -23,10 +23,10 @@ export default function Index({
     urls: { create: string };
 }) {
     const columns: Column<Row>[] = [
-        { key: "question", label: "Pertanyaan" },
+        { key: 'question', label: 'Pertanyaan' },
         {
-            key: "is_published",
-            label: "Tampil",
+            key: 'is_published',
+            label: 'Tampil',
             render: (r) => (
                 <RowSwitch
                     checked={r.is_published}

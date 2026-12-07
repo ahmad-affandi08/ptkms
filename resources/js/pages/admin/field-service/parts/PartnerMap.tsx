@@ -1,7 +1,7 @@
-import { Paper, Text } from "@mantine/core";
-import { useRef, useState } from "react";
-import type { MouseEvent } from "react";
-import { EmptyState, Section } from "@/admin/components";
+import { Paper, Text } from '@mantine/core';
+import { useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import { EmptyState, Section } from '@/admin/components';
 
 export type MapData = {
     width: number;
@@ -19,7 +19,7 @@ export type MapData = {
 };
 
 const fill = (n: number) =>
-    n === 0 ? "#f3f4f6" : n <= 3 ? "#fde68a" : "#86efac";
+    n === 0 ? '#f3f4f6' : n <= 3 ? '#fde68a' : '#86efac';
 
 /** Peta Indonesia rumah sakit mitra per provinsi (SVG dari resources/data), dengan daftar provinsi di sebelahnya. */
 export function PartnerMap({ map }: { map: MapData }) {
@@ -33,7 +33,9 @@ export function PartnerMap({ map }: { map: MapData }) {
     const move = (e: MouseEvent) => {
         const r = box.current?.getBoundingClientRect();
 
-        r && setTip({ x: e.clientX - r.left + 12, y: e.clientY - r.top + 12 });
+        if (r) {
+            setTip({ x: e.clientX - r.left + 12, y: e.clientY - r.top + 12 });
+        }
     };
     const name = (code: string) =>
         map.shapes.find((s) => s.code === code)?.name ?? code;
@@ -63,13 +65,13 @@ export function PartnerMap({ map }: { map: MapData }) {
                                         key={s.code}
                                         d={s.path}
                                         fill={fill(info[s.code]?.count ?? 0)}
-                                        stroke={active ? "#b83336" : "#9ca3af"}
+                                        stroke={active ? '#b83336' : '#9ca3af'}
                                         strokeWidth={active ? 2 : 0.6}
                                         style={{
-                                            cursor: has ? "pointer" : "default",
+                                            cursor: has ? 'pointer' : 'default',
                                         }}
                                         tabIndex={has ? 0 : undefined}
-                                        role={has ? "button" : undefined}
+                                        role={has ? 'button' : undefined}
                                         aria-label={
                                             has
                                                 ? `${s.name}: ${info[s.code].count} rumah sakit`
@@ -80,8 +82,8 @@ export function PartnerMap({ map }: { map: MapData }) {
                                         onClick={() => has && toggle(s.code)}
                                         onKeyDown={(e) =>
                                             has &&
-                                            (e.key === "Enter" ||
-                                                e.key === " ") &&
+                                            (e.key === 'Enter' ||
+                                                e.key === ' ') &&
                                             toggle(s.code)
                                         }
                                     />
@@ -98,7 +100,7 @@ export function PartnerMap({ map }: { map: MapData }) {
                                 </div>
                                 {info[hovered] ? (
                                     <div>
-                                        {info[hovered].count} rumah sakit ·{" "}
+                                        {info[hovered].count} rumah sakit ·{' '}
                                         {info[hovered].maintenance} maintenance
                                     </div>
                                 ) : (
@@ -111,9 +113,9 @@ export function PartnerMap({ map }: { map: MapData }) {
                     </div>
                     <div className="mt-3 flex flex-wrap gap-4 text-xs text-stone-600">
                         {[
-                            ["#f3f4f6", "Belum ada mitra"],
-                            ["#fde68a", "1–3 rumah sakit"],
-                            ["#86efac", "4 atau lebih"],
+                            ['#f3f4f6', 'Belum ada mitra'],
+                            ['#fde68a', '1–3 rumah sakit'],
+                            ['#86efac', '4 atau lebih'],
                         ].map(([c, label]) => (
                             <span
                                 key={label}
@@ -154,7 +156,7 @@ export function PartnerMap({ map }: { map: MapData }) {
                                 style={{
                                     borderColor:
                                         selected === p.code
-                                            ? "#b83336"
+                                            ? '#b83336'
                                             : undefined,
                                 }}
                             >
@@ -164,7 +166,7 @@ export function PartnerMap({ map }: { map: MapData }) {
                                 </span>
                                 <span className="text-xs text-stone-500">
                                     {p.maintenance} maintenance
-                                    {!p.shape && " · tidak ada bentuk di peta"}
+                                    {!p.shape && ' · tidak ada bentuk di peta'}
                                 </span>
                                 {selected === p.code && (
                                     <ul className="mt-2 list-none border-t border-stone-100 p-0 pt-2 text-xs">
@@ -172,7 +174,7 @@ export function PartnerMap({ map }: { map: MapData }) {
                                             <li key={h.name} className="mb-1">
                                                 <span className="font-medium">
                                                     {h.name}
-                                                </span>{" "}
+                                                </span>{' '}
                                                 · {h.maintenance}x
                                                 <br />
                                                 <span className="text-stone-500">

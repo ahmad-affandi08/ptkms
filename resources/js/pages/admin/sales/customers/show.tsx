@@ -215,9 +215,7 @@ export default function CustomerShow({
                             label: 'Utama',
                             render: (r) =>
                                 r.is_primary ? (
-                                    <Badge color="green">
-                                        Utama
-                                    </Badge>
+                                    <Badge color="green">Utama</Badge>
                                 ) : (
                                     ''
                                 ),

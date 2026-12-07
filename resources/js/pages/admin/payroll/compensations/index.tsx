@@ -61,8 +61,18 @@ const columns: Column<Row>[] = [
         hideOnMobile: true,
         render: (r) => (r.filled ? <Money value={r.allowances} /> : '-'),
     },
-    { key: 'tax_status', label: 'PTKP', hideOnMobile: true, render: (r) => r.tax_status ?? '-' },
-    { key: 'bpjs', label: 'BPJS', hideOnMobile: true, render: (r) => (r.filled ? <BpjsBadges active={r.bpjs} /> : '-') },
+    {
+        key: 'tax_status',
+        label: 'PTKP',
+        hideOnMobile: true,
+        render: (r) => r.tax_status ?? '-',
+    },
+    {
+        key: 'bpjs',
+        label: 'BPJS',
+        hideOnMobile: true,
+        render: (r) => (r.filled ? <BpjsBadges active={r.bpjs} /> : '-'),
+    },
 ];
 
 export default function Compensations({
@@ -80,12 +90,22 @@ export default function Compensations({
             <PageHeader
                 title="Gaji Karyawan"
                 description="Gaji pokok, tunjangan tetap, status PTKP, dan program BPJS tiap karyawan aktif."
-                breadcrumbs={[{ label: 'Penggajian' }, { label: 'Gaji Karyawan' }]}
+                breadcrumbs={[
+                    { label: 'Penggajian' },
+                    { label: 'Gaji Karyawan' },
+                ]}
             />
             <DataTable
                 table={table}
                 columns={columns}
-                filters={[{ name: 'filled', label: 'Data gaji', type: 'select', options: filterOptions.filled }]}
+                filters={[
+                    {
+                        name: 'filled',
+                        label: 'Data gaji',
+                        type: 'select',
+                        options: filterOptions.filled,
+                    },
+                ]}
                 searchPlaceholder="Cari nama atau nomor induk…"
                 emptyText="Belum ada karyawan aktif."
                 rowActions={(r) =>

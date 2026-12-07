@@ -21,6 +21,18 @@ final class Stock
         ]);
     }
 
+    /**
+     * Kunci baris barang (urutan id tetap, tanpa deadlock) sebelum membaca stok dan harga pokok di dalam transaksi: dua dokumen yang menyentuh barang
+     * yang sama tidak bisa sama-sama lolos cek stok atau menghitung harga pokok dari data basi.
+     *
+     * @param  iterable<int|null>  $itemIds
+     */
+    public static function lockItems(iterable $itemIds): void
+    {
+        $ids = collect($itemIds)->filter()->unique()->sort()->values();
+        $ids->isNotEmpty() && Item::whereIn('id', $ids)->orderBy('id')->lockForUpdate()->pluck('id');
+    }
+
     /** Harga pokok rata-rata bergerak: dihitung ulang tiap barang masuk dengan harga. */
     public static function receiveCost(Item $item, float $qty, float $cost): void
     {

@@ -4,6 +4,7 @@ namespace App\Domain\Accounting\Models;
 
 use App\Domain\Accounting\Support\AccountingSettings;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
@@ -28,7 +29,7 @@ use LogicException;
  */
 class Journal extends Model
 {
-    use Audited;
+    use Audited, LocksRow;
 
     /** Jenis dokumen sumber (alias morph di journals.source_type) => nama yang dibaca orang. */
     public const SOURCES = [
@@ -132,13 +133,17 @@ class Journal extends Model
     /** Jurnal pembalik: baris yang sama dengan debit dan kredit ditukar, bertanggal hari ini. */
     public function reverse(string $reason, ?string $sourceKey = null, ?User $by = null): self
     {
-        $this->reversal_of_id && throw new DomainException('Jurnal pembalik tidak dibalik lagi; buat jurnal baru.');
-        $this->isReversed() && throw new DomainException('Jurnal ini sudah dibalik.');
+        return DB::transaction(function () use ($reason, $sourceKey, $by) {
+            // Jurnal dikunci: dua klik "Balik" tidak menghasilkan dua jurnal pembalik (saldo akun berbalik dua kali).
+            $this->lockFresh();
+            $this->reversal_of_id && throw new DomainException('Jurnal pembalik tidak dibalik lagi; buat jurnal baru.');
+            $this->isReversed() && throw new DomainException('Jurnal ini sudah dibalik.');
 
-        $lines = $this->lines->map(fn (JournalLine $l) => ['account' => $l->account_id, 'debit' => $l->credit, 'credit' => $l->debit, 'memo' => $l->memo])->all();
+            $lines = $this->lines->map(fn (JournalLine $l) => ['account' => $l->account_id, 'debit' => $l->credit, 'credit' => $l->debit, 'memo' => $l->memo])->all();
 
-        return static::record(today(), "Pembalik {$this->number}: $reason", $lines, [
-            'kind' => $this->kind, 'source_key' => $sourceKey, 'reversal_of' => $this->id, 'by' => $by,
-        ] + ($this->source_type ? ['source' => $this->source] : []));
+            return static::record(today(), "Pembalik {$this->number}: $reason", $lines, [
+                'kind' => $this->kind, 'source_key' => $sourceKey, 'reversal_of' => $this->id, 'by' => $by,
+            ] + ($this->source_type ? ['source' => $this->source] : []));
+        });
     }
 }

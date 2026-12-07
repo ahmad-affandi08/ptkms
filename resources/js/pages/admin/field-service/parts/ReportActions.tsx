@@ -1,7 +1,7 @@
-import { Button, Group, Menu, Modal, Stack, Text } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
-import { ActionButton, Icon } from "@/admin/components";
-import type { ReportDetail } from "./types";
+import { Button, Group, Menu, Modal, Stack, Text } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { ActionButton, Icon } from '@/admin/components';
+import type { ReportDetail } from './types';
 
 /** Tombol aksi laporan: cetak/unduh PDF, bagikan ke pelanggan, tugaskan, update status, buka kembali, hapus. */
 export function ReportActions({
@@ -15,17 +15,17 @@ export function ReportActions({
     const s = report.share;
     const links = [
         {
-            label: "Laporan via WhatsApp",
+            label: 'Laporan via WhatsApp',
             href: s.report_whatsapp,
-            icon: "message",
+            icon: 'message',
         },
-        { label: "Laporan via Email", href: s.report_email, icon: "mail" },
+        { label: 'Laporan via Email', href: s.report_email, icon: 'mail' },
         {
-            label: "Survei via WhatsApp",
+            label: 'Survei via WhatsApp',
             href: s.survey_whatsapp,
-            icon: "messages",
+            icon: 'messages',
         },
-        { label: "Survei via Email", href: s.survey_email, icon: "mail" },
+        { label: 'Survei via Email', href: s.survey_email, icon: 'mail' },
     ].filter((l) => l.href);
 
     return (
@@ -82,9 +82,9 @@ export function ReportActions({
                     url={report.urls.assign}
                     fields={[
                         {
-                            name: "technician_id",
-                            label: "Teknisi",
-                            type: "select",
+                            name: 'technician_id',
+                            label: 'Teknisi',
+                            type: 'select',
                             options: technicians,
                             required: true,
                         },
@@ -98,27 +98,27 @@ export function ReportActions({
                     url={report.urls.progress}
                     fields={[
                         {
-                            name: "status",
-                            label: "Status",
-                            type: "select",
+                            name: 'status',
+                            label: 'Status',
+                            type: 'select',
                             options: {
-                                progress: "Dikerjakan",
-                                done: "Selesai",
+                                progress: 'Dikerjakan',
+                                done: 'Selesai',
                             },
                             required: true,
                         },
                         {
-                            name: "job_summary",
-                            label: "Ringkasan pekerjaan",
-                            type: "textarea",
+                            name: 'job_summary',
+                            label: 'Ringkasan pekerjaan',
+                            type: 'textarea',
                             required: true,
                         },
                         {
-                            name: "action_taken",
-                            label: "Tindakan",
-                            type: "textarea",
+                            name: 'action_taken',
+                            label: 'Tindakan',
+                            type: 'textarea',
                             required: true,
-                            defaultValue: report.action_taken ?? "",
+                            defaultValue: report.action_taken ?? '',
                         },
                     ]}
                 />
@@ -133,9 +133,9 @@ export function ReportActions({
                     confirm="Laporan akan kembali ke status Dikerjakan dan bisa diubah lagi. Alasannya dicatat di riwayat."
                     fields={[
                         {
-                            name: "note",
-                            label: "Alasan membuka kembali",
-                            type: "textarea",
+                            name: 'note',
+                            label: 'Alasan membuka kembali',
+                            type: 'textarea',
                             required: true,
                         },
                     ]}

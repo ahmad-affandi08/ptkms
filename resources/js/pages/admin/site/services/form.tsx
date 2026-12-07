@@ -1,12 +1,12 @@
-import { useForm } from "@inertiajs/react";
-import { SimpleGrid, Stack } from "@mantine/core";
+import { useForm } from '@inertiajs/react';
+import { SimpleGrid, Stack } from '@mantine/core';
 import {
     RichTextField,
     Section,
     SwitchField,
     TextareaField,
     TextField,
-} from "@/admin/components";
+} from '@/admin/components';
 import {
     emptyLoc,
     emptySeo,
@@ -15,13 +15,13 @@ import {
     LocalizedTabs,
     PublicLink,
     SeoSection,
-} from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
 import type {
     ExistingImage,
     FormUrls,
     Loc,
     SeoValue,
-} from "@/pages/admin/site/_shared/parts";
+} from '@/pages/admin/site/_shared/parts';
 
 type ServiceRecord = {
     title: Loc;

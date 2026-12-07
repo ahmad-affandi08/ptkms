@@ -1,5 +1,5 @@
-import { Head, Link } from "@inertiajs/react";
-import { Anchor, Table, Text } from "@mantine/core";
+import { Head, Link } from '@inertiajs/react';
+import { Anchor, Table, Text } from '@mantine/core';
 import {
     ActionButton,
     DateText,
@@ -7,7 +7,7 @@ import {
     Money,
     PageHeader,
     Section,
-} from "@/admin/components";
+} from '@/admin/components';
 
 type Props = {
     journal: {
@@ -42,8 +42,8 @@ export default function JournalShow({ journal, can_reverse, urls }: Props) {
             <PageHeader
                 title={journal.number}
                 breadcrumbs={[
-                    { label: "Akuntansi" },
-                    { label: "Jurnal", url: urls.index },
+                    { label: 'Akuntansi' },
+                    { label: 'Jurnal', url: urls.index },
                     { label: journal.number },
                 ]}
                 actions={
@@ -56,8 +56,8 @@ export default function JournalShow({ journal, can_reverse, urls }: Props) {
                             confirm="Dibuat jurnal pembalik bertanggal hari ini; jurnal asli tidak diubah."
                             fields={[
                                 {
-                                    name: "reason",
-                                    label: "Alasan",
+                                    name: 'reason',
+                                    label: 'Alasan',
                                     required: true,
                                 },
                             ]}
@@ -70,18 +70,18 @@ export default function JournalShow({ journal, can_reverse, urls }: Props) {
                     columns={3}
                     items={[
                         {
-                            label: "Tanggal",
+                            label: 'Tanggal',
                             value: <DateText value={journal.date} long />,
                         },
-                        { label: "Dokumen sumber", value: journal.source },
-                        { label: "Dicatat oleh", value: journal.creator },
+                        { label: 'Dokumen sumber', value: journal.source },
+                        { label: 'Dicatat oleh', value: journal.creator },
                         {
-                            label: "Keterangan",
+                            label: 'Keterangan',
                             value: journal.description,
                             wide: true,
                         },
                         {
-                            label: "Pembalik dari",
+                            label: 'Pembalik dari',
                             value: journal.reversal_of && (
                                 <Anchor
                                     component={Link}
@@ -92,7 +92,7 @@ export default function JournalShow({ journal, can_reverse, urls }: Props) {
                             ),
                         },
                         {
-                            label: "Dibalik oleh",
+                            label: 'Dibalik oleh',
                             value: journal.reversals.length > 0 && (
                                 <>
                                     {journal.reversals.map((r) => (
@@ -130,18 +130,18 @@ export default function JournalShow({ journal, can_reverse, urls }: Props) {
                                         {l.debit ? (
                                             <Money value={l.debit} />
                                         ) : (
-                                            "-"
+                                            '-'
                                         )}
                                     </Table.Td>
                                     <Table.Td ta="right">
                                         {l.credit ? (
                                             <Money value={l.credit} />
                                         ) : (
-                                            "-"
+                                            '-'
                                         )}
                                     </Table.Td>
                                     <Table.Td>
-                                        <Text size="sm">{l.memo ?? "-"}</Text>
+                                        <Text size="sm">{l.memo ?? '-'}</Text>
                                     </Table.Td>
                                 </Table.Tr>
                             ))}

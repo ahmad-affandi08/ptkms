@@ -1,22 +1,24 @@
-import { Head, Link } from "@inertiajs/react";
-import { Button, Table, Text } from "@mantine/core";
+import { Head, Link } from '@inertiajs/react';
+import { Button, Table, Text } from '@mantine/core';
 import {
     DateText,
     KeyValue,
     PageHeader,
     Section,
     StatusBadge,
-} from "@/admin/components";
-import { LogsSection } from "../parts/LogsSection";
-import { ReportActions } from "../parts/ReportActions";
-import { MEDIA_SECTIONS, REPORT_STATUS } from "../parts/types";
-import type { ReportDetail, ReportOptions } from "../parts/types";
+} from '@/admin/components';
+import { LogsSection } from '../parts/LogsSection';
+import { ReportActions } from '../parts/ReportActions';
+import { MEDIA_SECTIONS, REPORT_STATUS } from '../parts/types';
+import type { ReportDetail, ReportOptions } from '../parts/types';
 
-const text = (v: unknown) =>
-    v === null || v === undefined || v === "" ? null : String(v);
-const dt = (v: unknown) => (v ? <DateText value={String(v)} time /> : null);
+/** Nilai detail dari server berupa teks atau angka; objek tidak pernah dikirim, jadi yang lain dianggap kosong. */
+const str = (v: unknown): string =>
+    typeof v === 'string' || typeof v === 'number' ? String(v) : '';
+const text = (v: unknown) => (str(v) === '' ? null : str(v));
+const dt = (v: unknown) => (str(v) ? <DateText value={str(v)} time /> : null);
 const day = (v: unknown) =>
-    v ? <DateText value={String(v).slice(0, 10)} /> : null;
+    str(v) ? <DateText value={str(v).slice(0, 10)} /> : null;
 const pre = (v: unknown) =>
     text(v) ? <span className="whitespace-pre-line">{text(v)}</span> : null;
 
@@ -48,7 +50,7 @@ function Rows({
                     {rows.map((r, i) => (
                         <Table.Tr key={i}>
                             {cols.map(([key]) => (
-                                <Table.Td key={key}>{r[key] || "-"}</Table.Td>
+                                <Table.Td key={key}>{r[key] || '-'}</Table.Td>
                             ))}
                         </Table.Tr>
                     ))}
@@ -70,7 +72,7 @@ export default function Show({
     const d = r.details;
     const jobs = ((d.job_info ?? []) as string[])
         .map((k) => options.job_types[k] ?? k)
-        .join(", ");
+        .join(', ');
     const photos = MEDIA_SECTIONS.filter((s) => r.media[s.key].length > 0);
 
     return (
@@ -82,8 +84,8 @@ export default function Show({
                     <StatusBadge value={r.status} map={REPORT_STATUS} />
                 }
                 breadcrumbs={[
-                    { label: "Servis" },
-                    { label: "Laporan Servis", url: r.urls.index },
+                    { label: 'Servis' },
+                    { label: 'Laporan Servis', url: r.urls.index },
                     { label: r.dispatch_no },
                 ]}
                 actions={
@@ -103,7 +105,7 @@ export default function Show({
                     columns={3}
                     items={[
                         {
-                            label: "Status",
+                            label: 'Status',
                             value: (
                                 <StatusBadge
                                     value={r.status}
@@ -111,14 +113,14 @@ export default function Show({
                                 />
                             ),
                         },
-                        { label: "Tanggal dispatch", value: dt(r.opened_at) },
-                        { label: "Selesai pada", value: dt(r.completed_at) },
+                        { label: 'Tanggal dispatch', value: dt(r.opened_at) },
+                        { label: 'Selesai pada', value: dt(r.completed_at) },
                         {
-                            label: "Teknisi",
-                            value: r.technician ?? "Belum ditugaskan",
+                            label: 'Teknisi',
+                            value: r.technician ?? 'Belum ditugaskan',
                         },
-                        { label: "FSE Name", value: text(d.fse_name) },
-                        { label: "Dibuat oleh", value: r.creator },
+                        { label: 'FSE Name', value: text(d.fse_name) },
+                        { label: 'Dibuat oleh', value: r.creator },
                     ]}
                 />
             </Section>
@@ -127,35 +129,35 @@ export default function Show({
                 <KeyValue
                     columns={3}
                     items={[
-                        { label: "Pelanggan / RS", value: r.customer_name },
+                        { label: 'Pelanggan / RS', value: r.customer_name },
                         {
-                            label: "Nama kontak",
+                            label: 'Nama kontak',
                             value: text(d.customer_person),
                         },
                         {
-                            label: "Departemen / unit",
+                            label: 'Departemen / unit',
                             value: text(d.department),
                         },
-                        { label: "Telepon", value: r.customer_phone },
-                        { label: "Email", value: text(d.email) },
-                        { label: "Alamat", value: r.customer_address },
-                        { label: "Alat", value: r.device_name },
-                        { label: "Serial number", value: r.serial_number },
-                        { label: "Lokasi alat", value: r.device_location },
+                        { label: 'Telepon', value: r.customer_phone },
+                        { label: 'Email', value: text(d.email) },
+                        { label: 'Alamat', value: r.customer_address },
+                        { label: 'Alat', value: r.device_name },
+                        { label: 'Serial number', value: r.serial_number },
+                        { label: 'Lokasi alat', value: r.device_location },
                         {
-                            label: "Status alat",
+                            label: 'Status alat',
                             value: text(d.equipment_status),
                         },
-                        { label: "Notif Open", value: day(d.notif_open) },
+                        { label: 'Notif Open', value: day(d.notif_open) },
                         {
-                            label: "Jenis pekerjaan",
+                            label: 'Jenis pekerjaan',
                             value:
                                 [jobs, text(d.job_other_note)]
                                     .filter(Boolean)
-                                    .join(" · ") || null,
+                                    .join(' · ') || null,
                         },
                         {
-                            label: "Keluhan",
+                            label: 'Keluhan',
                             value: pre(r.complaint),
                             wide: true,
                         },
@@ -172,12 +174,12 @@ export default function Show({
                         <Rows
                             rows={d.device_rows ?? []}
                             cols={[
-                                ["description", "Deskripsi"],
-                                ["serial_no", "Serial number"],
-                                ["sw_version", "Versi SW"],
-                                ["location", "Lokasi"],
-                                ["work_start", "Mulai"],
-                                ["work_finish", "Selesai"],
+                                ['description', 'Deskripsi'],
+                                ['serial_no', 'Serial number'],
+                                ['sw_version', 'Versi SW'],
+                                ['location', 'Lokasi'],
+                                ['work_start', 'Mulai'],
+                                ['work_finish', 'Selesai'],
                             ]}
                         />
                     </div>
@@ -188,9 +190,9 @@ export default function Show({
                         <Rows
                             rows={d.tools ?? []}
                             cols={[
-                                ["code", "Kode"],
-                                ["description", "Deskripsi"],
-                                ["usable_limit", "Batas pakai"],
+                                ['code', 'Kode'],
+                                ['description', 'Deskripsi'],
+                                ['usable_limit', 'Batas pakai'],
                             ]}
                         />
                     </div>
@@ -201,10 +203,10 @@ export default function Show({
                         <Rows
                             rows={d.spareparts ?? []}
                             cols={[
-                                ["qty", "Qty"],
-                                ["part_no", "No. part"],
-                                ["description", "Deskripsi"],
-                                ["status", "Status"],
+                                ['qty', 'Qty'],
+                                ['part_no', 'No. part'],
+                                ['description', 'Deskripsi'],
+                                ['status', 'Status'],
                             ]}
                         />
                     </div>
@@ -212,17 +214,17 @@ export default function Show({
                         columns={1}
                         items={[
                             {
-                                label: "Uraian servis",
+                                label: 'Uraian servis',
                                 value: pre(d.service_description),
                             },
-                            { label: "Tindakan", value: pre(r.action_taken) },
-                            { label: "Kesimpulan", value: pre(d.conclusion) },
+                            { label: 'Tindakan', value: pre(r.action_taken) },
+                            { label: 'Kesimpulan', value: pre(d.conclusion) },
                             {
-                                label: "Rekomendasi",
+                                label: 'Rekomendasi',
                                 value: pre(d.recommendation),
                             },
                             {
-                                label: "Catatan perubahan",
+                                label: 'Catatan perubahan',
                                 value: pre(d.changed_note),
                             },
                         ]}
@@ -234,15 +236,15 @@ export default function Show({
                 <KeyValue
                     columns={3}
                     items={[
-                        { label: "Berangkat", value: dt(d.travel_start) },
-                        { label: "Tiba", value: dt(d.travel_finish) },
-                        { label: "Mulai menunggu", value: dt(d.waiting_start) },
+                        { label: 'Berangkat', value: dt(d.travel_start) },
+                        { label: 'Tiba', value: dt(d.travel_finish) },
+                        { label: 'Mulai menunggu', value: dt(d.waiting_start) },
                         {
-                            label: "Selesai menunggu",
+                            label: 'Selesai menunggu',
                             value: dt(d.waiting_finish),
                         },
-                        { label: "Mulai pulang", value: dt(d.return_start) },
-                        { label: "Tiba kembali", value: dt(d.return_finish) },
+                        { label: 'Mulai pulang', value: dt(d.return_start) },
+                        { label: 'Tiba kembali', value: dt(d.return_finish) },
                     ]}
                 />
             </Section>
@@ -267,7 +269,7 @@ export default function Show({
                                         rel="noreferrer"
                                         className="block overflow-hidden rounded border border-stone-200 bg-stone-50"
                                     >
-                                        {m.mime?.startsWith("image/") &&
+                                        {m.mime?.startsWith('image/') &&
                                         m.url ? (
                                             <img
                                                 src={m.url}
@@ -293,23 +295,23 @@ export default function Show({
                     columns={2}
                     items={[
                         {
-                            label: "Dikerjakan oleh (engineer)",
+                            label: 'Dikerjakan oleh (engineer)',
                             value: text(d.carried_by),
                         },
                         {
-                            label: "Disetujui oleh (pelanggan)",
+                            label: 'Disetujui oleh (pelanggan)',
                             value: text(d.approved_by),
                         },
                         {
-                            label: "Tanggal engineer",
+                            label: 'Tanggal engineer',
                             value: day(d.carried_date),
                         },
                         {
-                            label: "Tanggal pelanggan",
+                            label: 'Tanggal pelanggan',
                             value: day(d.approved_date),
                         },
                         {
-                            label: "Tanda tangan engineer",
+                            label: 'Tanda tangan engineer',
                             value: d.carried_signature ? (
                                 <img
                                     src={d.carried_signature}
@@ -319,7 +321,7 @@ export default function Show({
                             ) : null,
                         },
                         {
-                            label: "Tanda tangan pelanggan",
+                            label: 'Tanda tangan pelanggan',
                             value: d.approved_signature ? (
                                 <img
                                     src={d.approved_signature}

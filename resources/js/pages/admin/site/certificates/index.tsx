@@ -1,9 +1,9 @@
-import { Head, Link } from "@inertiajs/react";
-import { Button, Text } from "@mantine/core";
-import { DataTable, DateText, PageHeader } from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated } from "@/admin/lib/types";
-import { RowActions, RowSwitch } from "@/pages/admin/site/_shared/parts";
+import { Head, Link } from '@inertiajs/react';
+import { Button, Text } from '@mantine/core';
+import { DataTable, DateText, PageHeader } from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated } from '@/admin/lib/types';
+import { RowActions, RowSwitch } from '@/pages/admin/site/_shared/parts';
 
 type Row = {
     id: number;
@@ -26,15 +26,15 @@ export default function Index({
     urls: { create: string };
 }) {
     const columns: Column<Row>[] = [
-        { key: "title", label: "Dokumen" },
-        { key: "number", label: "Nomor", hideOnMobile: true },
+        { key: 'title', label: 'Dokumen' },
+        { key: 'number', label: 'Nomor', hideOnMobile: true },
         {
-            key: "valid_until",
-            label: "Berlaku s.d.",
+            key: 'valid_until',
+            label: 'Berlaku s.d.',
             render: (r) => (
                 <Text
                     size="sm"
-                    c={r.expired ? "red" : undefined}
+                    c={r.expired ? 'red' : undefined}
                     component="span"
                 >
                     <DateText value={r.valid_until} />
@@ -42,8 +42,8 @@ export default function Index({
             ),
         },
         {
-            key: "is_published",
-            label: "Tampil",
+            key: 'is_published',
+            label: 'Tampil',
             render: (r) => (
                 <RowSwitch
                     checked={r.is_published}

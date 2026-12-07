@@ -1,4 +1,4 @@
-import { Head, Link, router } from "@inertiajs/react";
+import { Head, Link, router } from '@inertiajs/react';
 import {
     ActionIcon,
     Badge,
@@ -10,15 +10,15 @@ import {
     Tabs,
     Text,
     Tooltip,
-} from "@mantine/core";
+} from '@mantine/core';
 import {
     IconArrowDown,
     IconArrowLeft,
     IconArrowRight,
     IconArrowUp,
     IconX,
-} from "@tabler/icons-react";
-import type { ReactNode } from "react";
+} from '@tabler/icons-react';
+import type { ReactNode } from 'react';
 import {
     ActionButton,
     FileField,
@@ -26,33 +26,33 @@ import {
     Section,
     TextareaField,
     TextField,
-} from "@/admin/components";
-import type { FormLike } from "@/admin/components";
-import type { StatusMap } from "@/admin/lib/types";
+} from '@/admin/components';
+import type { FormLike } from '@/admin/components';
+import type { StatusMap } from '@/admin/lib/types';
 
 export type Loc = { id: string; en: string };
 export type SeoValue = Record<
-    "id" | "en",
+    'id' | 'en',
     { title: string; description: string }
 >;
 export type ExistingImage = { id: number; url: string };
 
 /** Status Pesan Masuk. */
 export const STATUS: StatusMap = {
-    new: { label: "Baru", color: "red" },
-    in_progress: { label: "Diproses", color: "orange" },
-    done: { label: "Selesai", color: "green" },
+    new: { label: 'Baru', color: 'red' },
+    in_progress: { label: 'Diproses', color: 'orange' },
+    done: { label: 'Selesai', color: 'green' },
 };
 
-export const LOCALES: Record<"id" | "en", string> = {
-    id: "Indonesia",
-    en: "English",
+export const LOCALES: Record<'id' | 'en', string> = {
+    id: 'Indonesia',
+    en: 'English',
 };
 
-export const emptyLoc = (): Loc => ({ id: "", en: "" });
+export const emptyLoc = (): Loc => ({ id: '', en: '' });
 export const emptySeo = (): SeoValue => ({
-    id: { title: "", description: "" },
-    en: { title: "", description: "" },
+    id: { title: '', description: '' },
+    en: { title: '', description: '' },
 });
 
 /** Tab bahasa: tab dengan galat validasi diberi tanda. `render(locale, primary)` menghasilkan field bahasa itu. */
@@ -61,7 +61,7 @@ export function LocalizedTabs({
     render,
 }: {
     form: FormLike;
-    render: (locale: "id" | "en", primary: boolean) => ReactNode;
+    render: (locale: 'id' | 'en', primary: boolean) => ReactNode;
 }) {
     const bad = (l: string) =>
         Object.keys(form.errors).some((k) =>
@@ -71,7 +71,7 @@ export function LocalizedTabs({
     return (
         <Tabs defaultValue="id" keepMounted>
             <Tabs.List>
-                {(Object.keys(LOCALES) as ("id" | "en")[]).map((l) => (
+                {(Object.keys(LOCALES) as ('id' | 'en')[]).map((l) => (
                     <Tabs.Tab
                         key={l}
                         value={l}
@@ -87,16 +87,16 @@ export function LocalizedTabs({
                     </Tabs.Tab>
                 ))}
             </Tabs.List>
-            {(Object.keys(LOCALES) as ("id" | "en")[]).map((l) => (
+            {(Object.keys(LOCALES) as ('id' | 'en')[]).map((l) => (
                 <Tabs.Panel key={l} value={l} pt="sm">
                     <Stack gap="md">
-                        {l !== "id" && (
+                        {l !== 'id' && (
                             <Text size="xs" c="dimmed">
                                 Boleh dikosongkan. Bagian yang kosong otomatis
                                 memakai teks bahasa Indonesia.
                             </Text>
                         )}
-                        {render(l, l === "id")}
+                        {render(l, l === 'id')}
                     </Stack>
                 </Tabs.Panel>
             ))}
@@ -134,16 +134,16 @@ export function MoveButtons({ url }: { url?: string }) {
 
     return (
         <>
-            {(["up", "down"] as const).map((direction) => (
+            {(['up', 'down'] as const).map((direction) => (
                 <Tooltip
                     key={direction}
-                    label={direction === "up" ? "Naikkan" : "Turunkan"}
+                    label={direction === 'up' ? 'Naikkan' : 'Turunkan'}
                 >
                     <ActionIcon
                         variant="filled"
                         size="sm"
                         color="gray"
-                        aria-label={direction === "up" ? "Naikkan" : "Turunkan"}
+                        aria-label={direction === 'up' ? 'Naikkan' : 'Turunkan'}
                         onClick={() =>
                             router.post(
                                 url,
@@ -152,7 +152,7 @@ export function MoveButtons({ url }: { url?: string }) {
                             )
                         }
                     >
-                        {direction === "up" ? (
+                        {direction === 'up' ? (
                             <IconArrowUp size={16} />
                         ) : (
                             <IconArrowDown size={16} />
@@ -202,7 +202,7 @@ export function Thumb({ src }: { src?: string | null }) {
 export function ImagesField({
     form,
     existing,
-    label = "Foto",
+    label = 'Foto',
     max = 20,
 }: {
     form: FormLike;
@@ -212,7 +212,7 @@ export function ImagesField({
 }) {
     const keep: number[] = form.data.keep_images ?? [];
     const byId = new Map(existing.map((e) => [e.id, e]));
-    const setKeep = (next: number[]) => form.setData("keep_images", next);
+    const setKeep = (next: number[]) => form.setData('keep_images', next);
     const swap = (i: number, j: number) => {
         const next = [...keep];
         [next[i], next[j]] = [next[j], next[i]];
@@ -284,12 +284,12 @@ export function ImagesField({
                 maxSizeMb={6}
                 description={
                     max === 1
-                        ? "JPG, PNG, atau WebP, maksimal 6 MB. Foto baru menggantikan yang lama."
+                        ? 'JPG, PNG, atau WebP, maksimal 6 MB. Foto baru menggantikan yang lama.'
                         : `JPG, PNG, atau WebP, maksimal 6 MB per foto (hingga ${max}). Foto pertama jadi sampul.`
                 }
             />
             {Object.entries(form.errors)
-                .filter(([k]) => k.startsWith("images."))
+                .filter(([k]) => k.startsWith('images.'))
                 .slice(0, 1)
                 .map(([k, v]) => (
                     <Text key={k} size="xs" c="red">
@@ -395,7 +395,7 @@ export function FormPage({
     isNew: boolean;
     children: ReactNode;
 }) {
-    const title = `${isNew ? "Tambah" : "Ubah"} ${noun}`;
+    const title = `${isNew ? 'Tambah' : 'Ubah'} ${noun}`;
 
     return (
         <>
@@ -422,7 +422,7 @@ export function FormPage({
                     if (urls.update) {
                         // PHP tidak membaca multipart lewat PUT; kirim POST dengan _method=put.
                         form.transform(
-                            (d: object) => ({ ...d, _method: "put" }) as never,
+                            (d: object) => ({ ...d, _method: 'put' }) as never,
                         );
                         form.post(urls.update, { forceFormData: true });
                     } else {

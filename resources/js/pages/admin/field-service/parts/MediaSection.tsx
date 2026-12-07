@@ -1,8 +1,8 @@
-import { useForm } from "@inertiajs/react";
-import { Button, Group, Text } from "@mantine/core";
-import { ActionButton, FileField, Section } from "@/admin/components";
-import { MEDIA_SECTIONS } from "./types";
-import type { MediaItem, ReportDetail } from "./types";
+import { useForm } from '@inertiajs/react';
+import { Button, Group, Text } from '@mantine/core';
+import { ActionButton, FileField, Section } from '@/admin/components';
+import { MEDIA_SECTIONS } from './types';
+import type { MediaItem, ReportDetail } from './types';
 
 /** Kamera HP menghasilkan 5-12 MB per foto; dikecilkan di browser sebelum diunggah supaya cepat di sinyal lapangan. */
 async function shrink(file: File, max = 1600): Promise<File> {
@@ -10,25 +10,25 @@ async function shrink(file: File, max = 1600): Promise<File> {
 
     try {
         const bmp = await createImageBitmap(file, {
-            imageOrientation: "from-image",
+            imageOrientation: 'from-image',
         });
         const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
 
         if (scale === 1 && file.size < 1_500_000) return file;
 
-        const canvas = document.createElement("canvas");
+        const canvas = document.createElement('canvas');
         canvas.width = Math.round(bmp.width * scale);
         canvas.height = Math.round(bmp.height * scale);
         canvas
-            .getContext("2d")
+            .getContext('2d')
             ?.drawImage(bmp, 0, 0, canvas.width, canvas.height);
         const blob = await new Promise<Blob | null>((ok) =>
-            canvas.toBlob(ok, "image/jpeg", 0.85),
+            canvas.toBlob(ok, 'image/jpeg', 0.85),
         );
 
         return blob
-            ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", {
-                  type: "image/jpeg",
+            ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', {
+                  type: 'image/jpeg',
               })
             : file;
     } catch {
@@ -37,7 +37,7 @@ async function shrink(file: File, max = 1600): Promise<File> {
 }
 
 function Thumb({ item }: { item: MediaItem }) {
-    const image = item.mime?.startsWith("image/");
+    const image = item.mime?.startsWith('image/');
 
     return (
         <div className="flex w-28 flex-col gap-1">
@@ -85,17 +85,17 @@ function Collection({
     });
     const items = report.media[section.key];
     const accept = section.photo
-        ? "image/jpeg,image/png,image/webp"
-        : "application/pdf,.doc,.docx";
+        ? 'image/jpeg,image/png,image/webp'
+        : 'application/pdf,.doc,.docx';
     const errors = Object.entries(form.errors).filter(([k]) =>
-        k.startsWith("files"),
+        k.startsWith('files'),
     );
 
     return (
         <div className="mb-5 last:mb-0">
             <Text fw={600} size="sm" mb={6}>
                 {section.label}
-                {section.max ? ` (maks. ${section.max})` : ""}
+                {section.max ? ` (maks. ${section.max})` : ''}
             </Text>
             {items.length > 0 ? (
                 <Group gap="sm" align="flex-start" mb="sm">
@@ -118,15 +118,15 @@ function Collection({
                             accept={accept}
                             placeholder={
                                 section.photo
-                                    ? "Pilih foto"
-                                    : "Pilih PDF/dokumen"
+                                    ? 'Pilih foto'
+                                    : 'Pilih PDF/dokumen'
                             }
                             onValueChange={(files: File[] | null) => {
-                                section.photo &&
-                                    files &&
+                                if (section.photo && files) {
                                     void Promise.all(
                                         files.map((f) => shrink(f)),
-                                    ).then((r) => form.setData("files", r));
+                                    ).then((r) => form.setData('files', r));
+                                }
                             }}
                         />
                     </div>
@@ -138,7 +138,7 @@ function Collection({
                             form.post(report.urls.media, {
                                 preserveScroll: true,
                                 forceFormData: true,
-                                onSuccess: () => form.reset("files"),
+                                onSuccess: () => form.reset('files'),
                             })
                         }
                     >

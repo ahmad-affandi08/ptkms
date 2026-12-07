@@ -1,5 +1,13 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Alert, Button, Group, Paper, SimpleGrid, Text, TextInput } from '@mantine/core';
+import {
+    Alert,
+    Button,
+    Group,
+    Paper,
+    SimpleGrid,
+    Text,
+    TextInput,
+} from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useEffect, useState } from 'react';
 import { DateText, Icon, PageHeader, Section } from '@/admin/components';
@@ -35,11 +43,23 @@ function useServerClock(nowIso: string, timezone: string) {
 
     const [offset] = useState(() => new Date(nowIso).getTime() - Date.now());
     const at = new Date(Date.now() + offset);
-    const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('id-ID', { timeZone: timezone, ...o }).format(at);
+    const fmt = (o: Intl.DateTimeFormatOptions) =>
+        new Intl.DateTimeFormat('id-ID', { timeZone: timezone, ...o }).format(
+            at,
+        );
 
     return {
-        time: fmt({ hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':'),
-        date: fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+        time: fmt({
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+        }).replace('.', ':'),
+        date: fmt({
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+        }),
     };
 }
 
@@ -58,23 +78,48 @@ export default function MyAttendance({
     now: string;
     timezone: string;
     schedule: string | null;
-    employee: { name: string; mode: string; location: string | null; radius_m: number | null };
+    employee: {
+        name: string;
+        mode: string;
+        location: string | null;
+        radius_m: number | null;
+    };
     today: Today;
     noLocation: boolean;
     selfie: boolean;
     leaveBalance: number | null;
     recent: Recent[];
-    urls: Record<'clock_in' | 'clock_out' | 'leave' | 'overtime' | 'correction' | 'leave_list' | 'overtime_list' | 'correction_list', string>;
+    urls: Record<
+        | 'clock_in'
+        | 'clock_out'
+        | 'leave'
+        | 'overtime'
+        | 'correction'
+        | 'leave_list'
+        | 'overtime_list'
+        | 'correction_list',
+        string
+    >;
 }) {
     const clock = useServerClock(now, timezone);
-    const form = useForm({ latitude: '', longitude: '', accuracy: '', photo: null as File | null, note: '' });
+    const form = useForm({
+        latitude: '',
+        longitude: '',
+        accuracy: '',
+        photo: null as File | null,
+        note: '',
+    });
     const [locating, setLocating] = useState(false);
     const state = !today?.in ? 'in' : !today.out ? 'out' : 'done';
 
     // Lokasi dibaca dari GPS peramban saat tombol ditekan; server yang menilai radius dan akurasinya.
     const punch = () => {
         if (!navigator.geolocation) {
-            notifications.show({ color: 'red', title: 'Absen gagal', message: 'Peramban ini tidak mendukung lokasi.' });
+            notifications.show({
+                color: 'red',
+                title: 'Absen gagal',
+                message: 'Peramban ini tidak mendukung lokasi.',
+            });
 
             return;
         }
@@ -115,8 +160,18 @@ export default function MyAttendance({
 
                 <Paper p="md" mb="md" radius="md">
                     <div className="text-center">
-                        <Text size="sm" c="dimmed">{clock.date}</Text>
-                        <Text fz={44} fw={700} lh={1.1} className="tnum" aria-live="off">{clock.time}</Text>
+                        <Text size="sm" c="dimmed">
+                            {clock.date}
+                        </Text>
+                        <Text
+                            fz={44}
+                            fw={700}
+                            lh={1.1}
+                            className="tnum"
+                            aria-live="off"
+                        >
+                            {clock.time}
+                        </Text>
                         <Text size="xs" c="dimmed">
                             Jadwal {schedule ?? 'belum diatur'}
                             {employee.location && ` · ${employee.location}`}
@@ -125,39 +180,70 @@ export default function MyAttendance({
 
                     <SimpleGrid cols={3} my="md" className="text-center">
                         <div>
-                            <Text size="xs" c="dimmed">Masuk</Text>
+                            <Text size="xs" c="dimmed">
+                                Masuk
+                            </Text>
                             <Text fw={600}>{today?.in ?? '-'}</Text>
-                            {!!today?.late_minutes && <Text size="xs" c="red.7">terlambat {today.late_minutes} mnt</Text>}
+                            {!!today?.late_minutes && (
+                                <Text size="xs" c="red.7">
+                                    terlambat {today.late_minutes} mnt
+                                </Text>
+                            )}
                         </div>
                         <div>
-                            <Text size="xs" c="dimmed">Pulang</Text>
+                            <Text size="xs" c="dimmed">
+                                Pulang
+                            </Text>
                             <Text fw={600}>{today?.out ?? '-'}</Text>
-                            {!!today?.early_leave_minutes && <Text size="xs" c="orange.8">lebih cepat {today.early_leave_minutes} mnt</Text>}
+                            {!!today?.early_leave_minutes && (
+                                <Text size="xs" c="orange.8">
+                                    lebih cepat {today.early_leave_minutes} mnt
+                                </Text>
+                            )}
                         </div>
                         <div>
-                            <Text size="xs" c="dimmed">Jam kerja</Text>
+                            <Text size="xs" c="dimmed">
+                                Jam kerja
+                            </Text>
                             <Text fw={600}>{hm(today?.work_minutes ?? 0)}</Text>
                         </div>
                     </SimpleGrid>
 
                     {noLocation ? (
-                        <Alert color="red">Lokasi kerja Anda belum diatur oleh SDM, jadi absen belum bisa dipakai.</Alert>
+                        <Alert color="red">
+                            Lokasi kerja Anda belum diatur oleh SDM, jadi absen
+                            belum bisa dipakai.
+                        </Alert>
                     ) : state === 'done' ? (
-                        <Text ta="center" c="green.8" fw={600}>Absen hari ini selesai. Terima kasih.</Text>
+                        <Text ta="center" c="green.8" fw={600}>
+                            Absen hari ini selesai. Terima kasih.
+                        </Text>
                     ) : (
                         <div className="grid gap-3">
                             {selfie && (
                                 <div>
-                                    <Text size="sm" fw={500} mb={4}>Foto selfie</Text>
+                                    <Text size="sm" fw={500} mb={4}>
+                                        Foto selfie
+                                    </Text>
                                     <input
                                         type="file"
                                         accept="image/*"
                                         capture="user"
                                         aria-label="Foto selfie"
                                         className="w-full text-sm"
-                                        onChange={(e) => form.setData('photo', e.currentTarget.files?.[0] ?? null)}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'photo',
+                                                e.currentTarget.files?.[0] ??
+                                                    null,
+                                            )
+                                        }
                                     />
-                                    {form.errors.photo && <Text size="xs" c="red.7" mt={4}>{form.errors.photo}</Text>}
+                                    {form.errors.photo && (
+                                        <Text size="xs" c="red.7" mt={4}>
+                                            {form.errors.photo}
+                                        </Text>
+                                    )}
                                 </div>
                             )}
                             {state === 'in' && employee.mode === 'field' && (
@@ -165,7 +251,12 @@ export default function MyAttendance({
                                     label="Catatan (mis. lokasi dinas / nama rumah sakit)"
                                     maxLength={200}
                                     value={form.data.note}
-                                    onChange={(e) => form.setData('note', e.currentTarget.value)}
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'note',
+                                            e.currentTarget.value,
+                                        )
+                                    }
                                     error={form.errors.note}
                                 />
                             )}
@@ -175,9 +266,15 @@ export default function MyAttendance({
                                 loading={locating || form.processing}
                                 loaderProps={{ type: 'dots' }}
                                 onClick={punch}
-                                leftSection={<Icon name="fingerprint" size={22} />}
+                                leftSection={
+                                    <Icon name="fingerprint" size={22} />
+                                }
                             >
-                                {locating ? 'Membaca lokasi…' : state === 'in' ? 'Absen Masuk' : 'Absen Pulang'}
+                                {locating
+                                    ? 'Membaca lokasi…'
+                                    : state === 'in'
+                                      ? 'Absen Masuk'
+                                      : 'Absen Pulang'}
                             </Button>
                             <Text size="xs" c="dimmed" ta="center">
                                 {employee.mode === 'office'
@@ -190,27 +287,65 @@ export default function MyAttendance({
 
                 <Section title="Pengajuan">
                     <Group gap="xs">
-                        <Button component={Link} href={urls.leave} variant="default" size="sm">Ajukan cuti / izin</Button>
-                        <Button component={Link} href={urls.overtime} variant="default" size="sm">Ajukan lembur</Button>
-                        <Button component={Link} href={urls.correction} variant="default" size="sm">Ajukan koreksi absen</Button>
+                        <Button
+                            component={Link}
+                            href={urls.leave}
+                            variant="default"
+                            size="sm"
+                        >
+                            Ajukan cuti / izin
+                        </Button>
+                        <Button
+                            component={Link}
+                            href={urls.overtime}
+                            variant="default"
+                            size="sm"
+                        >
+                            Ajukan lembur
+                        </Button>
+                        <Button
+                            component={Link}
+                            href={urls.correction}
+                            variant="default"
+                            size="sm"
+                        >
+                            Ajukan koreksi absen
+                        </Button>
                     </Group>
                     {leaveBalance !== null && (
-                        <Text size="sm" c="dimmed" mt="sm">Saldo cuti tahunan tersedia: {leaveBalance} hari.</Text>
+                        <Text size="sm" c="dimmed" mt="sm">
+                            Saldo cuti tahunan tersedia: {leaveBalance} hari.
+                        </Text>
                     )}
                 </Section>
 
                 <Section title="14 hari terakhir" flush>
                     {recent.length === 0 ? (
-                        <Text size="sm" c="dimmed" p="md">Belum ada absensi.</Text>
+                        <Text size="sm" c="dimmed" p="md">
+                            Belum ada absensi.
+                        </Text>
                     ) : (
                         <ul className="m-0 list-none p-0">
                             {recent.map((r) => (
-                                <li key={r.id} className="flex justify-between gap-3 border-b border-stone-100 px-4 py-2 text-sm last:border-b-0">
+                                <li
+                                    key={r.id}
+                                    className="flex justify-between gap-3 border-b border-stone-100 px-4 py-2 text-sm last:border-b-0"
+                                >
                                     <DateText value={r.date} />
                                     <span>
                                         {r.in ?? '-'} – {r.out ?? '-'}
-                                        {r.late_minutes > 0 && <span className="text-red-700"> · telat {r.late_minutes}m</span>}
-                                        {r.mode === 'field' && <span className="text-stone-500"> · lapangan</span>}
+                                        {r.late_minutes > 0 && (
+                                            <span className="text-red-700">
+                                                {' '}
+                                                · telat {r.late_minutes}m
+                                            </span>
+                                        )}
+                                        {r.mode === 'field' && (
+                                            <span className="text-stone-500">
+                                                {' '}
+                                                · lapangan
+                                            </span>
+                                        )}
                                     </span>
                                 </li>
                             ))}

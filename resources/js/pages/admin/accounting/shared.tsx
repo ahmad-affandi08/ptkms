@@ -1,15 +1,15 @@
-import type { FormLike } from "@/admin/components";
-import { DateField } from "@/admin/components";
-import type { StatusMap } from "@/admin/lib/types";
-import { Button, Table } from "@mantine/core";
-import type { ReactNode } from "react";
+import type { FormLike } from '@/admin/components';
+import { DateField } from '@/admin/components';
+import type { StatusMap } from '@/admin/lib/types';
+import { Button, Table } from '@mantine/core';
+import type { ReactNode } from 'react';
 
 const VOUCHER_COLORS: Record<string, string> = {
-    draft: "gray",
-    submitted: "orange",
-    approved: "blue",
-    rejected: "red",
-    signed: "green",
+    draft: 'gray',
+    submitted: 'orange',
+    approved: 'blue',
+    rejected: 'red',
+    signed: 'green',
 };
 
 /** Peta status voucher (label dari server, warna di sini). */
@@ -17,7 +17,7 @@ export function voucherStatusMap(statuses: Record<string, string>): StatusMap {
     return Object.fromEntries(
         Object.entries(statuses).map(([value, label]) => [
             value,
-            { label, color: VOUCHER_COLORS[value] ?? "gray" },
+            { label, color: VOUCHER_COLORS[value] ?? 'gray' },
         ]),
     );
 }
@@ -48,7 +48,7 @@ export function RangeBar({
             <DateField
                 form={form}
                 name="to"
-                label={asOf ? "Per tanggal" : "Sampai"}
+                label={asOf ? 'Per tanggal' : 'Sampai'}
             />
             <Button type="submit" loading={form.processing}>
                 Terapkan
@@ -68,4 +68,4 @@ export function ReportTable({ children }: { children: ReactNode }) {
     );
 }
 
-export const RIGHT = { textAlign: "right" } as const;
+export const RIGHT = { textAlign: 'right' } as const;

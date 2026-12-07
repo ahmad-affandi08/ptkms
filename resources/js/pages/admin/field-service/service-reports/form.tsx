@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from "@inertiajs/react";
+import { Head, Link, useForm } from '@inertiajs/react';
 import {
     Button,
     Checkbox,
@@ -7,7 +7,7 @@ import {
     SimpleGrid,
     Stack,
     TextInput,
-} from "@mantine/core";
+} from '@mantine/core';
 import {
     DateField,
     KeyValue,
@@ -18,17 +18,17 @@ import {
     StatusBadge,
     TextareaField,
     TextField,
-} from "@/admin/components";
-import { formatDate } from "@/admin/lib/format";
-import { LogsSection } from "../parts/LogsSection";
-import { MediaSection } from "../parts/MediaSection";
-import { ReportActions } from "../parts/ReportActions";
-import { SignaturePad } from "../parts/SignaturePad";
-import { TimeField } from "../parts/TimeField";
-import { REPORT_STATUS } from "../parts/types";
-import type { ReportDetail, ReportOptions } from "../parts/types";
+} from '@/admin/components';
+import { formatDate } from '@/admin/lib/format';
+import { LogsSection } from '../parts/LogsSection';
+import { MediaSection } from '../parts/MediaSection';
+import { ReportActions } from '../parts/ReportActions';
+import { SignaturePad } from '../parts/SignaturePad';
+import { TimeField } from '../parts/TimeField';
+import { REPORT_STATUS } from '../parts/types';
+import type { ReportDetail, ReportOptions } from '../parts/types';
 
-const pad = (n: number) => String(n).padStart(2, "0");
+const pad = (n: number) => String(n).padStart(2, '0');
 const nowText = () => {
     const d = new Date();
 
@@ -36,7 +36,7 @@ const nowText = () => {
 };
 
 type Props = {
-    mode: "create" | "edit";
+    mode: 'create' | 'edit';
     report: ReportDetail | null;
     technicians: Record<string, string>;
     options: ReportOptions;
@@ -50,53 +50,53 @@ export default function ReportForm({
     options,
     urls,
 }: Props) {
-    const creating = mode === "create";
+    const creating = mode === 'create';
     // Bagian permintaan diisi admin servis; bagian hasil kerja diisi teknisi (admin juga boleh).
     const manager = creating || !!report?.can.manage;
     const d = report?.details ?? {};
 
     const form = useForm({
-        assign_to: "",
+        assign_to: '',
         opened_at: report?.opened_at ?? nowText(),
-        customer_name: report?.customer_name ?? "",
-        customer_phone: report?.customer_phone ?? "",
-        customer_address: report?.customer_address ?? "",
-        device_name: report?.device_name ?? "",
-        serial_number: report?.serial_number ?? "",
-        device_location: report?.device_location ?? "",
-        complaint: report?.complaint ?? "",
-        action_taken: report?.action_taken ?? "",
+        customer_name: report?.customer_name ?? '',
+        customer_phone: report?.customer_phone ?? '',
+        customer_address: report?.customer_address ?? '',
+        device_name: report?.device_name ?? '',
+        serial_number: report?.serial_number ?? '',
+        device_location: report?.device_location ?? '',
+        complaint: report?.complaint ?? '',
+        action_taken: report?.action_taken ?? '',
         details: {
             ...d,
-            fse_name: d.fse_name ?? "",
-            notif_open: d.notif_open ? String(d.notif_open).slice(0, 10) : "",
-            customer_person: d.customer_person ?? "",
-            department: d.department ?? "",
-            email: d.email ?? "",
-            equipment_status: d.equipment_status ?? "",
+            fse_name: d.fse_name ?? '',
+            notif_open: d.notif_open ? String(d.notif_open).slice(0, 10) : '',
+            customer_person: d.customer_person ?? '',
+            department: d.department ?? '',
+            email: d.email ?? '',
+            equipment_status: d.equipment_status ?? '',
             job_info: (d.job_info ?? []) as string[],
-            job_other_note: d.job_other_note ?? "",
+            job_other_note: d.job_other_note ?? '',
             device_rows: d.device_rows ?? [],
             tools: d.tools ?? [],
             spareparts: d.spareparts ?? [],
-            service_description: d.service_description ?? "",
-            conclusion: d.conclusion ?? "",
-            recommendation: d.recommendation ?? "",
-            changed_note: d.changed_note ?? "",
-            travel_start: d.travel_start ?? "",
-            travel_finish: d.travel_finish ?? "",
-            waiting_start: d.waiting_start ?? "",
-            waiting_finish: d.waiting_finish ?? "",
-            return_start: d.return_start ?? "",
-            return_finish: d.return_finish ?? "",
-            carried_by: d.carried_by ?? "",
-            approved_by: d.approved_by ?? "",
+            service_description: d.service_description ?? '',
+            conclusion: d.conclusion ?? '',
+            recommendation: d.recommendation ?? '',
+            changed_note: d.changed_note ?? '',
+            travel_start: d.travel_start ?? '',
+            travel_finish: d.travel_finish ?? '',
+            waiting_start: d.waiting_start ?? '',
+            waiting_finish: d.waiting_finish ?? '',
+            return_start: d.return_start ?? '',
+            return_finish: d.return_finish ?? '',
+            carried_by: d.carried_by ?? '',
+            approved_by: d.approved_by ?? '',
             carried_date: d.carried_date
                 ? String(d.carried_date).slice(0, 10)
-                : "",
+                : '',
             approved_date: d.approved_date
                 ? String(d.approved_date).slice(0, 10)
-                : "",
+                : '',
             carried_signature: d.carried_signature ?? null,
             approved_signature: d.approved_signature ?? null,
         },
@@ -105,23 +105,27 @@ export default function ReportForm({
     const submit = () => {
         const opts = { preserveScroll: true };
 
-        creating ? form.post(urls.submit, opts) : form.put(urls.submit, opts);
+        if (creating) {
+            form.post(urls.submit, opts);
+        } else {
+            form.put(urls.submit, opts);
+        }
     };
-    const jobErr = form.errors["details.job_info"];
+    const jobErr = form.errors['details.job_info'];
 
     return (
         <>
             <Head
                 title={
                     creating
-                        ? "Laporan Servis Baru"
+                        ? 'Laporan Servis Baru'
                         : `Laporan ${report?.dispatch_no}`
                 }
             />
             <PageHeader
                 title={
                     creating
-                        ? "Laporan servis baru"
+                        ? 'Laporan servis baru'
                         : `Laporan ${report?.dispatch_no}`
                 }
                 description={
@@ -133,14 +137,14 @@ export default function ReportForm({
                             />
                             {report.technician
                                 ? `Teknisi: ${report.technician}`
-                                : "Belum ditugaskan"}
+                                : 'Belum ditugaskan'}
                         </span>
                     )
                 }
                 breadcrumbs={[
-                    { label: "Servis" },
-                    { label: "Laporan Servis", url: urls.index },
-                    { label: creating ? "Baru" : (report?.dispatch_no ?? "") },
+                    { label: 'Servis' },
+                    { label: 'Laporan Servis', url: urls.index },
+                    { label: creating ? 'Baru' : (report?.dispatch_no ?? '') },
                 ]}
                 actions={
                     report && (
@@ -267,7 +271,7 @@ export default function ReportForm({
                             value={form.data.details.job_info}
                             onChange={(v) =>
                                 form.setData(
-                                    "details.job_info" as never,
+                                    'details.job_info' as never,
                                     v as never,
                                 )
                             }
@@ -313,43 +317,43 @@ export default function ReportForm({
                                         columns={3}
                                         items={[
                                             {
-                                                label: "Pelanggan / RS",
+                                                label: 'Pelanggan / RS',
                                                 value: report.customer_name,
                                             },
                                             {
-                                                label: "Kontak",
+                                                label: 'Kontak',
                                                 value: report.details
                                                     .customer_person,
                                             },
                                             {
-                                                label: "Telepon",
+                                                label: 'Telepon',
                                                 value: report.customer_phone,
                                             },
                                             {
-                                                label: "Alamat",
+                                                label: 'Alamat',
                                                 value: report.customer_address,
                                             },
                                             {
-                                                label: "Alat",
+                                                label: 'Alat',
                                                 value: report.device_name,
                                             },
                                             {
-                                                label: "Serial number",
+                                                label: 'Serial number',
                                                 value: report.serial_number,
                                             },
                                             {
-                                                label: "Lokasi alat",
+                                                label: 'Lokasi alat',
                                                 value: report.device_location,
                                             },
                                             {
-                                                label: "Tanggal dispatch",
+                                                label: 'Tanggal dispatch',
                                                 value: formatDate(
                                                     report.opened_at,
                                                     { time: true },
                                                 ),
                                             },
                                             {
-                                                label: "Keluhan",
+                                                label: 'Keluhan',
                                                 value: report.complaint,
                                                 wide: true,
                                             },
@@ -371,78 +375,78 @@ export default function ReportForm({
                                     label="Alat yang dikerjakan"
                                     addLabel="Tambah alat"
                                     newLine={() => ({
-                                        description: "",
-                                        serial_no: "",
-                                        sw_version: "",
-                                        location: "",
-                                        work_start: "",
-                                        work_finish: "",
+                                        description: '',
+                                        serial_no: '',
+                                        sw_version: '',
+                                        location: '',
+                                        work_start: '',
+                                        work_finish: '',
                                     })}
                                     columns={[
                                         {
-                                            key: "description",
-                                            label: "Deskripsi",
+                                            key: 'description',
+                                            label: 'Deskripsi',
                                             render: (c) => (
                                                 <TextField
                                                     form={form}
-                                                    name={c.path("description")}
+                                                    name={c.path('description')}
                                                     aria-label="Deskripsi"
                                                 />
                                             ),
                                         },
                                         {
-                                            key: "serial_no",
-                                            label: "Serial number",
+                                            key: 'serial_no',
+                                            label: 'Serial number',
                                             render: (c) => (
                                                 <TextField
                                                     form={form}
-                                                    name={c.path("serial_no")}
+                                                    name={c.path('serial_no')}
                                                     aria-label="Serial number"
                                                 />
                                             ),
                                         },
                                         {
-                                            key: "sw_version",
-                                            label: "Versi SW",
+                                            key: 'sw_version',
+                                            label: 'Versi SW',
                                             render: (c) => (
                                                 <TextField
                                                     form={form}
-                                                    name={c.path("sw_version")}
+                                                    name={c.path('sw_version')}
                                                     aria-label="Versi SW"
                                                 />
                                             ),
                                         },
                                         {
-                                            key: "location",
-                                            label: "Lokasi",
+                                            key: 'location',
+                                            label: 'Lokasi',
                                             render: (c) => (
                                                 <TextField
                                                     form={form}
-                                                    name={c.path("location")}
+                                                    name={c.path('location')}
                                                     aria-label="Lokasi"
                                                 />
                                             ),
                                         },
                                         {
-                                            key: "work_start",
-                                            label: "Mulai",
+                                            key: 'work_start',
+                                            label: 'Mulai',
                                             width: 110,
                                             render: (c) => (
                                                 <TimeField
                                                     form={form}
-                                                    name={c.path("work_start")}
+                                                    name={c.path('work_start')}
                                                     ariaLabel="Mulai"
                                                 />
                                             ),
                                         },
                                         {
-                                            key: "work_finish",
-                                            label: "Selesai",
+                                            key: 'work_finish',
+                                            label: 'Selesai',
                                             width: 110,
                                             render: (c) => (
                                                 <TimeField
                                                     form={form}
-                                                    name={c.path("work_finish")}
+                                                    name={c.path('work_finish')}
                                                     ariaLabel="Selesai"
                                                 />
                                             ),
@@ -455,41 +459,41 @@ export default function ReportForm({
                                     label="Alat bantu"
                                     addLabel="Tambah alat bantu"
                                     newLine={() => ({
-                                        code: "",
-                                        description: "",
-                                        usable_limit: "",
+                                        code: '',
+                                        description: '',
+                                        usable_limit: '',
                                     })}
                                     columns={[
                                         {
-                                            key: "code",
-                                            label: "Kode",
+                                            key: 'code',
+                                            label: 'Kode',
                                             render: (c) => (
                                                 <TextField
                                                     form={form}
-                                                    name={c.path("code")}
+                                                    name={c.path('code')}
                                                     aria-label="Kode"
                                                 />
                                             ),
                                         },
                                         {
-                                            key: "description",
-                                            label: "Deskripsi",
+                                            key: 'description',
+                                            label: 'Deskripsi',
                                             render: (c) => (
                                                 <TextField
                                                     form={form}
-                                                    name={c.path("description")}
+                                                    name={c.path('description')}
                                                     aria-label="Deskripsi"
                                                 />
                                             ),
                                         },
                                         {
-                                            key: "usable_limit",
-                                            label: "Batas pakai",
+                                            key: 'usable_limit',
+                                            label: 'Batas pakai',
                                             render: (c) => (
                                                 <TextField
                                                     form={form}
                                                     name={c.path(
-                                                        "usable_limit",
+                                                        'usable_limit',
                                                     )}
                                                     aria-label="Batas pakai"
                                                 />
@@ -503,60 +507,60 @@ export default function ReportForm({
                                     label="Sparepart"
                                     addLabel="Tambah sparepart"
                                     newLine={() => ({
-                                        qty: "",
-                                        part_no: "",
-                                        description: "",
-                                        status: "",
+                                        qty: '',
+                                        part_no: '',
+                                        description: '',
+                                        status: '',
                                     })}
                                     columns={[
                                         {
-                                            key: "qty",
-                                            label: "Qty",
+                                            key: 'qty',
+                                            label: 'Qty',
                                             width: 90,
                                             render: (c) => (
                                                 <TextField
                                                     form={form}
-                                                    name={c.path("qty")}
+                                                    name={c.path('qty')}
                                                     aria-label="Qty"
                                                 />
                                             ),
                                         },
                                         {
-                                            key: "part_no",
-                                            label: "No. part",
+                                            key: 'part_no',
+                                            label: 'No. part',
                                             render: (c) => (
                                                 <TextField
                                                     form={form}
-                                                    name={c.path("part_no")}
+                                                    name={c.path('part_no')}
                                                     aria-label="No. part"
                                                 />
                                             ),
                                         },
                                         {
-                                            key: "description",
-                                            label: "Deskripsi",
+                                            key: 'description',
+                                            label: 'Deskripsi',
                                             render: (c) => (
                                                 <TextField
                                                     form={form}
-                                                    name={c.path("description")}
+                                                    name={c.path('description')}
                                                     aria-label="Deskripsi"
                                                 />
                                             ),
                                         },
                                         {
-                                            key: "status",
-                                            label: "Status",
+                                            key: 'status',
+                                            label: 'Status',
                                             width: 170,
                                             render: (c) => (
                                                 <SelectField
                                                     form={form}
-                                                    name={c.path("status")}
+                                                    name={c.path('status')}
                                                     aria-label="Status"
                                                     options={{
                                                         Implemented:
-                                                            "Implemented",
+                                                            'Implemented',
                                                         Recommendation:
-                                                            "Recommendation",
+                                                            'Recommendation',
                                                     }}
                                                     clearable
                                                 />
@@ -667,12 +671,12 @@ export default function ReportForm({
                                     value={form.data.details.carried_signature}
                                     onChange={(v) =>
                                         form.setData(
-                                            "details.carried_signature" as never,
+                                            'details.carried_signature' as never,
                                             v as never,
                                         )
                                     }
                                     error={
-                                        form.errors["details.carried_signature"]
+                                        form.errors['details.carried_signature']
                                     }
                                 />
                                 <SignaturePad
@@ -680,13 +684,13 @@ export default function ReportForm({
                                     value={form.data.details.approved_signature}
                                     onChange={(v) =>
                                         form.setData(
-                                            "details.approved_signature" as never,
+                                            'details.approved_signature' as never,
                                             v as never,
                                         )
                                     }
                                     error={
                                         form.errors[
-                                            "details.approved_signature"
+                                            'details.approved_signature'
                                         ]
                                     }
                                 />
@@ -704,7 +708,7 @@ export default function ReportForm({
                         Batal
                     </Button>
                     <Button type="submit" loading={form.processing}>
-                        {creating ? "Buat laporan" : "Simpan"}
+                        {creating ? 'Buat laporan' : 'Simpan'}
                     </Button>
                 </Group>
 

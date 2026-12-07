@@ -24,7 +24,10 @@ final class Clock
 
     public static function timezone(Employee $employee): string
     {
-        return $employee->location()->value('timezone') ?? 'Asia/Jakarta';
+        // Memakai relasi yang sudah dimuat bila ada: memanggil ini per karyawan di daftar tidak lagi menjalankan satu query per orang.
+        $zone = $employee->relationLoaded('location') ? $employee->location?->timezone : $employee->location()->value('timezone');
+
+        return $zone ?? 'Asia/Jakarta';
     }
 
     public static function today(Employee $employee): Carbon

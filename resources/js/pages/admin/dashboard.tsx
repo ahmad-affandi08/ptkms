@@ -105,7 +105,9 @@ export default function Dashboard({
             <PageHeader
                 title="Dasbor"
                 description={
-                    auth.user ? `Selamat datang, ${auth.user.name}. ${today}.` : today
+                    auth.user
+                        ? `Selamat datang, ${auth.user.name}. ${today}.`
+                        : today
                 }
             />
             {empty ? (
@@ -119,7 +121,10 @@ export default function Dashboard({
             ) : (
                 <div className="grid gap-4">
                     {top.length > 0 && (
-                        <SimpleGrid cols={{ base: 1, xs: 2, lg: 4 }} spacing="sm">
+                        <SimpleGrid
+                            cols={{ base: 1, xs: 2, lg: 4 }}
+                            spacing="sm"
+                        >
                             {top.map((k) => (
                                 <KpiCard key={k.label} kpi={k} />
                             ))}
@@ -165,7 +170,9 @@ export default function Dashboard({
                                 rightSection={
                                     <IconChevronDown
                                         size={14}
-                                        className={showCards ? 'rotate-180' : ''}
+                                        className={
+                                            showCards ? 'rotate-180' : ''
+                                        }
                                     />
                                 }
                             >
@@ -178,11 +185,19 @@ export default function Dashboard({
                                             {s.title}
                                         </h2>
                                         <SimpleGrid
-                                            cols={{ base: 1, xs: 2, md: 3, xl: 4 }}
+                                            cols={{
+                                                base: 1,
+                                                xs: 2,
+                                                md: 3,
+                                                xl: 4,
+                                            }}
                                             spacing="sm"
                                         >
                                             {s.cards.map((c) => (
-                                                <StatCard key={c.label} card={c} />
+                                                <StatCard
+                                                    key={c.label}
+                                                    card={c}
+                                                />
                                             ))}
                                         </SimpleGrid>
                                     </section>

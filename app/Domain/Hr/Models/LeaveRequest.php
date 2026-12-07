@@ -5,6 +5,7 @@ namespace App\Domain\Hr\Models;
 use App\Domain\Hr\Support\LeaveLedger;
 use App\Domain\Hr\Support\Workdays;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use App\Support\Bell;
 use Carbon\CarbonInterface;
@@ -24,7 +25,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  */
 class LeaveRequest extends Model implements HasMedia
 {
-    use Audited, InteractsWithMedia;
+    use Audited, InteractsWithMedia, LocksRow;
 
     public const STATUSES = [
         'pending_manager' => 'Menunggu atasan', 'pending_hr' => 'Menunggu SDM', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan',
@@ -103,13 +104,17 @@ class LeaveRequest extends Model implements HasMedia
 
     public static function file(Employee $employee, LeaveType $type, CarbonInterface $from, CarbonInterface $to, ?string $half = null, ?string $reason = null, ?string $phone = null): self
     {
-        ($problem = self::problem($employee, $type, $from, $to, $half)) && throw new DomainException($problem);
+        $request = DB::transaction(function () use ($employee, $type, $from, $to, $half, $reason, $phone) {
+            // Baris karyawan dikunci: dua pengajuan cepat dari orang yang sama dicek satu per satu (tumpang tindih dan saldo).
+            Employee::whereKey($employee->id)->lockForUpdate()->value('id');
+            ($problem = self::problem($employee, $type, $from, $to, $half)) && throw new DomainException($problem);
 
-        $request = static::create([
-            'employee_id' => $employee->id, 'leave_type_id' => $type->id, 'start_date' => $from, 'end_date' => $to, 'half_day' => $half,
-            'days' => self::countDays($employee, $type, $from, $to, $half), 'reason' => $reason, 'contact_phone' => $phone,
-            'status' => $employee->manager?->user_id ? 'pending_manager' : 'pending_hr',
-        ]);
+            return static::create([
+                'employee_id' => $employee->id, 'leave_type_id' => $type->id, 'start_date' => $from, 'end_date' => $to, 'half_day' => $half,
+                'days' => self::countDays($employee, $type, $from, $to, $half), 'reason' => $reason, 'contact_phone' => $phone,
+                'status' => $employee->manager?->user_id ? 'pending_manager' : 'pending_hr',
+            ]);
+        });
 
         $label = "{$employee->full_name} mengajukan {$type->name} {$request->period()}";
         $request->status === 'pending_manager'
@@ -158,41 +163,54 @@ class LeaveRequest extends Model implements HasMedia
 
     public function approve(User $by, ?string $note = null): void
     {
-        $this->canDecideBy($by) || throw new DomainException('Pengajuan tidak bisa disetujui oleh Anda.');
+        $step = DB::transaction(function () use ($by, $note) {
+            // Dikunci dan dicek ulang: dua klik "Setujui" (atau SDM dan atasan bersamaan) tidak memotong saldo dua kali.
+            $this->lockFresh();
+            $this->canDecideBy($by) || throw new DomainException('Pengajuan tidak bisa disetujui oleh Anda (mungkin sudah diputuskan).');
 
-        if ($this->canHrDecide($by)) {
-            DB::transaction(function () use ($by, $note) {
+            if ($this->canHrDecide($by)) {
                 $this->update(['status' => 'approved', 'hr_id' => $by->id, 'hr_at' => now(), 'hr_note' => $note]);
                 $this->type->uses_balance && LeaveBalance::create([
                     'employee_id' => $this->employee_id, 'leave_type_id' => $this->leave_type_id, 'kind' => 'usage', 'days' => -$this->days,
                     'effective_date' => $this->start_date, 'leave_request_id' => $this->id, 'note' => "Cuti {$this->period()}",
                 ]);
-            });
+
+                return 'hr';
+            }
+
+            $this->update(['status' => 'pending_hr', 'manager_id' => $by->id, 'manager_at' => now(), 'manager_note' => $note]);
+
+            return 'manager';
+        });
+
+        if ($step === 'hr') {
             Bell::send($this->employee->user, 'Cuti disetujui', "{$this->type->name} {$this->period()} disetujui.", route('admin.hr.leave-requests.index'));
 
             return;
         }
-
-        $this->update(['status' => 'pending_hr', 'manager_id' => $by->id, 'manager_at' => now(), 'manager_note' => $note]);
         self::tellHr('Cuti menunggu persetujuan SDM', "{$this->employee->full_name} - {$this->type->name} {$this->period()} sudah disetujui atasan.");
         Bell::send($this->employee->user, 'Cuti disetujui atasan', "{$this->type->name} {$this->period()} menunggu SDM.", route('admin.hr.leave-requests.index'));
     }
 
     public function reject(User $by, string $note): void
     {
-        ($this->canDecideBy($by) && filled($note)) || throw new DomainException('Pengajuan tidak bisa ditolak.');
+        DB::transaction(function () use ($by, $note) {
+            $this->lockFresh();
+            ($this->canDecideBy($by) && filled($note)) || throw new DomainException('Pengajuan tidak bisa ditolak.');
 
-        $this->update($this->canHrDecide($by)
-            ? ['status' => 'rejected', 'hr_id' => $by->id, 'hr_at' => now(), 'hr_note' => $note]
-            : ['status' => 'rejected', 'manager_id' => $by->id, 'manager_at' => now(), 'manager_note' => $note]);
+            $this->update($this->canHrDecide($by)
+                ? ['status' => 'rejected', 'hr_id' => $by->id, 'hr_at' => now(), 'hr_note' => $note]
+                : ['status' => 'rejected', 'manager_id' => $by->id, 'manager_at' => now(), 'manager_note' => $note]);
+        });
         Bell::send($this->employee->user, 'Cuti ditolak', "{$this->type->name} {$this->period()} ditolak: $note", route('admin.hr.leave-requests.index'));
     }
 
     public function cancel(User $by): void
     {
-        $this->canCancelBy($by) || throw new DomainException('Pengajuan tidak bisa dibatalkan.');
+        DB::transaction(function () use ($by) {
+            $this->lockFresh();
+            $this->canCancelBy($by) || throw new DomainException('Pengajuan tidak bisa dibatalkan.');
 
-        DB::transaction(function () {
             LeaveBalance::where('leave_request_id', $this->id)->get()->each->delete(); // pemakaian dikembalikan
             $this->update(['status' => 'cancelled']);
         });

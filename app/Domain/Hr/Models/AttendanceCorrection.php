@@ -4,6 +4,7 @@ namespace App\Domain\Hr\Models;
 
 use App\Domain\Hr\Support\Clock;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -11,13 +12,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property CarbonInterface $date
  */
 class AttendanceCorrection extends Model
 {
-    use Audited;
+    use Audited, LocksRow;
 
     public const STATUSES = ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan'];
 
@@ -66,33 +68,39 @@ class AttendanceCorrection extends Model
 
     public function approve(User $by, ?string $note = null): void
     {
-        $this->canDecideBy($by) || throw new DomainException('Koreksi tidak bisa disetujui.');
+        DB::transaction(function () use ($by, $note) {
+            $this->lockFresh();
+            $this->canDecideBy($by) || throw new DomainException('Koreksi tidak bisa disetujui.');
 
-        $employee = $this->employee;
-        $tz = Clock::timezone($employee);
-        $schedule = $employee->workSchedule();
-        $day = $this->date->toDateString();
-        $utc = fn (?string $time) => $time ? Carbon::parse("$day $time", $tz)->utc() : null;
+            $employee = $this->employee;
+            $tz = Clock::timezone($employee);
+            $schedule = $employee->workSchedule();
+            $day = $this->date->toDateString();
+            $utc = fn (?string $time) => $time ? Carbon::parse("$day $time", $tz)->utc() : null;
 
-        $attendance = Attendance::firstOrNew(['employee_id' => $employee->id, 'date' => $day]);
-        $attendance->fill([
-            'timezone' => $attendance->exists ? $attendance->timezone : $tz,
-            'scheduled_start' => $attendance->scheduled_start ?? $schedule?->start_time, 'scheduled_end' => $attendance->scheduled_end ?? $schedule?->end_time,
-            'break_minutes' => $attendance->exists ? $attendance->break_minutes : ($schedule->break_minutes ?? 0),
-            'tolerance_minutes' => $attendance->exists ? $attendance->tolerance_minutes : ($schedule->late_tolerance_minutes ?? 0),
-            'clock_in_at' => $utc($this->clock_in) ?? $attendance->clock_in_at, 'clock_out_at' => $utc($this->clock_out) ?? $attendance->clock_out_at,
-            'source' => 'correction', 'note' => $this->reason,
-        ]);
-        $attendance->recalculate();
-        $attendance->save();
+            $attendance = Attendance::firstOrNew(['employee_id' => $employee->id, 'date' => $day]);
+            $attendance->fill([
+                'timezone' => $attendance->exists ? $attendance->timezone : $tz,
+                'scheduled_start' => $attendance->scheduled_start ?? $schedule?->start_time, 'scheduled_end' => $attendance->scheduled_end ?? $schedule?->end_time,
+                'break_minutes' => $attendance->exists ? $attendance->break_minutes : ($schedule->break_minutes ?? 0),
+                'tolerance_minutes' => $attendance->exists ? $attendance->tolerance_minutes : ($schedule->late_tolerance_minutes ?? 0),
+                'clock_in_at' => $utc($this->clock_in) ?? $attendance->clock_in_at, 'clock_out_at' => $utc($this->clock_out) ?? $attendance->clock_out_at,
+                'source' => 'correction', 'note' => $this->reason,
+            ]);
+            $attendance->recalculate();
+            $attendance->save();
 
-        $this->update(['status' => 'approved', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
+            $this->update(['status' => 'approved', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
+        });
     }
 
     public function reject(User $by, string $note): void
     {
-        $this->canDecideBy($by) && filled($note) || throw new DomainException('Koreksi tidak bisa ditolak.');
+        DB::transaction(function () use ($by, $note) {
+            $this->lockFresh();
+            $this->canDecideBy($by) && filled($note) || throw new DomainException('Koreksi tidak bisa ditolak.');
 
-        $this->update(['status' => 'rejected', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
+            $this->update(['status' => 'rejected', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
+        });
     }
 }

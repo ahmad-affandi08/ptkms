@@ -26,7 +26,9 @@ export function TimeField({
             value={(form.data[name] as string) ?? ''}
             onChange={(e) => {
                 form.setData(name, e.currentTarget.value);
-                form.errors[name] && form.clearErrors?.(name);
+                if (form.errors[name]) {
+                    form.clearErrors?.(name);
+                }
                 onValueChange?.(e.currentTarget.value);
             }}
             error={form.errors[name]}

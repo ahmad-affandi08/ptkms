@@ -5,6 +5,7 @@ namespace App\Domain\Accounting\Models;
 use App\Domain\Accounting\Support\Ledger;
 use App\Domain\FieldService\Models\ServiceReport;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use Database\Factories\FinanceVoucherFactory;
 use DomainException;
@@ -29,7 +30,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 #[UseFactory(FinanceVoucherFactory::class)]
 class FinanceVoucher extends Model implements HasMedia
 {
-    use Audited;
+    use Audited, LocksRow;
 
     /** @use HasFactory<FinanceVoucherFactory> */
     use HasFactory, InteractsWithMedia;
@@ -158,14 +159,19 @@ class FinanceVoucher extends Model implements HasMedia
 
     public function submit(User $by): void
     {
-        $this->allow($this->canSubmitBy($by));
-        $this->move('submit', 'submitted', $by, ['submitted_at' => now(), 'rejected_at' => null]);
+        DB::transaction(function () use ($by) {
+            // Setiap perpindahan status dicek ulang setelah baris dikunci: dua pemeriksa tidak bisa menyetujui dan menolak bersamaan.
+            $this->lockFresh();
+            $this->allow($this->canSubmitBy($by));
+            $this->move('submit', 'submitted', $by, ['submitted_at' => now(), 'rejected_at' => null]);
+        });
     }
 
     public function approve(User $by, ?UploadedFile $qr = null): void
     {
-        $this->allow($this->canReviewBy($by));
         DB::transaction(function () use ($by, $qr) {
+            $this->lockFresh();
+            $this->allow($this->canReviewBy($by));
             $qr && $this->addMedia($qr)->toMediaCollection('approved');
             $this->move('approve', 'approved', $by, ['checker_id' => $by->id, 'reviewed_at' => now(), 'approved_at' => now()]);
         });
@@ -173,14 +179,18 @@ class FinanceVoucher extends Model implements HasMedia
 
     public function reject(User $by, string $note): void
     {
-        $this->allow($this->canReviewBy($by) && filled($note));
-        $this->move('reject', 'rejected', $by, ['checker_id' => $by->id, 'reviewed_at' => now(), 'rejected_at' => now()], $note);
+        DB::transaction(function () use ($by, $note) {
+            $this->lockFresh();
+            $this->allow($this->canReviewBy($by) && filled($note));
+            $this->move('reject', 'rejected', $by, ['checker_id' => $by->id, 'reviewed_at' => now(), 'rejected_at' => now()], $note);
+        });
     }
 
     public function sign(User $by, UploadedFile $qr): void
     {
-        $this->allow($this->canSignBy($by));
         DB::transaction(function () use ($by, $qr) {
+            $this->lockFresh();
+            $this->allow($this->canSignBy($by));
             $this->addMedia($qr)->toMediaCollection('received');
             $this->move('sign', 'signed', $by, ['signer_id' => $by->id, 'signed_at' => now()]);
             Ledger::voucher($this->refresh());

@@ -6,6 +6,7 @@ use App\Domain\Hr\Support\HrSettings;
 use App\Domain\Hr\Support\Overtime;
 use App\Domain\Hr\Support\Workdays;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use App\Support\Bell;
 use Carbon\CarbonInterface;
@@ -14,13 +15,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property CarbonInterface $date
  */
 class OvertimeRequest extends Model
 {
-    use Audited;
+    use Audited, LocksRow;
 
     public const STATUSES = ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan'];
 
@@ -125,21 +127,30 @@ class OvertimeRequest extends Model
 
     public function approve(User $by, ?string $note = null): void
     {
-        $this->canDecideBy($by) || throw new DomainException('Pengajuan tidak bisa disetujui oleh Anda.');
-        $this->update(['status' => 'approved', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
+        DB::transaction(function () use ($by, $note) {
+            $this->lockFresh();
+            $this->canDecideBy($by) || throw new DomainException('Pengajuan tidak bisa disetujui oleh Anda.');
+            $this->update(['status' => 'approved', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
+        });
         Bell::send($this->employee->user, 'Lembur disetujui', "{$this->hours} jam pada {$this->date->translatedFormat('d M Y')} disetujui.", route('admin.hr.overtime-requests.index'));
     }
 
     public function reject(User $by, string $note): void
     {
-        ($this->canDecideBy($by) && filled($note)) || throw new DomainException('Pengajuan tidak bisa ditolak.');
-        $this->update(['status' => 'rejected', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
+        DB::transaction(function () use ($by, $note) {
+            $this->lockFresh();
+            ($this->canDecideBy($by) && filled($note)) || throw new DomainException('Pengajuan tidak bisa ditolak.');
+            $this->update(['status' => 'rejected', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
+        });
         Bell::send($this->employee->user, 'Lembur ditolak', "{$this->date->translatedFormat('d M Y')}: $note", route('admin.hr.overtime-requests.index'));
     }
 
     public function cancel(User $by): void
     {
-        $this->canCancelBy($by) || throw new DomainException('Pengajuan tidak bisa dibatalkan.');
-        $this->update(['status' => 'cancelled']);
+        DB::transaction(function () use ($by) {
+            $this->lockFresh();
+            $this->canCancelBy($by) || throw new DomainException('Pengajuan tidak bisa dibatalkan.');
+            $this->update(['status' => 'cancelled']);
+        });
     }
 }

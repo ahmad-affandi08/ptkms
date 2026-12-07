@@ -66,9 +66,7 @@ function LocationModal({
             processing={form.processing}
             onClose={onClose}
             onSubmit={() =>
-                row
-                    ? form.put(row.update_url, done)
-                    : form.post(storeUrl, done)
+                row ? form.put(row.update_url, done) : form.post(storeUrl, done)
             }
         >
             <TextField
@@ -242,7 +240,10 @@ export default function WorkLocations({
                 emptyText="Belum ada lokasi kerja."
                 rowActions={(r) => (
                     <>
-                        <RowButton label="Ubah" onClick={() => setEditing({ row: r })} />
+                        <RowButton
+                            label="Ubah"
+                            onClick={() => setEditing({ row: r })}
+                        />
                         {r.destroy_url && (
                             <ActionButton
                                 label="Hapus"
@@ -258,7 +259,9 @@ export default function WorkLocations({
             />
             {editing && (
                 <LocationModal
-                    key={editing.row?.id ?? JSON.stringify(editing.here ?? 'new')}
+                    key={
+                        editing.row?.id ?? JSON.stringify(editing.here ?? 'new')
+                    }
                     editing={editing}
                     storeUrl={urls.store}
                     timezones={options.timezones}

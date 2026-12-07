@@ -1,9 +1,9 @@
-import { Head, Link } from "@inertiajs/react";
-import { Badge, Button, Text } from "@mantine/core";
-import { DataTable, PageHeader } from "@/admin/components";
-import type { Column } from "@/admin/components";
-import type { Paginated } from "@/admin/lib/types";
-import { RowActions, RowSwitch, Thumb } from "@/pages/admin/site/_shared/parts";
+import { Head, Link } from '@inertiajs/react';
+import { Badge, Button, Text } from '@mantine/core';
+import { DataTable, PageHeader } from '@/admin/components';
+import type { Column } from '@/admin/components';
+import type { Paginated } from '@/admin/lib/types';
+import { RowActions, RowSwitch, Thumb } from '@/pages/admin/site/_shared/parts';
 
 type Row = {
     id: number;
@@ -36,8 +36,8 @@ export default function Index({
 }) {
     const columns: Column<Row>[] = [
         {
-            key: "name",
-            label: "Nama",
+            key: 'name',
+            label: 'Nama',
             sortable: true,
             render: (r) => (
                 <div>
@@ -53,27 +53,25 @@ export default function Index({
             ),
         },
         {
-            key: "thumb",
-            label: "Foto",
+            key: 'thumb',
+            label: 'Foto',
             hideOnMobile: true,
             render: (r) => <Thumb src={r.thumb} />,
         },
         {
-            key: "type",
-            label: "Jenis",
+            key: 'type',
+            label: 'Jenis',
             render: (r) => (
-                <Badge
-                    color={r.type === "software" ? "cyan" : "gray"}
-                >
+                <Badge color={r.type === 'software' ? 'cyan' : 'gray'}>
                     {filterOptions.type[r.type] ?? r.type}
                 </Badge>
             ),
         },
-        { key: "category", label: "Kategori", hideOnMobile: true },
-        { key: "brand", label: "Brand", hideOnMobile: true },
+        { key: 'category', label: 'Kategori', hideOnMobile: true },
+        { key: 'brand', label: 'Brand', hideOnMobile: true },
         {
-            key: "is_featured",
-            label: "Unggulan",
+            key: 'is_featured',
+            label: 'Unggulan',
             render: (r) => (
                 <RowSwitch
                     checked={r.is_featured}
@@ -83,8 +81,8 @@ export default function Index({
             ),
         },
         {
-            key: "is_published",
-            label: "Tampil",
+            key: 'is_published',
+            label: 'Tampil',
             render: (r) => (
                 <RowSwitch
                     checked={r.is_published}
@@ -112,21 +110,21 @@ export default function Index({
                 columns={columns}
                 filters={[
                     {
-                        name: "type",
-                        label: "Jenis",
-                        type: "select",
+                        name: 'type',
+                        label: 'Jenis',
+                        type: 'select',
                         options: filterOptions.type,
                     },
                     {
-                        name: "product_category_id",
-                        label: "Kategori",
-                        type: "select",
+                        name: 'product_category_id',
+                        label: 'Kategori',
+                        type: 'select',
                         options: filterOptions.category,
                     },
                     {
-                        name: "brand_id",
-                        label: "Brand",
-                        type: "select",
+                        name: 'brand_id',
+                        label: 'Brand',
+                        type: 'select',
                         options: filterOptions.brand,
                     },
                 ]}

@@ -4,6 +4,7 @@ namespace App\Domain\Sales\Models;
 
 use App\Domain\Sales\Support\SalesSettings;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
 use App\Support\Bell;
@@ -27,7 +28,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Quotation extends Model
 {
-    use Audited, PricedDocument;
+    use Audited, LocksRow, PricedDocument;
 
     public const STATUSES = [
         'draft' => 'Draf', 'pending_approval' => 'Menunggu persetujuan', 'approved' => 'Disetujui', 'sent' => 'Terkirim',
@@ -219,10 +220,12 @@ class Quotation extends Model
     /** Pesanan penjualan dari penawaran yang diterima pelanggan. */
     public function toOrder(User $by, ?string $poNo = null, ?CarbonInterface $poDate = null): SalesOrder
     {
-        $this->status === 'accepted' || throw new DomainException('Penawaran belum diterima pelanggan.');
-        $this->orders()->where('status', '!=', 'cancelled')->exists() && throw new DomainException('Penawaran ini sudah dibuatkan pesanan.');
-
         return DB::transaction(function () use ($poNo, $poDate) {
+            // Dikunci: klik ganda tidak membuat dua pesanan dari satu penawaran.
+            $this->lockFresh();
+            $this->status === 'accepted' || throw new DomainException('Penawaran belum diterima pelanggan.');
+            $this->orders()->where('status', '!=', 'cancelled')->exists() && throw new DomainException('Penawaran ini sudah dibuatkan pesanan.');
+
             $order = SalesOrder::create([
                 'quotation_id' => $this->id, 'customer_id' => $this->customer_id, 'owner_id' => $this->owner_id, 'customer_po_no' => $poNo, 'customer_po_date' => $poDate,
                 'delivery_address' => $this->customer->address, 'notes' => $this->notes,
