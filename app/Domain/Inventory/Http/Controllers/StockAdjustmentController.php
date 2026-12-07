@@ -10,6 +10,7 @@ use App\Domain\Inventory\Models\StockAdjustmentLine;
 use App\Domain\Inventory\Models\StockBatch;
 use App\Domain\Inventory\Models\Warehouse;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use App\Support\DocumentNumber;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -43,7 +44,7 @@ class StockAdjustmentController extends Controller
 
     public function create(): Response
     {
-        return $this->form(new StockAdjustment(['adjusted_on' => today(), 'warehouse_id' => Warehouse::default()?->id]), [['item_id' => '', 'batch_id' => '', 'qty_diff' => '']]);
+        return $this->form(new StockAdjustment(['adjusted_on' => Biz::today(), 'warehouse_id' => Warehouse::default()?->id]), [['item_id' => '', 'batch_id' => '', 'qty_diff' => '']]);
     }
 
     public function store(StockAdjustmentRequest $request): RedirectResponse

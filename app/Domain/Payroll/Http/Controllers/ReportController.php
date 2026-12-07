@@ -9,6 +9,7 @@ use App\Domain\Payroll\Models\Payslip;
 use App\Domain\Payroll\Support\Pph21;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\Biz;
 use App\Support\ChromePdf;
 use DomainException;
 use Illuminate\Http\Request;
@@ -267,7 +268,7 @@ class ReportController extends Controller
     {
         $year = $request->integer('year');
 
-        return $year >= 2000 && $year <= 2100 ? $year : now()->year;
+        return $year >= 2000 && $year <= 2100 ? $year : Biz::today()->year;
     }
 
     /** @return array{int, int} tahun dan bulan; bawaan: periode terakhir yang sudah dihitung (atau yang sudah disetujui bila `$published`), atau bulan ini. */
@@ -280,12 +281,12 @@ class ReportController extends Controller
         }
         $latest = PayrollRun::query()->when($published, fn ($q) => $q->whereIn('status', ['approved', 'paid']), fn ($q) => $q->where('status', '!=', 'draft'))->orderByDesc('year')->orderByDesc('month')->first(['year', 'month']);
 
-        return $latest ? [$latest->year, $latest->month] : [now()->year, now()->month];
+        return $latest ? [$latest->year, $latest->month] : [Biz::today()->year, Biz::today()->month];
     }
 
     /** @return array<int, int> */
     private function years(): array
     {
-        return PayrollRun::query()->pluck('year')->push(now()->year)->unique()->sortDesc()->values()->map(fn ($y) => (int) $y)->all();
+        return PayrollRun::query()->pluck('year')->push(Biz::today()->year)->unique()->sortDesc()->values()->map(fn ($y) => (int) $y)->all();
     }
 }

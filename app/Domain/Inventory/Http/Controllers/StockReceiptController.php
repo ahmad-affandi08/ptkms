@@ -9,6 +9,7 @@ use App\Domain\Inventory\Models\StockReceipt;
 use App\Domain\Inventory\Models\StockReceiptLine;
 use App\Domain\Inventory\Models\Warehouse;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use App\Support\DocumentNumber;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -43,7 +44,7 @@ class StockReceiptController extends Controller
 
     public function create(): Response
     {
-        return $this->form(new StockReceipt(['received_on' => today(), 'warehouse_id' => Warehouse::default()?->id]), [['purchase_order_line_id' => null, 'item_id' => '', 'qty' => 1, 'unit_cost' => '', 'batch_no' => '', 'expiry_date' => '', 'serials' => []]]);
+        return $this->form(new StockReceipt(['received_on' => Biz::today(), 'warehouse_id' => Warehouse::default()?->id]), [['purchase_order_line_id' => null, 'item_id' => '', 'qty' => 1, 'unit_cost' => '', 'batch_no' => '', 'expiry_date' => '', 'serials' => []]]);
     }
 
     public function store(StockReceiptRequest $request): RedirectResponse

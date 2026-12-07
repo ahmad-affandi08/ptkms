@@ -22,7 +22,7 @@ final class Aging
         $rows = [];
         foreach ($documents as $doc) {
             [$id, $name] = $party($doc);
-            $late = $doc->due_date->lt(today()) ? (int) $doc->due_date->diffInDays(today()) : 0;
+            $late = $doc->due_date->lt(Biz::today()) ? (int) $doc->due_date->diffInDays(Biz::today()) : 0;
             $bucket = match (true) {
                 $late === 0 => 'current', $late <= 30 => 'd30', $late <= 60 => 'd60', $late <= 90 => 'd90', default => 'over',
             };

@@ -9,6 +9,7 @@ use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\Journal;
 use App\Domain\Accounting\Models\JournalLine;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,7 +42,7 @@ class JournalController extends Controller
     {
         return Inertia::render('admin/accounting/journals/form', [
             'accounts' => Account::usable()->get()->map(fn (Account $a) => ['value' => (string) $a->id, 'label' => $a->label()])->all(),
-            'defaults' => ['date' => today()->toDateString()],
+            'defaults' => ['date' => Biz::today()->toDateString()],
             'urls' => ['index' => route('admin.accounting.journals.index'), 'store' => route('admin.accounting.journals.store')],
         ]);
     }

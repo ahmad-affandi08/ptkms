@@ -7,6 +7,7 @@ use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\Holiday;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\OvertimeRequest;
+use App\Support\Biz;
 use Carbon\CarbonInterface;
 
 /** Rekap absensi bulanan per karyawan; angka ini yang nanti dipakai penggajian (potongan alfa, lembur). */
@@ -26,7 +27,7 @@ final class Recap
     {
         $from = $month->copy()->startOfMonth();
         $to = $month->copy()->endOfMonth();
-        $yesterday = today()->subDay();
+        $yesterday = Biz::today()->subDay();
         $holidays = Holiday::between($from, $to);
         // Alfa hanya dihitung sejak absensi dipakai; tanpa ini bulan sebelum sistem berjalan tampak alfa semua.
         $since = HrSettings::get('attendance_start') ?: Attendance::min('date');
@@ -64,7 +65,7 @@ final class Recap
                     $row[$bucket] += $weight;
                 } elseif ($attendance) {
                     $row['present']++;
-                    $row['no_checkout'] += ! $attendance->clock_out_at && $day->lt(today()) ? 1 : 0;
+                    $row['no_checkout'] += ! $attendance->clock_out_at && $day->lt(Biz::today()) ? 1 : 0;
                     $row['late_count'] += $attendance->late_minutes > 0 ? 1 : 0;
                     $row['late_minutes'] += $attendance->late_minutes;
                     $row['early_count'] += $attendance->early_leave_minutes > 0 ? 1 : 0;

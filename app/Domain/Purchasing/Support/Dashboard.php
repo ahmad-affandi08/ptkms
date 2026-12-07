@@ -7,6 +7,7 @@ use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Models\SupplierPayment;
 use App\Models\User;
 use App\Support\Aging;
+use App\Support\Biz;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -30,7 +31,7 @@ final class Dashboard
 
         $user->canAny(['pembelian.kelola', 'pembelian.setujui']) && $out['tasks'] = [...$out['tasks'], ...$task(
             'Pesanan lewat tanggal harapan, barang belum datang',
-            $orders()->whereIn('status', ['approved', 'partial'])->whereDate('expected_date', '<', today())->count(),
+            $orders()->whereIn('status', ['approved', 'partial'])->whereDate('expected_date', '<', Biz::today())->count(),
             route('admin.purchasing.purchase-orders.index'),
         )];
 
@@ -38,7 +39,7 @@ final class Dashboard
             // shortcut: semua tagihan belum lunas dimuat sekali untuk KPI, grafik, tabel, dan tugas; ubah ke agregat SQL bila ribuan tagihan terbuka.
             $bills = SupplierBill::whereIn('status', ['open', 'hold'])->whereColumn('paid_total', '<', 'total')->with('supplier:id,name')
                 ->get(['id', 'number', 'supplier_id', 'due_date', 'total', 'paid_total', 'status']);
-            $overdue = $bills->filter(fn (SupplierBill $b) => $b->due_date->lt(today()));
+            $overdue = $bills->filter(fn (SupplierBill $b) => $b->due_date->lt(Biz::today()));
             $aging = Aging::viewData(Aging::rows($bills, fn (SupplierBill $b) => [$b->supplier_id, $b->supplier->name]));
             $agingUrl = route('admin.purchasing.payables-aging');
 

@@ -5,6 +5,7 @@ namespace App\Domain\Hr\Http\Requests;
 use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Support\HrSettings;
 use App\Domain\Hr\Support\Staff;
+use App\Support\Biz;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,7 +27,7 @@ class StoreAttendanceCorrectionRequest extends FormRequest
             'employee_id' => $hr
                 ? [Rule::requiredIf(! Staff::of($this->user())), 'nullable', Rule::exists('employees', 'id')->where('status', 'active')]
                 : ['prohibited'],
-            'date' => ['required', 'date', 'before_or_equal:today', ...($hr ? [] : ['after_or_equal:'.now()->subDays($window)->toDateString()])],
+            'date' => ['required', 'date', 'before_or_equal:'.Biz::today()->toDateString(), ...($hr ? [] : ['after_or_equal:'.Biz::today()->subDays($window)->toDateString()])],
             'reason' => ['required', 'string', 'max:200'],
             'clock_in' => ['nullable', 'required_without:clock_out', 'date_format:H:i'],
             'clock_out' => ['nullable', 'required_without:clock_in', 'date_format:H:i', 'after:clock_in'],

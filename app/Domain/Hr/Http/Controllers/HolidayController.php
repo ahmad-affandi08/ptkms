@@ -6,6 +6,7 @@ use App\Admin\Table;
 use App\Domain\Hr\Http\Requests\HolidayRequest;
 use App\Domain\Hr\Models\Holiday;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -34,7 +35,7 @@ class HolidayController extends Controller
                     'deduct_url' => $canDeduct && $h->type === 'collective' ? route('admin.hr.holidays.deduct', $h) : null,
                 ]),
             'filterOptions' => ['type' => Holiday::TYPES],
-            'options' => ['years' => collect(range(now()->year, now()->year + 2))->mapWithKeys(fn ($y) => [(string) $y => (string) $y])->all()],
+            'options' => ['years' => collect(range(Biz::today()->year, Biz::today()->year + 2))->mapWithKeys(fn ($y) => [(string) $y => (string) $y])->all()],
             'urls' => ['store' => route('admin.hr.holidays.store'), 'paste' => route('admin.hr.holidays.paste'), 'fixed' => route('admin.hr.holidays.fixed')],
         ]);
     }

@@ -5,6 +5,7 @@ namespace App\Domain\Sales\Models;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
+use App\Support\Biz;
 use App\Support\DocumentNumber;
 use App\Support\Money;
 use Carbon\CarbonInterface;
@@ -40,7 +41,7 @@ class SalesOrder extends Model
     protected static function booted(): void
     {
         static::creating(function (self $order) {
-            $order->order_date ??= today();
+            $order->order_date ??= Biz::today();
             $order->number = filled($order->number) ? $order->number : DocumentNumber::next('SO', $order->order_date);
             $order->owner_id ??= auth()->user()?->id;
         });

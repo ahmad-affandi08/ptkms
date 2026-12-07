@@ -5,6 +5,7 @@ namespace App\Domain\Hr\Http\Controllers;
 use App\Domain\Hr\Models\Department;
 use App\Domain\Hr\Support\Recap;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use App\Support\Csv;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class AttendanceRecapController extends Controller
 
         return Inertia::render('admin/hr/attendance-recap', [
             'month' => $month, 'department' => $department ? (string) $department : '',
-            'months' => collect(range(0, 11))->mapWithKeys(fn ($i) => [now()->startOfMonth()->subMonths($i)->format('Y-m') => now()->startOfMonth()->subMonths($i)->translatedFormat('F Y')])->all(),
+            'months' => collect(range(0, 11))->mapWithKeys(fn ($i) => [Biz::today()->startOfMonth()->subMonths($i)->format('Y-m') => Biz::today()->startOfMonth()->subMonths($i)->translatedFormat('F Y')])->all(),
             'departments' => Department::orderBy('name')->pluck('name', 'id')->all(),
             'columns' => Recap::COLUMNS,
             'rows' => collect($this->rows($request, $month, $department))->map(fn (array $row) => [
@@ -45,7 +46,7 @@ class AttendanceRecapController extends Controller
     private function filters(Request $request): array
     {
         $month = (string) $request->query('month', '');
-        preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) || $month = now()->format('Y-m');
+        preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) || $month = Biz::today()->format('Y-m');
 
         return [$month, $request->integer('department') ?: null];
     }

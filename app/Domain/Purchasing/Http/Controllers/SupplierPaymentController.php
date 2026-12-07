@@ -11,6 +11,7 @@ use App\Domain\Purchasing\Models\SupplierPayment;
 use App\Domain\Purchasing\Models\SupplierPaymentAllocation;
 use App\Domain\Sales\Models\InvoicePayment;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +49,7 @@ class SupplierPaymentController extends Controller
         ])->values()->all());
 
         return Inertia::render('admin/purchasing/supplier-payments/form', [
-            'payment' => ['supplier_id' => '', 'paid_on' => today()->toDateString(), 'method' => 'transfer', 'account_id' => '', 'reference' => '', 'notes' => '', 'allocations' => [['supplier_bill_id' => '', 'amount' => '']]],
+            'payment' => ['supplier_id' => '', 'paid_on' => Biz::today()->toDateString(), 'method' => 'transfer', 'account_id' => '', 'reference' => '', 'notes' => '', 'allocations' => [['supplier_bill_id' => '', 'amount' => '']]],
             'suppliers' => Supplier::orderBy('name')->get()->map(fn (Supplier $s) => ['value' => (string) $s->id, 'label' => $s->name])->all(),
             'bills' => $bills,
             'methods' => InvoicePayment::METHODS,

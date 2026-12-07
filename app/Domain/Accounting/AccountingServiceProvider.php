@@ -8,7 +8,9 @@ use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Domain\Accounting\Support\Dashboard;
 use App\Domain\Accounting\Support\Reports;
 use App\Models\User;
+use App\Support\Biz;
 use App\Support\Money;
+use Illuminate\Support\Facades\Cache;
 
 /** Domain Akuntansi (jurnal, bagan akun, laporan) dan Keuangan (voucher pembayaran bank). */
 class AccountingServiceProvider extends DomainProvider
@@ -50,8 +52,10 @@ class AccountingServiceProvider extends DomainProvider
         $sections = [];
 
         if ($user->can('akuntansi.lihat')) {
-            $month = Reports::incomeStatement(today()->startOfMonth(), today());
-            $cash = Account::where('is_bank', true)->get()->sum(fn (Account $a) => Reports::balance($a));
+            ['month' => $month, 'cash' => $cash] = Cache::remember(Dashboard::STATS_CACHE_KEY, 60, fn () => [
+                'month' => Reports::incomeStatement(Biz::today()->startOfMonth(), Biz::today()),
+                'cash' => Account::where('is_bank', true)->get()->sum(fn (Account $a) => Reports::balance($a)),
+            ]);
             $sections['Keuangan bulan ini'] = [
                 ['label' => 'Kas dan bank', 'value' => Money::rp($cash), 'url' => route('admin.accounting.balance-sheet.index')],
                 ['label' => 'Pendapatan', 'value' => Money::rp((float) collect($month['revenue'])->sum('amount')), 'url' => route('admin.accounting.income-statement.index')],
@@ -62,7 +66,7 @@ class AccountingServiceProvider extends DomainProvider
         if ($user->canViewFinance()) {
             $vouchers = fn () => FinanceVoucher::visibleTo($user);
             $signed = $vouchers()->where('status', 'signed');
-            $months = collect(range(5, 0))->map(fn ($i) => now()->subMonths($i)->startOfMonth());
+            $months = collect(range(5, 0))->map(fn ($i) => Biz::today()->subMonths($i)->startOfMonth());
             $counts = $vouchers()->where('created_at', '>=', $months->first())->pluck('created_at')->countBy(fn ($date) => $date->format('Y-m'));
             $url = route('admin.accounting.finance-vouchers.index');
 

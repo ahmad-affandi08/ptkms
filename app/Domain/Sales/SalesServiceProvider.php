@@ -12,6 +12,7 @@ use App\Domain\Sales\Models\Quotation;
 use App\Domain\Sales\Models\SalesOrder;
 use App\Domain\Sales\Support\Dashboard;
 use App\Models\User;
+use App\Support\Biz;
 use App\Support\Money;
 
 /** Domain Penjualan: CRM, penawaran, pesanan, surat jalan, faktur, dan piutang. */
@@ -58,7 +59,7 @@ class SalesServiceProvider extends DomainProvider
             ['group' => 'Stok & Pengiriman', 'label' => 'Surat Jalan', 'route' => 'admin.sales.delivery-orders.index', 'icon' => 'truck', 'can' => self::DELIVERY_ACCESS, 'sort' => 4],
             [
                 'group' => 'Penjualan', 'label' => 'Faktur Penjualan', 'route' => 'admin.sales.invoices.index', 'icon' => 'file-invoice', 'can' => self::INVOICE_ACCESS, 'sort' => 6,
-                'badge' => fn (User $user) => Invoice::visibleTo($user)->open()->whereDate('due_date', '<', today())->count(),
+                'badge' => fn (User $user) => Invoice::visibleTo($user)->open()->whereDate('due_date', '<', Biz::today())->count(),
             ],
             ['group' => 'Penjualan', 'label' => 'Umur Piutang', 'route' => 'admin.sales.receivables-aging.index', 'icon' => 'clock', 'can' => self::RECEIVABLES_ACCESS, 'sort' => 7],
         ];
@@ -112,7 +113,7 @@ class SalesServiceProvider extends DomainProvider
             $cards[] = ['label' => 'Pesanan siap dikirim', 'value' => $ready, 'color' => $ready ? 'info' : 'gray', 'url' => route('admin.sales.sales-orders.index')];
         }
         if ($user->canAny(self::RECEIVABLES_ACCESS)) {
-            $late = Invoice::visibleTo($user)->open()->whereDate('due_date', '<', today());
+            $late = Invoice::visibleTo($user)->open()->whereDate('due_date', '<', Biz::today());
             $cards[] = [
                 'label' => 'Piutang lewat jatuh tempo', 'value' => Money::rp((float) (clone $late)->selectRaw('COALESCE(SUM(total - paid_total), 0) as due')->value('due')),
                 'description' => (clone $late)->count().' faktur', 'color' => (clone $late)->exists() ? 'danger' : 'gray', 'url' => route('admin.sales.receivables-aging.index'),

@@ -6,6 +6,7 @@ use App\Domain\Accounting\Support\AccountingSettings;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\LocksRow;
 use App\Models\User;
+use App\Support\Biz;
 use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -141,7 +142,7 @@ class Journal extends Model
 
             $lines = $this->lines->map(fn (JournalLine $l) => ['account' => $l->account_id, 'debit' => $l->credit, 'credit' => $l->debit, 'memo' => $l->memo])->all();
 
-            return static::record(today(), "Pembalik {$this->number}: $reason", $lines, [
+            return static::record(Biz::today(), "Pembalik {$this->number}: $reason", $lines, [
                 'kind' => $this->kind, 'source_key' => $sourceKey, 'reversal_of' => $this->id, 'by' => $by,
             ] + ($this->source_type ? ['source' => $this->source] : []));
         });

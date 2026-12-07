@@ -4,6 +4,7 @@ namespace App\Domain\Sales\Models;
 
 use App\Models\Concerns\Audited;
 use App\Models\User;
+use App\Support\Biz;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -63,6 +64,6 @@ class CrmActivity extends Model
      */
     public function scopeDue(Builder $query, int $days = 0): Builder
     {
-        return $query->where('follow_up_done', false)->whereDate('next_follow_up', '<=', today()->addDays($days));
+        return $query->where('follow_up_done', false)->whereDate('next_follow_up', '<=', Biz::today()->addDays($days));
     }
 }

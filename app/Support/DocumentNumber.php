@@ -12,7 +12,7 @@ final class DocumentNumber
 
     public static function next(string $prefix, ?CarbonInterface $date = null): string
     {
-        $date ??= now();
+        $date ??= Biz::today();
 
         $sequence = DB::transaction(function () use ($prefix, $date) {
             $row = DB::table('document_sequences')->where('prefix', $prefix)->where('year', $date->year)->lockForUpdate()->first();

@@ -7,6 +7,7 @@ use App\Domain\Hr\Models\LeaveBalance;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\LeaveType;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Cache;
 
 /** Saldo cuti dihitung dari buku besar hak (+) dan pemakaian (-); pemakaian memakai hak yang paling dulu hangus. */
 final class LeaveLedger
@@ -14,6 +15,16 @@ final class LeaveLedger
     public static function annualType(): ?LeaveType
     {
         return LeaveType::where('code', 'ANNUAL')->first();
+    }
+
+    /**
+     * Seperti ensureGranted, tetapi paling banyak sekali per permintaan: dasbor memanggilnya dari beberapa jalur (kartu, tugas, menu) dan tiap
+     * panggilan menulis ke database pada permintaan GET.
+     */
+    public static function ensureGrantedOnce(Employee $employee): void
+    {
+        // Penyimpanan 'array' hidup selama satu permintaan (dan satu aplikasi uji), jadi tidak ada keadaan yang tertinggal antar-permintaan.
+        Cache::store('array')->add("leave.granted.{$employee->id}", true) && self::ensureGranted($employee);
     }
 
     /**

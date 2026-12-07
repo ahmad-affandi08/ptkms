@@ -9,6 +9,7 @@ use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Models\SupplierPayment;
 use App\Domain\Purchasing\Support\Dashboard;
 use App\Models\User;
+use App\Support\Biz;
 use App\Support\Money;
 
 /** Domain Pembelian dan Utang Usaha: pemasok, pesanan pembelian, tagihan, pembayaran, umur utang, dan aturan pembelian. */
@@ -68,14 +69,14 @@ class PurchasingServiceProvider extends DomainProvider
 
         if ($user->canAny(['pembelian.kelola', 'pembelian.setujui'])) {
             $waiting = PurchaseOrder::whereIn('status', ['approved', 'partial']);
-            $late = (clone $waiting)->whereDate('expected_date', '<', today())->count();
+            $late = (clone $waiting)->whereDate('expected_date', '<', Biz::today())->count();
             $cards[] = ['label' => 'Barang pesanan belum datang', 'value' => (clone $waiting)->count(), 'description' => $late ? "$late lewat tanggal perkiraan" : null, 'color' => $late ? 'danger' : 'info', 'url' => route('admin.purchasing.purchase-orders.index')];
         }
 
         if ($user->canAny(['hutang.kelola', 'hutang.setujui'])) {
             $due = SupplierBill::whereIn('status', ['open', 'hold'])->whereColumn('paid_total', '<', 'total');
             $sum = fn ($q) => Money::rp((float) $q->selectRaw('COALESCE(SUM(total - paid_total), 0) as due')->value('due'));
-            $overdue = (clone $due)->whereDate('due_date', '<', today());
+            $overdue = (clone $due)->whereDate('due_date', '<', Biz::today());
             $cards[] = ['label' => 'Utang usaha', 'value' => $sum(clone $due), 'description' => (clone $due)->count().' tagihan', 'url' => route('admin.purchasing.payables-aging')];
             $cards[] = ['label' => 'Utang lewat jatuh tempo', 'value' => $sum(clone $overdue), 'description' => $overdue->count().' tagihan', 'color' => $overdue->count() ? 'danger' : 'gray', 'url' => route('admin.purchasing.supplier-bills.index', ['filters' => ['scope' => 'overdue']])];
 

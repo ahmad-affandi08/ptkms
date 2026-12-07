@@ -9,6 +9,7 @@ use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\InvoiceLine;
 use App\Domain\Sales\Models\InvoicePayment;
 use App\Domain\Sales\Models\SalesOrder;
+use App\Support\Biz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -32,7 +33,7 @@ class InvoiceController extends SalesController
                 ->sortable(['invoice_date', 'due_date', 'total', 'id'])
                 ->defaultSort('id', 'desc')
                 ->filter('view', fn ($q, $v) => match ($v) {
-                    'open' => $q->open(), 'overdue' => $q->open()->whereDate('due_date', '<', today()), default => $q,
+                    'open' => $q->open(), 'overdue' => $q->open()->whereDate('due_date', '<', Biz::today()), default => $q,
                 })
                 ->filter('customer_id', fn ($q, $v) => $q->where('customer_id', $v))
                 ->map(fn (Invoice $i) => [
@@ -103,7 +104,7 @@ class InvoiceController extends SalesController
         $this->abortUnless($request->user()->can('faktur.kelola'));
         $data = $request->validate([
             'amount' => ['required', 'numeric', 'min:1'],
-            'paid_on' => ['required', 'date', 'before_or_equal:today'],
+            'paid_on' => ['required', 'date', 'before_or_equal:'.Biz::today()->toDateString()],
             'method' => ['required', Rule::in(array_keys(InvoicePayment::METHODS))],
             'account_id' => ['nullable', Rule::exists('accounts', 'id')->where('is_bank', true)->where('is_active', true)],
             'reference' => ['nullable', 'string', 'max:255'],

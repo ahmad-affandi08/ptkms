@@ -11,6 +11,7 @@ use App\Domain\Payroll\Models\Opening;
 use App\Domain\Payroll\Models\PayrollComponent;
 use App\Domain\Payroll\Support\Pph21;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,7 +85,7 @@ class CompensationController extends Controller
             'openings' => Opening::where('employee_id', $employee->id)->get()->mapWithKeys(fn (Opening $o) => [$o->year => [
                 'months' => $o->months, 'gross' => (float) $o->gross, 'deductions' => (float) $o->deductions, 'pph21' => (float) $o->pph21,
             ]])->all(),
-            'year' => (int) now()->year,
+            'year' => (int) Biz::today()->year,
             'urls' => [
                 'index' => route('admin.payroll.compensations.index'), 'update' => route('admin.payroll.compensations.update', $employee),
                 'opening' => route('admin.payroll.compensations.opening', $employee), 'components' => route('admin.payroll.components.index'),

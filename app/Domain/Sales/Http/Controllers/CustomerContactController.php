@@ -4,6 +4,7 @@ namespace App\Domain\Sales\Http\Controllers;
 
 use App\Domain\Sales\Models\CrmActivity;
 use App\Domain\Sales\Models\Customer;
+use App\Support\Biz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -45,7 +46,7 @@ class CustomerContactController extends SalesController
             'type' => ['required', Rule::in(array_keys(CrmActivity::TYPES))],
             'happened_at' => ['nullable', 'date'],
             'summary' => ['required', 'string', 'max:255'],
-            'next_follow_up' => ['nullable', 'date', 'after_or_equal:today'],
+            'next_follow_up' => ['nullable', 'date', 'after_or_equal:'.Biz::today()->toDateString()],
         ]);
         $customer->activities()->create([...$data, 'happened_at' => $data['happened_at'] ?? now(), 'user_id' => $user->id]);
 

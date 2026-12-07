@@ -11,6 +11,7 @@ use App\Domain\Hr\Support\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Bell;
+use App\Support\Biz;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -58,8 +59,8 @@ class AttendanceCorrectionController extends Controller
 
         return Inertia::render('admin/hr/attendance-corrections/create', [
             'employees' => $hr ? Employee::active()->orderBy('full_name')->pluck('full_name', 'id')->all() : null,
-            'defaults' => ['employee_id' => $me ? (string) $me->id : '', 'date' => today()->toDateString()],
-            'limit' => ['days' => $window, 'min' => $hr ? null : today()->subDays($window)->toDateString(), 'max' => today()->toDateString()],
+            'defaults' => ['employee_id' => $me ? (string) $me->id : '', 'date' => Biz::today()->toDateString()],
+            'limit' => ['days' => $window, 'min' => $hr ? null : Biz::today()->subDays($window)->toDateString(), 'max' => Biz::today()->toDateString()],
             'urls' => ['index' => route('admin.hr.attendance-corrections.index'), 'store' => route('admin.hr.attendance-corrections.store')],
         ]);
     }

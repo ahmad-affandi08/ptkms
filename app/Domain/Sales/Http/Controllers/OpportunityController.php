@@ -7,6 +7,7 @@ use App\Domain\Sales\Http\Requests\OpportunityRequest;
 use App\Domain\Sales\Models\Customer;
 use App\Domain\Sales\Models\Opportunity;
 use App\Domain\Sales\Models\Quotation;
+use App\Support\Biz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -31,7 +32,7 @@ class OpportunityController extends SalesController
                 })
                 ->map(fn (Opportunity $o) => [
                     'id' => $o->id, 'title' => $o->title, 'customer' => $o->customer->name, 'stage' => $o->stage, 'amount' => $o->amount,
-                    'expected_close' => $o->expected_close?->toDateString(), 'overdue' => $o->isOpen() && $o->expected_close?->lt(today()), 'owner' => $o->owner?->name,
+                    'expected_close' => $o->expected_close?->toDateString(), 'overdue' => $o->isOpen() && $o->expected_close?->lt(Biz::today()), 'owner' => $o->owner?->name,
                     'url' => route('admin.sales.opportunities.show', $o), ...$this->links($o, $request),
                 ]),
             'filterOptions' => ['stage' => Opportunity::STAGES, 'open' => ['open' => 'Masih berjalan', 'closed' => 'Selesai (menang/kalah)', 'all' => 'Semua']],

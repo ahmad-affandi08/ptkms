@@ -75,6 +75,22 @@ type Trip = {
     } | null;
     submitted_at: string | null;
     voucher: { no: string; status: string; url: string | null } | null;
+    settlement: {
+        status: string | null;
+        label: string;
+        actual_total: number;
+        actual_days_total: number;
+        actual_hotel: number;
+        actual_meal: number;
+        balance: number;
+        note: string | null;
+        review_note: string | null;
+        submitted_at: string | null;
+        reviewed_at: string | null;
+        reviewer: string | null;
+        receipts: { id: number; name: string; size: number; url: string }[];
+        voucher: { no: string; status: string; url: string | null } | null;
+    } | null;
 };
 
 type Urls = {
@@ -86,6 +102,10 @@ type Urls = {
     reject: string;
     cancel: string;
     voucher: string;
+    settlement: string;
+    settlement_approve: string;
+    settlement_reject: string;
+    settlement_voucher: string;
 };
 
 const COSTS: Record<string, string> = {
@@ -123,6 +143,9 @@ export default function BusinessTripShow({
         cancel: boolean;
         voucher: boolean;
         submit: boolean;
+        settle: boolean;
+        review_settlement: boolean;
+        settlement_voucher: boolean;
     };
     urls: Urls;
 }) {
@@ -208,6 +231,60 @@ export default function BusinessTripShow({
                                 confirm={{
                                     title: 'Buat voucher uang muka',
                                     message: `Dibuat voucher pembayaran draf sebesar ${t.total_advance.toLocaleString('id-ID')} ke akun Beban Perjalanan dan Transportasi. Voucher lalu diajukan, diperiksa, dan ditandatangani seperti biasa.`,
+                                    confirmLabel: 'Buat voucher',
+                                }}
+                            />
+                        )}
+                        {can.settle && (
+                            <ActionButton
+                                label="Isi pertanggungjawaban"
+                                url={urls.settlement}
+                                method="get"
+                                icon="receipt"
+                                variant="filled"
+                            />
+                        )}
+                        {can.review_settlement && (
+                            <>
+                                <ActionButton
+                                    label="Setujui pertanggungjawaban"
+                                    url={urls.settlement_approve}
+                                    icon="check"
+                                    color="green"
+                                    variant="filled"
+                                    fields={[
+                                        {
+                                            name: 'note',
+                                            label: 'Catatan (opsional)',
+                                            type: 'textarea',
+                                        },
+                                    ]}
+                                />
+                                <ActionButton
+                                    label="Kembalikan"
+                                    url={urls.settlement_reject}
+                                    icon="arrow-back-up"
+                                    color="orange"
+                                    fields={[
+                                        {
+                                            name: 'note',
+                                            label: 'Alasan pengembalian',
+                                            type: 'textarea',
+                                            required: true,
+                                        },
+                                    ]}
+                                />
+                            </>
+                        )}
+                        {can.settlement_voucher && (
+                            <ActionButton
+                                label="Buat voucher kekurangan"
+                                url={urls.settlement_voucher}
+                                icon="cash"
+                                variant="filled"
+                                confirm={{
+                                    title: 'Buat voucher kekurangan',
+                                    message: `Dibuat voucher pembayaran draf sebesar ${Math.abs(t.settlement?.balance ?? 0).toLocaleString('id-ID')} untuk kekurangan uang muka. Voucher lalu diajukan, diperiksa, dan ditandatangani seperti biasa.`,
                                     confirmLabel: 'Buat voucher',
                                 }}
                             />
@@ -509,6 +586,142 @@ export default function BusinessTripShow({
                     </Text>
                 )}
             </Section>
+
+            {t.settlement && (
+                <Section title="Pertanggungjawaban">
+                    <Group
+                        justify="space-between"
+                        align="flex-start"
+                        wrap="wrap"
+                    >
+                        <div>
+                            <Badge
+                                variant="filled"
+                                color={
+                                    t.settlement.status === 'approved'
+                                        ? 'green'
+                                        : t.settlement.status === 'submitted'
+                                          ? 'orange'
+                                          : 'gray'
+                                }
+                            >
+                                {t.settlement.label}
+                            </Badge>
+                            {t.settlement.status && (
+                                <Text size="sm" mt="xs">
+                                    Biaya sebenarnya{' '}
+                                    <Money value={t.settlement.actual_total} />{' '}
+                                    (harian{' '}
+                                    <Money
+                                        value={t.settlement.actual_days_total}
+                                    />
+                                    , hotel{' '}
+                                    <Money value={t.settlement.actual_hotel} />,
+                                    uang makan{' '}
+                                    <Money value={t.settlement.actual_meal} />)
+                                </Text>
+                            )}
+                            {t.settlement.status && (
+                                <Text
+                                    fw={700}
+                                    mt={4}
+                                    c={
+                                        t.settlement.balance < 0
+                                            ? 'red'
+                                            : undefined
+                                    }
+                                >
+                                    {t.settlement.balance > 0
+                                        ? 'Sisa uang muka, disetor kembali: '
+                                        : t.settlement.balance < 0
+                                          ? 'Kurang bayar, dibayar perusahaan: '
+                                          : 'Pas dengan uang muka'}
+                                    {t.settlement.balance !== 0 && (
+                                        <Money
+                                            value={Math.abs(
+                                                t.settlement.balance,
+                                            )}
+                                        />
+                                    )}
+                                </Text>
+                            )}
+                        </div>
+                        {t.settlement.reviewer && (
+                            <Text size="sm" c="dimmed">
+                                Diperiksa {t.settlement.reviewer}
+                                {t.settlement.reviewed_at && (
+                                    <>
+                                        {' '}
+                                        <DateText
+                                            value={t.settlement.reviewed_at}
+                                            time
+                                        />
+                                    </>
+                                )}
+                            </Text>
+                        )}
+                    </Group>
+                    {t.settlement.note && (
+                        <Text size="sm" mt="sm">
+                            {t.settlement.note}
+                        </Text>
+                    )}
+                    {t.settlement.review_note && (
+                        <Alert color="orange" mt="sm">
+                            Catatan Keuangan: {t.settlement.review_note}
+                        </Alert>
+                    )}
+                    {t.settlement.receipts.length > 0 && (
+                        <div className="mt-3">
+                            <Text
+                                size="xs"
+                                c="dimmed"
+                                tt="uppercase"
+                                fw={600}
+                                mb={4}
+                            >
+                                Bukti
+                            </Text>
+                            <List size="sm" listStyleType="none">
+                                {t.settlement.receipts.map((r) => (
+                                    <List.Item key={r.id}>
+                                        <a
+                                            href={r.url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="underline"
+                                        >
+                                            {r.name}
+                                        </a>
+                                    </List.Item>
+                                ))}
+                            </List>
+                        </div>
+                    )}
+                    {t.settlement.voucher && (
+                        <Text size="sm" mt="sm">
+                            Voucher kekurangan:{' '}
+                            {t.settlement.voucher.url ? (
+                                <a
+                                    href={t.settlement.voucher.url}
+                                    className="underline"
+                                >
+                                    {t.settlement.voucher.no}
+                                </a>
+                            ) : (
+                                t.settlement.voucher.no
+                            )}
+                        </Text>
+                    )}
+                    {t.settlement.status === 'approved' &&
+                        t.settlement.balance > 0 && (
+                            <Text size="xs" c="dimmed" mt="sm">
+                                Kelebihan uang muka disetor kembali ke kas;
+                                Keuangan mencatatnya lewat Jurnal.
+                            </Text>
+                        )}
+                </Section>
+            )}
 
             <Section title="Persetujuan">
                 {t.approvers.length === 0 || !t.approvers[0].name ? (

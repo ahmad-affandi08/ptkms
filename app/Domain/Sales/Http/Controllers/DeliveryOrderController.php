@@ -10,6 +10,7 @@ use App\Domain\Sales\Models\DeliveryOrder;
 use App\Domain\Sales\Models\DeliveryOrderLine;
 use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\SalesOrder;
+use App\Support\Biz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -176,7 +177,7 @@ class DeliveryOrderController extends SalesController
                 'lines' => $delivery->lines->map(fn (DeliveryOrderLine $l) => ['sales_order_line_id' => $l->sales_order_line_id, 'qty' => $l->qty, 'batch_id' => $l->batch_id, 'serials' => $l->serials ?? []])->values(),
             ] : null,
             'defaults' => [
-                'sales_order_id' => $orders->contains('id', $requested) ? $requested : '', 'warehouse_id' => Warehouse::default()->id ?? '', 'delivery_date' => today()->toDateString(),
+                'sales_order_id' => $orders->contains('id', $requested) ? $requested : '', 'warehouse_id' => Warehouse::default()->id ?? '', 'delivery_date' => Biz::today()->toDateString(),
             ],
             'options' => [
                 'orders' => $orders->map(fn (SalesOrder $o) => ['value' => (string) $o->id, 'label' => "{$o->number} · {$o->customer->name}"])->values(),

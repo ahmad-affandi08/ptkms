@@ -13,6 +13,7 @@ use App\Domain\System\Support\Accounts;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Access;
+use App\Support\Biz;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -86,7 +87,7 @@ class EmployeeController extends Controller
                 'update_url' => route('admin.hr.contracts.update', $c), 'destroy_url' => route('admin.hr.contracts.destroy', $c),
             ])->values(),
             'contractNote' => $pkwt ? 'Total PKWT: '.round($pkwt / 365, 1).' tahun (batas 5 tahun termasuk perpanjangan). Uang kompensasi PKWT: 1 bulan upah per 12 bulan masa kerja.' : null,
-            'documents' => $this->documents($employee, $manage),
+            'documents' => $sensitive ? $this->documents($employee, $manage) : [],
             'can' => ['manage' => $manage, 'account' => $manage && ! $employee->user_id && $employee->status === 'active', 'offboard' => $manage && $employee->status === 'active'],
             'options' => ['employment' => Employee::EMPLOYMENT, 'offboard' => ['resigned' => 'Mengundurkan diri', 'terminated' => 'Diberhentikan']],
             'urls' => [
@@ -94,7 +95,7 @@ class EmployeeController extends Controller
                 'account' => route('admin.hr.employees.account', $employee), 'offboard' => route('admin.hr.employees.offboard', $employee),
                 'contracts' => route('admin.hr.employees.contracts.store', $employee),
             ],
-            'defaults' => ['account_email' => $employee->personal_email ?? '', 'today' => today()->toDateString()],
+            'defaults' => ['account_email' => $employee->personal_email ?? '', 'today' => Biz::today()->toDateString()],
         ]);
     }
 
@@ -226,7 +227,7 @@ class EmployeeController extends Controller
         $id = fn (?Employee $e, string ...$fields) => collect($fields)->mapWithKeys(fn ($f) => [$f => (string) ($e->{$f} ?? '')])->all();
 
         return Inertia::render('admin/hr/employees/form', [
-            'employee' => $employee ? ['id' => $employee->id, 'full_name' => $employee->full_name, 'user_id' => $employee->user_id, 'photo_url' => $employee->photoUrl(), 'documents' => $this->documents($employee, true)] : null,
+            'employee' => $employee ? ['id' => $employee->id, 'full_name' => $employee->full_name, 'user_id' => $employee->user_id, 'photo_url' => $employee->photoUrl(), 'documents' => $request->user()?->can('karyawan.data-sensitif') ? $this->documents($employee, true) : []] : null,
             'values' => [
                 ...$text($employee, 'full_name', 'gender', 'religion', 'birth_place', 'marital_status', 'phone', 'personal_email', 'address', 'emergency_name', 'emergency_relation',
                     'emergency_phone', 'employee_no', 'job_title', 'end_reason', 'notes'),

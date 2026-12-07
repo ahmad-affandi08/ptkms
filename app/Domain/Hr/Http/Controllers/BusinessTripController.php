@@ -3,6 +3,7 @@
 namespace App\Domain\Hr\Http\Controllers;
 
 use App\Admin\Table;
+use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Domain\Hr\Http\Requests\BusinessTripRequest;
 use App\Domain\Hr\Models\BusinessTrip;
 use App\Domain\Hr\Models\BusinessTripDay;
@@ -13,6 +14,7 @@ use App\Domain\Sales\Models\SalesOrder;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Biz;
 use App\Support\ChromePdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -39,6 +41,8 @@ class BusinessTripController extends Controller
                     'to_decide' => $q->where(fn (Builder $w) => $w->where(fn (Builder $a) => $a->where('status', 'pending_1')->where('approver1_id', $user->id))
                         ->orWhere(fn (Builder $b) => $b->where('status', 'pending_2')->where('approver2_id', $user->id))),
                     'to_pay' => $q->where('status', 'approved')->whereNull('finance_voucher_id'),
+                    'to_review' => $q->where('settlement_status', 'submitted'),
+                    'to_settle' => $q->where('status', 'approved')->whereHas('employee', fn (Builder $e) => $e->where('user_id', $user->id))->where(fn (Builder $s) => $s->whereNull('settlement_status')->orWhere('settlement_status', 'draft'))->whereDate('return_on', '<=', Biz::today()->toDateString()),
                     default => $q,
                 })
                 ->map(fn (BusinessTrip $t) => [
@@ -49,7 +53,7 @@ class BusinessTripController extends Controller
                 ]),
             'filterOptions' => [
                 'status' => BusinessTrip::STATUSES,
-                'scope' => ['mine' => 'Milik saya', 'to_decide' => 'Menunggu keputusan saya', ...($user->can('perjalanan.cairkan') ? ['to_pay' => 'Menunggu pencairan'] : [])],
+                'scope' => ['mine' => 'Milik saya', 'to_decide' => 'Menunggu keputusan saya', 'to_settle' => 'Perlu pertanggungjawaban saya', ...($user->can('perjalanan.cairkan') ? ['to_pay' => 'Menunggu pencairan', 'to_review' => 'Pertanggungjawaban menunggu verifikasi'] : [])],
             ],
             'urls' => ['create' => Staff::of($user) ? route('admin.hr.business-trips.create') : null],
         ]);
@@ -115,7 +119,16 @@ class BusinessTripController extends Controller
                 'days' => $t->days->map(fn (BusinessTripDay $d) => [
                     'date' => $d->date->toDateString(), 'city' => $d->city, 'customer' => $d->customer, 'device' => $d->device, 'purpose' => $d->purpose, 'other_label' => $d->other_label,
                     ...collect(array_keys(BusinessTripDay::COSTS))->mapWithKeys(fn (string $c) => [$c => (float) $d->getAttribute($c)])->all(), 'total' => $d->total(),
+                    'actual' => $t->settlement_status ? [...collect(BusinessTripDay::actualColumns())->mapWithKeys(fn (string $c) => [$c => (float) $d->getAttribute($c)])->all(), 'total' => $d->actualTotal(), 'other_label' => $d->act_other_label] : null,
                 ])->all(),
+                'settlement' => $t->status === 'approved' ? [
+                    'status' => $t->settlement_status, 'label' => $t->settlement_status ? BusinessTrip::SETTLEMENT_STATUSES[$t->settlement_status] : 'Belum diisi',
+                    'actual_total' => $t->actual_total, 'actual_days_total' => $t->actual_days_total, 'actual_hotel' => $t->actual_hotel, 'actual_meal' => $t->actual_meal, 'balance' => $t->settlement_balance,
+                    'note' => $t->settlement_note, 'review_note' => $t->settlement_review_note, 'submitted_at' => $t->settlement_submitted_at?->toIso8601String(), 'reviewed_at' => $t->settlement_reviewed_at?->toIso8601String(),
+                    'reviewer' => $t->settlement_reviewed_by ? User::find($t->settlement_reviewed_by)?->name : null,
+                    'receipts' => $t->canSeeReceiptsBy($user) ? $t->receiptList(false) : [],
+                    'voucher' => $t->settlement_voucher_id ? $this->voucherInfo($t->settlement_voucher_id, $user) : null,
+                ] : null,
                 'approvers' => [
                     ['name' => $t->approver1?->name, 'at' => $t->step1_at?->toIso8601String(), 'note' => $t->step1_note, 'state' => $this->stepState($t, 1)],
                     ...($t->approver2_id ? [['name' => $t->approver2?->name, 'at' => $t->step2_at?->toIso8601String(), 'note' => $t->step2_note, 'state' => $this->stepState($t, 2)]] : []),
@@ -126,11 +139,16 @@ class BusinessTripController extends Controller
                 'voucher' => $t->voucher ? ['no' => $t->voucher->voucher_no, 'status' => $t->voucher->status, 'url' => $t->voucher->maker_id === $user->id || $user->seesAllVouchers() ? route('admin.accounting.finance-vouchers.show', $t->voucher) : null] : null,
             ],
             'status_labels' => BusinessTrip::STATUSES,
-            'can' => ['edit' => $t->canEditBy($user), 'decide' => $decide, 'cancel' => $t->canCancelBy($user), 'voucher' => $t->canVoucherBy($user), 'submit' => $t->canEditBy($user) && $t->approver1_id !== null],
+            'can' => [
+                'edit' => $t->canEditBy($user), 'decide' => $decide, 'cancel' => $t->canCancelBy($user), 'voucher' => $t->canVoucherBy($user), 'submit' => $t->canEditBy($user) && $t->approver1_id !== null,
+                'settle' => $t->canSettleBy($user), 'review_settlement' => $t->canReviewSettlementBy($user), 'settlement_voucher' => $t->canSettlementVoucherBy($user),
+            ],
             'urls' => [
                 'index' => route('admin.hr.business-trips.index'), 'edit' => route('admin.hr.business-trips.edit', $t), 'pdf' => route('admin.hr.business-trips.pdf', $t),
                 'submit' => route('admin.hr.business-trips.submit', $t), 'approve' => route('admin.hr.business-trips.approve', $t), 'reject' => route('admin.hr.business-trips.reject', $t),
                 'cancel' => route('admin.hr.business-trips.cancel', $t), 'voucher' => route('admin.hr.business-trips.voucher', $t),
+                'settlement' => route('admin.hr.business-trips.settlement.edit', $t), 'settlement_approve' => route('admin.hr.business-trips.settlement.approve', $t),
+                'settlement_reject' => route('admin.hr.business-trips.settlement.reject', $t), 'settlement_voucher' => route('admin.hr.business-trips.settlement.voucher', $t),
             ],
         ]);
     }
@@ -191,6 +209,14 @@ class BusinessTripController extends Controller
     }
 
     // --- Pembantu -----------------------------------------------------------------------------------------------
+
+    /** @return array{no: string, status: string, url: string|null}|null */
+    private function voucherInfo(int $id, User $user): ?array
+    {
+        $v = FinanceVoucher::find($id);
+
+        return $v ? ['no' => $v->voucher_no, 'status' => $v->status, 'url' => $v->maker_id === $user->id || $user->seesAllVouchers() ? route('admin.accounting.finance-vouchers.show', $v) : null] : null;
+    }
 
     private function user(Request $request): User
     {

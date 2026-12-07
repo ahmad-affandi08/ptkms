@@ -41,11 +41,12 @@ class PasswordResetController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
-        $data = $request->validate(['token' => ['required'], 'email' => ['required', 'email'], 'password' => ['required', 'confirmed', PasswordRule::min(8)]]);
+        $data = $request->validate(['token' => ['required'], 'email' => ['required', 'email'], 'password' => ['required', 'confirmed', PasswordRule::default()]]);
 
         $status = Password::reset($data, function (User $user, string $password) {
             $user->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60)])->save();
             event(new PasswordReset($user));
+            activity('akses')->causedBy($user)->performedOn($user)->event('password_reset')->log('Kata sandi diatur ulang lewat tautan email');
         });
 
         $status === Password::PASSWORD_RESET || throw ValidationException::withMessages(['email' => __($status)]);

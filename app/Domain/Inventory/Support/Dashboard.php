@@ -6,6 +6,7 @@ use App\Domain\Inventory\Models\Item;
 use App\Domain\Inventory\Models\StockBatch;
 use App\Domain\Sales\Support\SalesSettings;
 use App\Models\User;
+use App\Support\Biz;
 use App\Support\Money;
 
 /** Isi dasbor domain Stok (kontrak: docs/ARCHITECTURE.md bagian 4.9); satu query per widget, ambang hari sama dengan stats(). */
@@ -27,11 +28,11 @@ final class Dashboard
         $low = Item::where('is_active', true)->where('kind', '!=', 'service')->where('min_stock', '>', 0)->whereRaw('COALESCE('.self::ON_HAND.', 0) < items.min_stock')->orderBy('name')->pluck('name');
         $low->isNotEmpty() && $tasks[] = ['label' => 'Stok di bawah minimum', 'count' => $low->count(), 'url' => route('admin.inventory.items.index', ['filters' => ['low' => '1']]), 'tone' => 'bad', 'detail' => $low->take(3)->implode(', ')];
 
-        $batches = StockBatch::join('items', 'items.id', '=', 'stock_batches.item_id')->whereNotNull('expiry_date')->whereDate('expiry_date', '<=', today()->addDays($days))
+        $batches = StockBatch::join('items', 'items.id', '=', 'stock_batches.item_id')->whereNotNull('expiry_date')->whereDate('expiry_date', '<=', Biz::today()->addDays($days))
             ->whereRaw('(select sum(qty) from stock_movements where stock_movements.batch_id = stock_batches.id) > 0')->orderBy('expiry_date')->get(['items.name', 'stock_batches.batch_no']);
         $batches->isNotEmpty() && $tasks[] = ['label' => "Batch kedaluwarsa ≤ $days hari", 'count' => $batches->count(), 'url' => $url, 'tone' => 'warn', 'detail' => $batches->take(2)->map(fn ($b) => "{$b->getAttribute('name')} ({$b->batch_no})")->implode(', ')];
 
-        $licences = Item::where('is_active', true)->whereNotNull('registration_expires')->whereDate('registration_expires', '<=', today()->addDays($days))->orderBy('registration_expires')->pluck('name');
+        $licences = Item::where('is_active', true)->whereNotNull('registration_expires')->whereDate('registration_expires', '<=', Biz::today()->addDays($days))->orderBy('registration_expires')->pluck('name');
         $licences->isNotEmpty() && $tasks[] = ['label' => "Izin edar berakhir ≤ $days hari", 'count' => $licences->count(), 'url' => $url, 'tone' => 'warn', 'detail' => $licences->take(3)->implode(', ')];
 
         $kpis = [];

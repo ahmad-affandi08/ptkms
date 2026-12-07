@@ -8,6 +8,7 @@ use App\Models\Concerns\Audited;
 use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use App\Support\Bell;
+use App\Support\Biz;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -156,9 +157,9 @@ class LeaveRequest extends Model implements HasMedia
     /** Pemilik boleh membatalkan selama menunggu atau cuti yang disetujui belum mulai; SDM boleh membatalkan kapan saja sebelum selesai. */
     public function canCancelBy(User $user): bool
     {
-        $open = in_array($this->status, ['pending_manager', 'pending_hr'], true) || ($this->status === 'approved' && $this->end_date->gte(today()));
+        $open = in_array($this->status, ['pending_manager', 'pending_hr'], true) || ($this->status === 'approved' && $this->end_date->gte(Biz::today()));
 
-        return $open && (($this->isOwn($user) && ($this->status !== 'approved' || $this->start_date->gt(today()))) || $user->can('cuti.kelola'));
+        return $open && (($this->isOwn($user) && ($this->status !== 'approved' || $this->start_date->gt(Biz::today()))) || $user->can('cuti.kelola'));
     }
 
     public function approve(User $by, ?string $note = null): void

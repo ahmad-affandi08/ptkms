@@ -11,6 +11,7 @@ use App\Domain\Hr\Support\Staff;
 use App\Domain\Hr\Support\Workdays;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Biz;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,7 +46,7 @@ class OvertimeRequestController extends Controller
         $employee = Staff::of($request->user()) ?? abort(403);
 
         return Inertia::render('admin/hr/overtime-requests/create', [
-            'defaults' => ['date' => today()->toDateString()],
+            'defaults' => ['date' => Biz::today()->toDateString()],
             'preview' => Inertia::optional(fn () => $this->preview($employee, $request)),
             'urls' => ['index' => route('admin.hr.overtime-requests.index'), 'store' => route('admin.hr.overtime-requests.store'), 'create' => route('admin.hr.overtime-requests.create')],
         ]);

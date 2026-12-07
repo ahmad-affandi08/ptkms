@@ -58,7 +58,7 @@ class MorphAliasMigrationTest extends TestCase
         $report = ServiceReport::factory()->create();
         Storage::fake(config('media-library.disk_name', 'public'));
         $photo = UploadedFile::fake()->image('a.jpg');
-        $media = $report->addMedia($photo->getRealPath())->preservingOriginal()->toMediaCollection('before');
+        $media = $report->addMedia($photo->getRealPath())->usingFileName('foto.jpg')->preservingOriginal()->toMediaCollection('before');
 
         $user->givePermissionTo('konten.kelola');
         $activity = Activity::create(['log_name' => 'uji', 'description' => 'uji', 'subject_type' => 'x', 'subject_id' => 1, 'causer_type' => 'x', 'causer_id' => $user->id]);
@@ -125,7 +125,7 @@ class MorphAliasMigrationTest extends TestCase
         Storage::fake(config('media-library.disk_name', 'public'));
         $report = ServiceReport::factory()->create();
         $photo = UploadedFile::fake()->image('b.jpg');
-        $media = $report->addMedia($photo->getRealPath())->preservingOriginal()->toMediaCollection('before');
+        $media = $report->addMedia($photo->getRealPath())->usingFileName('foto.jpg')->preservingOriginal()->toMediaCollection('before');
         $this->assertSame('service_report', $media->getRawOriginal('model_type'));
         $this->assertTrue(Media::find($media->id)->model->is($report));
     }

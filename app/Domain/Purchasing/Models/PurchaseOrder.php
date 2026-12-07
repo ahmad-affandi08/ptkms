@@ -10,6 +10,7 @@ use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
 use App\Support\Bell;
+use App\Support\Biz;
 use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -50,7 +51,7 @@ class PurchaseOrder extends Model
     protected static function booted(): void
     {
         static::creating(function (self $order) {
-            $order->order_date ??= today();
+            $order->order_date ??= Biz::today();
             $order->number = filled($order->number) ? $order->number : DocumentNumber::next('PO', $order->order_date);
             $order->created_by ??= auth()->user()?->id;
             $order->terms ??= PurchaseSettings::get('terms');
@@ -202,7 +203,7 @@ class PurchaseOrder extends Model
             $this->receipts()->where('status', 'draft')->exists() && throw new DomainException('Masih ada penerimaan barang berstatus draf untuk pesanan ini; posting atau hapus dulu.');
 
             $receipt = StockReceipt::create([
-                'number' => DocumentNumber::next('GR'), 'warehouse_id' => $this->warehouse_id, 'purchase_order_id' => $this->id, 'received_on' => today(),
+                'number' => DocumentNumber::next('GR'), 'warehouse_id' => $this->warehouse_id, 'purchase_order_id' => $this->id, 'received_on' => Biz::today(),
                 'supplier_name' => $this->supplier->name, 'created_by' => auth()->user()?->id,
             ]);
             foreach ($this->lines as $line) {

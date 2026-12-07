@@ -8,6 +8,7 @@ use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
 use App\Support\Bell;
+use App\Support\Biz;
 use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -47,7 +48,7 @@ class Quotation extends Model
     protected static function booted(): void
     {
         static::creating(function (self $quote) {
-            $quote->quote_date ??= today();
+            $quote->quote_date ??= Biz::today();
             $quote->valid_until ??= $quote->quote_date->copy()->addDays((int) SalesSettings::get('quote_valid_days'));
             $quote->number = filled($quote->number) ? $quote->number : DocumentNumber::next('QT', $quote->quote_date);
             $quote->owner_id ??= auth()->user()?->id;
@@ -181,7 +182,7 @@ class Quotation extends Model
     public function accept(): void
     {
         in_array($this->status, ['approved', 'sent'], true) || throw new DomainException('Penawaran belum disetujui atau dikirim.');
-        $this->valid_until->lt(today()) && throw new DomainException('Penawaran sudah kedaluwarsa; buat penawaran baru.');
+        $this->valid_until->lt(Biz::today()) && throw new DomainException('Penawaran sudah kedaluwarsa; buat penawaran baru.');
         $this->update(['status' => 'accepted']);
         $this->opportunity?->isOpen() && $this->opportunity->moveTo('won');
     }
@@ -201,7 +202,7 @@ class Quotation extends Model
     /** Penawaran terkirim yang lewat masa berlakunya menjadi kedaluwarsa (dijalankan harian). */
     public static function expireOverdue(): int
     {
-        return static::whereIn('status', ['approved', 'sent'])->whereDate('valid_until', '<', today())->update(['status' => 'expired']);
+        return static::whereIn('status', ['approved', 'sent'])->whereDate('valid_until', '<', Biz::today())->update(['status' => 'expired']);
     }
 
     /** Salinan sebagai draf baru (revisi atau penawaran serupa). */

@@ -74,9 +74,11 @@ class UserController extends Controller
     {
         $target = $request->target() ?? abort(404);
         $data = $request->validated();
-        DB::transaction(function () use ($target, $data) {
+        DB::transaction(function () use ($target, $data, $request) {
             $target->update(array_filter(Arr::only($data, ['name', 'email', 'password', 'is_active']), fn ($v) => $v !== null));
             $target->syncRoles(Role::whereKey($data['roles'])->get());
+            // Kata sandi tidak masuk log perubahan model, jadi reset oleh admin dicatat sendiri (siapa, akun siapa, kapan).
+            filled($data['password'] ?? null) && activity('akses')->causedBy($request->user())->performedOn($target)->event('password_reset')->log("Kata sandi {$target->email} diatur ulang oleh admin");
         });
 
         return redirect()->route('admin.system.users.index')->with('success', 'Pengguna disimpan.');

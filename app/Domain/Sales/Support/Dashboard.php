@@ -11,6 +11,7 @@ use App\Domain\Sales\Models\SalesOrder;
 use App\Domain\Sales\SalesServiceProvider as Sales;
 use App\Models\User;
 use App\Support\Aging;
+use App\Support\Biz;
 use App\Support\Money;
 
 /** Isi dasbor domain Penjualan (kontrak: docs/ARCHITECTURE.md bagian 4.9); satu query agregat per widget. */
@@ -42,7 +43,7 @@ final class Dashboard
         $user->can('pengiriman.kelola') && self::task($out, 'Pesanan siap dikirim', SalesOrder::whereIn('status', ['confirmed', 'partial'])->count(), route('admin.sales.sales-orders.index'), 'info');
 
         if ($receivables) {
-            $ar = Invoice::visibleTo($user)->open()->selectRaw('COUNT(*) as n, COALESCE(SUM(total - paid_total), 0) as due, COALESCE(SUM(due_date < ?), 0) as late, COALESCE(SUM(CASE WHEN due_date < ? THEN total - paid_total END), 0) as late_due', [today()->toDateString(), today()->toDateString()])->first();
+            $ar = Invoice::visibleTo($user)->open()->selectRaw('COUNT(*) as n, COALESCE(SUM(total - paid_total), 0) as due, COALESCE(SUM(due_date < ?), 0) as late, COALESCE(SUM(CASE WHEN due_date < ? THEN total - paid_total END), 0) as late_due', [Biz::today()->toDateString(), Biz::today()->toDateString()])->first();
             $late = (int) $ar?->getAttribute('late');
             $out['kpis'][] = [
                 'label' => 'Piutang belum lunas', 'value' => Money::rp($ar?->getAttribute('due')), 'hint' => (int) $ar?->getAttribute('n')." faktur, $late lewat jatuh tempo",
@@ -85,7 +86,7 @@ final class Dashboard
     /** @return array<string, mixed> */
     private static function monthly(User $user): array
     {
-        $from = today()->startOfMonth()->subMonths(5);
+        $from = Biz::today()->startOfMonth()->subMonths(5);
         $billed = Invoice::visibleTo($user)->where('status', 'issued')->whereDate('invoice_date', '>=', $from)
             ->groupBy('ym')->selectRaw("DATE_FORMAT(invoice_date, '%Y-%m') as ym, SUM(total) as total")->pluck('total', 'ym');
         $paid = InvoicePayment::whereDate('paid_on', '>=', $from)->whereHas('invoice', fn ($q) => $q->visibleTo($user))
@@ -108,7 +109,7 @@ final class Dashboard
     /** @return array<string, mixed> */
     private static function aging(User $user): array
     {
-        $day = today()->toDateString();
+        $day = Biz::today()->toDateString();
         $sums = Invoice::visibleTo($user)->open()->groupBy('bucket')->selectRaw(
             "CASE WHEN DATEDIFF(?, due_date) <= 0 THEN 'current' WHEN DATEDIFF(?, due_date) <= 30 THEN 'd30' WHEN DATEDIFF(?, due_date) <= 60 THEN 'd60' WHEN DATEDIFF(?, due_date) <= 90 THEN 'd90' ELSE 'over' END as bucket, SUM(total - paid_total) as total",
             [$day, $day, $day, $day],
@@ -124,7 +125,7 @@ final class Dashboard
     /** @return array<string, mixed> */
     private static function overdueTable(User $user): array
     {
-        $rows = Invoice::visibleTo($user)->open()->whereDate('due_date', '<', today())->with('customer:id,name')->orderByRaw('total - paid_total desc')->limit(5)->get()
+        $rows = Invoice::visibleTo($user)->open()->whereDate('due_date', '<', Biz::today())->with('customer:id,name')->orderByRaw('total - paid_total desc')->limit(5)->get()
             ->map(fn (Invoice $i) => ['number' => $i->number, 'customer' => $i->customer->name, 'due_date' => $i->due_date->format('d/m/Y'), 'outstanding' => $i->outstanding(), 'url' => route('admin.sales.invoices.show', $i)]);
 
         return [

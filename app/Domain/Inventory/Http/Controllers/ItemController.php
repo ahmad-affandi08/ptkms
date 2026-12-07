@@ -9,6 +9,7 @@ use App\Domain\Inventory\Models\StockBatch;
 use App\Domain\Inventory\Models\StockMovement;
 use App\Domain\Inventory\Models\StockSerial;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -92,11 +93,11 @@ class ItemController extends Controller
             'options' => ['kind' => Item::KINDS, 'tracking' => Item::TRACKING, 'categories' => Item::whereNotNull('category')->distinct()->orderBy('category')->pluck('category')->all()],
             'serials' => $edit && $item->tracking === 'serial' ? $item->serials()->with(['customer', 'warehouse'])->latest('id')->limit(200)->get()->map(fn (StockSerial $s) => [
                 'id' => $s->id, 'serial_no' => $s->serial_no, 'status' => $s->status, 'warehouse' => $s->warehouse?->name, 'customer' => $s->customer?->name,
-                'delivered_on' => $s->delivered_on?->toDateString(), 'warranty_until' => $s->warranty_until?->toDateString(), 'warranty_expired' => (bool) $s->warranty_until?->lt(today()),
+                'delivered_on' => $s->delivered_on?->toDateString(), 'warranty_until' => $s->warranty_until?->toDateString(), 'warranty_expired' => (bool) $s->warranty_until?->lt(Biz::today()),
             ])->all() : null,
             'batches' => $edit && $item->tracking === 'batch' ? $item->batches()->orderBy('expiry_date')->get()->map(fn (StockBatch $b) => [
                 'id' => $b->id, 'batch_no' => $b->batch_no, 'expiry_date' => $b->expiry_date?->toDateString(), 'on_hand' => (float) ($onHand[$b->id] ?? 0),
-                'expired' => (bool) $b->expiry_date?->lt(today()), 'expiring' => (bool) $b->expiry_date?->lt(today()->addDays(90)),
+                'expired' => (bool) $b->expiry_date?->lt(Biz::today()), 'expiring' => (bool) $b->expiry_date?->lt(Biz::today()->addDays(90)),
             ])->all() : null,
             'movements' => $movements->map(fn (StockMovement $m) => [
                 'id' => $m->id, 'moved_at' => $m->moved_at->toDateTimeString(), 'type' => $m->type, 'qty' => $m->qty, 'warehouse' => $m->warehouse->name,

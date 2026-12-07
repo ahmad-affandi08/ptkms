@@ -9,6 +9,7 @@ use App\Models\Concerns\Audited;
 use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use App\Support\Bell;
+use App\Support\Biz;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -82,8 +83,8 @@ class OvertimeRequest extends Model
 
         return match (true) {
             $hours <= 0 => 'Jam selesai harus setelah jam mulai (lembur melewati tengah malam diajukan terpisah per hari).',
-            $date->gt(today()->addDays(14)) => 'Lembur hanya bisa diajukan paling jauh 14 hari ke depan.',
-            $date->lt(today()->subDays($back)) => "Lembur hanya bisa diajukan paling lama $back hari setelah kejadian.",
+            $date->gt(Biz::today()->addDays(14)) => 'Lembur hanya bisa diajukan paling jauh 14 hari ke depan.',
+            $date->lt(Biz::today()->subDays($back)) => "Lembur hanya bisa diajukan paling lama $back hari setelah kejadian.",
             $dayHours + $hours > Overtime::MAX_DAILY_HOURS => 'Lembur paling banyak '.Overtime::MAX_DAILY_HOURS.' jam sehari (PP 35/2021 Pasal 26); sudah ada '.$dayHours.' jam pada tanggal itu.',
             self::weekHours($employee, $date) + $hours > Overtime::MAX_WEEKLY_HOURS => 'Lembur paling banyak '.Overtime::MAX_WEEKLY_HOURS.' jam seminggu (PP 35/2021 Pasal 26).',
             default => null,

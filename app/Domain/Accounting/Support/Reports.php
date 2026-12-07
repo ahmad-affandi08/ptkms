@@ -20,7 +20,8 @@ final class Reports
     private static function sums(?CarbonInterface $from, ?CarbonInterface $to): Collection
     {
         return DB::table('journal_lines')->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
-            ->when($from, fn ($q) => $q->whereDate('journals.date', '>=', $from))->when($to, fn ($q) => $q->whereDate('journals.date', '<=', $to))
+            // Perbandingan langsung pada kolom DATE (bukan whereDate/date()): indeks journals.date bisa dipakai.
+            ->when($from, fn ($q) => $q->where('journals.date', '>=', $from->toDateString()))->when($to, fn ($q) => $q->where('journals.date', '<=', $to->toDateString()))
             ->groupBy('journal_lines.account_id')->selectRaw('journal_lines.account_id, SUM(debit) as d, SUM(credit) as c')->get()
             ->mapWithKeys(fn ($r) => [(int) $r->account_id => ['debit' => (float) $r->d, 'credit' => (float) $r->c]]);
     }
@@ -54,7 +55,15 @@ final class Reports
      */
     public static function incomeStatement(?CarbonInterface $from, CarbonInterface $to): array
     {
-        $sums = self::sums($from, $to);
+        return self::statement(self::sums($from, $to));
+    }
+
+    /**
+     * @param  Collection<int, array{debit: float, credit: float}>  $sums
+     * @return array{revenue: list<array{account: Account, amount: float}>, cogs: list<array{account: Account, amount: float}>, expense: list<array{account: Account, amount: float}>, gross: float, net: float}
+     */
+    private static function statement(Collection $sums): array
+    {
         $out = ['revenue' => [], 'cogs' => [], 'expense' => []];
         $total = ['revenue' => 0.0, 'cogs' => 0.0, 'expense' => 0.0];
         foreach (Account::whereIn('type', array_keys($out))->orderBy('code')->get() as $account) {
@@ -85,7 +94,7 @@ final class Reports
                 $total[$account->type] += $amount;
             }
         }
-        $earnings = self::incomeStatement(null, $asOf)['net'];
+        $earnings = self::statement($sums)['net']; // jumlah yang sama dipakai ulang: satu agregat, bukan dua
 
         return ['asset' => $out['asset'], 'liability' => $out['liability'], 'equity' => $out['equity'], 'earnings' => $earnings, 'assets' => round($total['asset'], 2), 'liabilities' => round($total['liability'], 2), 'equities' => round($total['equity'] + $earnings, 2)];
     }
@@ -102,8 +111,10 @@ final class Reports
         $balance = round($sign * ($before['debit'] - $before['credit']), 2);
         $opening = $balance;
         $rows = [];
-        $lines = JournalLine::with('journal')->where('account_id', $account->id)->whereHas('journal', fn ($q) => $q->whereDate('date', '>=', $from)->whereDate('date', '<=', $to))->get()
-            ->sortBy(fn (JournalLine $l) => [$l->journal->date->timestamp, $l->journal_id, $l->id]);
+        // Urut dan saring di SQL (dulu semua baris dimuat lalu diurutkan di PHP); satu akun, satu rentang.
+        $lines = JournalLine::query()->select('journal_lines.*')->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
+            ->where('journal_lines.account_id', $account->id)->where('journals.date', '>=', $from->toDateString())->where('journals.date', '<=', $to->toDateString())
+            ->orderBy('journals.date')->orderBy('journal_lines.journal_id')->orderBy('journal_lines.id')->with('journal')->get();
         foreach ($lines as $line) {
             $balance = round($balance + $sign * ($line->debit - $line->credit), 2);
             $rows[] = ['journal' => $line->journal, 'line' => $line, 'balance' => $balance];

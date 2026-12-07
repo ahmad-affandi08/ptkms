@@ -7,6 +7,7 @@ use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\Holiday;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Models\User;
+use App\Support\Biz;
 use Illuminate\Support\Facades\DB;
 
 /** Isi dasbor SDM: layanan mandiri bagi karyawan, antrean persetujuan, dan ringkasan kehadiran bagi pengelola. */
@@ -37,9 +38,9 @@ final class Dashboard
      */
     public static function notYetIn(): array
     {
-        $holidays = Holiday::between(today(), today());
-        $present = Attendance::whereDate('date', today())->pluck('employee_id')->all();
-        $onLeave = LeaveRequest::where('status', 'approved')->whereDate('start_date', '<=', today())->whereDate('end_date', '>=', today())->pluck('employee_id')->all();
+        $holidays = Holiday::between(Biz::today(), Biz::today());
+        $present = Attendance::whereDate('date', Biz::today())->pluck('employee_id')->all();
+        $onLeave = LeaveRequest::where('status', 'approved')->whereDate('start_date', '<=', Biz::today())->whereDate('end_date', '>=', Biz::today())->pluck('employee_id')->all();
 
         return array_values(Employee::with(['schedule', 'location'])->active()->where('attendance_mode', '!=', 'exempt')->whereNotIn('id', [...$present, ...$onLeave])->orderBy('full_name')->get()
             ->filter(function (Employee $e) use ($holidays) {
@@ -64,7 +65,7 @@ final class Dashboard
             ];
         }
         if ($annual = LeaveLedger::annualType()) {
-            LeaveLedger::ensureGranted($me);
+            LeaveLedger::ensureGrantedOnce($me);
             $kpis[] = [
                 'label' => 'Saldo cuti tahunan', 'value' => LeaveLedger::available($me, $annual).' hari',
                 'hint' => $me->join_date ? 'Tersedia untuk diajukan' : 'Tanggal masuk belum diisi SDM',
@@ -79,8 +80,8 @@ final class Dashboard
     private static function presentToday(): array
     {
         $required = Employee::active()->where('attendance_mode', '!=', 'exempt');
-        $in = Attendance::whereDate('date', today())->whereNotNull('clock_in_at')->whereIn('employee_id', (clone $required)->select('id'))->count();
-        $onLeave = LeaveRequest::where('status', 'approved')->whereDate('start_date', '<=', today())->whereDate('end_date', '>=', today())->count();
+        $in = Attendance::whereDate('date', Biz::today())->whereNotNull('clock_in_at')->whereIn('employee_id', (clone $required)->select('id'))->count();
+        $onLeave = LeaveRequest::where('status', 'approved')->whereDate('start_date', '<=', Biz::today())->whereDate('end_date', '>=', Biz::today())->count();
 
         return [
             'label' => 'Hadir hari ini', 'value' => $in.' / '.$required->count(), 'hint' => "$onLeave cuti, ".count(self::notYetIn()).' belum absen',
@@ -91,8 +92,8 @@ final class Dashboard
     /** @return array<string, mixed> */
     private static function attendanceChart(): array
     {
-        $from = today()->subDays(13);
-        $rows = DB::table('attendances')->whereBetween('date', [$from->toDateString(), today()->toDateString()])->whereNotNull('clock_in_at')
+        $from = Biz::today()->subDays(13);
+        $rows = DB::table('attendances')->whereBetween('date', [$from->toDateString(), Biz::today()->toDateString()])->whereNotNull('clock_in_at')
             ->selectRaw('date, COUNT(*) as hadir, SUM(late_minutes > 0) as terlambat')->groupBy('date')->get()->keyBy('date');
 
         $data = [];
@@ -113,7 +114,7 @@ final class Dashboard
     private static function tasks(User $user): array
     {
         $index = fn (string $route, array $filters) => route("admin.hr.$route.index", ['filters' => $filters]);
-        $yesterday = today()->subDay()->toDateString();
+        $yesterday = Biz::today()->subDay()->toDateString();
         $tasks = [
             ['label' => 'Cuti menunggu persetujuan Anda', 'count' => Staff::pendingLeave($user), 'url' => route('admin.hr.leave-requests.index'), 'detail' => 'Pengajuan cuti dan izin'],
             ['label' => 'Lembur menunggu persetujuan Anda', 'count' => Staff::pendingOvertime($user), 'url' => $index('overtime-requests', ['status' => 'pending']), 'detail' => 'Pengajuan lembur'],
@@ -126,7 +127,7 @@ final class Dashboard
         ];
         $user->can('karyawan.kelola') && $tasks[] = [
             'label' => 'Kontrak karyawan berakhir ≤ 30 hari', 'url' => route('admin.hr.employees.index'), 'detail' => 'Tentukan perpanjangan atau berhenti',
-            'count' => Employee::active()->whereBetween('contract_end_date', [today(), today()->addDays(30)])->count(),
+            'count' => Employee::active()->whereBetween('contract_end_date', [Biz::today(), Biz::today()->addDays(30)])->count(),
         ];
 
         return array_values(array_map(fn (array $t) => [...$t, 'tone' => 'warn'], array_filter($tasks, fn (array $t) => $t['count'] > 0)));

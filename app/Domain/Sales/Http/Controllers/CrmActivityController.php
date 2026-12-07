@@ -6,6 +6,7 @@ use App\Admin\Table;
 use App\Domain\Sales\Http\Requests\CrmActivityRequest;
 use App\Domain\Sales\Models\CrmActivity;
 use App\Domain\Sales\Models\Customer;
+use App\Support\Biz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -27,7 +28,7 @@ class CrmActivityController extends SalesController
                 ->map(fn (CrmActivity $a) => [
                     'id' => $a->id, 'happened_at' => $a->happened_at->toDateTimeString(), 'customer' => $a->customer->name, 'type' => $a->type, 'summary' => $a->summary,
                     'next_follow_up' => $a->next_follow_up?->toDateString(), 'follow_up_done' => $a->follow_up_done,
-                    'overdue' => ! $a->follow_up_done && $a->next_follow_up?->lte(today()), 'user' => $a->user?->name,
+                    'overdue' => ! $a->follow_up_done && $a->next_follow_up?->lte(Biz::today()), 'user' => $a->user?->name,
                     'done_url' => $a->next_follow_up && ! $a->follow_up_done && ($a->user_id === $user->id || $user->can('penjualan.lihat-semua')) ? route('admin.sales.crm-activities.done', $a) : null,
                 ]),
             'filterOptions' => ['type' => CrmActivity::TYPES, 'due' => ['1' => 'Perlu tindak lanjut (7 hari)']],

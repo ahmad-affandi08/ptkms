@@ -81,7 +81,7 @@ class EmployeePhotoTest extends TestCase
         $employee = $this->staff(Access::KARYAWAN);
         $other = $this->staff(Access::KARYAWAN);
         $file = UploadedFile::fake()->image('p.jpg');
-        $employee->addMedia($file->getPathname())->preservingOriginal()->toMediaCollection('photo');
+        $employee->addMedia($file->getPathname())->usingFileName('foto.jpg')->preservingOriginal()->toMediaCollection('photo');
 
         $this->get(route('admin.hr.employees.photo', $employee))->assertRedirect(); // tamu: ke halaman masuk
         $this->actingAs($other->user)->get(route('admin.hr.employees.photo', $employee))->assertNotFound(); // di luar jangkauannya: tidak diakui ada

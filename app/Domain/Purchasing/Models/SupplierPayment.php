@@ -7,6 +7,7 @@ use App\Models\Concerns\Audited;
 use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use App\Support\Bell;
+use App\Support\Biz;
 use App\Support\DocumentNumber;
 use App\Support\Money;
 use Carbon\CarbonInterface;
@@ -42,7 +43,7 @@ class SupplierPayment extends Model
     protected static function booted(): void
     {
         static::creating(function (self $payment) {
-            $payment->paid_on ??= today();
+            $payment->paid_on ??= Biz::today();
             $payment->number = filled($payment->number) ? $payment->number : DocumentNumber::next('PAY', $payment->paid_on);
             $payment->created_by ??= auth()->user()?->id;
         });

@@ -39,10 +39,18 @@ final class Csv
 
     /**
      * Excel mengubah angka panjang (rekening, NIK) menjadi notasi ilmiah dan membuang nol di depan. Rumus ="..." menjaganya sebagai teks
-     * (Excel dan LibreOffice menampilkannya apa adanya). Hanya untuk laporan yang dibaca orang, bukan berkas unggahan.
+     * (Excel dan LibreOffice menampilkannya apa adanya); teks berawalan rumus diberi apostrof. Hanya untuk laporan yang dibaca orang, bukan berkas unggahan.
      */
     private static function text(mixed $cell): mixed
     {
-        return is_string($cell) && preg_match('/^(0\d{3,}|\d{12,})$/', $cell) === 1 ? '="'.$cell.'"' : $cell;
+        if (! is_string($cell)) {
+            return $cell;
+        }
+        if (preg_match('/^(0\d{3,}|\d{12,})$/', $cell) === 1) {
+            return '="'.$cell.'"';
+        }
+
+        // Teks yang diawali = + - @ (atau tab/CR) dijalankan Excel sebagai rumus: nama atau memo buatan pengguna tidak boleh begitu. Angka bertanda bukan rumus.
+        return preg_match('/^[=+\-@\t\r]/', $cell) === 1 && preg_match('/^[+-]?[\d.,]+$/', $cell) !== 1 ? "'".$cell : $cell;
     }
 }

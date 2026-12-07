@@ -74,6 +74,7 @@ class AdminShellTest extends TestCase
             ->component('admin/dashboard')->where('auth.can', [])->has('admin.urls.logout')->has('admin.nav')->has('flash'));
 
         $director = $this->user();
+        $this->flushSession(); // AuthenticateSession: sesi yang sama tidak boleh berpindah ke akun lain
         $this->actingAs($director)->get('/admin')->assertInertia(fn (Assert $page) => $page->where('auth.user.id', $director->id)->where('auth.can', fn ($can) => in_array('akuntansi.lihat', collect($can)->all(), true)));
     }
 
@@ -92,8 +93,10 @@ class AdminShellTest extends TestCase
 
         $this->put('/admin/profile', ['name' => 'X', 'email' => $user->email, 'password' => 'brand-new-pass', 'password_confirmation' => 'brand-new-pass', 'current_password' => 'salah'])->assertSessionHasErrors('current_password');
         $plain = $this->user(Access::KARYAWAN);
+        $this->flushSession();
         $this->actingAs($plain)->put('/admin/profile', ['name' => 'Ganti', 'email' => $plain->email])->assertSessionHasErrors(['name', 'email']);
         $this->put('/admin/profile', ['password' => 'brand-new-pass', 'password_confirmation' => 'brand-new-pass', 'current_password' => 'secret-pass-1'])->assertSessionHas('success');
+        $this->flushSession();
         $this->actingAs($user);
         $this->put('/admin/profile', ['name' => 'X', 'email' => $user->email, 'password' => 'brand-new-pass', 'password_confirmation' => 'brand-new-pass', 'current_password' => 'secret-pass-1'])->assertSessionHas('success');
         $this->assertTrue(Hash::check('brand-new-pass', $user->fresh()->password));
@@ -135,9 +138,11 @@ class AdminShellTest extends TestCase
             Route::get('uji/izin', fn () => 'ok')->middleware('can_any:akuntansi.lihat,penjualan.kelola')->name('admin.uji.izin');
         });
 
+        $this->flushSession();
         $this->actingAs($this->user(Access::KARYAWAN));
         $this->from('/admin')->post('/admin/uji/gagal')->assertRedirect('/admin')->assertSessionHas('error', 'Stok tidak cukup.');
         $this->get('/admin/uji/izin')->assertForbidden();
+        $this->flushSession();
         $this->actingAs($this->user(Access::SALES))->get('/admin/uji/izin')->assertOk();
     }
 

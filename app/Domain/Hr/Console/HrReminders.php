@@ -7,6 +7,7 @@ use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Support\Clock;
 use App\Models\User;
 use App\Support\Bell;
+use App\Support\Biz;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -55,7 +56,7 @@ class HrReminders extends Command
         $hr = User::permission('karyawan.kelola')->where('is_active', true)->get();
 
         foreach ([30, 7] as $days) {
-            $date = today()->addDays($days)->toDateString();
+            $date = Biz::today()->addDays($days)->toDateString();
             foreach (Employee::active()->whereDate('contract_end_date', $date)->get() as $employee) {
                 if (! Cache::add("hr.remind.contract.{$employee->id}.$days.$date", true, now()->addDays(40))) {
                     continue;

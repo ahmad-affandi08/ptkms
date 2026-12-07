@@ -12,6 +12,7 @@ use App\Domain\Sales\Models\Quotation;
 use App\Domain\Sales\Models\QuotationLine;
 use App\Domain\Sales\Models\SalesOrder;
 use App\Domain\Sales\Support\SalesSettings;
+use App\Support\Biz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -233,7 +234,7 @@ class QuotationController extends SalesController
             ] : null,
             'defaults' => [
                 'customer_id' => $request->integer('customer_id') ?: '', 'opportunity_id' => $request->integer('opportunity_id') ?: '',
-                'quote_date' => today()->toDateString(), 'valid_until' => today()->addDays((int) SalesSettings::get('quote_valid_days'))->toDateString(),
+                'quote_date' => Biz::today()->toDateString(), 'valid_until' => Biz::today()->addDays((int) SalesSettings::get('quote_valid_days'))->toDateString(),
                 'terms' => SalesSettings::get('terms'), 'ppn_rate' => $ppn,
             ],
             'options' => [

@@ -14,6 +14,7 @@ use App\Domain\Payroll\Support\PayrollCalculator;
 use App\Domain\Payroll\Support\PayrollSettings;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Biz;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,7 @@ class PayrollRunController extends Controller
 
     public function index(Request $request): Response
     {
-        $today = today();
+        $today = Biz::today();
 
         return Inertia::render('admin/payroll/runs/index', [
             'table' => Table::make(PayrollRun::query()->with('creator:id,name')->orderByDesc('year')->orderByDesc('month'), $request)
@@ -128,7 +129,7 @@ class PayrollRunController extends Controller
                 'pay' => $user->can('gaji.setujui') && $run->status === 'approved',
                 'bank_csv' => $user->can('gaji.setujui') && $run->isPublished(), 'recap_csv' => $slips->isNotEmpty(),
             ],
-            'defaults' => ['thr_reference' => ($run->thr_reference ?? today())->toDateString(), 'pay_date' => max(today(), $firstDay)->toDateString(), 'pay_min' => $firstDay->toDateString()],
+            'defaults' => ['thr_reference' => ($run->thr_reference ?? Biz::today())->toDateString(), 'pay_date' => max(Biz::today(), $firstDay)->toDateString(), 'pay_min' => $firstDay->toDateString()],
             'urls' => [
                 'index' => route('admin.payroll.runs.index'), 'calculate' => route('admin.payroll.runs.calculate', $run), 'thr' => route('admin.payroll.runs.thr', $run),
                 'approve' => route('admin.payroll.runs.approve', $run), 'pay' => route('admin.payroll.runs.pay', $run), 'destroy' => route('admin.payroll.runs.destroy', $run),

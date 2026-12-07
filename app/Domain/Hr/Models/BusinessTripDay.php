@@ -23,7 +23,24 @@ class BusinessTripDay extends Model
 
     protected function casts(): array
     {
-        return ['date' => 'date', ...array_fill_keys(array_keys(self::COSTS), 'float')];
+        return ['date' => 'date', ...array_fill_keys(array_keys(self::COSTS), 'float'), ...array_fill_keys(self::actualColumns(), 'float')];
+    }
+
+    /** Nama kolom biaya sebenarnya (pertanggungjawaban) untuk kolom rencana: cost_transit → act_transit. */
+    public static function actual(string $costColumn): string
+    {
+        return 'act_'.substr($costColumn, 5);
+    }
+
+    /** @return list<string> */
+    public static function actualColumns(): array
+    {
+        return array_map(self::actual(...), array_keys(self::COSTS));
+    }
+
+    public function actualTotal(): float
+    {
+        return round(array_sum(array_map(fn (string $c) => (float) $this->getAttribute($c), self::actualColumns())), 2);
     }
 
     /** @return BelongsTo<BusinessTrip, $this> */

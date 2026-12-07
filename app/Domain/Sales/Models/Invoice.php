@@ -7,6 +7,7 @@ use App\Models\Concerns\Audited;
 use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
+use App\Support\Biz;
 use App\Support\DocumentNumber;
 use App\Support\Money;
 use Carbon\CarbonInterface;
@@ -45,7 +46,7 @@ class Invoice extends Model
     protected static function booted(): void
     {
         static::creating(function (self $invoice) {
-            $invoice->invoice_date ??= today();
+            $invoice->invoice_date ??= Biz::today();
             $invoice->number = filled($invoice->number) ? $invoice->number : DocumentNumber::next('INV', $invoice->invoice_date);
             $invoice->created_by ??= auth()->user()?->id;
         });
@@ -92,7 +93,7 @@ class Invoice extends Model
         return match (true) {
             $this->status === 'void' => 'void',
             $this->outstanding() <= 0 => 'paid',
-            $this->due_date->lt(today()) => 'overdue',
+            $this->due_date->lt(Biz::today()) => 'overdue',
             $this->paid_total > 0 => 'partial',
             default => 'unpaid',
         };
@@ -119,8 +120,8 @@ class Invoice extends Model
             $lines || throw new DomainException('Semua barang pada surat jalan ini sudah difakturkan.');
 
             $invoice = static::create([
-                'sales_order_id' => $order->id, 'delivery_order_id' => $delivery->id, 'customer_id' => $order->customer_id, 'invoice_date' => today(),
-                'due_date' => today()->addDays($order->customer->payment_terms_days), 'created_by' => $by->id,
+                'sales_order_id' => $order->id, 'delivery_order_id' => $delivery->id, 'customer_id' => $order->customer_id, 'invoice_date' => Biz::today(),
+                'due_date' => Biz::today()->addDays($order->customer->payment_terms_days), 'created_by' => $by->id,
             ]);
             foreach ($lines as [$orderLine, $qty]) {
                 $invoice->lines()->create([

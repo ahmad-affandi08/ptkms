@@ -6,6 +6,7 @@ use App\Domain\Sales\Models\CrmActivity;
 use App\Domain\Sales\Models\Quotation;
 use App\Models\User;
 use App\Support\Bell;
+use App\Support\Biz;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 
@@ -23,7 +24,7 @@ class SalesReminders extends Command
         $due = CrmActivity::due()->whereNotNull('user_id')->get()->groupBy('user_id');
         foreach ($due as $userId => $activities) {
             $user = User::find($userId);
-            if (! $user?->is_active || ! Cache::add("sales.remind.$userId.".today()->toDateString(), true, now()->addDay())) {
+            if (! $user?->is_active || ! Cache::add("sales.remind.$userId.".Biz::today()->toDateString(), true, now()->addDay())) {
                 continue;
             }
             Bell::send($user, 'Tindak lanjut pelanggan', $activities->count().' tindak lanjut jatuh tempo atau terlewat.', route('admin.sales.crm-activities.index'), 'Lihat');

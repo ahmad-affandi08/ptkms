@@ -7,6 +7,7 @@ use App\Domain\FieldService\Models\ServiceReport;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\LocksRow;
 use App\Models\User;
+use App\Support\Biz;
 use Database\Factories\FinanceVoucherFactory;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -62,7 +63,7 @@ class FinanceVoucher extends Model implements HasMedia
     {
         static::creating(function (self $voucher) {
             $voucher->maker_id ??= auth()->user()?->id;
-            $voucher->voucher_date ?? $voucher->setAttribute('voucher_date', today());
+            $voucher->voucher_date ?? $voucher->setAttribute('voucher_date', Biz::today());
             if (blank($voucher->voucher_no)) {
                 do {
                     $voucher->voucher_no = 'VCH-'.now()->format('Ymd-His').'-'.random_int(100, 999);

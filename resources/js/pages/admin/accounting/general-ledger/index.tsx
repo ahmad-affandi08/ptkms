@@ -1,5 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Anchor, Table, Text } from '@mantine/core';
+import { Alert, Anchor, Table, Text } from '@mantine/core';
 import {
     ActionButton,
     DateText,
@@ -27,6 +27,7 @@ type LedgerRow = {
 
 type Props = {
     range: { from: string; to: string };
+    notice?: string | null;
     accounts: SelectOption[];
     account: { id: string; label: string; normal: string } | null;
     ledger: { opening: number; closing: number; rows: LedgerRow[] } | null;
@@ -37,6 +38,7 @@ const dash = (n: number) => (Math.abs(n) < 0.005 ? '-' : <Money value={n} />);
 
 export default function GeneralLedger({
     range,
+    notice,
     accounts,
     account,
     ledger,
@@ -77,6 +79,11 @@ export default function GeneralLedger({
                     w={{ base: '100%', sm: 320 }}
                 />
             </RangeBar>
+            {notice && (
+                <Alert color="orange" mb="md" className="print:hidden">
+                    {notice}
+                </Alert>
+            )}
             <ReportHeader title="Buku Besar" from={range.from} to={range.to} />
             <Section flush>
                 {!ledger || !account ? (

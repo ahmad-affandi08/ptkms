@@ -10,6 +10,7 @@ use App\Domain\Accounting\Models\FinanceVoucherItem;
 use App\Domain\Accounting\Models\FinanceVoucherLog;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Biz;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +43,7 @@ class FinanceVoucherController extends Controller
     {
         $user = $this->user($request);
         $all = $user->seesAllVouchers();
-        $months = collect(range(5, 0))->map(fn ($i) => now()->subMonths($i)->startOfMonth());
+        $months = collect(range(5, 0))->map(fn ($i) => Biz::today()->subMonths($i)->startOfMonth());
         $counts = FinanceVoucher::visibleTo($user)->where('created_at', '>=', $months->first())->pluck('created_at')->countBy(fn ($date) => $date->format('Y-m'));
 
         return Inertia::render('admin/accounting/finance-vouchers/index', [
@@ -66,7 +67,7 @@ class FinanceVoucherController extends Controller
 
     public function create(): Response
     {
-        return $this->form(new FinanceVoucher(['voucher_date' => today()]));
+        return $this->form(new FinanceVoucher(['voucher_date' => Biz::today()]));
     }
 
     public function store(FinanceVoucherRequest $request): RedirectResponse
@@ -183,7 +184,7 @@ class FinanceVoucherController extends Controller
     {
         return Inertia::render('admin/accounting/finance-vouchers/form', [
             'voucher' => [
-                'voucher_no' => $voucher->voucher_no ?? '', 'voucher_date' => $voucher->voucher_date?->toDateString() ?? today()->toDateString(), 'pay_to' => $voucher->pay_to ?? '',
+                'voucher_no' => $voucher->voucher_no ?? '', 'voucher_date' => $voucher->voucher_date?->toDateString() ?? Biz::today()->toDateString(), 'pay_to' => $voucher->pay_to ?? '',
                 'bank_name' => $voucher->bank_name ?? '', 'amount_in_words' => $voucher->amount_in_words ?? '', 'note' => $voucher->note ?? '',
                 'items' => $voucher->exists
                     ? $voucher->items->map(fn (FinanceVoucherItem $i) => ['id' => $i->id, 'acc_no' => $i->acc_no, 'account_name' => $i->account_name, 'description' => $i->description ?? '', 'amount' => (float) $i->amount])->all()

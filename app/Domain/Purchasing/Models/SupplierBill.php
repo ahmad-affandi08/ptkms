@@ -9,6 +9,7 @@ use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
 use App\Support\Bell;
+use App\Support\Biz;
 use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -49,7 +50,7 @@ class SupplierBill extends Model
     protected static function booted(): void
     {
         static::creating(function (self $bill) {
-            $bill->bill_date ??= today();
+            $bill->bill_date ??= Biz::today();
             $bill->number = filled($bill->number) ? $bill->number : DocumentNumber::next('BILL', $bill->bill_date);
             $bill->due_date ??= $bill->bill_date->copy()->addDays((int) (Supplier::whereKey($bill->supplier_id)->value('payment_terms_days') ?? 30));
             $bill->created_by ??= auth()->user()?->id;
@@ -91,7 +92,7 @@ class SupplierBill extends Model
         return match (true) {
             in_array($this->status, ['draft', 'hold', 'void'], true) => $this->status,
             $this->outstanding() <= 0 => 'paid',
-            $this->due_date->lt(today()) => 'overdue',
+            $this->due_date->lt(Biz::today()) => 'overdue',
             $this->paid_total > 0 => 'partial',
             default => 'unpaid',
         };

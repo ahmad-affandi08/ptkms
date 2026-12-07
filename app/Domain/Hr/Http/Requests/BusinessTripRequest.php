@@ -7,6 +7,7 @@ use App\Domain\Hr\Models\BusinessTripDay;
 use App\Domain\Hr\Support\Staff;
 use App\Domain\Hr\Support\TripSettings;
 use App\Domain\Sales\Models\SalesOrder;
+use App\Support\Biz;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -41,7 +42,7 @@ class BusinessTripRequest extends FormRequest
 
         return [
             'action' => ['required', Rule::in(['draft', 'submit'])],
-            'depart_on' => ['required', 'date', 'after_or_equal:'.today()->subDays($back)->toDateString()],
+            'depart_on' => ['required', 'date', 'after_or_equal:'.Biz::today()->subDays($back)->toDateString()],
             'return_on' => ['required', 'date', 'after_or_equal:depart_on', fn (string $a, mixed $v, Closure $fail) => $this->tooLong($v, $max) && $fail("Perjalanan paling lama $max hari.")],
             'origin_city' => ['required', 'string', 'max:80'],
             'divisions' => ['required', 'array', 'min:1'],

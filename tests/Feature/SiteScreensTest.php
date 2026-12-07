@@ -200,7 +200,7 @@ class SiteScreensTest extends TestCase
         // Id foto milik data lain diabaikan: tidak ikut diurutkan atau dihapus.
         $other = Project::create(['title' => ['id' => 'P']]);
         $file = UploadedFile::fake()->image('p.jpg');
-        $foreign = $other->addMedia($file->getRealPath())->preservingOriginal()->toMediaCollection('images');
+        $foreign = $other->addMedia($file->getRealPath())->usingFileName('foto.jpg')->preservingOriginal()->toMediaCollection('images');
         $this->post("/admin/services/{$service->id}", ['_method' => 'put', 'title' => $this->loc('Kalibrasi'), 'keep_images' => [$foreign->id, ...$ids]]);
         $this->assertSame($ids, $service->fresh()->getMedia('images')->pluck('id')->all());
         $this->assertCount(1, $other->fresh()->getMedia('images'));

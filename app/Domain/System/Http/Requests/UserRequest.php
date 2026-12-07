@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\Access;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Validator;
 use Spatie\Permission\Models\Role;
 
@@ -33,7 +34,7 @@ class UserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($target?->id)],
-            'password' => [$target ? 'nullable' : 'required', 'string', 'min:10'],
+            'password' => [$target ? 'nullable' : 'required', 'string', Password::default()],
             'is_active' => ['required', 'boolean'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['integer', Rule::in(Accounts::assignableRoles($this->user())->keys()->all())],

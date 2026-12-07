@@ -6,6 +6,7 @@ use App\Admin\Table;
 use App\Domain\Hr\Models\Attendance;
 use App\Domain\Hr\Models\Employee;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -35,7 +36,7 @@ class AttendanceController extends Controller
                     'id' => $a->id, 'date' => $a->date->toDateString(), 'employee' => $a->employee->full_name,
                     'in' => $a->localIn()?->format('H:i'), 'in_note' => $a->late_minutes ? "terlambat {$a->late_minutes} mnt" : null,
                     'out' => $a->localOut()?->format('H:i'),
-                    'out_note' => $a->early_leave_minutes ? "lebih cepat {$a->early_leave_minutes} mnt" : ($a->clock_in_at && ! $a->clock_out_at && $a->date->lt(today()) ? 'lupa absen pulang' : null),
+                    'out_note' => $a->early_leave_minutes ? "lebih cepat {$a->early_leave_minutes} mnt" : ($a->clock_in_at && ! $a->clock_out_at && $a->date->lt(Biz::today()) ? 'lupa absen pulang' : null),
                     'work' => $a->work_minutes ? intdiv($a->work_minutes, 60).'j '.($a->work_minutes % 60).'m' : null,
                     'mode_label' => $a->mode === 'field' ? 'Lapangan' : 'Kantor', 'source_label' => Attendance::SOURCES[$a->source] ?? $a->source,
                     'url' => route('admin.hr.attendances.show', $a),

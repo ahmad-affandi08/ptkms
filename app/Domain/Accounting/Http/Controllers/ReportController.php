@@ -9,6 +9,7 @@ use App\Domain\Accounting\Support\Reports;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Sales\Models\Invoice;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use App\Support\Csv;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +38,7 @@ class ReportController extends Controller
     /** @return array{CarbonImmutable, CarbonImmutable} */
     private function range(Request $request): array
     {
-        return [$this->date($request, 'from', CarbonImmutable::today()->startOfMonth()), $this->date($request, 'to', CarbonImmutable::today())];
+        return [$this->date($request, 'from', Biz::today()->toImmutable()->startOfMonth()), $this->date($request, 'to', Biz::today()->toImmutable())];
     }
 
     /**
@@ -71,6 +72,9 @@ class ReportController extends Controller
     public function ledger(Request $request): Response|StreamedResponse
     {
         [$from, $to] = $this->range($request);
+        // Satu akun dengan puluhan ribu baris tidak boleh dimuat sekaligus ke halaman: rentang dibatasi 12 bulan (persilakan memilih rentang lain).
+        $clamped = $from->lt($to->subYear());
+        $clamped && $from = $to->subYear()->addDay();
         $account = $request->integer('account') ? Account::find($request->integer('account')) : null;
         $ledger = $account ? Reports::ledger($account, $from, $to) : null;
 
@@ -88,6 +92,7 @@ class ReportController extends Controller
 
         return Inertia::render('admin/accounting/general-ledger/index', [
             'range' => ['from' => $from->toDateString(), 'to' => $to->toDateString()],
+            'notice' => $clamped ? 'Buku besar dibatasi 12 bulan terakhir dari tanggal akhir. Pilih rentang yang lebih pendek untuk periode lain.' : null,
             'accounts' => Account::orderBy('code')->get()->map(fn (Account $a) => ['value' => (string) $a->id, 'label' => $a->label()])->all(),
             'account' => $account ? ['id' => (string) $account->id, 'label' => $account->label(), 'normal' => $account->isDebitNormal() ? 'debit' : 'kredit'] : null,
             'ledger' => $ledger ? [
@@ -161,7 +166,7 @@ class ReportController extends Controller
 
     public function balanceSheet(Request $request): Response|StreamedResponse
     {
-        $to = $this->date($request, 'to', CarbonImmutable::today());
+        $to = $this->date($request, 'to', Biz::today()->toImmutable());
         $report = Reports::balanceSheet($to);
 
         if ($request->boolean('csv')) {
@@ -209,7 +214,7 @@ class ReportController extends Controller
         $checks = $this->checks();
 
         if ($request->boolean('csv')) {
-            return $this->csv('Pemeriksaan Buku', null, CarbonImmutable::today(), [
+            return $this->csv('Pemeriksaan Buku', null, Biz::today()->toImmutable(), [
                 ['Pemeriksaan', 'Buku besar', 'Buku pembantu', 'Selisih'],
                 ...array_map(fn ($c) => [$c['label'], $c['ledger'], $c['subledger'], round($c['ledger'] - $c['subledger'], 2)], $checks),
             ]);

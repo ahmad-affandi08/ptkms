@@ -13,6 +13,7 @@ use App\Domain\Purchasing\Models\SupplierPaymentAllocation;
 use App\Domain\Purchasing\Support\PurchaseSettings;
 use App\Domain\Sales\Support\SalesSettings;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ class SupplierBillController extends Controller
                 ->defaultSort('id', 'desc')
                 ->filter('scope', fn ($q, $v) => match ($v) {
                     'open' => $q->whereIn('status', ['draft', 'open', 'hold'])->where(fn ($w) => $w->where('status', 'draft')->orWhereColumn('paid_total', '<', 'total')),
-                    'overdue' => $q->where('status', 'open')->whereColumn('paid_total', '<', 'total')->whereDate('due_date', '<', today()),
+                    'overdue' => $q->where('status', 'open')->whereColumn('paid_total', '<', 'total')->whereDate('due_date', '<', Biz::today()),
                     'hold' => $q->where('status', 'hold'),
                     default => $q,
                 })
@@ -59,7 +60,7 @@ class SupplierBillController extends Controller
 
     public function create(): Response
     {
-        return $this->form(new SupplierBill(['bill_date' => today()]), [
+        return $this->form(new SupplierBill(['bill_date' => Biz::today()]), [
             ['purchase_order_line_id' => null, 'account_id' => '', 'description' => '', 'qty' => 1, 'unit' => 'unit', 'unit_price' => '', 'discount_pct' => 0, 'tax_rate' => (float) SalesSettings::get('ppn_rate')],
         ]);
     }

@@ -4,6 +4,7 @@ use App\Domain\Hr\Http\Controllers\AttendanceController;
 use App\Domain\Hr\Http\Controllers\AttendanceCorrectionController;
 use App\Domain\Hr\Http\Controllers\AttendanceRecapController;
 use App\Domain\Hr\Http\Controllers\BusinessTripController;
+use App\Domain\Hr\Http\Controllers\BusinessTripSettlementController;
 use App\Domain\Hr\Http\Controllers\ContractController;
 use App\Domain\Hr\Http\Controllers\DepartmentController;
 use App\Domain\Hr\Http\Controllers\EmployeeController;
@@ -40,8 +41,9 @@ Route::middleware('can_any:karyawan.lihat,karyawan.kelola')->group(function () {
     Route::get('employees', [EmployeeController::class, 'index'])->name('employees.index');
     Route::get('employees/{employee}', [EmployeeController::class, 'show'])->name('employees.show');
     Route::get('employees/{employee}/photo', [EmployeeController::class, 'photo'])->name('employees.photo');
-    Route::get('employees/{employee}/documents/{document}', [EmployeeController::class, 'document'])->name('employees.documents.show');
 });
+// Berkas karyawan (KTP, NPWP, kontrak, dst.) sama sensitifnya dengan NIK dan NPWP: izin yang sama.
+Route::middleware('can:karyawan.data-sensitif')->get('employees/{employee}/documents/{document}', [EmployeeController::class, 'document'])->name('employees.documents.show');
 
 // Absensi
 Route::middleware($staff())->group(function () {
@@ -104,6 +106,15 @@ Route::middleware($staff('perjalanan.lihat-semua', 'perjalanan.setujui'))->group
     Route::post('business-trips/{business_trip}/reject', [BusinessTripController::class, 'reject'])->middleware('can:perjalanan.setujui')->name('business-trips.reject');
     Route::post('business-trips/{business_trip}/cancel', [BusinessTripController::class, 'cancel'])->name('business-trips.cancel');
     Route::post('business-trips/{business_trip}/voucher', [BusinessTripController::class, 'voucher'])->middleware('can:perjalanan.cairkan')->name('business-trips.voucher');
+    // Pertanggungjawaban setelah pulang
+    Route::get('business-trips/{business_trip}/settlement', [BusinessTripSettlementController::class, 'edit'])->name('business-trips.settlement.edit');
+    Route::put('business-trips/{business_trip}/settlement', [BusinessTripSettlementController::class, 'update'])->name('business-trips.settlement.update');
+    Route::post('business-trips/{business_trip}/receipts', [BusinessTripSettlementController::class, 'storeReceipts'])->name('business-trips.receipts.store');
+    Route::get('business-trips/{business_trip}/receipts/{media}', [BusinessTripSettlementController::class, 'receipt'])->whereNumber('media')->name('business-trips.receipts.show');
+    Route::delete('business-trips/{business_trip}/receipts/{media}', [BusinessTripSettlementController::class, 'destroyReceipt'])->whereNumber('media')->name('business-trips.receipts.destroy');
+    Route::post('business-trips/{business_trip}/settlement/approve', [BusinessTripSettlementController::class, 'approve'])->middleware('can:perjalanan.cairkan')->name('business-trips.settlement.approve');
+    Route::post('business-trips/{business_trip}/settlement/reject', [BusinessTripSettlementController::class, 'reject'])->middleware('can:perjalanan.cairkan')->name('business-trips.settlement.reject');
+    Route::post('business-trips/{business_trip}/settlement/voucher', [BusinessTripSettlementController::class, 'voucher'])->middleware('can:perjalanan.cairkan')->name('business-trips.settlement.voucher');
 });
 
 // Pengaturan SDM

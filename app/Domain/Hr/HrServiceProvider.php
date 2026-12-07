@@ -14,6 +14,7 @@ use App\Domain\Hr\Support\Dashboard;
 use App\Domain\Hr\Support\LeaveLedger;
 use App\Domain\Hr\Support\Staff;
 use App\Models\User;
+use App\Support\Biz;
 use Illuminate\Support\Facades\Route;
 
 class HrServiceProvider extends DomainProvider
@@ -99,7 +100,7 @@ class HrServiceProvider extends DomainProvider
             ];
         }
         if ($me && ($annual = LeaveLedger::annualType())) {
-            LeaveLedger::ensureGranted($me);
+            LeaveLedger::ensureGrantedOnce($me);
             $cards[] = [
                 'label' => 'Saldo cuti tahunan', 'value' => LeaveLedger::available($me, $annual).' hari',
                 'description' => $me->join_date ? 'Tersedia untuk diajukan' : 'Tanggal masuk belum diisi SDM',
@@ -110,8 +111,8 @@ class HrServiceProvider extends DomainProvider
 
         if ($user->can('absensi.kelola')) {
             $active = Employee::active()->where('attendance_mode', '!=', 'exempt')->count();
-            $in = Attendance::whereDate('date', today())->whereNotNull('clock_in_at')->count();
-            $onLeave = LeaveRequest::where('status', 'approved')->whereDate('start_date', '<=', today())->whereDate('end_date', '>=', today())->count();
+            $in = Attendance::whereDate('date', Biz::today())->whereNotNull('clock_in_at')->count();
+            $onLeave = LeaveRequest::where('status', 'approved')->whereDate('start_date', '<=', Biz::today())->whereDate('end_date', '>=', Biz::today())->count();
             $cards[] = ['label' => 'Hadir hari ini', 'value' => "$in / $active", 'description' => "$onLeave sedang cuti/izin", 'color' => 'success'];
             $missing = Dashboard::notYetIn();
             $missing && $cards[] = [
@@ -120,7 +121,7 @@ class HrServiceProvider extends DomainProvider
             ];
         }
         if ($user->can('karyawan.kelola')) {
-            $soon = Employee::active()->whereNotNull('contract_end_date')->whereBetween('contract_end_date', [today(), today()->addDays(30)])->count();
+            $soon = Employee::active()->whereNotNull('contract_end_date')->whereBetween('contract_end_date', [Biz::today(), Biz::today()->addDays(30)])->count();
             $cards[] = ['label' => 'Kontrak berakhir ≤ 30 hari', 'value' => $soon, 'description' => 'Tentukan perpanjangan atau berhenti', 'color' => $soon ? 'danger' : 'gray', 'url' => route('admin.hr.employees.index')];
         }
 

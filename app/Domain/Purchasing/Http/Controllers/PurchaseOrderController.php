@@ -14,6 +14,7 @@ use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Support\PurchaseSettings;
 use App\Domain\Sales\Support\SalesSettings;
 use App\Http\Controllers\Controller;
+use App\Support\Biz;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,7 +38,7 @@ class PurchaseOrderController extends Controller
                 ->filter('supplier_id', fn ($q, $v) => $q->where('supplier_id', $v))
                 ->map(fn (PurchaseOrder $o) => [
                     'id' => $o->id, 'number' => $o->number, 'subject' => $o->subject, 'supplier' => $o->supplier->name, 'order_date' => $o->order_date->toDateString(),
-                    'expected_date' => $o->expected_date?->toDateString(), 'late' => in_array($o->status, ['approved', 'partial'], true) && (bool) $o->expected_date?->lt(today()),
+                    'expected_date' => $o->expected_date?->toDateString(), 'late' => in_array($o->status, ['approved', 'partial'], true) && (bool) $o->expected_date?->lt(Biz::today()),
                     'total' => $o->total, 'status' => $o->status, 'url' => route('admin.purchasing.purchase-orders.show', $o),
                 ])->get(),
             'filterOptions' => ['status' => PurchaseOrder::STATUSES, 'supplier_id' => $this->suppliers(false)],
@@ -47,7 +48,7 @@ class PurchaseOrderController extends Controller
 
     public function create(): Response
     {
-        return $this->form(new PurchaseOrder(['order_date' => today(), 'warehouse_id' => Warehouse::default()?->id, 'terms' => PurchaseSettings::get('terms')]), [
+        return $this->form(new PurchaseOrder(['order_date' => Biz::today(), 'warehouse_id' => Warehouse::default()?->id, 'terms' => PurchaseSettings::get('terms')]), [
             ['item_id' => '', 'description' => '', 'qty' => 1, 'unit' => 'unit', 'unit_price' => '', 'discount_pct' => 0, 'tax_rate' => (float) SalesSettings::get('ppn_rate')],
         ]);
     }

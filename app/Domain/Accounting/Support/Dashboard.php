@@ -4,12 +4,19 @@ namespace App\Domain\Accounting\Support;
 
 use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Models\User;
+use App\Support\Biz;
 use App\Support\Money;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /** Isi dasbor Akuntansi dan Keuangan bagi satu pengguna (kontrak: docs/ARCHITECTURE.md bagian 4.9). */
 final class Dashboard
 {
+    /** Dihapus oleh Journal saat jurnal baru terbentuk. */
+    public const CACHE_KEY = 'dash.accounting';
+
+    public const STATS_CACHE_KEY = 'dash.accounting.stats';
+
     private const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
     /** @return array{kpis?: list<array<string, mixed>>, tasks?: list<array<string, mixed>>, charts?: list<array<string, mixed>>} */
@@ -18,8 +25,13 @@ final class Dashboard
         $out = [];
 
         if ($user->can('akuntansi.lihat')) {
-            $series = self::monthly();
-            $out['kpis'] = self::kpis($series);
+            // Angka perusahaan (bukan per pengguna), tidak berubah antar-muat: simpan 60 detik; dihapus saat ada jurnal baru (Journal::booted).
+            [$series, $kpis] = Cache::remember(self::CACHE_KEY, 60, function () {
+                $series = self::monthly();
+
+                return [$series, self::kpis($series)];
+            });
+            $out['kpis'] = $kpis;
             $out['charts'] = [[
                 'key' => 'pendapatan-biaya', 'title' => 'Pendapatan dan biaya 6 bulan terakhir', 'type' => 'line', 'x' => 'bulan',
                 'series' => [['name' => 'pendapatan', 'label' => 'Pendapatan', 'color' => 'green'], ['name' => 'biaya', 'label' => 'Biaya', 'color' => 'red']],
@@ -42,9 +54,9 @@ final class Dashboard
      */
     private static function monthly(): array
     {
-        $first = today()->startOfMonth()->subMonths(5);
+        $first = Biz::today()->startOfMonth()->subMonths(5);
         $rows = DB::table('journal_lines as l')->join('journals as j', 'j.id', '=', 'l.journal_id')->join('accounts as a', 'a.id', '=', 'l.account_id')
-            ->whereIn('a.type', ['revenue', 'cogs', 'expense'])->whereDate('j.date', '>=', $first)->whereDate('j.date', '<=', today())
+            ->whereIn('a.type', ['revenue', 'cogs', 'expense'])->where('j.date', '>=', $first->toDateString())->where('j.date', '<=', Biz::today()->toDateString())
             ->groupByRaw("DATE_FORMAT(j.date, '%Y-%m'), a.type")
             ->selectRaw("DATE_FORMAT(j.date, '%Y-%m') as ym, a.type, SUM(l.debit) as d, SUM(l.credit) as c")->get();
 
@@ -71,9 +83,9 @@ final class Dashboard
      */
     private static function kpis(array $series): array
     {
-        $month = Reports::incomeStatement(today()->startOfMonth(), today());
+        $month = Reports::incomeStatement(Biz::today()->startOfMonth(), Biz::today());
         $revenue = (float) collect($month['revenue'])->sum('amount');
-        $cash = (float) collect(Reports::balanceSheet(today())['asset'])->filter(fn (array $row) => $row['account']->is_bank)->sum('amount');
+        $cash = (float) collect(Reports::balanceSheet(Biz::today())['asset'])->filter(fn (array $row) => $row['account']->is_bank)->sum('amount');
         $previous = array_values($series)[4]['pendapatan'];
         $change = $previous > 0 ? (int) round(($revenue - $previous) / $previous * 100) : null;
         $net = $month['net'];

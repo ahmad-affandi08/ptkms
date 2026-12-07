@@ -4,6 +4,7 @@ namespace App\Domain\FieldService\Support;
 
 use App\Domain\FieldService\Models\ServiceReport;
 use App\Models\User;
+use App\Support\Biz;
 
 /** Isi dasbor Servis lapangan: antrean laporan, grafik bulanan, dan laporan terbaru; teknisi hanya melihat laporannya sendiri. */
 final class Dashboard
@@ -41,7 +42,7 @@ final class Dashboard
     /** @return array<string, mixed> */
     private static function monthlyChart(User $user): array
     {
-        $from = today()->startOfMonth()->subMonths(5);
+        $from = Biz::today()->startOfMonth()->subMonths(5);
         $done = ServiceReport::visibleTo($user)->where('status', 'done')->where('completed_at', '>=', $from)
             ->selectRaw("DATE_FORMAT(completed_at, '%Y-%m') as ym, COUNT(*) as n")->groupBy('ym')->pluck('n', 'ym');
 

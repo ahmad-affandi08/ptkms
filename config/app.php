@@ -68,6 +68,12 @@ return [
     'timezone' => 'UTC',
 
     /*
+     * Zona waktu bisnis (WIB): tanggal dokumen dan nomor dokumen mengikutinya (lihat App\Support\Biz). Stempel waktu database tetap UTC.
+     */
+
+    'business_timezone' => env('APP_BUSINESS_TIMEZONE', 'Asia/Jakarta'),
+
+    /*
      * Domain khusus panel admin (mis. dashboard.kmsidn.com). Kosong = panel tetap di /admin pada domain situs.
      */
     'admin_domain' => env('ADMIN_DOMAIN'),

@@ -10,6 +10,7 @@ use App\Domain\Inventory\Support\Stock;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\LocksRow;
 use App\Models\User;
+use App\Support\Biz;
 use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -40,7 +41,7 @@ class DeliveryOrder extends Model
     protected static function booted(): void
     {
         static::creating(function (self $delivery) {
-            $delivery->delivery_date ??= today();
+            $delivery->delivery_date ??= Biz::today();
             $delivery->number = filled($delivery->number) ? $delivery->number : DocumentNumber::next('SJ', $delivery->delivery_date);
             $delivery->created_by ??= auth()->user()?->id;
         });
