@@ -39,66 +39,67 @@ export default function TripSettings({
                 ]}
             />
             <form
-                className="grid items-start gap-x-4 xl:grid-cols-2"
                 onSubmit={(e) => {
                     e.preventDefault();
                     form.put(urls.update, { preserveScroll: true });
                 }}
             >
-                <Section title="Tarif">
-                    <SimpleGrid cols={{ base: 1, sm: 2 }}>
-                        <MoneyField
+                <div className="gap-x-4 xl:columns-2 [&>*]:break-inside-avoid">
+                    <Section title="Tarif">
+                        <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                            <MoneyField
+                                form={form}
+                                name="meal_rate"
+                                label="Uang makan per hari"
+                                required
+                                decimalScale={0}
+                                description="Terisi otomatis pada pengajuan baru."
+                            />
+                            <MoneyField
+                                form={form}
+                                name="hotel_cap"
+                                label="Batas wajar tarif hotel per malam"
+                                required
+                                decimalScale={0}
+                                description="Tarif di atas ini wajib disertai alasan, tidak otomatis ditolak."
+                            />
+                        </SimpleGrid>
+                    </Section>
+                    <Section title="Persetujuan">
+                        <SelectField
                             form={form}
-                            name="meal_rate"
-                            label="Uang makan per hari"
-                            required
-                            decimalScale={0}
-                            description="Terisi otomatis pada pengajuan baru."
+                            name="final_approver_id"
+                            label="Atasan akhir bawaan"
+                            options={approvers}
+                            clearable
+                            placeholder="Tanpa atasan akhir (satu tahap)"
+                            description="Terisi sebagai atasan kedua pada pengajuan baru, mis. Direktur. Atasan pertama bawaannya atasan langsung pemohon. Hanya akun dengan izin menyetujui perjalanan dinas yang bisa dipilih."
                         />
-                        <MoneyField
-                            form={form}
-                            name="hotel_cap"
-                            label="Batas wajar tarif hotel per malam"
-                            required
-                            decimalScale={0}
-                            description="Tarif di atas ini wajib disertai alasan, tidak otomatis ditolak."
-                        />
-                    </SimpleGrid>
-                </Section>
-                <Section title="Persetujuan">
-                    <SelectField
-                        form={form}
-                        name="final_approver_id"
-                        label="Atasan akhir bawaan"
-                        options={approvers}
-                        clearable
-                        placeholder="Tanpa atasan akhir (satu tahap)"
-                        description="Terisi sebagai atasan kedua pada pengajuan baru, mis. Direktur. Atasan pertama bawaannya atasan langsung pemohon. Hanya akun dengan izin menyetujui perjalanan dinas yang bisa dipilih."
-                    />
-                </Section>
-                <Section title="Batas">
-                    <SimpleGrid cols={{ base: 1, sm: 2 }}>
-                        <NumberField
-                            form={form}
-                            name="back_days"
-                            label="Pengajuan susulan paling lama (hari setelah berangkat)"
-                            required
-                            min={0}
-                            max={60}
-                            decimalScale={0}
-                        />
-                        <NumberField
-                            form={form}
-                            name="max_days"
-                            label="Lama perjalanan paling banyak (hari)"
-                            required
-                            min={1}
-                            max={90}
-                            decimalScale={0}
-                        />
-                    </SimpleGrid>
-                </Section>
-                <Group justify="flex-end" className="xl:col-span-2">
+                    </Section>
+                    <Section title="Batas">
+                        <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                            <NumberField
+                                form={form}
+                                name="back_days"
+                                label="Pengajuan susulan paling lama (hari setelah berangkat)"
+                                required
+                                min={0}
+                                max={60}
+                                decimalScale={0}
+                            />
+                            <NumberField
+                                form={form}
+                                name="max_days"
+                                label="Lama perjalanan paling banyak (hari)"
+                                required
+                                min={1}
+                                max={90}
+                                decimalScale={0}
+                            />
+                        </SimpleGrid>
+                    </Section>
+                </div>
+                <Group justify="flex-end">
                     <Button type="submit" loading={form.processing}>
                         Simpan
                     </Button>
