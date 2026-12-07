@@ -7,6 +7,7 @@ use App\Domain\System\SystemServiceProvider;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -26,7 +27,9 @@ class AdminDomainTest extends TestCase
 
     public function createApplication()
     {
-        // Superglobal ditulis langsung: lewat $GLOBALS['_ENV'] nilainya tidak sampai ke pembaca env bila php.ini tidak memuat $_ENV (seperti di CI).
+        // Pembaca env bersifat statik dan mengingat variabel yang pernah dimuatnya dari .env (mis. `ADMIN_DOMAIN=` kosong di CI); tanpa direset,
+        // pemuatan .env berikutnya menimpa nilai yang diatur di sini. Superglobal ditulis langsung karena $GLOBALS['_ENV'] tidak selalu sampai ke pembaca.
+        self::resetEnvRepository();
         putenv('ADMIN_DOMAIN='.self::ADMIN);
         $_ENV['ADMIN_DOMAIN'] = self::ADMIN;
         $_SERVER['ADMIN_DOMAIN'] = self::ADMIN;
@@ -49,6 +52,12 @@ class AdminDomainTest extends TestCase
         parent::tearDown();
         putenv('ADMIN_DOMAIN');
         unset($_ENV['ADMIN_DOMAIN'], $_SERVER['ADMIN_DOMAIN']);
+        self::resetEnvRepository();
+    }
+
+    private static function resetEnvRepository(): void
+    {
+        (new \ReflectionProperty(Env::class, 'repository'))->setValue(null, null);
     }
 
     private function user(string $role): User
