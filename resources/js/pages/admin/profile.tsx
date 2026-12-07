@@ -50,7 +50,6 @@ export default function Profile({
                             ),
                     });
                 }}
-                className="max-w-2xl"
             >
                 <Section title="Data akun">
                     <Stack gap="md">

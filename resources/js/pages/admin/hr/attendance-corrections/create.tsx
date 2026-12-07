@@ -30,7 +30,6 @@ export default function CreateCorrection({
                 breadcrumbs={[{ label: 'SDM' }, { label: 'Koreksi Absen', url: urls.index }, { label: 'Ajukan' }]}
             />
             <form
-                className="max-w-3xl"
                 onSubmit={(e) => {
                     e.preventDefault();
                     form.post(urls.store);

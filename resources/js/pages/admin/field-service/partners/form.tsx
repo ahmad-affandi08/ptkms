@@ -52,7 +52,6 @@ export default function Form({
                 ]}
             />
             <form
-                className="max-w-3xl"
                 onSubmit={(e) => {
                     e.preventDefault();
                     // PHP tidak mem-parsing multipart PUT, jadi selalu POST dengan _method (unggahan logo).

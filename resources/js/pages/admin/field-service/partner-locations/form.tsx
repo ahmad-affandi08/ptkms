@@ -50,7 +50,6 @@ export default function Form({
                 ]}
             />
             <form
-                className="max-w-3xl"
                 onSubmit={(e) => {
                     e.preventDefault();
                     location ? form.put(urls.submit) : form.post(urls.submit);

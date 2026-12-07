@@ -26,7 +26,7 @@ export default function Form({
             isNew={!record}
         >
             <Section>
-                <Stack className="max-w-3xl">
+                <Stack>
                     <LocalizedTabs
                         form={form}
                         render={(l, primary) => (

@@ -42,7 +42,7 @@ export default function Form({
             isNew={!record}
         >
             <Section>
-                <Stack gap="md" className="max-w-3xl">
+                <Stack gap="md">
                     <ImagesField
                         form={form}
                         existing={record?.images ?? []}

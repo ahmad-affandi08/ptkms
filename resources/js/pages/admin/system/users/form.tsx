@@ -54,7 +54,6 @@ export default function UserForm({
                         form.post(urls.submit);
                     }
                 }}
-                className="max-w-3xl"
             >
                 <Section>
                     <SimpleGrid cols={{ base: 1, md: 2 }}>

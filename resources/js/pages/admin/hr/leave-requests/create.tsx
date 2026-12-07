@@ -75,7 +75,6 @@ export default function CreateLeave({
                 breadcrumbs={[{ label: 'SDM' }, { label: 'Cuti & Izin', url: urls.index }, { label: 'Ajukan' }]}
             />
             <form
-                className="max-w-3xl"
                 onSubmit={(e) => {
                     e.preventDefault();
                     form.transform((data) => ({ ...data, half_day: single ? data.half_day : '' }));

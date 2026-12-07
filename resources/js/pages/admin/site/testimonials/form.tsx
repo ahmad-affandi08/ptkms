@@ -45,7 +45,7 @@ export default function Form({
             isNew={!record}
         >
             <Section>
-                <Stack gap="md" className="max-w-3xl">
+                <Stack gap="md">
                     <SimpleGrid cols={{ base: 1, md: 3 }}>
                         <TextField
                             form={form}

@@ -171,7 +171,6 @@ export default function SiteSettingsForm({
                             ),
                     });
                 }}
-                className="max-w-5xl"
             >
                 <Section title="Identitas perusahaan">
                     <SimpleGrid cols={{ base: 1, md: 2 }}>

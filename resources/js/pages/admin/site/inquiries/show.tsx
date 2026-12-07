@@ -156,7 +156,6 @@ export default function Show({
                     e.preventDefault();
                     form.put(urls.update, { preserveScroll: true });
                 }}
-                className="max-w-3xl"
             >
                 <Section title="Tindak lanjut">
                     <SimpleGrid cols={1}>

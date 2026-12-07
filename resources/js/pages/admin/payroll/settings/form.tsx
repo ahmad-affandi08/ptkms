@@ -41,7 +41,7 @@ export default function PayrollSettings({
                 description="Tarif dan batas yang berubah menurut peraturan. Perubahan berlaku pada perhitungan berikutnya; slip yang sudah dihitung baru berubah setelah periodenya dihitung ulang."
                 breadcrumbs={[{ label: 'Penggajian' }, { label: 'Aturan Penggajian' }]}
             />
-            <div className="max-w-3xl">
+            <div>
                 <Alert color="blue" mb="md" icon={<Icon name="alert-triangle" size={18} />} title="Perlu diperhatikan">
                     <List size="sm" spacing={4}>
                         <List.Item>Batas upah JP naik tiap Maret: ambil angka baru dari surat BPJS Ketenagakerjaan.</List.Item>
@@ -60,6 +60,7 @@ export default function PayrollSettings({
                     </List>
                 </Alert>
                 <form
+                className="grid items-start gap-x-4 xl:grid-cols-2"
                     onSubmit={(e) => {
                         e.preventDefault();
                         form.put(urls.update, { preserveScroll: true });
@@ -154,7 +155,7 @@ export default function PayrollSettings({
                             />
                         </SimpleGrid>
                     </Section>
-                    <Group justify="flex-end" mb="xl">
+                    <Group justify="flex-end" className="xl:col-span-2" mb="xl">
                         <Button type="submit" loading={form.processing}>
                             Simpan
                         </Button>

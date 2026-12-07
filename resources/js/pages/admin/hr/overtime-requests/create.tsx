@@ -50,7 +50,6 @@ export default function CreateOvertime({
                 breadcrumbs={[{ label: 'SDM' }, { label: 'Lembur', url: urls.index }, { label: 'Ajukan' }]}
             />
             <form
-                className="max-w-3xl"
                 onSubmit={(e) => {
                     e.preventDefault();
                     form.post(urls.store);

@@ -129,7 +129,7 @@ export default function CompensationForm({ employee, values, derivedStatus, isNe
                 description={isNew ? 'Gaji belum diisi: karyawan ini belum ikut perhitungan periode gaji.' : undefined}
                 breadcrumbs={[{ label: 'Penggajian' }, { label: 'Gaji Karyawan', url: urls.index }, { label: employee.full_name }]}
             />
-            <div className="max-w-4xl">
+            <div>
                 <Section title="Karyawan">
                     <KeyValue
                         columns={3}

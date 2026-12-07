@@ -29,11 +29,11 @@ export default function PurchaseSettings({
                 description="Batas persetujuan, toleransi pencocokan tagihan, dan syarat bawaan."
             />
             <form
+                className="grid items-start gap-x-4 xl:grid-cols-2"
                 onSubmit={(e) => {
                     e.preventDefault();
                     form.put(urls.update, { preserveScroll: true });
                 }}
-                className="max-w-3xl"
             >
                 <Section title="Persetujuan dan pencocokan">
                     <SimpleGrid cols={{ base: 1, md: 2 }}>
@@ -63,7 +63,7 @@ export default function PurchaseSettings({
                         minRows={5}
                     />
                 </Section>
-                <Group justify="flex-end">
+                <Group justify="flex-end" className="xl:col-span-2">
                     <Button type="submit" loading={form.processing}>
                         Simpan
                     </Button>

@@ -60,7 +60,6 @@ export default function RoleForm({
                         form.post(urls.submit);
                     }
                 }}
-                className="max-w-4xl"
             >
                 <Section>
                     <TextField

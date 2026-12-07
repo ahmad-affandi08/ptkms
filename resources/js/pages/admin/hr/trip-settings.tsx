@@ -39,7 +39,7 @@ export default function TripSettings({
                 ]}
             />
             <form
-                className="max-w-3xl"
+                className="grid items-start gap-x-4 xl:grid-cols-2"
                 onSubmit={(e) => {
                     e.preventDefault();
                     form.put(urls.update, { preserveScroll: true });
@@ -98,7 +98,7 @@ export default function TripSettings({
                         />
                     </SimpleGrid>
                 </Section>
-                <Group justify="flex-end">
+                <Group justify="flex-end" className="xl:col-span-2">
                     <Button type="submit" loading={form.processing}>
                         Simpan
                     </Button>
