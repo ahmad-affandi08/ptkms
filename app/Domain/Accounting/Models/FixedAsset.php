@@ -169,6 +169,26 @@ class FixedAsset extends Model
         });
     }
 
+    /**
+     * Jurnal perolehan: Dr akun aset, Cr akun pembayaran (kas/bank atau utang). Dilewati bila tanggal perolehan sebelum tanggal mulai pencatatan
+     * (saldonya sudah masuk lewat saldo awal) atau tidak ada akun pembayaran.
+     */
+    public function recordAcquisition(?Account $payment, ?User $by = null): ?Journal
+    {
+        $start = AccountingSettings::startDate();
+        if ($payment === null || ($start && $this->acquired_on->lt($start)) || $this->acquisition_journal_id) {
+            return null;
+        }
+
+        $journal = Journal::record($this->acquired_on, "Perolehan aset {$this->code} {$this->name}", [
+            ['account' => $this->assetAccountOrDefault(), 'debit' => $this->cost],
+            ['account' => $payment, 'credit' => $this->cost],
+        ], ['source' => $this, 'source_key' => "fixed-asset:{$this->id}", 'by' => $by]);
+        $this->update(['acquisition_journal_id' => $journal->id]);
+
+        return $journal;
+    }
+
     public static function nextCode(): string
     {
         return 'AST-'.str_pad((string) ((static::max('id') ?? 0) + 1), 4, '0', STR_PAD_LEFT);

@@ -30,6 +30,8 @@ final class AccountingSettings
         'payroll_payable' => ['2300', 'Utang gaji dan BPJS'],
         'payroll_tax' => ['2210', 'Utang PPh 21'],
         'employee_receivable' => ['1210', 'Piutang karyawan (kasbon)'],
+        'customer_deposit' => ['2400', 'Saldo kredit pelanggan (retur melebihi tagihan)'],
+        'supplier_deposit' => ['1420', 'Piutang ke pemasok (retur melebihi tagihan)'],
         'fixed_asset' => ['1500', 'Aset tetap bawaan (harga perolehan)'],
         'accum_depreciation' => ['1590', 'Akumulasi penyusutan bawaan'],
         'depreciation_expense' => ['6600', 'Beban penyusutan bawaan'],

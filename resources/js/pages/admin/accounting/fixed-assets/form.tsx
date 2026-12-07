@@ -27,6 +27,7 @@ type Asset = {
     asset_account_id: string;
     accumulated_account_id: string;
     expense_account_id: string;
+    acquisition_account_id: string;
 };
 
 export default function FixedAssetForm({
@@ -44,6 +45,7 @@ export default function FixedAssetForm({
         life: Record<string, number>;
         assets: SelectOption[];
         expenses: SelectOption[];
+        payments: SelectOption[];
     };
     urls: { index: string; save: string };
 }) {
@@ -165,6 +167,22 @@ export default function FixedAssetForm({
                         />
                     </SimpleGrid>
                 </Section>
+                {!editing && (
+                    <Section
+                        title="Pencatatan perolehan"
+                        description="Pilih akun pembayaran agar perolehan aset langsung dijurnalkan (Dr akun aset, Cr akun ini). Kosongkan bila sudah dicatat lewat tagihan pemasok, voucher, atau saldo awal."
+                    >
+                        <SelectField
+                            form={form}
+                            name="acquisition_account_id"
+                            label="Dibayar dari / dicatat ke akun"
+                            options={options.payments}
+                            clearable
+                            searchable
+                            description="Kas atau bank untuk pembelian tunai, atau akun utang untuk pembelian kredit."
+                        />
+                    </Section>
+                )}
                 <Section
                     title="Akun (opsional)"
                     description="Kosongkan untuk memakai akun bawaan di Aturan Akuntansi."

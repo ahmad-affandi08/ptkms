@@ -36,6 +36,7 @@ class PurchasingServiceProvider extends DomainProvider
                 'group' => 'Pembelian', 'label' => 'Pembayaran Pemasok', 'route' => 'admin.purchasing.supplier-payments.index', 'icon' => 'credit-card', 'can' => $see, 'sort' => 4,
                 'badge' => fn (User $u) => SupplierPayment::where('status', 'pending')->get()->filter(fn (SupplierPayment $p) => $p->canDecideBy($u))->count(),
             ],
+            ['group' => 'Pembelian', 'label' => 'Retur Pembelian', 'route' => 'admin.purchasing.purchase-returns.index', 'icon' => 'arrow-back-up', 'can' => $see, 'sort' => 4.5],
             ['group' => 'Pembelian', 'label' => 'Umur Utang', 'route' => 'admin.purchasing.payables-aging', 'icon' => 'clock', 'can' => $see, 'sort' => 5],
         ];
     }

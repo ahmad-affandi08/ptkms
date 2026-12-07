@@ -54,14 +54,27 @@ type Props = {
         amount: number;
         method: string;
         reference: string | null;
-        receipt_url: string;
+        receipt_url: string | null;
+    }[];
+    returns: {
+        id: number;
+        number: string;
+        date: string;
+        total: number;
+        url: string;
     }[];
     methods: Record<string, string>;
     accounts: Record<string, string>;
-    actions: { tax_no: boolean; void: boolean; pay: boolean };
+    actions: {
+        return: boolean;
+        tax_no: boolean;
+        void: boolean;
+        pay: boolean;
+    };
     urls: {
         index: string;
         pdf: string;
+        return: string;
         update: string;
         void: string;
         pay: string;
@@ -169,6 +182,7 @@ export default function InvoiceShow({
     invoice: i,
     lines,
     payments,
+    returns,
     methods,
     accounts,
     actions,
@@ -192,6 +206,14 @@ export default function InvoiceShow({
                                 methods={methods}
                                 accounts={accounts}
                                 url={urls.pay}
+                            />
+                        )}
+                        {actions.return && (
+                            <ActionButton
+                                label="Retur"
+                                url={urls.return}
+                                method="get"
+                                icon="arrow-back-up"
                             />
                         )}
                         <ActionButton
@@ -379,19 +401,47 @@ export default function InvoiceShow({
                         {
                             label: '',
                             align: 'right',
-                            render: (p) => (
-                                <Anchor
-                                    href={p.receipt_url}
-                                    target="_blank"
-                                    rel="noopener"
-                                >
-                                    Kwitansi
-                                </Anchor>
-                            ),
+                            render: (p) =>
+                                p.receipt_url && (
+                                    <Anchor
+                                        href={p.receipt_url}
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        Kwitansi
+                                    </Anchor>
+                                ),
                         },
                     ]}
                 />
             </Section>
+            {returns.length > 0 && (
+                <Section title="Retur" flush>
+                    <DocTable
+                        rows={returns}
+                        empty="Belum ada retur."
+                        columns={[
+                            {
+                                label: 'Nomor',
+                                render: (r) => (
+                                    <Anchor component={Link} href={r.url}>
+                                        {r.number}
+                                    </Anchor>
+                                ),
+                            },
+                            {
+                                label: 'Tanggal',
+                                render: (r) => <DateText value={r.date} />,
+                            },
+                            {
+                                label: 'Total',
+                                align: 'right',
+                                render: (r) => <Money value={r.total} />,
+                            },
+                        ]}
+                    />
+                </Section>
+            )}
         </>
     );
 }

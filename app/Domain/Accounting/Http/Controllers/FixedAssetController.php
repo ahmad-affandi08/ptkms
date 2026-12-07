@@ -16,6 +16,7 @@ use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -59,9 +60,17 @@ class FixedAssetController extends Controller
     public function store(FixedAssetRequest $request): RedirectResponse
     {
         $data = $this->normalized($request->validated());
-        $asset = FixedAsset::create($data + ['code' => FixedAsset::nextCode(), 'accumulated_depreciation' => $data['accumulated_opening']]);
+        $payment = isset($data['acquisition_account_id']) ? Account::query()->whereKey($data['acquisition_account_id'])->first() : null;
+        unset($data['acquisition_account_id']);
 
-        return redirect()->route('admin.accounting.fixed-assets.show', $asset)->with('success', 'Aset ditambahkan. Perolehannya dicatat lewat tagihan pemasok, voucher, atau jurnal.');
+        $journal = DB::transaction(function () use ($data, $payment, $request) {
+            $asset = FixedAsset::create($data + ['code' => FixedAsset::nextCode(), 'accumulated_depreciation' => $data['accumulated_opening']]);
+
+            return [$asset, $asset->recordAcquisition($payment, $request->user())];
+        });
+        [$asset, $entry] = $journal;
+
+        return redirect()->route('admin.accounting.fixed-assets.show', $asset)->with('success', $entry ? "Aset ditambahkan dan perolehannya dijurnalkan ({$entry->number})." : 'Aset ditambahkan. Perolehannya belum dijurnalkan: catat lewat tagihan pemasok, voucher, atau jurnal.');
     }
 
     public function show(Request $request, FixedAsset $fixedAsset): Response
@@ -78,6 +87,7 @@ class FixedAssetController extends Controller
                 'accumulated_opening' => $asset->accumulated_opening, 'accumulated' => $asset->accumulated_depreciation, 'book_value' => $asset->bookValue(), 'remaining' => $asset->remaining(),
                 'disposed_on' => $asset->disposed_on?->toDateString(), 'disposal_proceeds' => $asset->disposal_proceeds,
                 'disposal_journal_url' => $asset->disposal_journal_id ? route('admin.accounting.journals.show', $asset->disposal_journal_id) : null,
+                'acquisition_journal_url' => $asset->acquisition_journal_id ? route('admin.accounting.journals.show', $asset->acquisition_journal_id) : null,
             ],
             'history' => $asset->depreciations->map(fn (FixedAssetDepreciation $d) => [
                 'id' => $d->id, 'period' => $d->period->toDateString(), 'amount' => $d->amount, 'journal' => $d->journal->number, 'journal_url' => route('admin.accounting.journals.show', $d->journal_id),
@@ -103,6 +113,7 @@ class FixedAssetController extends Controller
     {
         $fixedAsset->isActive() || throw new DomainException('Aset yang sudah dilepas tidak bisa diubah.');
         $data = $this->normalized($request->validated());
+        unset($data['acquisition_account_id']); // hanya saat aset dibuat
         $locked = $fixedAsset->hasDepreciation();
         $locked && $data = array_diff_key($data, array_flip(self::LOCKED));
         $fixedAsset->update($data);
@@ -114,7 +125,11 @@ class FixedAssetController extends Controller
     public function destroy(FixedAsset $fixedAsset): RedirectResponse
     {
         ($fixedAsset->isActive() && ! $fixedAsset->hasDepreciation()) || throw new DomainException('Aset yang sudah disusutkan atau dilepas tidak bisa dihapus.');
-        $fixedAsset->delete();
+        DB::transaction(function () use ($fixedAsset) {
+            // Jurnal perolehan dibalik (bukan dihapus), lalu asetnya dihapus.
+            $fixedAsset->acquisition_journal_id && Journal::findOrFail($fixedAsset->acquisition_journal_id)->reverse("aset {$fixedAsset->code} dihapus", "fixed-asset:{$fixedAsset->id}:delete");
+            $fixedAsset->delete();
+        });
 
         return redirect()->route('admin.accounting.fixed-assets.index')->with('success', 'Aset dihapus.');
     }
@@ -175,15 +190,18 @@ class FixedAssetController extends Controller
                 'acquired_on' => $asset->acquired_on->toDateString(), 'depreciation_start' => $asset->depreciation_start->toDateString(),
                 'cost' => $asset->cost, 'residual_value' => $asset->residual_value, 'useful_life_months' => $asset->useful_life_months,
                 'accumulated_opening' => $asset->accumulated_opening, 'asset_account_id' => (string) ($asset->asset_account_id ?? ''),
-                'accumulated_account_id' => (string) ($asset->accumulated_account_id ?? ''), 'expense_account_id' => (string) ($asset->expense_account_id ?? ''),
+                'accumulated_account_id' => (string) ($asset->accumulated_account_id ?? ''), 'expense_account_id' => (string) ($asset->expense_account_id ?? ''), 'acquisition_account_id' => '',
             ] : [
                 'name' => '', 'category' => 'equipment', 'serial_number' => '', 'location' => '', 'notes' => '', 'acquired_on' => Biz::today()->toDateString(),
                 'depreciation_start' => Biz::today()->addMonthNoOverflow()->startOfMonth()->toDateString(), 'cost' => '', 'residual_value' => 0,
-                'useful_life_months' => FixedAsset::SUGGESTED_LIFE['equipment'], 'accumulated_opening' => 0, 'asset_account_id' => '', 'accumulated_account_id' => '', 'expense_account_id' => '',
+                'useful_life_months' => FixedAsset::SUGGESTED_LIFE['equipment'], 'accumulated_opening' => 0, 'asset_account_id' => '', 'accumulated_account_id' => '', 'expense_account_id' => '', 'acquisition_account_id' => '',
             ],
             'code' => $asset?->code,
             'locked' => $asset !== null && $asset->hasDepreciation(),
-            'options' => ['categories' => FixedAsset::CATEGORIES, 'life' => FixedAsset::SUGGESTED_LIFE, 'assets' => $accounts('asset'), 'expenses' => $accounts('expense')],
+            'options' => [
+                'categories' => FixedAsset::CATEGORIES, 'life' => FixedAsset::SUGGESTED_LIFE, 'assets' => $accounts('asset'), 'expenses' => $accounts('expense'),
+                'payments' => Account::usable()->where(fn ($q) => $q->where('is_bank', true)->orWhere('type', 'liability'))->get()->map(fn (Account $a) => ['value' => (string) $a->id, 'label' => $a->label()])->all(),
+            ],
             'urls' => ['index' => route('admin.accounting.fixed-assets.index'), 'save' => $asset ? route('admin.accounting.fixed-assets.update', $asset) : route('admin.accounting.fixed-assets.store')],
         ]);
     }

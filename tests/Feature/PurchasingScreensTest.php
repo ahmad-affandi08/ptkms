@@ -136,8 +136,8 @@ class PurchasingScreensTest extends TestCase
     {
         $nav = fn (User $u) => collect(Registry::nav($u, Request::create('/admin')))->mapWithKeys(fn ($g) => [$g['group'] => collect($g['items'])->pluck('label')->all()])->all();
 
-        $this->assertSame(['Pembelian' => ['Pemasok', 'Pesanan Pembelian', 'Tagihan Pemasok', 'Pembayaran Pemasok', 'Umur Utang']], collect($nav($this->user(Access::GUDANG)))->only(['Pembelian', 'Utang Usaha'])->all());
-        $this->assertSame(['Pemasok', 'Pesanan Pembelian', 'Tagihan Pemasok', 'Pembayaran Pemasok', 'Umur Utang', 'Aturan Pembelian'], $nav($this->user(Access::DIREKTUR))['Pembelian']);
+        $this->assertSame(['Pembelian' => ['Pemasok', 'Pesanan Pembelian', 'Tagihan Pemasok', 'Pembayaran Pemasok', 'Retur Pembelian', 'Umur Utang']], collect($nav($this->user(Access::GUDANG)))->only(['Pembelian', 'Utang Usaha'])->all());
+        $this->assertSame(['Pemasok', 'Pesanan Pembelian', 'Tagihan Pemasok', 'Pembayaran Pemasok', 'Retur Pembelian', 'Umur Utang', 'Aturan Pembelian'], $nav($this->user(Access::DIREKTUR))['Pembelian']);
         $this->assertArrayNotHasKey('Pembelian', $nav($this->user(Access::SALES)));
     }
 

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\Accounting\Console\AccountingBackfill;
 use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Models\BankReconciliation;
 use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Domain\Accounting\Models\FinanceVoucherItem;
 use App\Domain\Accounting\Models\FinanceVoucherLog;
@@ -46,6 +47,7 @@ use App\Domain\Payroll\Models\Payslip;
 use App\Domain\Purchasing\Console\PurchasingReminders;
 use App\Domain\Purchasing\Models\PurchaseOrder;
 use App\Domain\Purchasing\Models\PurchaseOrderLine;
+use App\Domain\Purchasing\Models\PurchaseReturn;
 use App\Domain\Purchasing\Models\Supplier;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Models\SupplierBillLine;
@@ -65,6 +67,7 @@ use App\Domain\Sales\Models\Quotation;
 use App\Domain\Sales\Models\QuotationLine;
 use App\Domain\Sales\Models\SalesOrder;
 use App\Domain\Sales\Models\SalesOrderLine;
+use App\Domain\Sales\Models\SalesReturn;
 use App\Domain\Site\Models\Certificate;
 use App\Domain\Site\Models\Faq;
 use App\Domain\Site\Models\GalleryItem;
@@ -167,6 +170,9 @@ class AppServiceProvider extends ServiceProvider
             'finance_voucher' => FinanceVoucher::class,
             'finance_voucher_item' => FinanceVoucherItem::class,
             'fixed_asset' => FixedAsset::class,
+            'bank_reconciliation' => BankReconciliation::class,
+            'sales_return' => SalesReturn::class,
+            'purchase_return' => PurchaseReturn::class,
             'finance_voucher_log' => FinanceVoucherLog::class,
             'attendance' => Attendance::class,
             'attendance_correction' => AttendanceCorrection::class,

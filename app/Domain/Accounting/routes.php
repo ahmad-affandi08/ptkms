@@ -2,6 +2,7 @@
 
 use App\Domain\Accounting\Http\Controllers\AccountController;
 use App\Domain\Accounting\Http\Controllers\AccountingSettingsController;
+use App\Domain\Accounting\Http\Controllers\BankReconciliationController;
 use App\Domain\Accounting\Http\Controllers\FinanceVoucherController;
 use App\Domain\Accounting\Http\Controllers\FixedAssetController;
 use App\Domain\Accounting\Http\Controllers\JournalController;
@@ -25,6 +26,12 @@ Route::middleware('can:akuntansi.pengaturan')->group(function () {
 });
 
 Route::middleware('can:akuntansi.jurnal')->group(function () {
+    Route::post('bank-reconciliations', [BankReconciliationController::class, 'store'])->name('bank-reconciliations.store');
+    Route::post('bank-reconciliations/{bank_reconciliation}/toggle', [BankReconciliationController::class, 'toggle'])->whereNumber('bank_reconciliation')->name('bank-reconciliations.toggle');
+    Route::post('bank-reconciliations/{bank_reconciliation}/import', [BankReconciliationController::class, 'import'])->whereNumber('bank_reconciliation')->name('bank-reconciliations.import');
+    Route::post('bank-reconciliations/{bank_reconciliation}/match', [BankReconciliationController::class, 'match'])->whereNumber('bank_reconciliation')->name('bank-reconciliations.match');
+    Route::post('bank-reconciliations/{bank_reconciliation}/complete', [BankReconciliationController::class, 'complete'])->whereNumber('bank_reconciliation')->name('bank-reconciliations.complete');
+    Route::delete('bank-reconciliations/{bank_reconciliation}', [BankReconciliationController::class, 'destroy'])->whereNumber('bank_reconciliation')->name('bank-reconciliations.destroy');
     Route::get('journals/create', [JournalController::class, 'create'])->name('journals.create');
     Route::post('journals', [JournalController::class, 'store'])->name('journals.store');
     Route::post('journals/{journal}/reverse', [JournalController::class, 'reverse'])->whereNumber('journal')->name('journals.reverse');
@@ -39,6 +46,8 @@ Route::middleware('can:akuntansi.lihat')->group(function () {
     Route::get('income-statement', [ReportController::class, 'incomeStatement'])->name('income-statement.index');
     Route::get('balance-sheet', [ReportController::class, 'balanceSheet'])->name('balance-sheet.index');
     Route::get('reconciliation', [ReportController::class, 'reconciliation'])->name('reconciliation.index');
+    Route::get('bank-reconciliations', [BankReconciliationController::class, 'index'])->name('bank-reconciliations.index');
+    Route::get('bank-reconciliations/{bank_reconciliation}', [BankReconciliationController::class, 'show'])->whereNumber('bank_reconciliation')->name('bank-reconciliations.show');
     Route::get('vat', [VatReportController::class, 'index'])->name('vat.index');
     Route::get('vat.csv', [VatReportController::class, 'csv'])->name('vat.csv');
 });

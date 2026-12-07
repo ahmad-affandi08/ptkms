@@ -36,7 +36,7 @@ class Journal extends Model
     public const SOURCES = [
         'invoice' => 'Faktur penjualan', 'invoice_payment' => 'Pembayaran pelanggan', 'delivery_order' => 'Surat jalan', 'stock_receipt' => 'Penerimaan barang',
         'stock_adjustment' => 'Penyesuaian stok', 'supplier_bill' => 'Tagihan pemasok', 'supplier_payment' => 'Pembayaran pemasok', 'finance_voucher' => 'Voucher pembayaran',
-        'payroll_run' => 'Penggajian',
+        'payroll_run' => 'Penggajian', 'fixed_asset' => 'Aset tetap', 'sales_return' => 'Retur penjualan', 'purchase_return' => 'Retur pembelian',
     ];
 
     protected $guarded = [];
@@ -90,7 +90,7 @@ class Journal extends Model
     /** Jurnal penyusutan atau pelepasan aset tetap: dibalik lewat halaman Aset Tetap supaya akumulasi asetnya ikut benar. */
     public function isFixedAssetEntry(): bool
     {
-        return FixedAssetDepreciation::where('journal_id', $this->id)->exists() || FixedAsset::where('disposal_journal_id', $this->id)->exists();
+        return FixedAssetDepreciation::where('journal_id', $this->id)->exists() || FixedAsset::where('disposal_journal_id', $this->id)->orWhere('acquisition_journal_id', $this->id)->exists();
     }
 
     public function total(): float

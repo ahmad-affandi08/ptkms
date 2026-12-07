@@ -9,6 +9,7 @@ use App\Domain\Accounting\Models\Journal;
 use App\Domain\Accounting\Support\Chart;
 use App\Domain\Accounting\Support\Depreciation;
 use App\Domain\Accounting\Support\Reports;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\Access;
 use Carbon\CarbonImmutable;
@@ -191,6 +192,34 @@ class FixedAssetTest extends TestCase
         // Pembatalan lewat Aset Tetap › Penyusutan.
         $this->post("/admin/fixed-assets/depreciation/{$journal->id}/undo")->assertSessionHas('success');
         $this->assertSame(0.0, $asset->fresh()->accumulated_depreciation);
+    }
+
+    public function test_a_payment_account_journals_the_acquisition_and_deleting_the_asset_reverses_it(): void
+    {
+        $this->actingAs($this->manager());
+        $bank = Account::where('code', '1100')->firstOrFail();
+        $payload = [
+            'name' => 'Mobil', 'category' => 'vehicle', 'acquired_on' => '2026-12-01', 'depreciation_start' => '2026-12-01', 'cost' => 12000000, 'residual_value' => 0,
+            'useful_life_months' => 12, 'accumulated_opening' => 0, 'acquisition_account_id' => $bank->id,
+        ];
+
+        $this->post('/admin/fixed-assets', $payload)->assertSessionHasNoErrors();
+        $asset = FixedAsset::sole();
+        $this->assertNotNull($asset->acquisition_journal_id);
+        $this->assertSame(12000000.0, $this->balance('1500'));
+        $this->assertSame(-12000000.0, $this->balance('1100'));
+        $this->assertTrue(Journal::findOrFail($asset->acquisition_journal_id)->isFixedAssetEntry());
+
+        $this->delete("/admin/fixed-assets/{$asset->id}")->assertSessionHas('success');
+        $this->assertModelMissing($asset);
+        $this->assertSame(0.0, $this->balance('1500'));
+        $this->assertSame(0.0, $this->balance('1100'));
+
+        // Tanpa akun pembayaran atau sebelum tanggal mulai pencatatan: tidak dijurnalkan.
+        $this->post('/admin/fixed-assets', ['acquisition_account_id' => ''] + $payload)->assertSessionHasNoErrors();
+        Setting::put(['start_date' => '2026-12-15'], 'accounting');
+        $this->post('/admin/fixed-assets', $payload)->assertSessionHasNoErrors();
+        $this->assertSame([null, null], FixedAsset::orderBy('id')->pluck('acquisition_journal_id')->all());
     }
 
     public function test_viewers_read_but_cannot_change_assets(): void

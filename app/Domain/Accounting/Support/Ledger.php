@@ -10,11 +10,13 @@ use App\Domain\Inventory\Models\StockMovement;
 use App\Domain\Inventory\Models\StockReceipt;
 use App\Domain\Payroll\Models\PayrollRun;
 use App\Domain\Payroll\Models\PayslipLine;
+use App\Domain\Purchasing\Models\PurchaseReturn;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Models\SupplierPayment;
 use App\Domain\Sales\Models\DeliveryOrder;
 use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\InvoicePayment;
+use App\Domain\Sales\Models\SalesReturn;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -84,6 +86,50 @@ final class Ledger
             ['account' => self::account('cogs'), 'debit' => $cost],
             ['account' => self::account('inventory'), 'credit' => $cost],
         ], $delivery);
+    }
+
+    /**
+     * Retur penjualan: pendapatan dan PPN keluaran dibalik, dikreditkan ke piutang faktur (sebesar yang dipakai) dan sisanya ke saldo kredit pelanggan.
+     * Barang yang kembali ke gudang menambah persediaan dan membalik harga pokok.
+     */
+    public static function salesReturn(SalesReturn $return): ?Journal
+    {
+        $cost = round((float) $return->lines()->get()->sum(fn ($l) => $l->restock ? $l->qty * $l->unit_cost : 0), 2);
+
+        return self::post("sales-return:{$return->id}", $return->return_date, "Retur penjualan {$return->number} atas faktur {$return->invoice->number}", [
+            ['account' => self::account('revenue'), 'debit' => $return->total - $return->tax_total],
+            ['account' => self::account('vat_out'), 'debit' => $return->tax_total],
+            ['account' => self::account('receivable'), 'credit' => $return->applied_total, 'memo' => $return->customer->name],
+            ['account' => self::account('customer_deposit'), 'credit' => $return->deposit_total, 'memo' => $return->customer->name],
+            ['account' => self::account('inventory'), 'debit' => $cost],
+            ['account' => self::account('cogs'), 'credit' => $cost],
+        ], $return);
+    }
+
+    /**
+     * Retur pembelian: utang berkurang (sebesar yang dipakai) dan kelebihannya jadi piutang ke pemasok; PPN masukan dan nilai barang dikreditkan.
+     * Barang bergudang keluar dari persediaan pada harga pokok, selisihnya dengan harga tagihan ke selisih harga pembelian; selain itu ke akun biaya barisnya.
+     */
+    public static function purchaseReturn(PurchaseReturn $return): ?Journal
+    {
+        $lines = [
+            ['account' => self::account('payable'), 'debit' => $return->applied_total, 'memo' => $return->supplier->name],
+            ['account' => self::account('supplier_deposit'), 'debit' => $return->receivable_total, 'memo' => $return->supplier->name],
+            ['account' => self::account('vat_in'), 'credit' => $return->tax_total],
+        ];
+        foreach ($return->lines()->with('billLine')->get() as $line) {
+            if ($line->restock) {
+                $stock = round($line->qty * $line->unit_cost, 2);
+                $variance = round($line->line_total - $stock, 2);
+                $lines[] = ['account' => self::account('inventory'), 'credit' => $stock, 'memo' => $line->description];
+                $lines[] = ['account' => self::account('ppv'), 'credit' => max($variance, 0), 'debit' => max(-$variance, 0), 'memo' => $line->description];
+            } else {
+                $accountId = $line->billLine->account_id;
+                $lines[] = ['account' => $accountId ? Account::findOrFail($accountId) : self::account('expense'), 'credit' => $line->line_total, 'memo' => $line->description];
+            }
+        }
+
+        return self::post("purchase-return:{$return->id}", $return->return_date, "Retur pembelian {$return->number} atas tagihan {$return->bill->number}", $lines, $return);
     }
 
     public static function receipt(StockReceipt $receipt): ?Journal

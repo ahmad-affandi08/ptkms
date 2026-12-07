@@ -35,6 +35,7 @@ class FixedAssetRequest extends FormRequest
             'accumulated_opening' => ['required', 'numeric', 'min:0', 'lte:'.$depreciable],
             'asset_account_id' => ['nullable', Rule::exists('accounts', 'id')->where('type', 'asset')],
             'accumulated_account_id' => ['nullable', Rule::exists('accounts', 'id')->where('type', 'asset')],
+            'acquisition_account_id' => ['nullable', Rule::exists('accounts', 'id')->where('is_active', true)],
             'expense_account_id' => ['nullable', Rule::exists('accounts', 'id')->where('type', 'expense')],
         ];
     }
@@ -45,7 +46,7 @@ class FixedAssetRequest extends FormRequest
         return [
             'name' => 'nama aset', 'category' => 'kategori', 'acquired_on' => 'tanggal perolehan', 'depreciation_start' => 'mulai disusutkan', 'cost' => 'harga perolehan',
             'residual_value' => 'nilai sisa', 'useful_life_months' => 'umur ekonomis', 'accumulated_opening' => 'akumulasi penyusutan awal',
-            'asset_account_id' => 'akun aset', 'accumulated_account_id' => 'akun akumulasi', 'expense_account_id' => 'akun beban',
+            'asset_account_id' => 'akun aset', 'accumulated_account_id' => 'akun akumulasi', 'expense_account_id' => 'akun beban', 'acquisition_account_id' => 'akun pembayaran',
         ];
     }
 }

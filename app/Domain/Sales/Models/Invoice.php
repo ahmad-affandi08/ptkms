@@ -82,6 +82,12 @@ class Invoice extends Model
         return $this->hasMany(InvoicePayment::class)->orderBy('paid_on');
     }
 
+    /** @return HasMany<SalesReturn, $this> */
+    public function returns(): HasMany
+    {
+        return $this->hasMany(SalesReturn::class);
+    }
+
     public function outstanding(): float
     {
         return $this->status === 'void' ? 0.0 : round($this->total - $this->paid_total, 2);

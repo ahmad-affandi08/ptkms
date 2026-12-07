@@ -2,6 +2,7 @@
 
 use App\Domain\Purchasing\Http\Controllers\PayablesAgingController;
 use App\Domain\Purchasing\Http\Controllers\PurchaseOrderController;
+use App\Domain\Purchasing\Http\Controllers\PurchaseReturnController;
 use App\Domain\Purchasing\Http\Controllers\PurchaseSettingsController;
 use App\Domain\Purchasing\Http\Controllers\SupplierBillController;
 use App\Domain\Purchasing\Http\Controllers\SupplierController;
@@ -38,6 +39,15 @@ Route::middleware('can:hutang.kelola')->group(function () {
 });
 Route::post('supplier-bills/{supplier_bill}/release', [SupplierBillController::class, 'release'])->name('supplier-bills.release')->middleware('can:hutang.setujui');
 Route::resource('supplier-bills', SupplierBillController::class)->only(['index', 'show'])->middleware('can_any:pembelian.lihat,hutang.kelola,hutang.setujui');
+
+Route::middleware('can:hutang.kelola')->group(function () {
+    Route::get('purchase-returns/create', [PurchaseReturnController::class, 'create'])->name('purchase-returns.create');
+    Route::post('purchase-returns', [PurchaseReturnController::class, 'store'])->name('purchase-returns.store');
+});
+Route::middleware('can_any:pembelian.lihat,hutang.kelola,hutang.setujui')->group(function () {
+    Route::get('purchase-returns', [PurchaseReturnController::class, 'index'])->name('purchase-returns.index');
+    Route::get('purchase-returns/{purchase_return}', [PurchaseReturnController::class, 'show'])->whereNumber('purchase_return')->name('purchase-returns.show');
+});
 
 Route::resource('supplier-payments', SupplierPaymentController::class)->only(['create', 'store'])->middleware('can:hutang.kelola');
 Route::post('supplier-payments/{supplier_payment}/approve', [SupplierPaymentController::class, 'approve'])->name('supplier-payments.approve')->middleware('can:hutang.setujui');

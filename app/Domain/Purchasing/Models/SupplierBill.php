@@ -81,6 +81,12 @@ class SupplierBill extends Model
         return $this->hasMany(SupplierPaymentAllocation::class);
     }
 
+    /** @return HasMany<PurchaseReturn, $this> */
+    public function returns(): HasMany
+    {
+        return $this->hasMany(PurchaseReturn::class);
+    }
+
     public function outstanding(): float
     {
         return in_array($this->status, ['draft', 'void'], true) ? 0.0 : round($this->total - $this->paid_total, 2);

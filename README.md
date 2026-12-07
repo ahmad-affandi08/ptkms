@@ -118,7 +118,13 @@ Aturan yang dijaga kode:
 - Bagan akun bawaan (perusahaan dagang alat kesehatan) dipasang sekali bila tabel akun kosong; ganti lewat Bagan Akun ("Tempel daftar" menerima ekspor dari Accurate: `kode; nama; jenis; kas`). Akun yang pernah dipakai jurnal hanya bisa dinonaktifkan.
 - Izin: `akuntansi.lihat` (laporan), `akuntansi.jurnal` (jurnal manual), `akuntansi.pengaturan` (bagan akun, akun otomatis, tanggal mulai dan tutup buku). Keuangan: lihat dan jurnal; Manajer: lihat.
 
-Belum ada, dan perlu dibicarakan dengan akuntan: penutupan tahun (laba tahun lalu tampil sebagai "laba berjalan" di neraca sampai ditutup manual), rekonsiliasi bank, penyusutan aset tetap, pencatatan PPh, jurnal per proyek atau departemen, dan mata uang asing. Jurnal gaji menunggu Fase 5. Laporan belum dibandingkan dengan Accurate: jalankan paralel beberapa bulan dan cocokkan neraca saldo tiap akhir bulan sebelum meninggalkan Accurate.
+Fitur akuntansi tambahan:
+
+- **Retur penjualan (nota kredit)** dan **retur pembelian (nota debit)**: dicatat dari halaman faktur atau tagihan, per baris dengan batas sisa yang bisa diretur. Nilainya mengurangi sisa tagihan; kelebihan di atas sisa menjadi saldo kredit pelanggan (akun 2400) atau piutang ke pemasok (akun 1420). Barang tanpa pelacakan nomor seri/batch bisa kembali ke atau keluar dari stok; HPP dan persediaan ikut dijurnalkan. Retur tidak bisa dibatalkan (koreksi lewat dokumen baru).
+- **Rekonsiliasi bank**: tandai baris jurnal akun bank yang sudah muncul di rekening koran sampai selisih dengan saldo rekening koran nol, lalu selesaikan. Mutasi bisa diimpor dari CSV (Tanggal, Keterangan, Jumlah atau Debit/Kredit) dan dicocokkan otomatis menurut nilai dan tanggal (selisih paling lama 7 hari).
+- **Aset tetap**: penyusutan garis lurus bulanan yang dijurnalkan sekaligus, pelepasan aset, dan jurnal perolehan otomatis bila akun pembayaran dipilih. **Rekap PPN** per masa pajak dibandingkan dengan akun PPN di buku besar.
+
+Belum ada, dan perlu dibicarakan dengan akuntan: penutupan tahun (laba tahun lalu tampil sebagai "laba berjalan" di neraca sampai ditutup manual), pencatatan PPh, jurnal per proyek atau departemen, dan mata uang asing. Laporan belum dibandingkan dengan Accurate: jalankan paralel beberapa bulan dan cocokkan neraca saldo tiap akhir bulan sebelum meninggalkan Accurate.
 
 ## Deploy ke VPS
 

@@ -52,7 +52,7 @@ class InvoiceController extends SalesController
     public function show(Request $request, string $invoice): Response
     {
         $user = $request->user();
-        $i = Invoice::visibleTo($user)->with(['customer', 'order', 'delivery', 'lines', 'payments'])->findOrFail($invoice);
+        $i = Invoice::visibleTo($user)->with(['customer', 'order', 'delivery', 'lines', 'payments', 'returns'])->findOrFail($invoice);
         $manage = $user->can('faktur.kelola');
         $issued = $i->status === 'issued';
 
@@ -68,13 +68,14 @@ class InvoiceController extends SalesController
                 'id' => $l->id, 'description' => $l->description, 'qty' => $l->qty, 'unit' => $l->unit, 'unit_price' => $l->unit_price, 'discount_pct' => $l->discount_pct,
                 'tax_rate' => $l->tax_rate, 'line_total' => $l->line_total,
             ])->values(),
-            'payments' => $i->payments->map(fn (InvoicePayment $p) => ['id' => $p->id, 'paid_on' => $p->paid_on->toDateString(), 'amount' => $p->amount, 'method' => $p->method, 'reference' => $p->reference, 'receipt_url' => route('documents.pdf', ['type' => 'receipt', 'id' => $p->id])])->values(),
-            'methods' => InvoicePayment::METHODS,
+            'payments' => $i->payments->map(fn (InvoicePayment $p) => ['id' => $p->id, 'paid_on' => $p->paid_on->toDateString(), 'amount' => $p->amount, 'method' => $p->method, 'reference' => $p->reference, 'receipt_url' => $p->method === 'credit' ? null : route('documents.pdf', ['type' => 'receipt', 'id' => $p->id])])->values(),
+            'methods' => InvoicePayment::METHODS + ['credit' => 'Nota kredit (retur)'],
+            'returns' => $i->returns->map(fn ($r) => ['id' => $r->id, 'number' => $r->number, 'date' => $r->return_date->toDateString(), 'total' => $r->total, 'url' => route('admin.sales.sales-returns.show', $r)])->values(),
             'accounts' => $manage ? Account::usable()->where('is_bank', true)->get()->mapWithKeys(fn (Account $a) => [$a->id => $a->label()])->all() : [],
-            'actions' => ['tax_no' => $issued && $manage, 'void' => $issued && $i->paid_total <= 0 && $manage, 'pay' => $issued && $manage && $i->outstanding() > 0],
+            'actions' => ['return' => $issued && $manage, 'tax_no' => $issued && $manage, 'void' => $issued && $i->paid_total <= 0 && $manage, 'pay' => $issued && $manage && $i->outstanding() > 0],
             'urls' => [
                 'index' => route('admin.sales.invoices.index'), 'pdf' => route('documents.pdf', ['type' => 'invoice', 'id' => $i->id]),
-                'update' => route('admin.sales.invoices.update', $i), 'void' => route('admin.sales.invoices.void', $i), 'pay' => route('admin.sales.invoices.payments.store', $i),
+                'return' => route('admin.sales.sales-returns.create', ['invoice' => $i->id]), 'update' => route('admin.sales.invoices.update', $i), 'void' => route('admin.sales.invoices.void', $i), 'pay' => route('admin.sales.invoices.payments.store', $i),
             ],
         ]);
     }

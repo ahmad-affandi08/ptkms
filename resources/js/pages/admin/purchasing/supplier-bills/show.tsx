@@ -34,6 +34,13 @@ type Bill = {
     paid_total: number;
     outstanding: number;
     lines: (PricedLine & { id: number })[];
+    returns: {
+        id: number;
+        number: string;
+        date: string;
+        total: number;
+        url: string;
+    }[];
     payments: {
         id: number;
         number: string;
@@ -44,6 +51,7 @@ type Bill = {
 };
 
 type Abilities = {
+    return: boolean;
     edit: boolean;
     post: boolean;
     delete: boolean;
@@ -63,6 +71,7 @@ export default function SupplierBillShow({
     tolerance_pct: number;
     urls: Record<
         | 'index'
+        | 'return'
         | 'edit'
         | 'post'
         | 'destroy'
@@ -105,6 +114,14 @@ export default function SupplierBillShow({
                                     message: `Tagihan dicocokkan dengan barang yang diterima dan harga pesanan, lalu terkunci. Selisih harga di atas ${tolerance_pct}% menahan tagihan.`,
                                     confirmLabel: 'Posting',
                                 }}
+                            />
+                        )}
+                        {abilities.return && (
+                            <ActionButton
+                                label="Retur"
+                                url={urls.return}
+                                method="get"
+                                icon="arrow-back-up"
                             />
                         )}
                         {abilities.release && (
@@ -239,6 +256,34 @@ export default function SupplierBillShow({
                     </Text>
                 </div>
             </Section>
+            {b.returns.length > 0 && (
+                <Section title="Retur" flush>
+                    <Table verticalSpacing="xs" horizontalSpacing="md" striped>
+                        <Table.Thead>
+                            <Table.Tr>
+                                <Table.Th>Nomor</Table.Th>
+                                <Table.Th>Tanggal</Table.Th>
+                                <Table.Th ta="right">Total</Table.Th>
+                            </Table.Tr>
+                        </Table.Thead>
+                        <Table.Tbody>
+                            {b.returns.map((r) => (
+                                <Table.Tr key={r.id}>
+                                    <Table.Td>
+                                        <Anchor component={Link} href={r.url}>
+                                            {r.number}
+                                        </Anchor>
+                                    </Table.Td>
+                                    <Table.Td>{r.date}</Table.Td>
+                                    <Table.Td ta="right">
+                                        <Money value={r.total} />
+                                    </Table.Td>
+                                </Table.Tr>
+                            ))}
+                        </Table.Tbody>
+                    </Table>
+                </Section>
+            )}
             {b.payments.length > 0 && (
                 <Section title="Pembayaran" flush>
                     <Table verticalSpacing="xs" horizontalSpacing="md" striped>

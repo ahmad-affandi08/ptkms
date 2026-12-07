@@ -61,6 +61,7 @@ class SalesServiceProvider extends DomainProvider
                 'group' => 'Penjualan', 'label' => 'Faktur Penjualan', 'route' => 'admin.sales.invoices.index', 'icon' => 'file-invoice', 'can' => self::INVOICE_ACCESS, 'sort' => 6,
                 'badge' => fn (User $user) => Invoice::visibleTo($user)->open()->whereDate('due_date', '<', Biz::today())->count(),
             ],
+            ['group' => 'Penjualan', 'label' => 'Retur Penjualan', 'route' => 'admin.sales.sales-returns.index', 'icon' => 'arrow-back-up', 'can' => self::INVOICE_ACCESS, 'sort' => 6.5],
             ['group' => 'Penjualan', 'label' => 'Umur Piutang', 'route' => 'admin.sales.receivables-aging.index', 'icon' => 'clock', 'can' => self::RECEIVABLES_ACCESS, 'sort' => 7],
         ];
     }

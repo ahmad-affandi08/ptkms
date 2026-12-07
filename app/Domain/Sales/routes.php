@@ -9,6 +9,7 @@ use App\Domain\Sales\Http\Controllers\OpportunityController;
 use App\Domain\Sales\Http\Controllers\QuotationController;
 use App\Domain\Sales\Http\Controllers\ReceivablesAgingController;
 use App\Domain\Sales\Http\Controllers\SalesOrderController;
+use App\Domain\Sales\Http\Controllers\SalesReturnController;
 use App\Domain\Sales\Http\Controllers\SalesSettingsController;
 use App\Domain\Sales\SalesServiceProvider as Sales;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +54,15 @@ Route::middleware($any(Sales::INVOICE_ACCESS))->group(function () {
     Route::resource('invoices', InvoiceController::class)->only(['index', 'show', 'update']);
     Route::post('invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void');
     Route::post('invoices/{invoice}/payments', [InvoiceController::class, 'pay'])->name('invoices.payments.store');
+});
+
+Route::middleware('can:faktur.kelola')->group(function () {
+    Route::get('sales-returns/create', [SalesReturnController::class, 'create'])->name('sales-returns.create');
+    Route::post('sales-returns', [SalesReturnController::class, 'store'])->name('sales-returns.store');
+});
+Route::middleware($any(Sales::INVOICE_ACCESS))->group(function () {
+    Route::get('sales-returns', [SalesReturnController::class, 'index'])->name('sales-returns.index');
+    Route::get('sales-returns/{sales_return}', [SalesReturnController::class, 'show'])->whereNumber('sales_return')->name('sales-returns.show');
 });
 
 Route::get('receivables-aging', ReceivablesAgingController::class)->middleware($any(Sales::RECEIVABLES_ACCESS))->name('receivables-aging.index');

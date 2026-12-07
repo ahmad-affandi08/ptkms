@@ -80,7 +80,7 @@ class SupplierBillController extends Controller
     public function show(Request $request, SupplierBill $supplierBill): Response
     {
         $user = $request->user();
-        $b = $supplierBill->load(['supplier', 'order', 'lines', 'allocations.payment']);
+        $b = $supplierBill->load(['supplier', 'order', 'lines', 'allocations.payment', 'returns']);
         $manage = $user->can('hutang.kelola');
         $open = in_array($b->status, ['open', 'hold'], true);
 
@@ -93,17 +93,18 @@ class SupplierBillController extends Controller
                 'lines' => $b->lines->map(fn (SupplierBillLine $l) => [
                     'id' => $l->id, 'description' => $l->description, 'qty' => $l->qty, 'unit' => $l->unit, 'unit_price' => $l->unit_price, 'discount_pct' => $l->discount_pct, 'tax_rate' => $l->tax_rate, 'line_total' => $l->line_total,
                 ])->all(),
+                'returns' => $b->returns->map(fn ($r) => ['id' => $r->id, 'number' => $r->number, 'date' => $r->return_date->toDateString(), 'total' => $r->total, 'url' => route('admin.purchasing.purchase-returns.show', $r)])->all(),
                 'payments' => $b->allocations->map(fn (SupplierPaymentAllocation $a) => [
                     'id' => $a->id, 'number' => $a->payment->number, 'status' => $a->payment->status, 'amount' => $a->amount, 'url' => route('admin.purchasing.supplier-payments.show', $a->payment),
                 ])->all(),
             ],
             'abilities' => [
                 'edit' => $manage && $b->status === 'draft', 'post' => $manage && $b->status === 'draft', 'delete' => $manage && $b->status === 'draft', 'release' => $b->canReleaseBy($user),
-                'tax_number' => $manage && $open, 'void' => $manage && $open && $b->paid_total <= 0,
+                'return' => $manage && $open, 'tax_number' => $manage && $open, 'void' => $manage && $open && $b->paid_total <= 0,
             ],
             'tolerance_pct' => (float) PurchaseSettings::get('bill_tolerance_pct'),
             'urls' => [
-                'index' => route('admin.purchasing.supplier-bills.index'), 'edit' => route('admin.purchasing.supplier-bills.edit', $b), 'post' => route('admin.purchasing.supplier-bills.post', $b),
+                'return' => route('admin.purchasing.purchase-returns.create', ['bill' => $b->id]), 'index' => route('admin.purchasing.supplier-bills.index'), 'edit' => route('admin.purchasing.supplier-bills.edit', $b), 'post' => route('admin.purchasing.supplier-bills.post', $b),
                 'destroy' => route('admin.purchasing.supplier-bills.destroy', $b), 'release' => route('admin.purchasing.supplier-bills.release', $b),
                 'tax_number' => route('admin.purchasing.supplier-bills.tax-number', $b), 'void' => route('admin.purchasing.supplier-bills.void', $b),
             ],

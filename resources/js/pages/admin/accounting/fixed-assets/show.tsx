@@ -33,6 +33,7 @@ type Asset = {
     disposed_on: string | null;
     disposal_proceeds: number | null;
     disposal_journal_url: string | null;
+    acquisition_journal_url: string | null;
 };
 
 type History = {
@@ -199,6 +200,14 @@ export default function FixedAssetShow({
                         },
                         { label: 'Lokasi', value: asset.location },
                         { label: 'Catatan', value: asset.notes, wide: true },
+                        {
+                            label: 'Jurnal perolehan',
+                            value: asset.acquisition_journal_url && (
+                                <Link href={asset.acquisition_journal_url}>
+                                    Lihat jurnal
+                                </Link>
+                            ),
+                        },
                         ...(asset.disposed_on
                             ? [
                                   {
