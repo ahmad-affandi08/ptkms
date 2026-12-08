@@ -55,12 +55,35 @@ final class Ledger
         return $original && ! $original->isReversed() ? $original->reverse($reason, $key.':void') : null;
     }
 
+    /**
+     * Jurnal valuta asing dihitung per angka dengan kursnya sendiri, jadi total debit dan kreditnya bisa berselisih beberapa sen dan selisih kurs
+     * yang sebenarnya. Selisih itu dicatat sebagai selisih kurs terealisasi (rugi bila debit kurang, laba bila kredit kurang) supaya jurnal seimbang.
+     *
+     * @param  list<array<string, mixed>>  $lines
+     * @return list<array<string, mixed>>
+     */
+    private static function withFxPlug(array $lines): array
+    {
+        $diff = round(array_sum(array_map(fn ($l) => (float) ($l['credit'] ?? 0) - (float) ($l['debit'] ?? 0), $lines)), 2);
+        if ($diff > 0) {
+            $lines[] = ['account' => self::account('fx_loss'), 'debit' => $diff, 'memo' => 'Selisih kurs'];
+        } elseif ($diff < 0) {
+            $lines[] = ['account' => self::account('fx_gain'), 'credit' => -$diff, 'memo' => 'Selisih kurs'];
+        }
+
+        return $lines;
+    }
+
     public static function invoice(Invoice $invoice): ?Journal
     {
+        $rate = $invoice->rateValue();
+        $receivable = Fx::base($invoice->total, $rate);
+        $revenue = Fx::base($invoice->total - $invoice->tax_total, $rate);
+
         return self::post("invoice:{$invoice->id}", $invoice->invoice_date, "Faktur penjualan {$invoice->number}", [
-            ['account' => self::account('receivable'), 'debit' => $invoice->total, 'memo' => $invoice->customer->name],
-            ['account' => self::account('revenue'), 'credit' => $invoice->total - $invoice->tax_total],
-            ['account' => self::account('vat_out'), 'credit' => $invoice->tax_total],
+            ['account' => self::account('receivable'), 'debit' => $receivable, 'memo' => $invoice->customer->name],
+            ['account' => self::account('revenue'), 'credit' => $revenue],
+            ['account' => self::account('vat_out'), 'credit' => round($receivable - $revenue, 2)],
         ], $invoice);
     }
 
@@ -69,14 +92,17 @@ final class Ledger
         return self::undo("invoice:{$invoice->id}", 'faktur dibatalkan');
     }
 
+    /** Pembayaran pelanggan: uang masuk ke bank pada kurs hari bayar, piutang dihapus pada kurs faktur; selisihnya selisih kurs terealisasi. */
     public static function invoicePayment(InvoicePayment $payment): ?Journal
     {
         $money = $payment->account_id ? Account::findOrFail($payment->account_id) : self::account($payment->method === 'cash' ? 'cash' : 'bank');
+        $lines = [
+            ['account' => $money, 'debit' => Fx::base($payment->amount, (float) $payment->exchange_rate), 'memo' => $payment->reference],
+            ['account' => self::account('receivable'), 'credit' => Fx::base($payment->amount, $payment->invoice->rateValue()), 'memo' => $payment->invoice->customer->name],
+        ];
+        $payment->invoice->isForeign() && $lines = self::withFxPlug($lines);
 
-        return self::post("inv-pay:{$payment->id}", $payment->paid_on, "Pembayaran faktur {$payment->invoice->number}", [
-            ['account' => $money, 'debit' => $payment->amount, 'memo' => $payment->reference],
-            ['account' => self::account('receivable'), 'credit' => $payment->amount, 'memo' => $payment->invoice->customer->name],
-        ], $payment);
+        return self::post("inv-pay:{$payment->id}", $payment->paid_on, "Pembayaran faktur {$payment->invoice->number}", $lines, $payment);
     }
 
     /** Harga pokok barang yang dikirim: jumlah keluar dikali harga pokok rata-rata saat pengiriman. */
@@ -96,16 +122,19 @@ final class Ledger
      */
     public static function salesReturn(SalesReturn $return): ?Journal
     {
+        $rate = $return->rateValue();
         $cost = round((float) $return->lines()->get()->sum(fn ($l) => $l->restock ? $l->qty * $l->unit_cost : 0), 2);
-
-        return self::post("sales-return:{$return->id}", $return->return_date, "Retur penjualan {$return->number} atas faktur {$return->invoice->number}", [
-            ['account' => self::account('revenue'), 'debit' => $return->total - $return->tax_total],
-            ['account' => self::account('vat_out'), 'debit' => $return->tax_total],
-            ['account' => self::account('receivable'), 'credit' => $return->applied_total, 'memo' => $return->customer->name],
-            ['account' => self::account('customer_deposit'), 'credit' => $return->deposit_total, 'memo' => $return->customer->name],
+        $lines = [
+            ['account' => self::account('revenue'), 'debit' => Fx::base($return->total - $return->tax_total, $rate)],
+            ['account' => self::account('vat_out'), 'debit' => Fx::base($return->tax_total, $rate)],
+            ['account' => self::account('receivable'), 'credit' => Fx::base($return->applied_total, $rate), 'memo' => $return->customer->name],
+            ['account' => self::account('customer_deposit'), 'credit' => Fx::base($return->deposit_total, $rate), 'memo' => $return->customer->name],
             ['account' => self::account('inventory'), 'debit' => $cost],
             ['account' => self::account('cogs'), 'credit' => $cost],
-        ], $return);
+        ];
+        $return->isForeign() && $lines = self::withFxPlug($lines);
+
+        return self::post("sales-return:{$return->id}", $return->return_date, "Retur penjualan {$return->number} atas faktur {$return->invoice->number}", $lines, $return);
     }
 
     public static function salesReturnVoid(SalesReturn $return): ?Journal
@@ -113,22 +142,26 @@ final class Ledger
         return self::undo("sales-return:{$return->id}", "retur {$return->number} dibatalkan");
     }
 
-    /** Saldo kredit pelanggan dipakai membayar faktur: Dr saldo kredit pelanggan, Cr piutang usaha. */
+    /** Saldo kredit pelanggan dipakai membayar faktur: saldo kredit berkurang pada kurs retur, piutang pada kurs faktur; selisihnya selisih kurs terealisasi. */
     public static function salesCreditUse(SalesReturnCreditUse $use, SalesReturn $return): ?Journal
     {
-        return self::post("sales-credit-use:{$use->id}", $use->used_on, "Pemakaian saldo kredit {$return->number} untuk faktur {$use->invoice->number}", [
-            ['account' => self::account('customer_deposit'), 'debit' => $use->amount, 'memo' => $return->customer->name],
-            ['account' => self::account('receivable'), 'credit' => $use->amount, 'memo' => $return->customer->name],
-        ], $use);
+        $lines = self::withFxPlug([
+            ['account' => self::account('customer_deposit'), 'debit' => Fx::base($use->amount, $return->rateValue()), 'memo' => $return->customer->name],
+            ['account' => self::account('receivable'), 'credit' => Fx::base($use->amount, $use->invoice->rateValue()), 'memo' => $return->customer->name],
+        ]);
+
+        return self::post("sales-credit-use:{$use->id}", $use->used_on, "Pemakaian saldo kredit {$return->number} untuk faktur {$use->invoice->number}", $lines, $use);
     }
 
-    /** Saldo kredit dikembalikan ke pelanggan sebagai uang: Dr saldo kredit pelanggan, Cr kas/bank. */
+    /** Saldo kredit dikembalikan ke pelanggan sebagai uang: saldo kredit berkurang pada kurs retur, bank pada kurs hari itu; selisihnya selisih kurs terealisasi. */
     public static function salesCreditRefund(SalesReturnCreditUse $use, SalesReturn $return, Account $account): ?Journal
     {
-        return self::post("sales-credit-use:{$use->id}", $use->used_on, "Pengembalian saldo kredit {$return->number} ke pelanggan", [
-            ['account' => self::account('customer_deposit'), 'debit' => $use->amount, 'memo' => $return->customer->name],
-            ['account' => $account, 'credit' => $use->amount, 'memo' => $return->number],
-        ], $use);
+        $lines = self::withFxPlug([
+            ['account' => self::account('customer_deposit'), 'debit' => Fx::base($use->amount, $return->rateValue()), 'memo' => $return->customer->name],
+            ['account' => $account, 'credit' => Fx::base($use->amount, (float) $use->exchange_rate), 'memo' => $return->number],
+        ]);
+
+        return self::post("sales-credit-use:{$use->id}", $use->used_on, "Pengembalian saldo kredit {$return->number} ke pelanggan", $lines, $use);
     }
 
     /**
@@ -137,22 +170,24 @@ final class Ledger
      */
     public static function purchaseReturn(PurchaseReturn $return): ?Journal
     {
+        $rate = $return->rateValue();
         $lines = [
-            ['account' => self::account('payable'), 'debit' => $return->applied_total, 'memo' => $return->supplier->name],
-            ['account' => self::account('supplier_deposit'), 'debit' => $return->receivable_total, 'memo' => $return->supplier->name],
-            ['account' => self::account('vat_in'), 'credit' => $return->tax_total],
+            ['account' => self::account('payable'), 'debit' => Fx::base($return->applied_total, $rate), 'memo' => $return->supplier->name],
+            ['account' => self::account('supplier_deposit'), 'debit' => Fx::base($return->receivable_total, $rate), 'memo' => $return->supplier->name],
+            ['account' => self::account('vat_in'), 'credit' => Fx::base($return->tax_total, $rate)],
         ];
         foreach ($return->lines()->with('billLine')->get() as $line) {
             if ($line->restock) {
                 $stock = round($line->qty * $line->unit_cost, 2);
-                $variance = round($line->line_total - $stock, 2);
+                $variance = round(Fx::base($line->line_total, $rate) - $stock, 2);
                 $lines[] = ['account' => self::account('inventory'), 'credit' => $stock, 'memo' => $line->description];
                 $lines[] = ['account' => self::account('ppv'), 'credit' => max($variance, 0), 'debit' => max(-$variance, 0), 'memo' => $line->description];
             } else {
                 $accountId = $line->billLine->account_id;
-                $lines[] = ['account' => $accountId ? Account::findOrFail($accountId) : self::account('expense'), 'credit' => $line->line_total, 'memo' => $line->description];
+                $lines[] = ['account' => $accountId ? Account::findOrFail($accountId) : self::account('expense'), 'credit' => Fx::base($line->line_total, $rate), 'memo' => $line->description];
             }
         }
+        $return->isForeign() && $lines = self::withFxPlug($lines);
 
         return self::post("purchase-return:{$return->id}", $return->return_date, "Retur pembelian {$return->number} atas tagihan {$return->bill->number}", $lines, $return);
     }
@@ -162,22 +197,26 @@ final class Ledger
         return self::undo("purchase-return:{$return->id}", "retur {$return->number} dibatalkan");
     }
 
-    /** Piutang ke pemasok dipakai mengurangi tagihan: Dr utang usaha, Cr piutang ke pemasok. */
+    /** Piutang ke pemasok dipakai mengurangi tagihan: utang berkurang pada kurs tagihan, piutang pada kurs retur; selisihnya selisih kurs terealisasi. */
     public static function purchaseCreditUse(PurchaseReturnCreditUse $use, PurchaseReturn $return): ?Journal
     {
-        return self::post("purchase-credit-use:{$use->id}", $use->used_on, "Pemakaian piutang {$return->number} untuk tagihan {$use->bill->number}", [
-            ['account' => self::account('payable'), 'debit' => $use->amount, 'memo' => $return->supplier->name],
-            ['account' => self::account('supplier_deposit'), 'credit' => $use->amount, 'memo' => $return->supplier->name],
-        ], $use);
+        $lines = self::withFxPlug([
+            ['account' => self::account('payable'), 'debit' => Fx::base($use->amount, $use->bill->rateValue()), 'memo' => $return->supplier->name],
+            ['account' => self::account('supplier_deposit'), 'credit' => Fx::base($use->amount, $return->rateValue()), 'memo' => $return->supplier->name],
+        ]);
+
+        return self::post("purchase-credit-use:{$use->id}", $use->used_on, "Pemakaian piutang {$return->number} untuk tagihan {$use->bill->number}", $lines, $use);
     }
 
-    /** Pemasok mengembalikan uang: Dr kas/bank, Cr piutang ke pemasok. */
+    /** Pemasok mengembalikan uang: kas/bank bertambah pada kurs hari itu, piutang berkurang pada kurs retur; selisihnya selisih kurs terealisasi. */
     public static function purchaseCreditRefund(PurchaseReturnCreditUse $use, PurchaseReturn $return, Account $account): ?Journal
     {
-        return self::post("purchase-credit-use:{$use->id}", $use->used_on, "Penerimaan kembali piutang {$return->number} dari pemasok", [
-            ['account' => $account, 'debit' => $use->amount, 'memo' => $return->number],
-            ['account' => self::account('supplier_deposit'), 'credit' => $use->amount, 'memo' => $return->supplier->name],
-        ], $use);
+        $lines = self::withFxPlug([
+            ['account' => $account, 'debit' => Fx::base($use->amount, (float) $use->exchange_rate), 'memo' => $return->number],
+            ['account' => self::account('supplier_deposit'), 'credit' => Fx::base($use->amount, $return->rateValue()), 'memo' => $return->supplier->name],
+        ]);
+
+        return self::post("purchase-credit-use:{$use->id}", $use->used_on, "Penerimaan kembali piutang {$return->number} dari pemasok", $lines, $use);
     }
 
     public static function receipt(StockReceipt $receipt): ?Journal
@@ -207,19 +246,24 @@ final class Ledger
      */
     public static function bill(SupplierBill $bill): ?Journal
     {
+        $rate = $bill->rateValue();
+        $poRate = $bill->order?->rateValue() ?? 1.0;
         $lines = [];
         foreach ($bill->lines()->with('orderLine')->get() as $line) {
             if ($line->orderLine) {
+                // Persediaan dan "barang diterima belum ditagih" dibukukan pada kurs pesanan; harga yang berbeda ke selisih harga (kurs tagihan), dan selisih kurs ke akun kurs.
                 $ordered = round($line->qty * $line->orderLine->netUnit(), 2);
                 $variance = round($line->line_total - $ordered, 2);
-                $lines[] = ['account' => self::account('grni'), 'debit' => $ordered, 'memo' => $line->description];
-                $lines[] = ['account' => self::account('ppv'), 'debit' => max($variance, 0), 'credit' => max(-$variance, 0), 'memo' => $line->description];
+                $price = Fx::base($variance, $rate);
+                $lines[] = ['account' => self::account('grni'), 'debit' => Fx::base($ordered, $poRate), 'memo' => $line->description];
+                $lines[] = ['account' => self::account('ppv'), 'debit' => max($price, 0), 'credit' => max(-$price, 0), 'memo' => $line->description];
             } else {
-                $lines[] = ['account' => $line->account_id ? Account::findOrFail($line->account_id) : self::account('expense'), 'debit' => $line->line_total, 'memo' => $line->description];
+                $lines[] = ['account' => $line->account_id ? Account::findOrFail($line->account_id) : self::account('expense'), 'debit' => Fx::base($line->line_total, $rate), 'memo' => $line->description];
             }
         }
-        $lines[] = ['account' => self::account('vat_in'), 'debit' => $bill->tax_total];
-        $lines[] = ['account' => self::account('payable'), 'credit' => $bill->total, 'memo' => "{$bill->supplier->name} · faktur {$bill->supplier_invoice_no}"];
+        $lines[] = ['account' => self::account('vat_in'), 'debit' => Fx::base($bill->tax_total, $rate)];
+        $lines[] = ['account' => self::account('payable'), 'credit' => Fx::base($bill->total, $rate), 'memo' => "{$bill->supplier->name} · faktur {$bill->supplier_invoice_no}"];
+        $bill->isForeign() && $lines = self::withFxPlug($lines);
 
         return self::post("bill:{$bill->id}", $bill->bill_date, "Tagihan pemasok {$bill->number}", $lines, $bill);
     }
@@ -229,14 +273,18 @@ final class Ledger
         return self::undo("bill:{$bill->id}", 'tagihan dibatalkan');
     }
 
+    /** Pembayaran pemasok: utang dihapus pada kurs tagihannya, uang keluar dari bank pada kurs pembayaran; selisihnya selisih kurs terealisasi. */
     public static function supplierPayment(SupplierPayment $payment): ?Journal
     {
         $money = $payment->account_id ? Account::findOrFail($payment->account_id) : self::account($payment->method === 'cash' ? 'cash' : 'bank');
+        $payable = round((float) $payment->allocations()->with('bill')->get()->sum(fn ($a) => Fx::base($a->amount, $a->bill->rateValue())), 2);
+        $lines = [
+            ['account' => self::account('payable'), 'debit' => $payable, 'memo' => $payment->supplier->name],
+            ['account' => $money, 'credit' => Fx::base($payment->amount, $payment->rateValue()), 'memo' => $payment->reference],
+        ];
+        $payment->isForeign() && $lines = self::withFxPlug($lines);
 
-        return self::post("sup-pay:{$payment->id}", $payment->paid_on, "Pembayaran pemasok {$payment->number}", [
-            ['account' => self::account('payable'), 'debit' => $payment->amount, 'memo' => $payment->supplier->name],
-            ['account' => $money, 'credit' => $payment->amount, 'memo' => $payment->reference],
-        ], $payment);
+        return self::post("sup-pay:{$payment->id}", $payment->paid_on, "Pembayaran pemasok {$payment->number}", $lines, $payment);
     }
 
     /** Voucher pembayaran bank yang sudah ditandatangani: tiap item ke akun sesuai nomor akunnya (bila ada di bagan akun), selisihnya dari bank. */

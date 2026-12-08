@@ -35,6 +35,8 @@ type Props = {
         discount_total: number;
         tax_total: number;
         total: number;
+        currency: string;
+        exchange_rate: number;
         credit_warning: string | null;
     };
     lines: {
@@ -61,6 +63,7 @@ type Props = {
         number: string;
         payment_status: string;
         total: number;
+        currency: string;
         url: string;
     }[];
     actions: { deliver: boolean; edit: boolean; cancel: boolean };
@@ -223,16 +226,27 @@ export default function SalesOrderShow({
                         {
                             label: 'Harga satuan',
                             align: 'right',
-                            render: (l) => <Money value={l.unit_price} />,
+                            render: (l) => (
+                                <Money
+                                    value={l.unit_price}
+                                    currency={o.currency}
+                                />
+                            ),
                         },
                         {
                             label: 'Jumlah',
                             align: 'right',
-                            render: (l) => <Money value={l.line_total} />,
+                            render: (l) => (
+                                <Money
+                                    value={l.line_total}
+                                    currency={o.currency}
+                                />
+                            ),
                         },
                     ]}
                 />
                 <Totals
+                    currency={o.currency}
                     rows={[
                         { label: 'Subtotal', value: o.subtotal },
                         { label: 'Diskon', value: o.discount_total },
@@ -295,7 +309,9 @@ export default function SalesOrderShow({
                         {
                             label: 'Total',
                             align: 'right',
-                            render: (i) => <Money value={i.total} />,
+                            render: (i) => (
+                                <Money value={i.total} currency={i.currency} />
+                            ),
                         },
                     ]}
                 />

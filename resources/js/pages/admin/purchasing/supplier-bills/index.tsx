@@ -18,6 +18,7 @@ type Row = {
     supplier: string;
     due_date: string;
     total: number;
+    currency: string;
     outstanding: number;
     status: string;
     url: string;
@@ -54,14 +55,18 @@ const columns: Column<Row>[] = [
         label: 'Total',
         align: 'right',
         sortable: true,
-        render: (r) => <Money value={r.total} />,
+        render: (r) => <Money value={r.total} currency={r.currency} />,
     },
     {
         key: 'outstanding',
         label: 'Sisa',
         align: 'right',
         render: (r) =>
-            r.outstanding > 0 ? <Money value={r.outstanding} /> : '-',
+            r.outstanding > 0 ? (
+                <Money value={r.outstanding} currency={r.currency} />
+            ) : (
+                '-'
+            ),
     },
     {
         key: 'status',

@@ -10,6 +10,7 @@ import {
 } from '@mantine/core';
 import {
     ActionButton,
+    CurrencyFields,
     DateField,
     LinesField,
     Money,
@@ -41,6 +42,8 @@ export default function SupplierBillForm({
     accounts,
     tolerance_pct,
     ppn_rate,
+    currencies,
+    rates,
     urls,
 }: {
     bill: {
@@ -53,8 +56,12 @@ export default function SupplierBillForm({
         due_date: string;
         notes: string;
         purchase_order: { number: string; url: string } | null;
+        currency: string;
+        exchange_rate: number | '';
         lines: Line[];
     };
+    currencies: Record<string, string>;
+    rates: Record<string, number>;
     suppliers: Option[];
     accounts: Option[];
     tolerance_pct: number;
@@ -73,6 +80,8 @@ export default function SupplierBillForm({
         bill_date: bill.bill_date,
         due_date: bill.due_date,
         notes: bill.notes,
+        currency: bill.currency,
+        exchange_rate: bill.exchange_rate,
         lines: bill.lines,
     });
     const editing = bill.id !== null;
@@ -182,6 +191,12 @@ export default function SupplierBillForm({
                             label="Jatuh tempo"
                             clearable
                             description="Kosongkan: mengikuti termin pemasok."
+                        />
+                        <CurrencyFields
+                            form={form}
+                            currencies={currencies}
+                            rates={rates}
+                            lockCurrency={!!bill.purchase_order}
                         />
                     </SimpleGrid>
                 </Section>
@@ -303,11 +318,23 @@ export default function SupplierBillForm({
                         footer={() => (
                             <Stack gap={2} align="flex-end" p="xs">
                                 <Text size="sm">
-                                    Jumlah <Money value={t.net} /> · PPN{' '}
-                                    <Money value={t.tax} />
+                                    Jumlah{' '}
+                                    <Money
+                                        value={t.net}
+                                        currency={form.data.currency}
+                                    />{' '}
+                                    · PPN{' '}
+                                    <Money
+                                        value={t.tax}
+                                        currency={form.data.currency}
+                                    />
                                 </Text>
                                 <Text fw={700}>
-                                    Total <Money value={t.total} />
+                                    Total{' '}
+                                    <Money
+                                        value={t.total}
+                                        currency={form.data.currency}
+                                    />
                                 </Text>
                                 <Text size="xs" c="dimmed">
                                     Harga yang berbeda dari pesanan lebih dari{' '}

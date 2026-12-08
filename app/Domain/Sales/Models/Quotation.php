@@ -4,6 +4,7 @@ namespace App\Domain\Sales\Models;
 
 use App\Domain\Sales\Support\SalesSettings;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\HasCurrency;
 use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
@@ -26,10 +27,12 @@ use Illuminate\Support\Facades\DB;
  * @property float $discount_total
  * @property float $tax_total
  * @property float $total
+ * @property string $currency
+ * @property float $exchange_rate
  */
 class Quotation extends Model
 {
-    use Audited, LocksRow, PricedDocument;
+    use Audited, HasCurrency, LocksRow, PricedDocument;
 
     public const STATUSES = [
         'draft' => 'Draf', 'pending_approval' => 'Menunggu persetujuan', 'approved' => 'Disetujui', 'sent' => 'Terkirim',
@@ -42,7 +45,7 @@ class Quotation extends Model
 
     protected function casts(): array
     {
-        return ['quote_date' => 'date', 'valid_until' => 'date', 'approved_at' => 'datetime', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float'];
+        return ['quote_date' => 'date', 'valid_until' => 'date', 'approved_at' => 'datetime', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float', 'exchange_rate' => 'float'];
     }
 
     protected static function booted(): void
@@ -105,7 +108,8 @@ class Quotation extends Model
     /** Ada baris yang dijual di bawah harga pokok setelah diskon. */
     public function belowCost(): bool
     {
-        return $this->lines()->where('cost', '>', 0)->whereRaw('unit_price * (1 - discount_pct / 100) < cost')->exists();
+        // Harga pokok dalam rupiah; harga penawaran valuta asing dikonversi dengan kursnya.
+        return $this->lines()->where('cost', '>', 0)->whereRaw('unit_price * ? * (1 - discount_pct / 100) < cost', [$this->rateValue()])->exists();
     }
 
     /** none = bebas; manager = melewati batas sales; director = melewati batas manajer atau di bawah harga pokok. */
@@ -229,7 +233,7 @@ class Quotation extends Model
 
             $order = SalesOrder::create([
                 'quotation_id' => $this->id, 'customer_id' => $this->customer_id, 'owner_id' => $this->owner_id, 'customer_po_no' => $poNo, 'customer_po_date' => $poDate,
-                'delivery_address' => $this->customer->address, 'notes' => $this->notes,
+                'delivery_address' => $this->customer->address, 'notes' => $this->notes, 'currency' => $this->currency, 'exchange_rate' => $this->exchange_rate,
             ]);
             foreach ($this->lines as $line) {
                 $order->lines()->create($line->only(['item_id', 'description', 'qty', 'unit', 'unit_price', 'discount_pct', 'tax_rate', 'sort']));

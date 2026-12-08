@@ -34,7 +34,7 @@ class PurchaseReturnController extends Controller
                 ->defaultSort('return_date', 'desc')
                 ->filter('status', fn ($q, $v) => $q->where('status', $v))
                 ->map(fn (PurchaseReturn $r) => [
-                    'id' => $r->id, 'number' => $r->number, 'date' => $r->return_date->toDateString(), 'party' => $r->supplier->name, 'document' => $r->bill->number, 'total' => $r->total,
+                    'id' => $r->id, 'number' => $r->number, 'date' => $r->return_date->toDateString(), 'party' => $r->supplier->name, 'document' => $r->bill->number, 'total' => $r->total, 'currency' => $r->currency,
                     'status' => $r->status, 'balance' => $r->credit_remaining, 'url' => route('admin.purchasing.purchase-returns.show', $r),
                 ])->get(),
             'filterOptions' => ['status' => ['posted' => 'Berlaku', 'void' => 'Dibatalkan']],
@@ -48,7 +48,7 @@ class PurchaseReturnController extends Controller
         $returnable = PurchaseReturn::returnable($bill);
 
         return Inertia::render('admin/purchasing/returns/create', [
-            'document' => ['id' => $bill->id, 'number' => $bill->number, 'party' => $bill->supplier->name, 'date' => $bill->bill_date->toDateString(), 'outstanding' => $bill->outstanding()],
+            'document' => ['id' => $bill->id, 'number' => $bill->number, 'party' => $bill->supplier->name, 'date' => $bill->bill_date->toDateString(), 'outstanding' => $bill->outstanding(), 'currency' => $bill->currency],
             'lines' => $bill->lines->map(function (SupplierBillLine $l) use ($returnable) {
                 $item = $l->orderLine?->item;
                 $stocked = $item && $item->tracksStock();
@@ -125,7 +125,7 @@ class PurchaseReturnController extends Controller
             'return' => [
                 'id' => $r->id, 'number' => $r->number, 'status' => $r->status, 'void_reason' => $r->void_reason, 'date' => $r->return_date->toDateString(), 'reason' => $r->reason, 'party' => $r->supplier->name,
                 'document' => $r->bill->number, 'document_url' => route('admin.purchasing.supplier-bills.show', $r->bill), 'subtotal' => $r->subtotal, 'discount_total' => $r->discount_total,
-                'tax_total' => $r->tax_total, 'total' => $r->total, 'applied' => $r->applied_total, 'balance' => $r->receivable_total, 'balance_left' => $r->credit_remaining,
+                'currency' => $r->currency, 'exchange_rate' => $r->exchange_rate, 'tax_total' => $r->tax_total, 'total' => $r->total, 'applied' => $r->applied_total, 'balance' => $r->receivable_total, 'balance_left' => $r->credit_remaining,
                 'journal_url' => $journal ? route('admin.accounting.journals.show', $journal) : null,
             ],
             'lines' => $r->lines->map(fn (PurchaseReturnLine $l) => [
@@ -160,11 +160,12 @@ class PurchaseReturnController extends Controller
     {
         $r = PurchaseReturn::query()->findOrFail($purchaseReturn);
         $data = $request->validate([
-            'amount' => ['required', 'numeric', 'min:1'],
+            'amount' => ['required', 'numeric', 'min:0.01'],
             'account_id' => ['required', Rule::exists('accounts', 'id')->where('is_bank', true)->where('is_active', true)],
             'used_on' => ['required', 'date'],
+            'exchange_rate' => ['nullable', 'numeric', 'gt:0', 'max:999999999'],
         ]);
-        $r->refund((float) $data['amount'], Account::query()->findOrFail((int) $data['account_id']), CarbonImmutable::parse($data['used_on']), $request->user());
+        $r->refund((float) $data['amount'], Account::query()->findOrFail((int) $data['account_id']), CarbonImmutable::parse($data['used_on']), $request->user(), isset($data['exchange_rate']) ? (float) $data['exchange_rate'] : null);
 
         return back()->with('success', 'Penerimaan dana dicatat.');
     }

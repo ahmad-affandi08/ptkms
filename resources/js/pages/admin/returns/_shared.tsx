@@ -24,6 +24,7 @@ import {
     TextField,
 } from '@/admin/components';
 import type { Column } from '@/admin/components';
+import { formatCurrency } from '@/admin/lib/format';
 import type { Paginated, SelectOption, StatusMap } from '@/admin/lib/types';
 
 type Copy = Record<string, string>;
@@ -83,6 +84,7 @@ export function ReturnCreate({
         party: string;
         date: string;
         outstanding: number;
+        currency: string;
     };
     lines: CreateLine[];
     warehouses: Record<string, string>;
@@ -320,13 +322,16 @@ export function ReturnCreate({
                     <Alert color="blue" mt="md">
                         Perkiraan nilai retur (termasuk PPN):{' '}
                         <strong>
-                            <Money value={total} />
+                            <Money value={total} currency={document.currency} />
                         </strong>
                         . {copy.balance} saat ini{' '}
-                        <Money value={document.outstanding} />; retur yang
-                        melebihi sisa dicatat sebagai saldo kredit yang bisa
-                        dipakai atau dikembalikan. Retur bisa dibatalkan selama
-                        saldo kreditnya belum dipakai.
+                        <Money
+                            value={document.outstanding}
+                            currency={document.currency}
+                        />
+                        ; retur yang melebihi sisa dicatat sebagai saldo kredit
+                        yang bisa dipakai atau dikembalikan. Retur bisa
+                        dibatalkan selama saldo kreditnya belum dipakai.
                     </Alert>
                 </Section>
                 <Group justify="flex-end" mb="lg">
@@ -375,6 +380,8 @@ export function ReturnShow({
         party: string;
         document: string;
         document_url: string;
+        currency: string;
+        exchange_rate: number;
         subtotal: number;
         discount_total: number;
         tax_total: number;
@@ -419,11 +426,11 @@ export function ReturnShow({
                                 fields={[
                                     {
                                         name: 'amount',
-                                        label: 'Jumlah (Rp)',
+                                        label: `Jumlah (${r.currency})`,
                                         type: 'number',
                                         required: true,
                                         defaultValue: r.balance_left,
-                                        description: `Maksimal ${r.balance_left.toLocaleString('id-ID')}.`,
+                                        description: `Maksimal ${formatCurrency(r.balance_left, r.currency)}.`,
                                     },
                                     {
                                         name: 'account_id',
@@ -441,6 +448,16 @@ export function ReturnShow({
                                             .toISOString()
                                             .slice(0, 10),
                                     },
+                                    ...(r.currency === 'IDR'
+                                        ? []
+                                        : [
+                                              {
+                                                  name: 'exchange_rate',
+                                                  label: `Kurs (Rp per 1 ${r.currency})`,
+                                                  type: 'number' as const,
+                                                  description: `Kosongkan untuk kurs tanggal pengembalian (kurs retur Rp ${r.exchange_rate.toLocaleString('id-ID')}).`,
+                                              },
+                                          ]),
                                 ]}
                             />
                         )}
@@ -493,24 +510,54 @@ export function ReturnShow({
                         { label: 'Alasan', value: r.reason, wide: true },
                         {
                             label: 'Subtotal',
-                            value: <Money value={r.subtotal} />,
+                            value: (
+                                <Money
+                                    value={r.subtotal}
+                                    currency={r.currency}
+                                />
+                            ),
                         },
-                        { label: 'PPN', value: <Money value={r.tax_total} /> },
+                        {
+                            label: 'PPN',
+                            value: (
+                                <Money
+                                    value={r.tax_total}
+                                    currency={r.currency}
+                                />
+                            ),
+                        },
                         {
                             label: 'Total retur',
-                            value: <Money value={r.total} />,
+                            value: (
+                                <Money value={r.total} currency={r.currency} />
+                            ),
                         },
                         {
                             label: copy.applied,
-                            value: <Money value={r.applied} />,
+                            value: (
+                                <Money
+                                    value={r.applied}
+                                    currency={r.currency}
+                                />
+                            ),
                         },
                         {
                             label: copy.balance,
-                            value: <Money value={r.balance} />,
+                            value: (
+                                <Money
+                                    value={r.balance}
+                                    currency={r.currency}
+                                />
+                            ),
                         },
                         {
                             label: copy.balance_left,
-                            value: <Money value={r.balance_left} />,
+                            value: (
+                                <Money
+                                    value={r.balance_left}
+                                    currency={r.currency}
+                                />
+                            ),
                         },
                         {
                             label: 'Jurnal',
@@ -547,10 +594,16 @@ export function ReturnShow({
                                     {l.qty} {l.unit}
                                 </Table.Td>
                                 <Table.Td ta="right" className="tnum">
-                                    <Money value={l.unit_price} />
+                                    <Money
+                                        value={l.unit_price}
+                                        currency={r.currency}
+                                    />
                                 </Table.Td>
                                 <Table.Td ta="right" className="tnum">
-                                    <Money value={l.line_total} />
+                                    <Money
+                                        value={l.line_total}
+                                        currency={r.currency}
+                                    />
                                 </Table.Td>
                                 <Table.Td>
                                     {l.restock ? 'Ya' : 'Tidak'}
@@ -578,7 +631,10 @@ export function ReturnShow({
                                     </Table.Td>
                                     <Table.Td>{u.label}</Table.Td>
                                     <Table.Td ta="right" className="tnum">
-                                        <Money value={u.amount} />
+                                        <Money
+                                            value={u.amount}
+                                            currency={r.currency}
+                                        />
                                     </Table.Td>
                                 </Table.Tr>
                             ))}
@@ -597,6 +653,7 @@ type IndexRow = {
     party: string;
     document: string;
     total: number;
+    currency: string;
     status: string;
     balance: number;
     url: string;
@@ -635,14 +692,14 @@ export function ReturnIndex({
             label: 'Total',
             align: 'right',
             sortable: true,
-            render: (r) => <Money value={r.total} />,
+            render: (r) => <Money value={r.total} currency={r.currency} />,
         },
         {
             key: 'balance',
             label: balanceLabel,
             align: 'right',
             hideOnMobile: true,
-            render: (r) => <Money value={r.balance} />,
+            render: (r) => <Money value={r.balance} currency={r.currency} />,
         },
         {
             key: 'status',

@@ -1,6 +1,7 @@
 export { ActionButton, RowButton } from './ActionButton';
 export type { ActionButtonProps, ActionFieldDef } from './ActionButton';
 export { Can, useCan } from './Can';
+export { CurrencyFields } from './CurrencyFields';
 export { ConfirmIllustration } from './ConfirmIllustration';
 export type { ConfirmTone } from './ConfirmIllustration';
 export { ConfirmModal } from './ConfirmModal';

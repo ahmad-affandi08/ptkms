@@ -22,7 +22,7 @@ class PurchasingReminders extends Command
     {
         $bills = SupplierBill::open()->whereDate('due_date', '<=', Biz::today()->addDays(3))->get();
         if ($bills->isNotEmpty()) {
-            $body = $bills->count().' tagihan pemasok jatuh tempo dalam 3 hari atau terlewat, total '.Money::rp((float) $bills->sum(fn (SupplierBill $b) => $b->outstanding())).'.';
+            $body = $bills->count().' tagihan pemasok jatuh tempo dalam 3 hari atau terlewat, total '.Money::rp((float) $bills->sum(fn (SupplierBill $b) => $b->outstandingBase())).'.';
             $this->tell('hutang.kelola', 'bills', 'Tagihan pemasok jatuh tempo', $body, route('admin.purchasing.supplier-bills.index'));
         }
 

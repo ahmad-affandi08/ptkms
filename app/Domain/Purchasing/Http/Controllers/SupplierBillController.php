@@ -4,6 +4,7 @@ namespace App\Domain\Purchasing\Http\Controllers;
 
 use App\Admin\Table;
 use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Support\Fx;
 use App\Domain\Purchasing\Http\Requests\SupplierBillRequest;
 use App\Domain\Purchasing\Models\PurchaseOrder;
 use App\Domain\Purchasing\Models\PurchaseReturn;
@@ -49,7 +50,7 @@ class SupplierBillController extends Controller
                 ->filter('supplier_id', fn ($q, $v) => $q->where('supplier_id', $v))
                 ->map(fn (SupplierBill $b) => [
                     'id' => $b->id, 'number' => $b->number, 'supplier_invoice_no' => $b->supplier_invoice_no, 'supplier' => $b->supplier->name, 'due_date' => $b->due_date->toDateString(),
-                    'total' => $b->total, 'outstanding' => $b->outstanding(), 'status' => $b->paymentStatus(), 'url' => route('admin.purchasing.supplier-bills.show', $b),
+                    'total' => $b->total, 'currency' => $b->currency, 'outstanding' => $b->outstanding(), 'status' => $b->paymentStatus(), 'url' => route('admin.purchasing.supplier-bills.show', $b),
                     'edit_url' => $manage && $b->status === 'draft' ? route('admin.purchasing.supplier-bills.edit', $b) : null,
                 ])->get(),
             'filterOptions' => [
@@ -92,7 +93,7 @@ class SupplierBillController extends Controller
                 'id' => $b->id, 'number' => $b->number, 'status' => $b->paymentStatus(), 'raw_status' => $b->status, 'supplier' => $b->supplier->name, 'supplier_invoice_no' => $b->supplier_invoice_no,
                 'tax_invoice_no' => $b->tax_invoice_no, 'purchase_order' => $b->order ? ['number' => $b->order->number, 'url' => route('admin.purchasing.purchase-orders.show', $b->order)] : null,
                 'bill_date' => $b->bill_date->toDateString(), 'due_date' => $b->due_date->toDateString(), 'hold_reason' => $b->hold_reason, 'void_reason' => $b->void_reason, 'variance' => $b->variance,
-                'notes' => $b->notes, 'subtotal' => $b->subtotal, 'discount_total' => $b->discount_total, 'tax_total' => $b->tax_total, 'total' => $b->total, 'paid_total' => $b->paid_total, 'outstanding' => $b->outstanding(),
+                'notes' => $b->notes, 'currency' => $b->currency, 'exchange_rate' => $b->exchange_rate, 'subtotal' => $b->subtotal, 'discount_total' => $b->discount_total, 'tax_total' => $b->tax_total, 'total' => $b->total, 'paid_total' => $b->paid_total, 'outstanding' => $b->outstanding(),
                 'lines' => $b->lines->map(fn (SupplierBillLine $l) => [
                     'id' => $l->id, 'description' => $l->description, 'qty' => $l->qty, 'unit' => $l->unit, 'unit_price' => $l->unit_price, 'discount_pct' => $l->discount_pct, 'tax_rate' => $l->tax_rate, 'line_total' => $l->line_total,
                 ])->all(),
@@ -103,9 +104,9 @@ class SupplierBillController extends Controller
             ],
             'abilities' => [
                 'edit' => $manage && $b->status === 'draft', 'post' => $manage && $b->status === 'draft', 'delete' => $manage && $b->status === 'draft', 'release' => $b->canReleaseBy($user),
-                'return' => $manage && $open, 'use_credit' => $manage && $open && $b->outstanding() > 0 && PurchaseReturn::supplierCredit($b->supplier_id) > 0, 'tax_number' => $manage && $open, 'void' => $manage && $open && $b->paid_total <= 0,
+                'return' => $manage && $open, 'use_credit' => $manage && $open && $b->outstanding() > 0 && PurchaseReturn::supplierCredit($b->supplier_id, $b->currency) > 0, 'tax_number' => $manage && $open, 'void' => $manage && $open && $b->paid_total <= 0,
             ],
-            'credit_available' => PurchaseReturn::supplierCredit($b->supplier_id),
+            'credit_available' => PurchaseReturn::supplierCredit($b->supplier_id, $b->currency),
             'tolerance_pct' => (float) PurchaseSettings::get('bill_tolerance_pct'),
             'urls' => [
                 'return' => route('admin.purchasing.purchase-returns.create', ['bill' => $b->id]), 'use_credit' => route('admin.purchasing.supplier-bills.use-credit', $b), 'index' => route('admin.purchasing.supplier-bills.index'), 'edit' => route('admin.purchasing.supplier-bills.edit', $b), 'post' => route('admin.purchasing.supplier-bills.post', $b),
@@ -181,10 +182,10 @@ class SupplierBillController extends Controller
     /** Pakai piutang ke pemasok (dari retur) untuk mengurangi tagihan ini. */
     public function useCredit(Request $request, SupplierBill $supplierBill): RedirectResponse
     {
-        $data = $request->validate(['amount' => ['required', 'numeric', 'min:1'], 'used_on' => ['required', 'date']]);
+        $data = $request->validate(['amount' => ['required', 'numeric', 'min:0.01'], 'used_on' => ['required', 'date']]);
         $used = PurchaseReturn::useCredit($supplierBill, (float) $data['amount'], CarbonImmutable::parse($data['used_on']), $request->user());
 
-        return back()->with('success', 'Piutang ke pemasok dipakai '.Money::rp($used).'.');
+        return back()->with('success', 'Piutang ke pemasok dipakai '.Money::in($used, $supplierBill->currency).'.');
     }
 
     /** @param  array<int, array<string, mixed>>  $lines */
@@ -206,7 +207,10 @@ class SupplierBillController extends Controller
                 'id' => $bill->id, 'number' => $bill->number, 'supplier_id' => $bill->supplier_id ? (string) $bill->supplier_id : '', 'supplier_invoice_no' => $bill->supplier_invoice_no ?? '',
                 'tax_invoice_no' => $bill->tax_invoice_no ?? '', 'bill_date' => $bill->bill_date->toDateString(), 'due_date' => $bill->exists ? $bill->due_date->toDateString() : '', 'notes' => $bill->notes ?? '',
                 'purchase_order' => $order instanceof PurchaseOrder ? ['number' => $order->number, 'url' => route('admin.purchasing.purchase-orders.show', $order)] : null, 'lines' => $lines,
+                'currency' => $bill->currency ?: Fx::BASE, 'exchange_rate' => $bill->exists && $bill->currency !== Fx::BASE ? (float) $bill->exchange_rate : '',
             ],
+            'currencies' => Fx::options(),
+            'rates' => Fx::latest(),
             'suppliers' => Supplier::where('is_active', true)->orWhere('id', $bill->supplier_id)->orderBy('name')->get()->map(fn (Supplier $s) => ['value' => (string) $s->id, 'label' => $s->name])->all(),
             'accounts' => Account::usable()->whereIn('type', ['expense', 'cogs', 'asset'])->get()->map(fn (Account $a) => ['value' => (string) $a->id, 'label' => $a->label()])->all(),
             'tolerance_pct' => (float) PurchaseSettings::get('bill_tolerance_pct'),

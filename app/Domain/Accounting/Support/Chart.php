@@ -31,6 +31,8 @@ final class Chart
         ['3900', 'Saldo Awal', 'equity'],
         ['4000', 'Penjualan', 'revenue'],
         ['4900', 'Pendapatan Lain-lain', 'revenue'],
+        ['4910', 'Laba Selisih Kurs Terealisasi', 'revenue'],
+        ['4920', 'Laba Selisih Kurs Belum Terealisasi', 'revenue'],
         ['5000', 'Harga Pokok Penjualan', 'cogs'],
         ['5100', 'Selisih Harga Pembelian', 'cogs'],
         ['5200', 'Selisih Persediaan', 'cogs'],
@@ -43,6 +45,8 @@ final class Chart
         ['6600', 'Beban Penyusutan', 'expense'],
         ['6700', 'Beban Bank', 'expense'],
         ['6900', 'Beban Lain-lain', 'expense'],
+        ['6910', 'Rugi Selisih Kurs Terealisasi', 'expense'],
+        ['6920', 'Rugi Selisih Kurs Belum Terealisasi', 'expense'],
     ];
 
     public static function ensure(): void

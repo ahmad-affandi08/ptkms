@@ -1,5 +1,9 @@
 const nf = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const rp = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat('id-ID', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+});
 
 type Value = string | number | null | undefined;
 
@@ -24,6 +28,25 @@ export function formatRupiah(value: Value, decimals = false): string {
     const body = (decimals ? nf : rp).format(Math.abs(n));
 
     return `${n < 0 ? '-' : ''}Rp ${body}`;
+}
+
+/** Rupiah `Rp 1.250.000`; valuta asing `USD 1.250,50` (dua desimal). Selaras dengan App\Support\Money::in. */
+export function formatCurrency(
+    value: Value,
+    currency: string | null | undefined,
+    decimals = false,
+): string {
+    if (!currency || currency === 'IDR') {
+        return formatRupiah(value, decimals);
+    }
+
+    const n = toNumber(value);
+
+    if (n === null) {
+        return '-';
+    }
+
+    return `${n < 0 ? '-' : ''}${currency} ${nf2.format(Math.abs(n))}`;
 }
 
 /** `1.250.000,5`; kosong jadi `-`. */

@@ -2,8 +2,10 @@
 
 namespace App\Domain\Sales\Models;
 
+use App\Domain\Accounting\Support\Fx;
 use App\Domain\Accounting\Support\Ledger;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\HasCurrency;
 use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
@@ -26,11 +28,13 @@ use Illuminate\Support\Facades\DB;
  * @property float $tax_total
  * @property float $total
  * @property float $paid_total
+ * @property string $currency
+ * @property float $exchange_rate
  * @property string $status
  */
 class Invoice extends Model
 {
-    use Audited, LocksRow, PricedDocument;
+    use Audited, HasCurrency, LocksRow, PricedDocument;
 
     public const STATUSES = ['issued' => 'Terbit', 'void' => 'Dibatalkan'];
 
@@ -40,7 +44,7 @@ class Invoice extends Model
 
     protected function casts(): array
     {
-        return ['invoice_date' => 'date', 'due_date' => 'date', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float', 'paid_total' => 'float'];
+        return ['invoice_date' => 'date', 'due_date' => 'date', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float', 'paid_total' => 'float', 'exchange_rate' => 'float'];
     }
 
     protected static function booted(): void
@@ -93,6 +97,12 @@ class Invoice extends Model
         return $this->status === 'void' ? 0.0 : round($this->total - $this->paid_total, 2);
     }
 
+    /** Sisa tagihan dalam rupiah menurut kurs faktur (untuk umur piutang dan total lintas mata uang). */
+    public function outstandingBase(): float
+    {
+        return $this->toBase($this->outstanding());
+    }
+
     /** unpaid | partial | paid | overdue | void */
     public function paymentStatus(): string
     {
@@ -128,6 +138,8 @@ class Invoice extends Model
             $invoice = static::create([
                 'sales_order_id' => $order->id, 'delivery_order_id' => $delivery->id, 'customer_id' => $order->customer_id, 'invoice_date' => Biz::today(),
                 'due_date' => Biz::today()->addDays($order->customer->payment_terms_days), 'created_by' => $by->id,
+                // Faktur memakai mata uang pesanan; kurs = kurs hari ini bila ada, selain itu kurs pesanan.
+                'currency' => $order->currency, 'exchange_rate' => $order->isForeign() ? (Fx::rateOrNull($order->currency, Biz::today()) ?? $order->rateValue()) : 1.0,
             ]);
             foreach ($lines as [$orderLine, $qty]) {
                 $invoice->lines()->create([
@@ -144,15 +156,17 @@ class Invoice extends Model
         });
     }
 
-    public function recordPayment(float $amount, CarbonInterface $paidOn, string $method, ?string $reference, User $by, ?int $accountId = null): InvoicePayment
+    public function recordPayment(float $amount, CarbonInterface $paidOn, string $method, ?string $reference, User $by, ?int $accountId = null, ?float $rate = null): InvoicePayment
     {
-        return DB::transaction(function () use ($amount, $paidOn, $method, $reference, $by, $accountId) {
+        return DB::transaction(function () use ($amount, $paidOn, $method, $reference, $by, $accountId, $rate) {
             // Cek setelah baris dikunci: dua pembayaran bersamaan tidak boleh sama-sama lolos dari sisa tagihan yang sama.
             $this->lockFresh();
             $this->status === 'issued' || throw new DomainException('Faktur dibatalkan.');
-            ($amount > 0 && $amount - $this->outstanding() <= 0.005) || throw new DomainException('Jumlah harus lebih dari nol dan tidak melebihi sisa tagihan ('.Money::rp($this->outstanding()).').');
+            ($amount > 0 && $amount - $this->outstanding() <= 0.005) || throw new DomainException('Jumlah harus lebih dari nol dan tidak melebihi sisa tagihan ('.Money::in($this->outstanding(), $this->currency).').');
 
-            $payment = $this->payments()->create(['paid_on' => $paidOn, 'amount' => $amount, 'method' => $method, 'reference' => $reference, 'account_id' => $accountId, 'created_by' => $by->id]);
+            // Uang masuk ke bank dalam rupiah pada kurs hari bayar; selisihnya dengan nilai buku piutang adalah selisih kurs terealisasi.
+            $received = Fx::resolve($this->currency, $paidOn, $rate);
+            $payment = $this->payments()->create(['paid_on' => $paidOn, 'amount' => $amount, 'method' => $method, 'reference' => $reference, 'account_id' => $accountId, 'created_by' => $by->id, 'exchange_rate' => $received]);
             $this->update(['paid_total' => round((float) $this->payments()->sum('amount'), 2)]);
             Ledger::invoicePayment($payment);
 

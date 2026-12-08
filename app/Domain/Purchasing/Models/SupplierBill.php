@@ -2,9 +2,11 @@
 
 namespace App\Domain\Purchasing\Models;
 
+use App\Domain\Accounting\Support\Fx;
 use App\Domain\Accounting\Support\Ledger;
 use App\Domain\Purchasing\Support\PurchaseSettings;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\HasCurrency;
 use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
@@ -29,12 +31,14 @@ use Illuminate\Support\Facades\DB;
  * @property float $tax_total
  * @property float $total
  * @property float $paid_total
+ * @property string $currency
+ * @property float $exchange_rate
  * @property float $variance
  * @property string $status
  */
 class SupplierBill extends Model
 {
-    use Audited, LocksRow, PricedDocument;
+    use Audited, HasCurrency, LocksRow, PricedDocument;
 
     public const STATUSES = ['draft' => 'Draf', 'hold' => 'Ditahan', 'open' => 'Terbuka', 'void' => 'Dibatalkan'];
 
@@ -44,7 +48,7 @@ class SupplierBill extends Model
 
     protected function casts(): array
     {
-        return ['bill_date' => 'date', 'due_date' => 'date', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float', 'paid_total' => 'float', 'variance' => 'float'];
+        return ['bill_date' => 'date', 'due_date' => 'date', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float', 'paid_total' => 'float', 'variance' => 'float', 'exchange_rate' => 'float'];
     }
 
     protected static function booted(): void
@@ -92,6 +96,12 @@ class SupplierBill extends Model
         return in_array($this->status, ['draft', 'void'], true) ? 0.0 : round($this->total - $this->paid_total, 2);
     }
 
+    /** Sisa tagihan dalam rupiah menurut kurs tagihan (untuk umur utang dan total lintas mata uang). */
+    public function outstandingBase(): float
+    {
+        return $this->toBase($this->outstanding());
+    }
+
     /** draft | hold | void | paid | overdue | partial | unpaid */
     public function paymentStatus(): string
     {
@@ -111,7 +121,9 @@ class SupplierBill extends Model
         $order->lines()->get()->contains(fn (PurchaseOrderLine $l) => $l->remainingToBill() > 0) || throw new DomainException('Semua barang yang sudah diterima sudah ditagih.');
 
         return DB::transaction(function () use ($order, $supplierInvoiceNo, $by) {
-            $bill = static::create(['supplier_id' => $order->supplier_id, 'purchase_order_id' => $order->id, 'supplier_invoice_no' => $supplierInvoiceNo, 'created_by' => $by->id]);
+            // Tagihan memakai mata uang pesanan; kurs tagihan = kurs hari ini bila ada, selain itu kurs pesanan.
+            $rate = $order->isForeign() ? (Fx::rateOrNull($order->currency, Biz::today()) ?? $order->rateValue()) : 1.0;
+            $bill = static::create(['supplier_id' => $order->supplier_id, 'purchase_order_id' => $order->id, 'supplier_invoice_no' => $supplierInvoiceNo, 'created_by' => $by->id, 'currency' => $order->currency, 'exchange_rate' => $rate]);
             foreach ($order->lines as $line) {
                 $line->remainingToBill() > 0 && $bill->lines()->create([
                     'purchase_order_line_id' => $line->id, 'description' => $line->description, 'qty' => $line->remainingToBill(), 'unit' => $line->unit,
@@ -134,6 +146,7 @@ class SupplierBill extends Model
             ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Tagihan harus berstatus draf dan punya minimal satu baris.');
             $this->lines()->where('qty', '<=', 0)->exists() && throw new DomainException('Jumlah tiap baris harus lebih dari nol.');
             $this->total > 0 || throw new DomainException('Total tagihan harus lebih dari nol.');
+            $this->order && $this->order->currency !== $this->currency && throw new DomainException('Mata uang tagihan harus sama dengan pesanan ('.$this->order->currency.').');
 
             $variance = 0.0;
             $baseline = 0.0;

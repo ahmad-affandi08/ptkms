@@ -38,7 +38,7 @@ final class Dashboard
         if ($user->canAny(['hutang.kelola', 'hutang.setujui'])) {
             // shortcut: semua tagihan belum lunas dimuat sekali untuk KPI, grafik, tabel, dan tugas; ubah ke agregat SQL bila ribuan tagihan terbuka.
             $bills = SupplierBill::whereIn('status', ['open', 'hold'])->whereColumn('paid_total', '<', 'total')->with('supplier:id,name')
-                ->get(['id', 'number', 'supplier_id', 'due_date', 'total', 'paid_total', 'status']);
+                ->get(['id', 'number', 'supplier_id', 'due_date', 'total', 'paid_total', 'status', 'currency', 'exchange_rate']);
             $overdue = $bills->filter(fn (SupplierBill $b) => $b->due_date->lt(Biz::today()));
             $aging = Aging::viewData(Aging::rows($bills, fn (SupplierBill $b) => [$b->supplier_id, $b->supplier->name]));
             $agingUrl = route('admin.purchasing.payables-aging');
@@ -67,7 +67,7 @@ final class Dashboard
             ]];
 
             $rows = $bills->sortBy('due_date')->take(5)->map(fn (SupplierBill $b) => [
-                'number' => $b->number, 'supplier' => $b->supplier->name, 'due_date' => $b->due_date->format('d/m/Y'), 'outstanding' => $b->outstanding(),
+                'number' => $b->number, 'supplier' => $b->supplier->name, 'due_date' => $b->due_date->format('d/m/Y'), 'outstanding' => $b->outstandingBase(),
                 'url' => route('admin.purchasing.supplier-bills.show', $b),
             ])->values()->all();
             $rows && $out['tables'] = [[

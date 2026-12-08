@@ -3,11 +3,13 @@
 namespace App\Domain\Purchasing\Models;
 
 use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Support\Fx;
 use App\Domain\Accounting\Support\Ledger;
 use App\Domain\Inventory\Models\Item;
 use App\Domain\Inventory\Models\StockSerial;
 use App\Domain\Inventory\Support\Stock;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\HasCurrency;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
 use App\Support\Biz;
@@ -38,10 +40,12 @@ use Illuminate\Support\Facades\DB;
  * @property float $applied_total
  * @property float $receivable_total
  * @property float $credit_remaining
+ * @property string $currency
+ * @property float $exchange_rate
  */
 class PurchaseReturn extends Model
 {
-    use Audited, PricedDocument;
+    use Audited, HasCurrency, PricedDocument;
 
     protected $guarded = [];
 
@@ -49,7 +53,7 @@ class PurchaseReturn extends Model
     {
         return [
             'return_date' => 'date', 'voided_at' => 'datetime', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float',
-            'applied_total' => 'float', 'receivable_total' => 'float', 'credit_remaining' => 'float',
+            'applied_total' => 'float', 'receivable_total' => 'float', 'credit_remaining' => 'float', 'exchange_rate' => 'float',
         ];
     }
 
@@ -107,9 +111,9 @@ class PurchaseReturn extends Model
     }
 
     /** Piutang ke pemasok yang masih bisa dipakai atau diterima kembali. */
-    public static function supplierCredit(int $supplierId): float
+    public static function supplierCredit(int $supplierId, string $currency = 'IDR'): float
     {
-        return round((float) static::query()->where('supplier_id', $supplierId)->where('status', 'posted')->sum('credit_remaining'), 2);
+        return round((float) static::query()->where('supplier_id', $supplierId)->where('currency', $currency)->where('status', 'posted')->sum('credit_remaining'), 2);
     }
 
     /**
@@ -155,6 +159,7 @@ class PurchaseReturn extends Model
 
             $return = static::create([
                 'supplier_bill_id' => $bill->id, 'supplier_id' => $bill->supplier_id, 'return_date' => $date, 'reason' => trim($reason), 'warehouse_id' => $warehouseId, 'created_by' => $by->id,
+                'currency' => $bill->currency, 'exchange_rate' => $bill->exchange_rate,
             ]);
 
             $out = [];
@@ -313,12 +318,12 @@ class PurchaseReturn extends Model
             $amount = round($amount, 2);
             $amount > 0 || throw new DomainException('Jumlah harus lebih dari nol.');
 
-            $returns = static::query()->where('supplier_id', $bill->supplier_id)->where('status', 'posted')->where('credit_remaining', '>', 0)->orderBy('return_date')->orderBy('id')->lockForUpdate()->get();
+            $returns = static::query()->where('supplier_id', $bill->supplier_id)->where('currency', $bill->currency)->where('status', 'posted')->where('credit_remaining', '>', 0)->orderBy('return_date')->orderBy('id')->lockForUpdate()->get();
             $available = round((float) $returns->sum('credit_remaining'), 2);
-            $amount - $available > 0.005 && throw new DomainException('Piutang ke pemasok hanya '.Money::rp($available).'.');
+            $amount - $available > 0.005 && throw new DomainException('Piutang ke pemasok hanya '.Money::in($available, $bill->currency).'.');
             $reserved = (float) $bill->allocations()->whereHas('payment', fn ($q) => $q->where('status', 'pending'))->sum('amount');
             $room = max(0.0, $bill->outstanding() - $reserved);
-            $amount - $room > 0.005 && throw new DomainException('Jumlah melebihi sisa tagihan yang bisa dikurangi ('.Money::rp($room).').');
+            $amount - $room > 0.005 && throw new DomainException('Jumlah melebihi sisa tagihan yang bisa dikurangi ('.Money::in($room, $bill->currency).').');
 
             $left = $amount;
             foreach ($returns as $return) {
@@ -338,18 +343,20 @@ class PurchaseReturn extends Model
     }
 
     /** Terima kembali piutang ke pemasok sebagai uang: Dr kas/bank, Cr piutang ke pemasok. */
-    public function refund(float $amount, Account $account, CarbonInterface $date, User $by): void
+    public function refund(float $amount, Account $account, CarbonInterface $date, User $by, ?float $rate = null): void
     {
-        DB::transaction(function () use ($amount, $account, $date, $by) {
+        DB::transaction(function () use ($amount, $account, $date, $by, $rate) {
             $fresh = static::query()->lockForUpdate()->findOrFail($this->id);
             $fresh->isPosted() || throw new DomainException('Retur ini sudah dibatalkan.');
             $date->lt($fresh->return_date) && throw new DomainException('Tanggal penerimaan tidak boleh sebelum tanggal retur.');
             $date->gt(Biz::today()) && throw new DomainException('Tanggal penerimaan tidak boleh di masa depan.');
             $amount = round($amount, 2);
-            ($amount > 0 && $amount - $fresh->credit_remaining <= 0.005) || throw new DomainException('Jumlah harus lebih dari nol dan tidak melebihi piutang ('.Money::rp($fresh->credit_remaining).').');
+            ($amount > 0 && $amount - $fresh->credit_remaining <= 0.005) || throw new DomainException('Jumlah harus lebih dari nol dan tidak melebihi piutang ('.Money::in($fresh->credit_remaining, $fresh->currency).').');
             ($account->is_bank && $account->is_active) || throw new DomainException('Pilih akun kas atau bank yang aktif.');
+            // Uang diterima dalam rupiah pada kurs hari itu; selisihnya dengan nilai buku piutang adalah selisih kurs terealisasi.
+            $received = Fx::resolve($fresh->currency, $date, $rate);
 
-            $use = $fresh->creditUses()->create(['kind' => 'refund', 'account_id' => $account->id, 'amount' => $amount, 'used_on' => $date, 'created_by' => $by->id]);
+            $use = $fresh->creditUses()->create(['kind' => 'refund', 'account_id' => $account->id, 'amount' => $amount, 'used_on' => $date, 'created_by' => $by->id, 'exchange_rate' => $received]);
             $fresh->update(['credit_remaining' => round($fresh->credit_remaining - $amount, 2)]);
             Ledger::purchaseCreditRefund($use, $fresh, $account);
             $this->setRawAttributes($fresh->getAttributes(), true);

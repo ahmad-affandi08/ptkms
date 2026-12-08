@@ -26,7 +26,7 @@ class SalesOrderController extends SalesController
                 ->defaultSort('id', 'desc')
                 ->filter('status', fn ($q, $v) => $q->where('status', $v))
                 ->map(fn (SalesOrder $o) => [
-                    'id' => $o->id, 'number' => $o->number, 'po' => $o->customer_po_no, 'customer' => $o->customer->name, 'total' => $o->total, 'status' => $o->status,
+                    'id' => $o->id, 'number' => $o->number, 'po' => $o->customer_po_no, 'customer' => $o->customer->name, 'total' => $o->total, 'currency' => $o->currency, 'status' => $o->status,
                     'order_date' => $o->order_date->toDateString(), 'owner' => $o->owner?->name, 'url' => route('admin.sales.sales-orders.show', $o),
                 ]),
             'filterOptions' => ['status' => SalesOrder::STATUSES],
@@ -45,8 +45,8 @@ class SalesOrderController extends SalesController
                 'customer_po_no' => $o->customer_po_no, 'customer_po_date' => $o->customer_po_date?->toDateString(), 'delivery_address' => $o->delivery_address, 'notes' => $o->notes,
                 'customer' => $o->customer->name, 'owner' => $o->owner?->name,
                 'quotation' => $o->quotation ? ['number' => $o->quotation->number, 'url' => Quotation::visibleTo($user)->whereKey($o->quotation_id)->exists() ? route('admin.sales.quotations.show', $o->quotation) : null] : null,
-                'subtotal' => $o->subtotal, 'discount_total' => $o->discount_total, 'tax_total' => $o->tax_total, 'total' => $o->total,
-                'credit_warning' => $o->status === 'confirmed' ? SalesOrder::creditProblem($o->customer, $o->total) : null,
+                'currency' => $o->currency, 'exchange_rate' => $o->exchange_rate, 'subtotal' => $o->subtotal, 'discount_total' => $o->discount_total, 'tax_total' => $o->tax_total, 'total' => $o->total,
+                'credit_warning' => $o->status === 'confirmed' ? SalesOrder::creditProblem($o->customer, $o->toBase($o->total)) : null,
             ],
             'lines' => $o->lines->map(fn (SalesOrderLine $l) => [
                 'id' => $l->id, 'description' => $l->description, 'qty' => $l->qty, 'unit' => $l->unit, 'qty_delivered' => $l->qty_delivered, 'qty_invoiced' => $l->qty_invoiced,
@@ -56,7 +56,7 @@ class SalesOrderController extends SalesController
                 'id' => $d->id, 'number' => $d->number, 'status' => $d->status, 'date' => $d->delivery_date->toDateString(), 'url' => route('admin.sales.delivery-orders.show', $d),
             ])->values() : [],
             'invoices' => $user->canAny(Sales::INVOICE_ACCESS) ? $o->invoices->map(fn (Invoice $i) => [
-                'id' => $i->id, 'number' => $i->number, 'payment_status' => $i->paymentStatus(), 'total' => $i->total, 'url' => route('admin.sales.invoices.show', $i),
+                'id' => $i->id, 'number' => $i->number, 'payment_status' => $i->paymentStatus(), 'total' => $i->total, 'currency' => $i->currency, 'url' => route('admin.sales.invoices.show', $i),
             ])->values() : [],
             'actions' => [
                 'deliver' => $open && $user->can('pengiriman.kelola'),

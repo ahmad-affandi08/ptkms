@@ -23,16 +23,16 @@
                 <td>{{ $i + 1 }}</td>
                 <td>{{ $line->description }}@if ($line->serials)<br><span class="muted">No. seri: {{ collect($line->serials)->pluck('no')->implode(', ') }}</span>@endif</td>
                 <td class="num">{{ rtrim(rtrim(number_format($line->qty, 2, ',', '.'), '0'), ',') }}</td><td>{{ $line->unit }}</td>
-                <td class="num">{{ \App\Support\Money::rp($line->unit_price) }}</td>
+                <td class="num">{{ \App\Support\Money::in($line->unit_price, $doc->currency) }}</td>
                 <td class="num">{{ $line->discount_pct > 0 ? rtrim(rtrim(number_format($line->discount_pct, 2, ',', '.'), '0'), ',').'%' : '—' }}</td>
-                <td class="num">{{ \App\Support\Money::rp($line->line_total) }}</td>
+                <td class="num">{{ \App\Support\Money::in($line->line_total, $doc->currency) }}</td>
             </tr>
         @endforeach
     </tbody>
 </table>
 @include('pdf.partials.totals')
 <div class="box"><h4>Alasan retur</h4><p>{{ $doc->reason }}</p></div>
-<div class="box"><h4>Perlakuan nilai</h4><p>Mengurangi tagihan faktur {{ $doc->invoice->number }} sebesar {{ \App\Support\Money::rp($doc->applied_total) }}.@if ($doc->deposit_total > 0) Sisa {{ \App\Support\Money::rp($doc->deposit_total) }} menjadi saldo kredit pelanggan yang dapat dipakai pada tagihan berikutnya atau dikembalikan.@endif</p></div>
+<div class="box"><h4>Perlakuan nilai</h4><p>Mengurangi tagihan faktur {{ $doc->invoice->number }} sebesar {{ \App\Support\Money::in($doc->applied_total, $doc->currency) }}.@if ($doc->deposit_total > 0) Sisa {{ \App\Support\Money::in($doc->deposit_total, $doc->currency) }} menjadi saldo kredit pelanggan yang dapat dipakai pada tagihan berikutnya atau dikembalikan.@endif</p></div>
 @if ($doc->status === 'void')<div class="box" style="border:1.5px solid #000;padding:6px 8px"><strong>NOTA KREDIT DIBATALKAN</strong>: {{ $doc->void_reason }}</div>@endif
 <div class="sign"><div></div><div></div><div><div>Hormat kami,</div><div class="space"></div><div class="who">{{ $company['company_name'] ?? '' }}</div></div></div>
 </body></html>

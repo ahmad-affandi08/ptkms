@@ -18,6 +18,7 @@ type Row = {
     invoice_date: string;
     due_date: string;
     total: number;
+    currency: string;
     outstanding: number;
     payment_status: string;
     url: string;
@@ -54,14 +55,18 @@ export default function InvoicesIndex({ table, filterOptions }: Props) {
             label: 'Total',
             sortable: true,
             align: 'right',
-            render: (r) => <Money value={r.total} />,
+            render: (r) => <Money value={r.total} currency={r.currency} />,
         },
         {
             key: 'outstanding',
             label: 'Sisa',
             align: 'right',
             render: (r) =>
-                r.outstanding > 0 ? <Money value={r.outstanding} /> : '—',
+                r.outstanding > 0 ? (
+                    <Money value={r.outstanding} currency={r.currency} />
+                ) : (
+                    '—'
+                ),
         },
         {
             key: 'payment_status',

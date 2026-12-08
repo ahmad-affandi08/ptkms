@@ -4,6 +4,7 @@ namespace App\Domain\Sales\Http\Controllers;
 
 use App\Admin\Table;
 use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Support\Fx;
 use App\Domain\Sales\Models\Customer;
 use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\InvoiceLine;
@@ -40,7 +41,7 @@ class InvoiceController extends SalesController
                 ->filter('customer_id', fn ($q, $v) => $q->where('customer_id', $v))
                 ->map(fn (Invoice $i) => [
                     'id' => $i->id, 'number' => $i->number, 'customer' => $i->customer->name, 'invoice_date' => $i->invoice_date->toDateString(), 'due_date' => $i->due_date->toDateString(),
-                    'total' => $i->total, 'outstanding' => $i->outstanding(), 'payment_status' => $i->paymentStatus(), 'url' => route('admin.sales.invoices.show', $i),
+                    'total' => $i->total, 'currency' => $i->currency, 'outstanding' => $i->outstanding(), 'payment_status' => $i->paymentStatus(), 'url' => route('admin.sales.invoices.show', $i),
                     'pdf_url' => route('documents.pdf', ['type' => 'invoice', 'id' => $i->id]),
                 ]),
             'filterOptions' => [
@@ -64,7 +65,7 @@ class InvoiceController extends SalesController
                 'invoice_date' => $i->invoice_date->toDateString(), 'due_date' => $i->due_date->toDateString(), 'tax_invoice_no' => $i->tax_invoice_no, 'notes' => $i->notes, 'void_reason' => $i->void_reason,
                 'order' => $i->order ? ['number' => $i->order->number, 'url' => SalesOrder::visibleTo($user)->whereKey($i->sales_order_id)->exists() ? route('admin.sales.sales-orders.show', $i->order) : null] : null,
                 'delivery' => $i->delivery?->number,
-                'subtotal' => $i->subtotal, 'discount_total' => $i->discount_total, 'tax_total' => $i->tax_total, 'total' => $i->total, 'paid_total' => $i->paid_total, 'outstanding' => $i->outstanding(),
+                'currency' => $i->currency, 'exchange_rate' => $i->exchange_rate, 'subtotal' => $i->subtotal, 'discount_total' => $i->discount_total, 'tax_total' => $i->tax_total, 'total' => $i->total, 'paid_total' => $i->paid_total, 'outstanding' => $i->outstanding(),
             ],
             'lines' => $i->lines->map(fn (InvoiceLine $l) => [
                 'id' => $l->id, 'description' => $l->description, 'qty' => $l->qty, 'unit' => $l->unit, 'unit_price' => $l->unit_price, 'discount_pct' => $l->discount_pct,
@@ -72,10 +73,11 @@ class InvoiceController extends SalesController
             ])->values(),
             'payments' => $i->payments->map(fn (InvoicePayment $p) => ['id' => $p->id, 'paid_on' => $p->paid_on->toDateString(), 'amount' => $p->amount, 'method' => $p->method, 'reference' => $p->reference, 'receipt_url' => in_array($p->method, ['credit', 'credit_use'], true) ? null : route('documents.pdf', ['type' => 'receipt', 'id' => $p->id])])->values(),
             'methods' => InvoicePayment::METHODS + ['credit' => 'Nota kredit (retur)', 'credit_use' => 'Pemakaian saldo kredit'],
+            'rates' => Fx::latest(),
             'returns' => $i->returns->map(fn ($r) => ['id' => $r->id, 'number' => $r->number, 'date' => $r->return_date->toDateString(), 'total' => $r->total, 'url' => route('admin.sales.sales-returns.show', $r)])->values(),
             'accounts' => $manage ? Account::usable()->where('is_bank', true)->get()->mapWithKeys(fn (Account $a) => [$a->id => $a->label()])->all() : [],
-            'credit_available' => SalesReturn::customerCredit($i->customer_id),
-            'actions' => ['use_credit' => $issued && $manage && $i->outstanding() > 0 && SalesReturn::customerCredit($i->customer_id) > 0, 'return' => $issued && $manage, 'tax_no' => $issued && $manage, 'void' => $issued && $i->paid_total <= 0 && $manage, 'pay' => $issued && $manage && $i->outstanding() > 0],
+            'credit_available' => SalesReturn::customerCredit($i->customer_id, $i->currency),
+            'actions' => ['use_credit' => $issued && $manage && $i->outstanding() > 0 && SalesReturn::customerCredit($i->customer_id, $i->currency) > 0, 'return' => $issued && $manage, 'tax_no' => $issued && $manage, 'void' => $issued && $i->paid_total <= 0 && $manage, 'pay' => $issued && $manage && $i->outstanding() > 0],
             'urls' => [
                 'index' => route('admin.sales.invoices.index'), 'pdf' => route('documents.pdf', ['type' => 'invoice', 'id' => $i->id]),
                 'use_credit' => route('admin.sales.invoices.use-credit', $i), 'return' => route('admin.sales.sales-returns.create', ['invoice' => $i->id]), 'update' => route('admin.sales.invoices.update', $i), 'void' => route('admin.sales.invoices.void', $i), 'pay' => route('admin.sales.invoices.payments.store', $i),
@@ -107,10 +109,10 @@ class InvoiceController extends SalesController
     {
         $i = Invoice::visibleTo($request->user())->findOrFail($invoice);
         $this->abortUnless($request->user()->can('faktur.kelola'));
-        $data = $request->validate(['amount' => ['required', 'numeric', 'min:1'], 'used_on' => ['required', 'date']]);
+        $data = $request->validate(['amount' => ['required', 'numeric', 'min:0.01'], 'used_on' => ['required', 'date']]);
         $used = SalesReturn::useCredit($i, (float) $data['amount'], Carbon::parse($data['used_on']), $request->user());
 
-        return back()->with('success', 'Saldo kredit dipakai '.Money::rp($used).'.');
+        return back()->with('success', 'Saldo kredit dipakai '.Money::in($used, $i->currency).'.');
     }
 
     public function pay(Request $request, string $invoice): RedirectResponse
@@ -118,13 +120,14 @@ class InvoiceController extends SalesController
         $i = Invoice::visibleTo($request->user())->findOrFail($invoice);
         $this->abortUnless($request->user()->can('faktur.kelola'));
         $data = $request->validate([
-            'amount' => ['required', 'numeric', 'min:1'],
+            'amount' => ['required', 'numeric', 'min:0.01'],
             'paid_on' => ['required', 'date', 'before_or_equal:'.Biz::today()->toDateString()],
             'method' => ['required', Rule::in(array_keys(InvoicePayment::METHODS))],
             'account_id' => ['nullable', Rule::exists('accounts', 'id')->where('is_bank', true)->where('is_active', true)],
             'reference' => ['nullable', 'string', 'max:255'],
+            'exchange_rate' => ['nullable', 'numeric', 'gt:0', 'max:999999999'],
         ]);
-        $i->recordPayment((float) $data['amount'], Carbon::parse($data['paid_on']), $data['method'], $data['reference'] ?? null, $request->user(), isset($data['account_id']) ? (int) $data['account_id'] : null);
+        $i->recordPayment((float) $data['amount'], Carbon::parse($data['paid_on']), $data['method'], $data['reference'] ?? null, $request->user(), isset($data['account_id']) ? (int) $data['account_id'] : null, isset($data['exchange_rate']) ? (float) $data['exchange_rate'] : null);
 
         return back()->with('success', 'Pembayaran dicatat');
     }

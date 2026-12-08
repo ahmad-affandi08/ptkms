@@ -28,8 +28,8 @@ final class Aging
             };
             $row = &$rows[$id];
             $row ??= ['name' => $name, ...array_fill_keys(array_keys(self::BUCKETS), 0.0), 'total' => 0.0];
-            $row[$bucket] += $doc->outstanding();
-            $row['total'] += $doc->outstanding();
+            $row[$bucket] += $doc->outstandingBase();
+            $row['total'] += $doc->outstandingBase();
             unset($row);
         }
 

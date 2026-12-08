@@ -38,7 +38,7 @@ class SalesReturnController extends SalesController
                 ->defaultSort('return_date', 'desc')
                 ->filter('status', fn ($q, $v) => $q->where('status', $v))
                 ->map(fn (SalesReturn $r) => [
-                    'id' => $r->id, 'number' => $r->number, 'date' => $r->return_date->toDateString(), 'party' => $r->customer->name, 'document' => $r->invoice->number, 'total' => $r->total,
+                    'id' => $r->id, 'number' => $r->number, 'date' => $r->return_date->toDateString(), 'party' => $r->customer->name, 'document' => $r->invoice->number, 'total' => $r->total, 'currency' => $r->currency,
                     'status' => $r->status, 'balance' => $r->credit_remaining, 'url' => route('admin.sales.sales-returns.show', $r),
                 ])->get(),
             'filterOptions' => ['status' => ['posted' => 'Berlaku', 'void' => 'Dibatalkan']],
@@ -52,7 +52,7 @@ class SalesReturnController extends SalesController
         $returnable = SalesReturn::returnable($invoice);
 
         return Inertia::render('admin/sales/returns/create', [
-            'document' => ['id' => $invoice->id, 'number' => $invoice->number, 'party' => $invoice->customer->name, 'date' => $invoice->invoice_date->toDateString(), 'outstanding' => $invoice->outstanding()],
+            'document' => ['id' => $invoice->id, 'number' => $invoice->number, 'party' => $invoice->customer->name, 'date' => $invoice->invoice_date->toDateString(), 'outstanding' => $invoice->outstanding(), 'currency' => $invoice->currency],
             'lines' => $invoice->lines->map(function (InvoiceLine $l) use ($returnable, $invoice) {
                 $item = $l->sales_order_line_id ? SalesOrderLine::query()->find($l->sales_order_line_id)?->item()->first() : null;
                 $stocked = $item && $item->tracksStock();
@@ -141,7 +141,7 @@ class SalesReturnController extends SalesController
             'return' => [
                 'id' => $r->id, 'number' => $r->number, 'status' => $r->status, 'void_reason' => $r->void_reason, 'date' => $r->return_date->toDateString(), 'reason' => $r->reason, 'party' => $r->customer->name,
                 'document' => $r->invoice->number, 'document_url' => route('admin.sales.invoices.show', $r->invoice), 'subtotal' => $r->subtotal, 'discount_total' => $r->discount_total,
-                'tax_total' => $r->tax_total, 'total' => $r->total, 'applied' => $r->applied_total, 'balance' => $r->deposit_total, 'balance_left' => $r->credit_remaining,
+                'currency' => $r->currency, 'exchange_rate' => $r->exchange_rate, 'tax_total' => $r->tax_total, 'total' => $r->total, 'applied' => $r->applied_total, 'balance' => $r->deposit_total, 'balance_left' => $r->credit_remaining,
                 'journal_url' => $journal ? route('admin.accounting.journals.show', $journal) : null,
             ],
             'lines' => $r->lines->map(fn (SalesReturnLine $l) => [
@@ -178,11 +178,12 @@ class SalesReturnController extends SalesController
     {
         $r = SalesReturn::query()->visibleTo($request->user())->findOrFail($salesReturn);
         $data = $request->validate([
-            'amount' => ['required', 'numeric', 'min:1'],
+            'amount' => ['required', 'numeric', 'min:0.01'],
             'account_id' => ['required', Rule::exists('accounts', 'id')->where('is_bank', true)->where('is_active', true)],
             'used_on' => ['required', 'date'],
+            'exchange_rate' => ['nullable', 'numeric', 'gt:0', 'max:999999999'],
         ]);
-        $r->refund((float) $data['amount'], Account::query()->findOrFail((int) $data['account_id']), CarbonImmutable::parse($data['used_on']), $request->user());
+        $r->refund((float) $data['amount'], Account::query()->findOrFail((int) $data['account_id']), CarbonImmutable::parse($data['used_on']), $request->user(), isset($data['exchange_rate']) ? (float) $data['exchange_rate'] : null);
 
         return back()->with('success', 'Pengembalian dana dicatat.');
     }

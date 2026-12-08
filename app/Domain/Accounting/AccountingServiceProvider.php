@@ -35,6 +35,7 @@ class AccountingServiceProvider extends DomainProvider
             ['group' => 'Keuangan & Akuntansi', 'label' => 'Rekonsiliasi Bank', 'route' => 'admin.accounting.bank-reconciliations.index', 'icon' => 'arrows-exchange', 'can' => $read, 'sort' => 7],
             ['group' => 'Keuangan & Akuntansi', 'label' => 'Anggaran', 'route' => 'admin.accounting.budgets.index', 'icon' => 'wallet', 'can' => $read, 'sort' => 7],
             ['group' => 'Keuangan & Akuntansi', 'label' => 'Realisasi Anggaran', 'route' => 'admin.accounting.budget-report.index', 'icon' => 'chart-bar', 'can' => $read, 'sort' => 7],
+            ['group' => 'Keuangan & Akuntansi', 'label' => 'Mata Uang & Kurs', 'route' => 'admin.accounting.currencies.index', 'icon' => 'coin', 'can' => $read, 'sort' => 7],
             ['group' => 'Keuangan & Akuntansi', 'label' => 'Rekap PPN', 'route' => 'admin.accounting.vat.index', 'icon' => 'receipt-2', 'can' => $read, 'sort' => 8],
             ['group' => 'Keuangan & Akuntansi', 'label' => 'Pemeriksaan Buku', 'route' => 'admin.accounting.reconciliation.index', 'icon' => 'checklist', 'can' => $read, 'sort' => 8],
             ['group' => 'Keuangan & Akuntansi', 'label' => 'Aturan Akuntansi', 'route' => 'admin.accounting.settings.edit', 'icon' => 'adjustments-horizontal', 'can' => ['akuntansi.pengaturan'], 'sort' => 9],

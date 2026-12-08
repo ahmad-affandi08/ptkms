@@ -20,12 +20,12 @@
 @include('pdf.partials.letterhead')
 <table class="rc">
     <tr><td>Telah terima dari</td><td><strong>{{ $invoice->customer->name }}</strong></td></tr>
-    <tr><td>Uang sejumlah</td><td class="words">{{ \App\Support\Money::words((int) round($doc->amount)) }}</td></tr>
+    <tr><td>Uang sejumlah</td><td class="words">{{ $invoice->currency === 'IDR' ? \App\Support\Money::words((int) round($doc->amount)) : \App\Support\Money::in($doc->amount, $invoice->currency) }}</td></tr>
     <tr><td>Untuk pembayaran</td><td>Faktur nomor <strong>{{ $invoice->number }}</strong>@if ($po) (PO pelanggan {{ $po }})@endif</td></tr>
     <tr><td>Cara pembayaran</td><td>{{ $how }}</td></tr>
-    <tr><td>Sisa tagihan faktur</td><td>{{ \App\Support\Money::rp($balance) }}@if ($balance <= 0) (lunas)@endif</td></tr>
+    <tr><td>Sisa tagihan faktur</td><td>{{ \App\Support\Money::in($balance, $invoice->currency) }}@if ($balance <= 0) (lunas)@endif</td></tr>
 </table>
-<div style="margin-top:18px"><span class="amount">{{ \App\Support\Money::rp($doc->amount) }}</span></div>
+<div style="margin-top:18px"><span class="amount">{{ \App\Support\Money::in($doc->amount, $invoice->currency) }}</span></div>
 <div class="sign" style="margin-top:30px">
     <div></div>
     <div><div class="stamp">Materai<small>Tempel materai bila diperlukan</small></div></div>

@@ -20,6 +20,7 @@ type Row = {
     expected_date: string | null;
     late: boolean;
     total: number;
+    currency: string;
     status: string;
     url: string;
 };
@@ -70,7 +71,7 @@ const columns: Column<Row>[] = [
         label: 'Total',
         align: 'right',
         sortable: true,
-        render: (r) => <Money value={r.total} />,
+        render: (r) => <Money value={r.total} currency={r.currency} />,
     },
     {
         key: 'status',

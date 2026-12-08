@@ -2,10 +2,12 @@
 
 namespace App\Domain\Purchasing\Models;
 
+use App\Domain\Accounting\Support\Fx;
 use App\Domain\Inventory\Models\StockReceipt;
 use App\Domain\Inventory\Models\Warehouse;
 use App\Domain\Purchasing\Support\PurchaseSettings;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\HasCurrency;
 use App\Models\Concerns\LocksRow;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
@@ -28,11 +30,13 @@ use Illuminate\Support\Facades\DB;
  * @property float $discount_total
  * @property float $tax_total
  * @property float $total
+ * @property string $currency
+ * @property float $exchange_rate
  * @property string $status
  */
 class PurchaseOrder extends Model
 {
-    use Audited, LocksRow, PricedDocument;
+    use Audited, HasCurrency, LocksRow, PricedDocument;
 
     public const STATUSES = [
         'draft' => 'Draf', 'pending_approval' => 'Menunggu persetujuan', 'approved' => 'Disetujui', 'partial' => 'Diterima sebagian',
@@ -45,7 +49,7 @@ class PurchaseOrder extends Model
 
     protected function casts(): array
     {
-        return ['order_date' => 'date', 'expected_date' => 'date', 'approved_at' => 'datetime', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float'];
+        return ['order_date' => 'date', 'expected_date' => 'date', 'approved_at' => 'datetime', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float', 'exchange_rate' => 'float'];
     }
 
     protected static function booted(): void
@@ -113,7 +117,8 @@ class PurchaseOrder extends Model
 
     public function needsApproval(): bool
     {
-        return $this->total > (float) PurchaseSettings::get('po_approval_threshold');
+        // Batas persetujuan dalam rupiah: pesanan valuta asing dibandingkan dengan nilainya dalam rupiah.
+        return $this->toBase($this->total) > (float) PurchaseSettings::get('po_approval_threshold');
     }
 
     public function canDecideBy(User $user): bool
@@ -207,7 +212,7 @@ class PurchaseOrder extends Model
                 'supplier_name' => $this->supplier->name, 'created_by' => auth()->user()?->id,
             ]);
             foreach ($this->lines as $line) {
-                $line->remainingToReceive() > 0 && $receipt->lines()->create(['item_id' => $line->item_id, 'qty' => $line->remainingToReceive(), 'unit_cost' => $line->netUnit(), 'purchase_order_line_id' => $line->id]);
+                $line->remainingToReceive() > 0 && $receipt->lines()->create(['item_id' => $line->item_id, 'qty' => $line->remainingToReceive(), 'unit_cost' => Fx::base($line->netUnit(), $this->rateValue()), 'purchase_order_line_id' => $line->id]);
             }
 
             return $receipt;

@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Alert, Button, Group, Paper, SimpleGrid, Text } from '@mantine/core';
 import {
+    CurrencyFields,
     DateField,
     LinesField,
     Money,
@@ -43,6 +44,8 @@ type Props = {
         valid_until: string;
         terms: string | null;
         notes: string | null;
+        currency: string;
+        exchange_rate: number | '';
         lines: (Omit<Line, 'item_id'> & { item_id: number | null })[];
     } | null;
     defaults: {
@@ -52,7 +55,11 @@ type Props = {
         valid_until: string;
         terms: string;
         ppn_rate: number;
+        currency: string;
+        exchange_rate: number | '';
     };
+    currencies: Record<string, string>;
+    rates: Record<string, number>;
     options: {
         customers: Option[];
         contacts: Record<string, Option[]>;
@@ -70,10 +77,14 @@ function Summary({
     lines,
     items,
     rules,
+    currency,
+    rate,
 }: {
     lines: Line[];
     items: ItemOption[];
     rules: Props['rules'];
+    currency: string;
+    rate: number;
 }) {
     const { can } = useCan();
     const gross = lines.reduce((s, l) => s + n(l.qty) * n(l.unit_price), 0);
@@ -108,16 +119,18 @@ function Summary({
     return (
         <Paper withBorder p="sm" mb="md" radius="md">
             <Text size="sm">
-                Subtotal <Money value={gross} /> · diskon{' '}
-                <Money value={gross - net} /> · PPN <Money value={tax} />
+                Subtotal <Money value={gross} currency={currency} /> · diskon{' '}
+                <Money value={gross - net} currency={currency} /> · PPN{' '}
+                <Money value={tax} currency={currency} />
             </Text>
             <Text fw={600} mt={2}>
-                Total <Money value={net + tax} />
+                Total <Money value={net + tax} currency={currency} />
             </Text>
             {can('harga-beli.lihat') && cost > 0 && net > 0 && (
                 <Text size="sm" c="dimmed" mt={2}>
-                    Margin {(((net - cost) / net) * 100).toFixed(1)}% (harga
-                    pokok <Money value={cost} />)
+                    Margin{' '}
+                    {(((net * rate - cost) / (net * rate)) * 100).toFixed(1)}%
+                    (harga pokok <Money value={cost} />)
                 </Text>
             )}
             {level && (
@@ -135,6 +148,8 @@ export default function QuotationForm({
     defaults,
     options,
     rules,
+    currencies,
+    rates,
     urls,
 }: Props) {
     const form = useForm({
@@ -146,6 +161,10 @@ export default function QuotationForm({
         ),
         quote_date: quotation?.quote_date ?? defaults.quote_date,
         valid_until: quotation?.valid_until ?? defaults.valid_until,
+        currency: quotation?.currency ?? defaults.currency,
+        exchange_rate: (quotation?.exchange_rate ?? defaults.exchange_rate) as
+            | number
+            | '',
         lines: (quotation?.lines.length
             ? quotation.lines.map((l) => ({
                   ...l,
@@ -166,6 +185,13 @@ export default function QuotationForm({
         notes: quotation?.notes ?? '',
     });
     const customer = String(form.data.customer_id);
+    // Kurs efektif: isian pengguna, selain itu kurs terbaru; harga barang (rupiah) dikonversi ke mata uang penawaran.
+    const rate =
+        form.data.currency === 'IDR'
+            ? 1
+            : Number(form.data.exchange_rate) || rates[form.data.currency] || 0;
+    const itemPrice = (idr: number) =>
+        rate > 0 ? Math.round((idr / rate) * 100) / 100 : idr;
     const title = quotation ? 'Ubah penawaran' : 'Buat penawaran';
     const cancelUrl = urls.show ?? urls.index;
 
@@ -242,6 +268,11 @@ export default function QuotationForm({
                             label="Berlaku sampai"
                             required
                         />
+                        <CurrencyFields
+                            form={form}
+                            currencies={currencies}
+                            rates={rates}
+                        />
                     </SimpleGrid>
                 </Section>
                 <Section title="Barang & jasa">
@@ -282,8 +313,9 @@ export default function QuotationForm({
                                                           description:
                                                               item.description,
                                                           unit: item.unit,
-                                                          unit_price:
+                                                          unit_price: itemPrice(
                                                               item.price,
+                                                          ),
                                                           tax_rate:
                                                               item.tax_rate,
                                                       }
@@ -396,6 +428,8 @@ export default function QuotationForm({
                     lines={form.data.lines}
                     items={options.items}
                     rules={rules}
+                    currency={form.data.currency}
+                    rate={rate || 1}
                 />
                 <Section title="Syarat & catatan">
                     <SimpleGrid cols={1}>

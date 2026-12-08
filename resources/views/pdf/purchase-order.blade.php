@@ -22,9 +22,9 @@
             <tr>
                 <td>{{ $i + 1 }}</td><td>{{ $line->description }}</td>
                 <td class="num">{{ rtrim(rtrim(number_format($line->qty, 2, ',', '.'), '0'), ',') }}</td><td>{{ $line->unit }}</td>
-                <td class="num">{{ \App\Support\Money::rp($line->unit_price) }}</td>
+                <td class="num">{{ \App\Support\Money::in($line->unit_price, $doc->currency) }}</td>
                 <td class="num">{{ $line->discount_pct > 0 ? rtrim(rtrim(number_format($line->discount_pct, 2, ',', '.'), '0'), ',').'%' : '—' }}</td>
-                <td class="num">{{ \App\Support\Money::rp($line->line_total) }}</td>
+                <td class="num">{{ \App\Support\Money::in($line->line_total, $doc->currency) }}</td>
             </tr>
         @endforeach
     </tbody>

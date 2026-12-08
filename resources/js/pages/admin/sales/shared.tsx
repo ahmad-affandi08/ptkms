@@ -144,8 +144,10 @@ export function DocTable<T extends { id: number | string }>({
 /** Ringkasan angka di bawah baris dokumen, rata kanan. */
 export function Totals({
     rows,
+    currency,
 }: {
     rows: { label: string; value: number | string; strong?: boolean }[];
+    currency?: string;
 }) {
     return (
         <dl className="m-0 ml-auto grid max-w-sm grid-cols-[1fr_auto] gap-x-6 gap-y-1 px-3 py-3 text-sm md:px-4">
@@ -161,7 +163,7 @@ export function Totals({
                     <dd
                         className={`m-0 text-right ${r.strong ? 'font-semibold' : ''}`}
                     >
-                        <Money value={r.value} />
+                        <Money value={r.value} currency={currency} />
                     </dd>
                 </div>
             ))}

@@ -4,6 +4,7 @@ namespace App\Domain\Accounting\Http\Controllers;
 
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Support\AccountingSettings;
+use App\Domain\Accounting\Support\FxRevaluator;
 use App\Domain\Accounting\Support\Ledger;
 use App\Domain\Accounting\Support\Reports;
 use App\Domain\Purchasing\Models\SupplierBill;
@@ -199,10 +200,10 @@ class ReportController extends Controller
         $stock = (float) DB::table('stock_movements')->join('items', 'items.id', '=', 'stock_movements.item_id')->sum(DB::raw('stock_movements.qty * items.avg_cost'));
 
         return [
-            ['label' => 'Piutang usaha', 'ledger' => Reports::balance(AccountingSettings::account('receivable')),
-                'subledger' => round((float) Invoice::where('status', 'issued')->get()->sum(fn (Invoice $i) => $i->outstanding()), 2), 'note' => 'Buku besar vs sisa tagihan semua faktur'],
-            ['label' => 'Utang usaha', 'ledger' => Reports::balance(AccountingSettings::account('payable')),
-                'subledger' => round((float) SupplierBill::whereIn('status', ['open', 'hold'])->get()->sum(fn (SupplierBill $b) => $b->outstanding()), 2), 'note' => 'Buku besar vs sisa semua tagihan pemasok'],
+            ['label' => 'Piutang usaha', 'ledger' => Reports::balance(AccountingSettings::account('receivable'), Biz::today()),
+                'subledger' => round((float) Invoice::where('status', 'issued')->get()->sum(fn (Invoice $i) => $i->outstandingBase()) + FxRevaluator::active()['receivable'], 2), 'note' => 'Buku besar vs sisa tagihan semua faktur'],
+            ['label' => 'Utang usaha', 'ledger' => Reports::balance(AccountingSettings::account('payable'), Biz::today()),
+                'subledger' => round((float) SupplierBill::whereIn('status', ['open', 'hold'])->get()->sum(fn (SupplierBill $b) => $b->outstandingBase()) + FxRevaluator::active()['payable'], 2), 'note' => 'Buku besar vs sisa semua tagihan pemasok'],
             ['label' => 'Persediaan', 'ledger' => Reports::balance(AccountingSettings::account('inventory')),
                 'subledger' => round($stock, 2), 'note' => 'Buku besar vs jumlah stok x harga pokok rata-rata saat ini (selisih kecil wajar bila harga pokok bergeser)'],
         ];

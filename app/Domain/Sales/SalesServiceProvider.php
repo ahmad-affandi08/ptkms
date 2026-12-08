@@ -116,7 +116,7 @@ class SalesServiceProvider extends DomainProvider
         if ($user->canAny(self::RECEIVABLES_ACCESS)) {
             $late = Invoice::visibleTo($user)->open()->whereDate('due_date', '<', Biz::today());
             $cards[] = [
-                'label' => 'Piutang lewat jatuh tempo', 'value' => Money::rp((float) (clone $late)->selectRaw('COALESCE(SUM(total - paid_total), 0) as due')->value('due')),
+                'label' => 'Piutang lewat jatuh tempo', 'value' => Money::rp((float) (clone $late)->selectRaw('COALESCE(SUM((total - paid_total) * exchange_rate), 0) as due')->value('due')),
                 'description' => (clone $late)->count().' faktur', 'color' => (clone $late)->exists() ? 'danger' : 'gray', 'url' => route('admin.sales.receivables-aging.index'),
             ];
         }

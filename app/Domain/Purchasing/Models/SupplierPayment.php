@@ -4,6 +4,7 @@ namespace App\Domain\Purchasing\Models;
 
 use App\Domain\Accounting\Support\Ledger;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\HasCurrency;
 use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use App\Support\Bell;
@@ -24,10 +25,12 @@ use Illuminate\Support\Facades\DB;
  * @property CarbonInterface|null $approved_at
  * @property float $amount
  * @property string $status
+ * @property string $currency
+ * @property float $exchange_rate
  */
 class SupplierPayment extends Model
 {
-    use Audited, LocksRow;
+    use Audited, HasCurrency, LocksRow;
 
     public const STATUSES = ['pending' => 'Menunggu persetujuan', 'paid' => 'Dibayar', 'cancelled' => 'Dibatalkan'];
 
@@ -37,7 +40,7 @@ class SupplierPayment extends Model
 
     protected function casts(): array
     {
-        return ['paid_on' => 'date', 'approved_at' => 'datetime', 'amount' => 'float'];
+        return ['paid_on' => 'date', 'approved_at' => 'datetime', 'amount' => 'float', 'exchange_rate' => 'float'];
     }
 
     protected static function booted(): void
@@ -80,7 +83,7 @@ class SupplierPayment extends Model
     public function notifyApprovers(): void
     {
         User::permission('hutang.setujui')->where('is_active', true)->whereKeyNot($this->created_by)->get()->each(
-            fn (User $user) => Bell::send($user, 'Pembayaran pemasok butuh persetujuan', "{$this->number} ({$this->supplier->name}) ".Money::rp($this->amount).'.', route('admin.purchasing.supplier-payments.show', $this)),
+            fn (User $user) => Bell::send($user, 'Pembayaran pemasok butuh persetujuan', "{$this->number} ({$this->supplier->name}) ".Money::in($this->amount, $this->currency).'.', route('admin.purchasing.supplier-payments.show', $this)),
         );
     }
 
@@ -97,8 +100,9 @@ class SupplierPayment extends Model
             foreach ($this->allocations()->orderBy('supplier_bill_id')->get() as $allocation) {
                 $bill = SupplierBill::lockForUpdate()->findOrFail($allocation->supplier_bill_id);
                 $bill->supplier_id === $this->supplier_id || throw new DomainException("Tagihan {$bill->number} bukan milik pemasok ini.");
+                $bill->currency === $this->currency || throw new DomainException("Tagihan {$bill->number} dalam {$bill->currency}, pembayaran ini dalam {$this->currency}.");
                 $bill->status === 'open' || throw new DomainException("Tagihan {$bill->number} tidak terbuka (status: ".(SupplierBill::STATUSES[$bill->status] ?? $bill->status).').');
-                ($allocation->amount > 0 && $allocation->amount - $bill->outstanding() <= 0.005) || throw new DomainException("Jumlah untuk {$bill->number} melebihi sisa tagihan (".Money::rp($bill->outstanding()).').');
+                ($allocation->amount > 0 && $allocation->amount - $bill->outstanding() <= 0.005) || throw new DomainException("Jumlah untuk {$bill->number} melebihi sisa tagihan (".Money::in($bill->outstanding(), $bill->currency).').');
                 $bill->update(['paid_total' => round($bill->paid_total + $allocation->amount, 2)]);
             }
             $this->update(['status' => 'paid', 'approved_by' => $by->id, 'approved_at' => now()]);

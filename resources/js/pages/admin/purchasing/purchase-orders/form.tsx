@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Alert, Button, Group, SimpleGrid, Stack, Text } from '@mantine/core';
 import {
+    CurrencyFields,
     DateField,
     LinesField,
     Money,
@@ -39,6 +40,8 @@ export default function PurchaseOrderForm({
     items,
     ppn_rate,
     approval_threshold,
+    currencies,
+    rates,
     urls,
 }: {
     order: {
@@ -51,8 +54,12 @@ export default function PurchaseOrderForm({
         expected_date: string;
         terms: string;
         notes: string;
+        currency: string;
+        exchange_rate: number | '';
         lines: Line[];
     };
+    currencies: Record<string, string>;
+    rates: Record<string, number>;
     suppliers: Option[];
     warehouses: Option[];
     items: ItemOption[];
@@ -68,8 +75,18 @@ export default function PurchaseOrderForm({
         expected_date: order.expected_date,
         terms: order.terms,
         notes: order.notes,
+        currency: order.currency,
+        exchange_rate: order.exchange_rate,
         lines: order.lines,
     });
+    // Kurs efektif: isian, selain itu kurs terbaru. Harga pokok barang (rupiah) dikonversi ke mata uang pesanan.
+    const currency = form.data.currency;
+    const rate =
+        currency === 'IDR'
+            ? 1
+            : Number(form.data.exchange_rate) || rates[currency] || 0;
+    const costIn = (idr: number) =>
+        rate > 0 ? Math.round((idr / rate) * 100) / 100 : idr;
     const editing = order.id !== null;
     const t = totalsOf(form.data.lines);
     const title = editing
@@ -133,6 +150,11 @@ export default function PurchaseOrderForm({
                             label="Perkiraan tiba"
                             clearable
                         />
+                        <CurrencyFields
+                            form={form}
+                            currencies={currencies}
+                            rates={rates}
+                        />
                     </SimpleGrid>
                 </Section>
                 <Section title="Barang dipesan" flush>
@@ -172,7 +194,9 @@ export default function PurchaseOrderForm({
                                                           description:
                                                               it.description,
                                                           unit: it.unit,
-                                                          unit_price: it.cost,
+                                                          unit_price: costIn(
+                                                              it.cost,
+                                                          ),
                                                           tax_rate: it.tax_rate,
                                                       }
                                                     : { item_id: v ?? '' },
@@ -263,13 +287,19 @@ export default function PurchaseOrderForm({
                         footer={() => (
                             <Stack gap={2} align="flex-end" p="xs">
                                 <Text size="sm">
-                                    Jumlah <Money value={t.net} /> · PPN{' '}
-                                    <Money value={t.tax} />
+                                    Jumlah{' '}
+                                    <Money value={t.net} currency={currency} />{' '}
+                                    · PPN{' '}
+                                    <Money value={t.tax} currency={currency} />
                                 </Text>
                                 <Text fw={700}>
-                                    Total <Money value={t.total} />
+                                    Total{' '}
+                                    <Money
+                                        value={t.total}
+                                        currency={currency}
+                                    />
                                 </Text>
-                                {t.total > approval_threshold && (
+                                {t.total * (rate || 1) > approval_threshold && (
                                     <Text size="sm" c="orange">
                                         Di atas{' '}
                                         {formatRupiah(approval_threshold)}:

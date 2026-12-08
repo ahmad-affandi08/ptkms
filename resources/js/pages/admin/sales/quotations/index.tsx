@@ -19,6 +19,7 @@ type Row = {
     note: string | null;
     customer: string;
     total: number;
+    currency: string;
     status: string;
     valid_until: string;
     owner: string | null;
@@ -49,7 +50,7 @@ export default function QuotationsIndex({ table, filterOptions, urls }: Props) {
             label: 'Total',
             sortable: true,
             align: 'right',
-            render: (r) => <Money value={r.total} />,
+            render: (r) => <Money value={r.total} currency={r.currency} />,
         },
         {
             key: 'status',

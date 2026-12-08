@@ -3,6 +3,7 @@
 namespace App\Domain\Sales\Models;
 
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\HasCurrency;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
 use App\Support\Biz;
@@ -22,10 +23,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property float $discount_total
  * @property float $tax_total
  * @property float $total
+ * @property string $currency
+ * @property float $exchange_rate
  */
 class SalesOrder extends Model
 {
-    use Audited, PricedDocument;
+    use Audited, HasCurrency, PricedDocument;
 
     public const STATUSES = ['confirmed' => 'Dikonfirmasi', 'partial' => 'Terkirim sebagian', 'delivered' => 'Terkirim semua', 'closed' => 'Selesai', 'cancelled' => 'Dibatalkan'];
 
@@ -35,7 +38,7 @@ class SalesOrder extends Model
 
     protected function casts(): array
     {
-        return ['order_date' => 'date', 'customer_po_date' => 'date', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float'];
+        return ['order_date' => 'date', 'customer_po_date' => 'date', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float', 'exchange_rate' => 'float'];
     }
 
     protected static function booted(): void
@@ -83,7 +86,7 @@ class SalesOrder extends Model
         return $this->hasMany(Invoice::class);
     }
 
-    /** Pesanan melewati batas kredit pelanggan (piutang berjalan + pesanan ini)? Mengembalikan pesannya. */
+    /** Pesanan melewati batas kredit pelanggan (piutang berjalan + pesanan ini, dalam rupiah)? Mengembalikan pesannya. */
     public static function creditProblem(Customer $customer, float $orderTotal): ?string
     {
         if ($customer->credit_limit === null) {

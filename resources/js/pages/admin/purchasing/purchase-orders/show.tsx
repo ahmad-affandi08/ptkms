@@ -38,6 +38,8 @@ type Order = {
     discount_total: number;
     tax_total: number;
     total: number;
+    currency: string;
+    exchange_rate: number;
     lines: Line[];
     receipts: {
         id: number;
@@ -51,6 +53,7 @@ type Order = {
         number: string;
         supplier_invoice_no: string;
         total: number;
+        currency: string;
         status: string;
         url: string;
     }[];
@@ -251,6 +254,7 @@ export default function PurchaseOrderShow({
             </Section>
             <Section title="Barang dipesan" flush>
                 <LinesTable
+                    currency={o.currency}
                     lines={o.lines}
                     extraHead={
                         <>
@@ -275,11 +279,16 @@ export default function PurchaseOrderShow({
                 />
                 <div className="p-3 text-right md:p-4">
                     <Text size="sm">
-                        Jumlah <Money value={o.subtotal - o.discount_total} /> ·
-                        PPN <Money value={o.tax_total} />
+                        Jumlah{' '}
+                        <Money
+                            value={o.subtotal - o.discount_total}
+                            currency={o.currency}
+                        />{' '}
+                        · PPN{' '}
+                        <Money value={o.tax_total} currency={o.currency} />
                     </Text>
                     <Text fw={700}>
-                        Total <Money value={o.total} />
+                        Total <Money value={o.total} currency={o.currency} />
                     </Text>
                 </div>
             </Section>
@@ -326,7 +335,10 @@ export default function PurchaseOrderShow({
                                                   {b.number}
                                               </Anchor>{' '}
                                               (faktur {b.supplier_invoice_no}){' '}
-                                              <Money value={b.total} />{' '}
+                                              <Money
+                                                  value={b.total}
+                                                  currency={b.currency}
+                                              />{' '}
                                               <StatusBadge
                                                   value={b.status}
                                                   map={BILL_STATUS}

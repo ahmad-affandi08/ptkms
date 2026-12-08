@@ -37,7 +37,7 @@ class Journal extends Model
         'invoice' => 'Faktur penjualan', 'invoice_payment' => 'Pembayaran pelanggan', 'delivery_order' => 'Surat jalan', 'stock_receipt' => 'Penerimaan barang',
         'stock_adjustment' => 'Penyesuaian stok', 'supplier_bill' => 'Tagihan pemasok', 'supplier_payment' => 'Pembayaran pemasok', 'finance_voucher' => 'Voucher pembayaran',
         'payroll_run' => 'Penggajian', 'fixed_asset' => 'Aset tetap', 'sales_return' => 'Retur penjualan', 'purchase_return' => 'Retur pembelian',
-        'sales_return_credit_use' => 'Saldo kredit pelanggan', 'purchase_return_credit_use' => 'Piutang ke pemasok',
+        'fx_revaluation' => 'Revaluasi kurs', 'sales_return_credit_use' => 'Saldo kredit pelanggan', 'purchase_return_credit_use' => 'Piutang ke pemasok',
     ];
 
     protected $guarded = [];
@@ -138,10 +138,10 @@ class Journal extends Model
         });
     }
 
-    /** Jurnal pembalik: baris yang sama dengan debit dan kredit ditukar, bertanggal hari ini. */
-    public function reverse(string $reason, ?string $sourceKey = null, ?User $by = null): self
+    /** Jurnal pembalik: baris yang sama dengan debit dan kredit ditukar, bertanggal hari ini (atau `$on`, mis. untuk jurnal yang bertanggal esok). */
+    public function reverse(string $reason, ?string $sourceKey = null, ?User $by = null, ?CarbonInterface $on = null): self
     {
-        return DB::transaction(function () use ($reason, $sourceKey, $by) {
+        return DB::transaction(function () use ($reason, $sourceKey, $by, $on) {
             // Jurnal dikunci: dua klik "Balik" tidak menghasilkan dua jurnal pembalik (saldo akun berbalik dua kali).
             $this->lockFresh();
             $this->reversal_of_id && throw new DomainException('Jurnal pembalik tidak dibalik lagi; buat jurnal baru.');
@@ -149,7 +149,7 @@ class Journal extends Model
 
             $lines = $this->lines->map(fn (JournalLine $l) => ['account' => $l->account_id, 'debit' => $l->credit, 'credit' => $l->debit, 'memo' => $l->memo])->all();
 
-            return static::record(Biz::today(), "Pembalik {$this->number}: $reason", $lines, [
+            return static::record($on ?? Biz::today(), "Pembalik {$this->number}: $reason", $lines, [
                 'kind' => $this->kind, 'source_key' => $sourceKey, 'reversal_of' => $this->id, 'by' => $by,
             ] + ($this->source_type ? ['source' => $this->source] : []));
         });

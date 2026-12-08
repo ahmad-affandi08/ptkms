@@ -21,6 +21,9 @@ type Payment = {
     account: string | null;
     reference: string | null;
     amount: number;
+    currency: string;
+    exchange_rate: number;
+    amount_base: number;
     creator: string | null;
     approved_at: string | null;
     notes: string | null;
@@ -100,7 +103,24 @@ export default function SupplierPaymentShow({
                             ),
                         },
                         { label: 'Pemasok', value: p.supplier },
-                        { label: 'Jumlah', value: <Money value={p.amount} /> },
+                        {
+                            label: 'Jumlah',
+                            value: (
+                                <Money value={p.amount} currency={p.currency} />
+                            ),
+                        },
+                        ...(p.currency !== 'IDR'
+                            ? [
+                                  {
+                                      label: 'Kurs pembayaran',
+                                      value: `1 ${p.currency} = Rp ${p.exchange_rate.toLocaleString('id-ID')}`,
+                                  },
+                                  {
+                                      label: 'Uang keluar (rupiah)',
+                                      value: <Money value={p.amount_base} />,
+                                  },
+                              ]
+                            : []),
                         {
                             label: 'Tanggal bayar',
                             value: <DateText value={p.paid_on} long />,
@@ -138,7 +158,10 @@ export default function SupplierPaymentShow({
                                 </Table.Td>
                                 <Table.Td>{a.supplier_invoice_no}</Table.Td>
                                 <Table.Td ta="right">
-                                    <Money value={a.amount} />
+                                    <Money
+                                        value={a.amount}
+                                        currency={p.currency}
+                                    />
                                 </Table.Td>
                             </Table.Tr>
                         ))}

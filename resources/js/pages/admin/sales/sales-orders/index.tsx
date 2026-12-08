@@ -16,6 +16,7 @@ type Row = {
     po: string | null;
     customer: string;
     total: number;
+    currency: string;
     status: string;
     order_date: string;
     owner: string | null;
@@ -48,7 +49,7 @@ export default function SalesOrdersIndex({
             label: 'Total',
             sortable: true,
             align: 'right',
-            render: (r) => <Money value={r.total} />,
+            render: (r) => <Money value={r.total} currency={r.currency} />,
         },
         {
             key: 'status',

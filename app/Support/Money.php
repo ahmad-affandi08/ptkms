@@ -9,6 +9,16 @@ final class Money
         return 'Rp '.number_format((float) $value, 0, ',', '.');
     }
 
+    /** Angka dalam mata uang dokumen: rupiah `Rp 1.250.000`; valuta asing `USD 1.250,50` (dua desimal). */
+    public static function in(float|int|string|null $value, ?string $currency): string
+    {
+        if ($currency === null || $currency === 'IDR') {
+            return self::rp($value);
+        }
+
+        return $currency.' '.number_format((float) $value, 2, ',', '.');
+    }
+
     /** Terbilang untuk faktur dan penawaran ("seratus dua puluh ribu rupiah"). */
     public static function words(int $n): string
     {

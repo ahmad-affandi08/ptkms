@@ -17,6 +17,7 @@ type Row = {
     supplier: string;
     paid_on: string;
     amount: number;
+    currency: string;
     method: string;
     status: string;
     url: string;
@@ -37,7 +38,7 @@ const columns: Column<Row>[] = [
         label: 'Jumlah',
         align: 'right',
         sortable: true,
-        render: (r) => <Money value={r.amount} />,
+        render: (r) => <Money value={r.amount} currency={r.currency} />,
     },
     { key: 'method', label: 'Cara', hideOnMobile: true },
     {

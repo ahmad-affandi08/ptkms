@@ -76,7 +76,7 @@ class PurchasingServiceProvider extends DomainProvider
 
         if ($user->canAny(['hutang.kelola', 'hutang.setujui'])) {
             $due = SupplierBill::whereIn('status', ['open', 'hold'])->whereColumn('paid_total', '<', 'total');
-            $sum = fn ($q) => Money::rp((float) $q->selectRaw('COALESCE(SUM(total - paid_total), 0) as due')->value('due'));
+            $sum = fn ($q) => Money::rp((float) $q->selectRaw('COALESCE(SUM((total - paid_total) * exchange_rate), 0) as due')->value('due'));
             $overdue = (clone $due)->whereDate('due_date', '<', Biz::today());
             $cards[] = ['label' => 'Utang usaha', 'value' => $sum(clone $due), 'description' => (clone $due)->count().' tagihan', 'url' => route('admin.purchasing.payables-aging')];
             $cards[] = ['label' => 'Utang lewat jatuh tempo', 'value' => $sum(clone $overdue), 'description' => $overdue->count().' tagihan', 'color' => $overdue->count() ? 'danger' : 'gray', 'url' => route('admin.purchasing.supplier-bills.index', ['filters' => ['scope' => 'overdue']])];

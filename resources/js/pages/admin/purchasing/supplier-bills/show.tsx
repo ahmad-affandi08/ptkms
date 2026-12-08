@@ -9,6 +9,7 @@ import {
     Section,
     StatusBadge,
 } from '@/admin/components';
+import { formatCurrency } from '@/admin/lib/format';
 import { BILL_STATUS, LinesTable, PAYMENT_STATUS } from '../shared';
 import type { PricedLine } from '../shared';
 
@@ -31,6 +32,8 @@ type Bill = {
     discount_total: number;
     tax_total: number;
     total: number;
+    currency: string;
+    exchange_rate: number;
     paid_total: number;
     outstanding: number;
     lines: (PricedLine & { id: number })[];
@@ -39,6 +42,7 @@ type Bill = {
         number: string;
         date: string;
         total: number;
+        currency: string;
         url: string;
     }[];
     payments: {
@@ -125,11 +129,11 @@ export default function SupplierBillShow({
                                 label="Pakai piutang pemasok"
                                 url={urls.use_credit}
                                 icon="wallet"
-                                modalTitle={`Pakai piutang ke pemasok (tersedia ${credit_available.toLocaleString('id-ID')})`}
+                                modalTitle={`Pakai piutang ke pemasok (tersedia ${formatCurrency(credit_available, b.currency)})`}
                                 fields={[
                                     {
                                         name: 'amount',
-                                        label: 'Jumlah (Rp)',
+                                        label: `Jumlah (${b.currency})`,
                                         type: 'number',
                                         required: true,
                                         defaultValue: Math.min(
@@ -266,7 +270,11 @@ export default function SupplierBillShow({
                             label: 'Selisih harga dari pesanan',
                             value:
                                 b.variance !== 0 ? (
-                                    <Money value={b.variance} colorize />
+                                    <Money
+                                        value={b.variance}
+                                        currency={b.currency}
+                                        colorize
+                                    />
                                 ) : null,
                         },
                         { label: 'Catatan', value: b.notes, wide: true },
@@ -274,18 +282,25 @@ export default function SupplierBillShow({
                 />
             </Section>
             <Section title="Rincian tagihan" flush>
-                <LinesTable lines={b.lines} />
+                <LinesTable lines={b.lines} currency={b.currency} />
                 <div className="p-3 text-right md:p-4">
                     <Text size="sm">
-                        Jumlah <Money value={b.subtotal - b.discount_total} /> ·
-                        PPN <Money value={b.tax_total} />
+                        Jumlah{' '}
+                        <Money
+                            value={b.subtotal - b.discount_total}
+                            currency={b.currency}
+                        />{' '}
+                        · PPN{' '}
+                        <Money value={b.tax_total} currency={b.currency} />
                     </Text>
                     <Text fw={700}>
-                        Total <Money value={b.total} />
+                        Total <Money value={b.total} currency={b.currency} />
                     </Text>
                     <Text size="sm">
-                        Dibayar <Money value={b.paid_total} /> · Sisa{' '}
-                        <Money value={b.outstanding} />
+                        Dibayar{' '}
+                        <Money value={b.paid_total} currency={b.currency} /> ·
+                        Sisa{' '}
+                        <Money value={b.outstanding} currency={b.currency} />
                     </Text>
                 </div>
             </Section>
@@ -309,7 +324,10 @@ export default function SupplierBillShow({
                                     </Table.Td>
                                     <Table.Td>{r.date}</Table.Td>
                                     <Table.Td ta="right">
-                                        <Money value={r.total} />
+                                        <Money
+                                            value={r.total}
+                                            currency={b.currency}
+                                        />
                                     </Table.Td>
                                 </Table.Tr>
                             ))}
@@ -342,7 +360,10 @@ export default function SupplierBillShow({
                                         />
                                     </Table.Td>
                                     <Table.Td ta="right">
-                                        <Money value={p.amount} />
+                                        <Money
+                                            value={p.amount}
+                                            currency={b.currency}
+                                        />
                                     </Table.Td>
                                 </Table.Tr>
                             ))}

@@ -5,8 +5,10 @@ use App\Domain\Accounting\Http\Controllers\AccountingSettingsController;
 use App\Domain\Accounting\Http\Controllers\BankReconciliationController;
 use App\Domain\Accounting\Http\Controllers\BudgetController;
 use App\Domain\Accounting\Http\Controllers\BudgetReportController;
+use App\Domain\Accounting\Http\Controllers\CurrencyController;
 use App\Domain\Accounting\Http\Controllers\FinanceVoucherController;
 use App\Domain\Accounting\Http\Controllers\FixedAssetController;
+use App\Domain\Accounting\Http\Controllers\FxRevaluationController;
 use App\Domain\Accounting\Http\Controllers\JournalController;
 use App\Domain\Accounting\Http\Controllers\ReportController;
 use App\Domain\Accounting\Http\Controllers\VatReportController;
@@ -25,6 +27,15 @@ Route::middleware('can:akuntansi.pengaturan')->group(function () {
     Route::get('accounting-settings', [AccountingSettingsController::class, 'edit'])->name('settings.edit');
     Route::put('accounting-settings', [AccountingSettingsController::class, 'update'])->name('settings.update');
     Route::post('reconciliation/backfill', [ReportController::class, 'backfill'])->name('reconciliation.backfill');
+});
+
+Route::middleware('can:kurs.kelola')->group(function () {
+    Route::post('currencies', [CurrencyController::class, 'store'])->name('currencies.store');
+    Route::put('currencies/{currency}', [CurrencyController::class, 'update'])->name('currencies.update');
+    Route::post('currencies/{currency}/rates', [CurrencyController::class, 'storeRate'])->name('currencies.rates.store');
+    Route::delete('exchange-rates/{exchange_rate}', [CurrencyController::class, 'destroyRate'])->whereNumber('exchange_rate')->name('exchange-rates.destroy');
+    Route::post('fx-revaluation', [FxRevaluationController::class, 'run'])->name('fx-revaluation.run');
+    Route::post('fx-revaluation/{fx_revaluation}/undo', [FxRevaluationController::class, 'undo'])->whereNumber('fx_revaluation')->name('fx-revaluation.undo');
 });
 
 Route::middleware('can:anggaran.kelola')->group(function () {
@@ -56,6 +67,9 @@ Route::middleware('can:akuntansi.lihat')->group(function () {
     Route::get('reconciliation', [ReportController::class, 'reconciliation'])->name('reconciliation.index');
     Route::get('bank-reconciliations', [BankReconciliationController::class, 'index'])->name('bank-reconciliations.index');
     Route::get('bank-reconciliations/{bank_reconciliation}', [BankReconciliationController::class, 'show'])->whereNumber('bank_reconciliation')->name('bank-reconciliations.show');
+    Route::get('currencies', [CurrencyController::class, 'index'])->name('currencies.index');
+    Route::get('currencies/{currency}', [CurrencyController::class, 'show'])->name('currencies.show');
+    Route::get('fx-revaluation', [FxRevaluationController::class, 'index'])->name('fx-revaluation.index');
     Route::get('budgets', [BudgetController::class, 'index'])->name('budgets.index');
     Route::get('budgets/{budget}', [BudgetController::class, 'show'])->whereNumber('budget')->name('budgets.show');
     Route::get('budget-report', [BudgetReportController::class, 'index'])->name('budget-report.index');

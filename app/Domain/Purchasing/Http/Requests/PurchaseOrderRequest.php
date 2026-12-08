@@ -2,7 +2,9 @@
 
 namespace App\Domain\Purchasing\Http\Requests;
 
+use App\Domain\Accounting\Support\Fx;
 use App\Domain\Inventory\Models\Item;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,6 +18,8 @@ class PurchaseOrderRequest extends FormRequest
             'warehouse_id' => ['required', 'exists:warehouses,id'],
             'subject' => ['nullable', 'string', 'max:200'],
             'order_date' => ['required', 'date'],
+            'currency' => ['nullable', Rule::exists('currencies', 'code')->where('is_active', true)],
+            'exchange_rate' => ['nullable', 'numeric', 'gt:0', 'max:999999999'],
             'expected_date' => ['nullable', 'date', 'after_or_equal:order_date'],
             'terms' => ['nullable', 'string', 'max:5000'],
             'notes' => ['nullable', 'string', 'max:5000'],
@@ -34,7 +38,7 @@ class PurchaseOrderRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'supplier_id' => 'pemasok', 'warehouse_id' => 'gudang', 'order_date' => 'tanggal pesanan', 'expected_date' => 'perkiraan tiba', 'lines' => 'barang dipesan', 'lines.*.item_id' => 'barang',
+            'supplier_id' => 'pemasok', 'warehouse_id' => 'gudang', 'order_date' => 'tanggal pesanan', 'currency' => 'mata uang', 'exchange_rate' => 'kurs', 'expected_date' => 'perkiraan tiba', 'lines' => 'barang dipesan', 'lines.*.item_id' => 'barang',
             'lines.*.description' => 'deskripsi', 'lines.*.qty' => 'jumlah', 'lines.*.unit' => 'satuan', 'lines.*.unit_price' => 'harga beli', 'lines.*.discount_pct' => 'diskon', 'lines.*.tax_rate' => 'PPN',
         ];
     }
@@ -42,7 +46,12 @@ class PurchaseOrderRequest extends FormRequest
     /** @return array<string, mixed> */
     public function headerData(): array
     {
-        return $this->safe()->only(['supplier_id', 'warehouse_id', 'subject', 'order_date', 'expected_date', 'terms', 'notes']);
+        $data = $this->safe()->only(['supplier_id', 'warehouse_id', 'subject', 'order_date', 'expected_date', 'terms', 'notes']);
+        $currency = (string) ($this->input('currency') ?: Fx::BASE);
+        $data['currency'] = $currency;
+        $data['exchange_rate'] = Fx::resolve($currency, CarbonImmutable::parse($data['order_date']), $this->input('exchange_rate'));
+
+        return $data;
     }
 
     /** @return list<array<string, mixed>> */

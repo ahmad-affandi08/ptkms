@@ -3,6 +3,7 @@
 namespace App\Domain\Purchasing\Http\Controllers;
 
 use App\Admin\Table;
+use App\Domain\Accounting\Support\Fx;
 use App\Domain\Inventory\Models\Item;
 use App\Domain\Inventory\Models\StockReceipt;
 use App\Domain\Inventory\Models\Warehouse;
@@ -39,7 +40,7 @@ class PurchaseOrderController extends Controller
                 ->map(fn (PurchaseOrder $o) => [
                     'id' => $o->id, 'number' => $o->number, 'subject' => $o->subject, 'supplier' => $o->supplier->name, 'order_date' => $o->order_date->toDateString(),
                     'expected_date' => $o->expected_date?->toDateString(), 'late' => in_array($o->status, ['approved', 'partial'], true) && (bool) $o->expected_date?->lt(Biz::today()),
-                    'total' => $o->total, 'status' => $o->status, 'url' => route('admin.purchasing.purchase-orders.show', $o),
+                    'total' => $o->total, 'currency' => $o->currency, 'status' => $o->status, 'url' => route('admin.purchasing.purchase-orders.show', $o),
                 ])->get(),
             'filterOptions' => ['status' => PurchaseOrder::STATUSES, 'supplier_id' => $this->suppliers(false)],
             'urls' => ['create' => $user->can('pembelian.kelola') ? route('admin.purchasing.purchase-orders.create') : null],
@@ -77,7 +78,7 @@ class PurchaseOrderController extends Controller
                 'id' => $o->id, 'number' => $o->number, 'status' => $o->status, 'subject' => $o->subject, 'supplier' => $o->supplier->name, 'warehouse' => $o->warehouse->name,
                 'order_date' => $o->order_date->toDateString(), 'expected_date' => $o->expected_date?->toDateString(), 'creator' => $o->creator?->name, 'approver' => $o->approver?->name,
                 'approved_at' => $o->approved_at?->toDateTimeString(), 'approval_note' => $o->approval_note, 'terms' => $o->terms, 'notes' => $o->notes,
-                'subtotal' => $o->subtotal, 'discount_total' => $o->discount_total, 'tax_total' => $o->tax_total, 'total' => $o->total,
+                'currency' => $o->currency, 'exchange_rate' => $o->exchange_rate, 'subtotal' => $o->subtotal, 'discount_total' => $o->discount_total, 'tax_total' => $o->tax_total, 'total' => $o->total,
                 'lines' => $o->lines->map(fn (PurchaseOrderLine $l) => [
                     'id' => $l->id, 'description' => $l->description, 'qty' => $l->qty, 'unit' => $l->unit, 'unit_price' => $l->unit_price, 'discount_pct' => $l->discount_pct, 'tax_rate' => $l->tax_rate,
                     'line_total' => $l->line_total, 'qty_received' => $l->qty_received, 'qty_billed' => $l->qty_billed,
@@ -87,7 +88,7 @@ class PurchaseOrderController extends Controller
                     'url' => $stock ? route('admin.inventory.stock-receipts.'.($r->status === 'draft' && $user->can('stok.kelola') ? 'edit' : 'show'), $r) : null,
                 ])->all(),
                 'bills' => $o->bills->map(fn (SupplierBill $b) => [
-                    'id' => $b->id, 'number' => $b->number, 'supplier_invoice_no' => $b->supplier_invoice_no, 'total' => $b->total, 'status' => $b->paymentStatus(),
+                    'id' => $b->id, 'number' => $b->number, 'supplier_invoice_no' => $b->supplier_invoice_no, 'total' => $b->total, 'currency' => $b->currency, 'status' => $b->paymentStatus(),
                     'url' => route('admin.purchasing.supplier-bills.show', $b),
                 ])->all(),
             ],
@@ -202,7 +203,10 @@ class PurchaseOrderController extends Controller
                 'id' => $order->id, 'number' => $order->number, 'supplier_id' => $order->supplier_id ? (string) $order->supplier_id : '', 'warehouse_id' => $order->warehouse_id ? (string) $order->warehouse_id : '',
                 'subject' => $order->subject ?? '', 'order_date' => $order->order_date->toDateString(), 'expected_date' => $order->expected_date?->toDateString() ?? '',
                 'terms' => $order->terms ?? '', 'notes' => $order->notes ?? '', 'lines' => $lines,
+                'currency' => $order->currency ?: Fx::BASE, 'exchange_rate' => $order->exchange_rate && $order->currency !== Fx::BASE ? (float) $order->exchange_rate : '',
             ],
+            'currencies' => Fx::options(),
+            'rates' => Fx::latest(),
             'suppliers' => $this->suppliers(true),
             'warehouses' => Warehouse::orderBy('name')->get()->map(fn (Warehouse $w) => ['value' => (string) $w->id, 'label' => $w->name])->all(),
             'items' => Item::where('is_active', true)->whereNotIn('kind', Item::NON_STOCK)->with('brand')->orderBy('name')->get()->map(fn (Item $i) => [

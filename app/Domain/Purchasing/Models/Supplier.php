@@ -55,6 +55,6 @@ class Supplier extends Model
     /** Utang yang belum dibayar. */
     public function outstanding(): float
     {
-        return (float) $this->bills()->whereIn('status', ['open', 'hold'])->selectRaw('COALESCE(SUM(total - paid_total), 0) as due')->value('due');
+        return (float) $this->bills()->whereIn('status', ['open', 'hold'])->selectRaw('COALESCE(SUM((total - paid_total) * exchange_rate), 0) as due')->value('due');
     }
 }

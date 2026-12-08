@@ -6,10 +6,12 @@ use App\Domain\Accounting\Console\AccountingBackfill;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Accounting\Models\BankReconciliation;
 use App\Domain\Accounting\Models\Budget;
+use App\Domain\Accounting\Models\ExchangeRate;
 use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Domain\Accounting\Models\FinanceVoucherItem;
 use App\Domain\Accounting\Models\FinanceVoucherLog;
 use App\Domain\Accounting\Models\FixedAsset;
+use App\Domain\Accounting\Models\FxRevaluation;
 use App\Domain\Accounting\Models\Journal;
 use App\Domain\Accounting\Models\JournalLine;
 use App\Domain\FieldService\Models\Partner;
@@ -173,6 +175,8 @@ class AppServiceProvider extends ServiceProvider
             'finance_voucher' => FinanceVoucher::class,
             'finance_voucher_item' => FinanceVoucherItem::class,
             'fixed_asset' => FixedAsset::class,
+            'fx_revaluation' => FxRevaluation::class,
+            'exchange_rate' => ExchangeRate::class,
             'budget' => Budget::class,
             'bank_reconciliation' => BankReconciliation::class,
             'sales_return' => SalesReturn::class,

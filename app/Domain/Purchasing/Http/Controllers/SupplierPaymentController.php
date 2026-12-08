@@ -4,6 +4,7 @@ namespace App\Domain\Purchasing\Http\Controllers;
 
 use App\Admin\Table;
 use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Support\Fx;
 use App\Domain\Purchasing\Http\Requests\SupplierPaymentRequest;
 use App\Domain\Purchasing\Models\Supplier;
 use App\Domain\Purchasing\Models\SupplierBill;
@@ -12,6 +13,8 @@ use App\Domain\Purchasing\Models\SupplierPaymentAllocation;
 use App\Domain\Sales\Models\InvoicePayment;
 use App\Http\Controllers\Controller;
 use App\Support\Biz;
+use App\Support\Money;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +34,7 @@ class SupplierPaymentController extends Controller
                 ->filter('status', fn ($q, $v) => $q->where('status', $v))
                 ->filter('supplier_id', fn ($q, $v) => $q->where('supplier_id', $v))
                 ->map(fn (SupplierPayment $p) => [
-                    'id' => $p->id, 'number' => $p->number, 'supplier' => $p->supplier->name, 'paid_on' => $p->paid_on->toDateString(), 'amount' => $p->amount,
+                    'id' => $p->id, 'number' => $p->number, 'supplier' => $p->supplier->name, 'paid_on' => $p->paid_on->toDateString(), 'amount' => $p->amount, 'currency' => $p->currency,
                     'method' => InvoicePayment::METHODS[$p->method] ?? $p->method, 'status' => $p->status, 'url' => route('admin.purchasing.supplier-payments.show', $p),
                 ])->get(),
             'filterOptions' => [
@@ -45,11 +48,12 @@ class SupplierPaymentController extends Controller
     public function create(): Response
     {
         $bills = SupplierBill::open()->with('supplier')->orderBy('due_date')->get()->groupBy('supplier_id')->map(fn ($rows) => $rows->map(fn (SupplierBill $b) => [
-            'value' => (string) $b->id, 'label' => "{$b->number} · faktur {$b->supplier_invoice_no} · sisa Rp ".number_format($b->outstanding(), 0, ',', '.').' · jatuh tempo '.$b->due_date->format('d/m/Y'), 'outstanding' => $b->outstanding(),
+            'value' => (string) $b->id, 'label' => "{$b->number} · faktur {$b->supplier_invoice_no} · sisa ".Money::in($b->outstanding(), $b->currency).' · jatuh tempo '.$b->due_date->format('d/m/Y'), 'outstanding' => $b->outstanding(), 'currency' => $b->currency,
         ])->values()->all());
 
         return Inertia::render('admin/purchasing/supplier-payments/form', [
-            'payment' => ['supplier_id' => '', 'paid_on' => Biz::today()->toDateString(), 'method' => 'transfer', 'account_id' => '', 'reference' => '', 'notes' => '', 'allocations' => [['supplier_bill_id' => '', 'amount' => '']]],
+            'rates' => Fx::latest(),
+            'payment' => ['supplier_id' => '', 'paid_on' => Biz::today()->toDateString(), 'exchange_rate' => '', 'method' => 'transfer', 'account_id' => '', 'reference' => '', 'notes' => '', 'allocations' => [['supplier_bill_id' => '', 'amount' => '']]],
             'suppliers' => Supplier::orderBy('name')->get()->map(fn (Supplier $s) => ['value' => (string) $s->id, 'label' => $s->name])->all(),
             'bills' => $bills,
             'methods' => InvoicePayment::METHODS,
@@ -61,7 +65,10 @@ class SupplierPaymentController extends Controller
     public function store(SupplierPaymentRequest $request): RedirectResponse
     {
         $payment = DB::transaction(function () use ($request) {
-            $payment = SupplierPayment::create([...$request->safe()->except('allocations'), 'created_by' => $request->user()->id]);
+            // Mata uang pembayaran mengikuti tagihannya; kurs = isian atau kurs tanggal bayar. Uang keluar dari bank dalam rupiah pada kurs itu.
+            $currency = (string) (SupplierBill::query()->whereKey(array_column($request->validated('allocations'), 'supplier_bill_id'))->value('currency') ?? Fx::BASE);
+            $rate = Fx::resolve($currency, CarbonImmutable::parse($request->validated('paid_on')), $request->input('exchange_rate'));
+            $payment = SupplierPayment::create([...$request->safe()->except(['allocations', 'exchange_rate']), 'currency' => $currency, 'exchange_rate' => $rate, 'created_by' => $request->user()->id]);
             foreach ($request->validated('allocations') as $allocation) {
                 $payment->allocations()->create(['supplier_bill_id' => $allocation['supplier_bill_id'], 'amount' => $allocation['amount']]);
             }
@@ -82,7 +89,7 @@ class SupplierPaymentController extends Controller
             'payment' => [
                 'id' => $p->id, 'number' => $p->number, 'status' => $p->status, 'supplier' => $p->supplier->name, 'paid_on' => $p->paid_on->toDateString(),
                 'method' => InvoicePayment::METHODS[$p->method] ?? $p->method, 'account' => $p->account_id ? Account::find($p->account_id)?->label() : null, 'reference' => $p->reference,
-                'amount' => $p->amount, 'creator' => $p->creator?->name, 'approved_at' => $p->approved_at?->toDateTimeString(), 'notes' => $p->notes,
+                'amount' => $p->amount, 'currency' => $p->currency, 'exchange_rate' => $p->exchange_rate, 'amount_base' => $p->toBase($p->amount), 'creator' => $p->creator?->name, 'approved_at' => $p->approved_at?->toDateTimeString(), 'notes' => $p->notes,
                 'allocations' => $p->allocations->map(fn (SupplierPaymentAllocation $a) => [
                     'id' => $a->id, 'number' => $a->bill->number, 'supplier_invoice_no' => $a->bill->supplier_invoice_no, 'amount' => $a->amount, 'url' => route('admin.purchasing.supplier-bills.show', $a->bill),
                 ])->all(),

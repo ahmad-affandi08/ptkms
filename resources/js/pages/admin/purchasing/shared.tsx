@@ -73,10 +73,12 @@ export function totalsOf(
 /** Tabel baris dokumen yang sudah tersimpan (pesanan atau tagihan), dengan kolom tambahan opsional di ujung. */
 export function LinesTable({
     lines,
+    currency,
     extraHead,
     extraCells,
 }: {
     lines: (PricedLine & { id: number })[];
+    currency?: string;
     extraHead?: React.ReactNode;
     extraCells?: (l: PricedLine & { id: number }) => React.ReactNode;
 }) {
@@ -101,7 +103,7 @@ export function LinesTable({
                             {formatNumber(l.qty)} {l.unit}
                         </Table.Td>
                         <Table.Td ta="right">
-                            <Money value={l.unit_price} />
+                            <Money value={l.unit_price} currency={currency} />
                         </Table.Td>
                         <Table.Td ta="right" className="tnum">
                             {l.discount_pct > 0
@@ -114,7 +116,7 @@ export function LinesTable({
                                 : '-'}
                         </Table.Td>
                         <Table.Td ta="right">
-                            <Money value={l.line_total} />
+                            <Money value={l.line_total} currency={currency} />
                         </Table.Td>
                         {extraCells?.(l)}
                     </Table.Tr>

@@ -87,6 +87,7 @@ final class Access
             'akuntansi.pengaturan' => 'Mengatur bagan akun, akun jurnal otomatis, tanggal mulai, dan tutup buku',
             'aset.kelola' => 'Mencatat aset tetap, menjurnalkan penyusutan bulanan, dan melepas aset',
             'anggaran.kelola' => 'Menyusun dan mengubah anggaran tahunan per akun',
+            'kurs.kelola' => 'Mengelola mata uang dan kurs harian serta menjalankan revaluasi kurs akhir periode',
         ],
         'Piutang' => [
             'faktur.kelola' => 'Membuat faktur penjualan dan mencatat pembayaran pelanggan',
@@ -132,7 +133,7 @@ final class Access
             self::ADMIN_OPERASIONAL => ['konten.kelola', 'servis.kelola', 'pengguna.kelola-teknisi', 'pelanggan.kelola', 'pelanggan.lihat-semua', 'penjualan.kelola', 'penjualan.lihat-semua', 'stok.lihat', 'pengiriman.kelola'],
             self::TEKNISI => ['servis.kerjakan'],
             self::GUDANG => ['stok.lihat', 'stok.kelola', 'pengiriman.kelola', 'pembelian.lihat', 'pemasok.kelola', 'pembelian.kelola'],
-            self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat', 'pembelian.lihat', 'hutang.kelola', 'akuntansi.lihat', 'akuntansi.jurnal', 'aset.kelola', 'anggaran.kelola', 'gaji.lihat', 'gaji.setujui', 'perjalanan.lihat-semua', 'perjalanan.cairkan'],
+            self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat', 'pembelian.lihat', 'hutang.kelola', 'akuntansi.lihat', 'akuntansi.jurnal', 'aset.kelola', 'anggaran.kelola', 'kurs.kelola', 'gaji.lihat', 'gaji.setujui', 'perjalanan.lihat-semua', 'perjalanan.cairkan'],
             self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'perjalanan.lihat-semua', 'sdm.pengaturan', 'gaji.lihat', 'gaji.kelola'],
             self::KARYAWAN => [],
         ];

@@ -24,7 +24,7 @@ class InvoicePayment extends Model
 
     protected function casts(): array
     {
-        return ['paid_on' => 'date', 'amount' => 'float'];
+        return ['paid_on' => 'date', 'amount' => 'float', 'exchange_rate' => 'float'];
     }
 
     /** @return BelongsTo<Invoice, $this> */

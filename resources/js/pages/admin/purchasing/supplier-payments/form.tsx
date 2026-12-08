@@ -5,6 +5,7 @@ import {
     LinesField,
     Money,
     MoneyField,
+    NumberField,
     PageHeader,
     Section,
     SelectField,
@@ -14,7 +15,7 @@ import {
 
 type Line = { supplier_bill_id: string; amount: number | '' };
 type Option = { value: string; label: string };
-type BillOption = Option & { outstanding: number };
+type BillOption = Option & { outstanding: number; currency: string };
 
 export default function SupplierPaymentForm({
     payment,
@@ -22,11 +23,13 @@ export default function SupplierPaymentForm({
     bills,
     methods,
     accounts,
+    rates,
     urls,
 }: {
     payment: {
         supplier_id: string;
         paid_on: string;
+        exchange_rate: number | '';
         method: string;
         account_id: string;
         reference: string;
@@ -37,6 +40,7 @@ export default function SupplierPaymentForm({
     bills: Record<string, BillOption[]>;
     methods: Record<string, string>;
     accounts: Option[];
+    rates: Record<string, number>;
     urls: { index: string; save: string };
 }) {
     const form = useForm(payment);
@@ -45,6 +49,11 @@ export default function SupplierPaymentForm({
         (sum, l) => sum + (Number(l.amount) || 0),
         0,
     );
+    // Mata uang pembayaran = mata uang tagihan yang dipilih (semua harus sama).
+    const picked = form.data.allocations
+        .map((a) => options.find((o) => o.value === a.supplier_bill_id))
+        .find(Boolean);
+    const currency = picked?.currency ?? 'IDR';
 
     return (
         <>
@@ -83,6 +92,20 @@ export default function SupplierPaymentForm({
                             label="Tanggal bayar"
                             required
                         />
+                        {currency !== 'IDR' && (
+                            <NumberField
+                                form={form}
+                                name="exchange_rate"
+                                label={`Kurs bayar (Rp per 1 ${currency})`}
+                                min={0}
+                                decimalScale={6}
+                                description={
+                                    rates[currency]
+                                        ? `Kosongkan untuk kurs tanggal bayar (terbaru Rp ${rates[currency].toLocaleString('id-ID')}). Selisih dengan kurs tagihan menjadi laba/rugi selisih kurs.`
+                                        : 'Kurs belum diisi di Mata Uang & Kurs; isi di sini.'
+                                }
+                            />
+                        )}
                         <SelectField
                             form={form}
                             name="method"
@@ -165,7 +188,7 @@ export default function SupplierPaymentForm({
                                         form={form}
                                         name={c.path('amount')}
                                         aria-label="Jumlah"
-                                        min={1}
+                                        min={0.01}
                                     />
                                 ),
                             },
@@ -173,7 +196,8 @@ export default function SupplierPaymentForm({
                         footer={() => (
                             <Stack align="flex-end" p="xs" gap={2}>
                                 <Text fw={700}>
-                                    Total <Money value={total} />
+                                    Total{' '}
+                                    <Money value={total} currency={currency} />
                                 </Text>
                             </Stack>
                         )}

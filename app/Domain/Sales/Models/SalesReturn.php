@@ -3,12 +3,14 @@
 namespace App\Domain\Sales\Models;
 
 use App\Domain\Accounting\Models\Account;
+use App\Domain\Accounting\Support\Fx;
 use App\Domain\Accounting\Support\Ledger;
 use App\Domain\Inventory\Models\Item;
 use App\Domain\Inventory\Models\StockMovement;
 use App\Domain\Inventory\Models\StockSerial;
 use App\Domain\Inventory\Support\Stock;
 use App\Models\Concerns\Audited;
+use App\Models\Concerns\HasCurrency;
 use App\Models\Concerns\PricedDocument;
 use App\Models\User;
 use App\Support\Biz;
@@ -39,10 +41,12 @@ use Illuminate\Support\Facades\DB;
  * @property float $applied_total
  * @property float $deposit_total
  * @property float $credit_remaining
+ * @property string $currency
+ * @property float $exchange_rate
  */
 class SalesReturn extends Model
 {
-    use Audited, PricedDocument;
+    use Audited, HasCurrency, PricedDocument;
 
     protected $guarded = [];
 
@@ -50,7 +54,7 @@ class SalesReturn extends Model
     {
         return [
             'return_date' => 'date', 'voided_at' => 'datetime', 'subtotal' => 'float', 'discount_total' => 'float', 'tax_total' => 'float', 'total' => 'float',
-            'applied_total' => 'float', 'deposit_total' => 'float', 'credit_remaining' => 'float',
+            'applied_total' => 'float', 'deposit_total' => 'float', 'credit_remaining' => 'float', 'exchange_rate' => 'float',
         ];
     }
 
@@ -109,9 +113,9 @@ class SalesReturn extends Model
     }
 
     /** Saldo kredit pelanggan yang masih bisa dipakai atau dikembalikan. */
-    public static function customerCredit(int $customerId): float
+    public static function customerCredit(int $customerId, string $currency = 'IDR'): float
     {
-        return round((float) static::query()->where('customer_id', $customerId)->where('status', 'posted')->sum('credit_remaining'), 2);
+        return round((float) static::query()->where('customer_id', $customerId)->where('currency', $currency)->where('status', 'posted')->sum('credit_remaining'), 2);
     }
 
     /**
@@ -174,7 +178,7 @@ class SalesReturn extends Model
 
             $return = static::create([
                 'invoice_id' => $invoice->id, 'customer_id' => $invoice->customer_id, 'return_date' => $date, 'reason' => trim($reason),
-                'warehouse_id' => $warehouseId, 'created_by' => $by->id,
+                'warehouse_id' => $warehouseId, 'created_by' => $by->id, 'currency' => $invoice->currency, 'exchange_rate' => $invoice->exchange_rate,
             ]);
 
             $stock = [];
@@ -341,10 +345,10 @@ class SalesReturn extends Model
             $amount = round($amount, 2);
             $amount > 0 || throw new DomainException('Jumlah harus lebih dari nol.');
 
-            $returns = static::query()->where('customer_id', $invoice->customer_id)->where('status', 'posted')->where('credit_remaining', '>', 0)->orderBy('return_date')->orderBy('id')->lockForUpdate()->get();
+            $returns = static::query()->where('customer_id', $invoice->customer_id)->where('currency', $invoice->currency)->where('status', 'posted')->where('credit_remaining', '>', 0)->orderBy('return_date')->orderBy('id')->lockForUpdate()->get();
             $available = round((float) $returns->sum('credit_remaining'), 2);
-            $amount - $available > 0.005 && throw new DomainException('Saldo kredit pelanggan hanya '.Money::rp($available).'.');
-            $amount - $invoice->outstanding() > 0.005 && throw new DomainException('Jumlah melebihi sisa tagihan ('.Money::rp($invoice->outstanding()).').');
+            $amount - $available > 0.005 && throw new DomainException('Saldo kredit pelanggan hanya '.Money::in($available, $invoice->currency).'.');
+            $amount - $invoice->outstanding() > 0.005 && throw new DomainException('Jumlah melebihi sisa tagihan ('.Money::in($invoice->outstanding(), $invoice->currency).').');
 
             $left = $amount;
             foreach ($returns as $return) {
@@ -365,18 +369,20 @@ class SalesReturn extends Model
     }
 
     /** Kembalikan saldo kredit ke pelanggan sebagai uang: Dr saldo kredit pelanggan, Cr kas/bank. */
-    public function refund(float $amount, Account $account, CarbonInterface $date, User $by): void
+    public function refund(float $amount, Account $account, CarbonInterface $date, User $by, ?float $rate = null): void
     {
-        DB::transaction(function () use ($amount, $account, $date, $by) {
+        DB::transaction(function () use ($amount, $account, $date, $by, $rate) {
             $fresh = static::query()->lockForUpdate()->findOrFail($this->id);
             $fresh->isPosted() || throw new DomainException('Retur ini sudah dibatalkan.');
             $date->lt($fresh->return_date) && throw new DomainException('Tanggal pengembalian tidak boleh sebelum tanggal retur.');
             $date->gt(Biz::today()) && throw new DomainException('Tanggal pengembalian tidak boleh di masa depan.');
             $amount = round($amount, 2);
-            ($amount > 0 && $amount - $fresh->credit_remaining <= 0.005) || throw new DomainException('Jumlah harus lebih dari nol dan tidak melebihi saldo kredit ('.Money::rp($fresh->credit_remaining).').');
+            ($amount > 0 && $amount - $fresh->credit_remaining <= 0.005) || throw new DomainException('Jumlah harus lebih dari nol dan tidak melebihi saldo kredit ('.Money::in($fresh->credit_remaining, $fresh->currency).').');
             ($account->is_bank && $account->is_active) || throw new DomainException('Pilih akun kas atau bank yang aktif.');
+            // Uang keluar dalam rupiah pada kurs hari itu; selisihnya dengan nilai buku saldo kredit adalah selisih kurs terealisasi.
+            $paid = Fx::resolve($fresh->currency, $date, $rate);
 
-            $use = $fresh->creditUses()->create(['kind' => 'refund', 'account_id' => $account->id, 'amount' => $amount, 'used_on' => $date, 'created_by' => $by->id]);
+            $use = $fresh->creditUses()->create(['kind' => 'refund', 'account_id' => $account->id, 'amount' => $amount, 'used_on' => $date, 'created_by' => $by->id, 'exchange_rate' => $paid]);
             $fresh->update(['credit_remaining' => round($fresh->credit_remaining - $amount, 2)]);
             Ledger::salesCreditRefund($use, $fresh, $account);
             $this->setRawAttributes($fresh->getAttributes(), true);

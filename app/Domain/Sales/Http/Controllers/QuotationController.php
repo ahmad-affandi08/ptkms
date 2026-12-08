@@ -3,6 +3,7 @@
 namespace App\Domain\Sales\Http\Controllers;
 
 use App\Admin\Table;
+use App\Domain\Accounting\Support\Fx;
 use App\Domain\Inventory\Models\Item;
 use App\Domain\Sales\Http\Requests\QuotationRequest;
 use App\Domain\Sales\Models\Customer;
@@ -34,7 +35,7 @@ class QuotationController extends SalesController
                 ->filter('status', fn ($q, $v) => $q->where('status', $v))
                 ->map(fn (Quotation $q) => [
                     'id' => $q->id, 'number' => $q->number, 'subject' => $q->subject, 'note' => $q->status === 'draft' ? $q->approval_note : null,
-                    'customer' => $q->customer->name, 'total' => $q->total, 'status' => $q->status, 'valid_until' => $q->valid_until->toDateString(), 'owner' => $q->owner?->name,
+                    'customer' => $q->customer->name, 'total' => $q->total, 'currency' => $q->currency, 'status' => $q->status, 'valid_until' => $q->valid_until->toDateString(), 'owner' => $q->owner?->name,
                     'url' => route('admin.sales.quotations.show', $q),
                     'edit_url' => $q->editableBy($user) ? route('admin.sales.quotations.edit', $q) : null,
                     'pdf_url' => route('documents.pdf', ['type' => 'quotation', 'id' => $q->id]),
@@ -71,7 +72,7 @@ class QuotationController extends SalesController
         $showCost = $user->can('harga-beli.lihat');
         $manage = $q->manageableBy($user);
         $decide = $q->canDecideBy($user);
-        $net = (float) $q->subtotal - (float) $q->discount_total;
+        $net = $q->toBase((float) $q->subtotal - (float) $q->discount_total); // rupiah, sebanding dengan harga pokok
         $cost = (float) $q->lines->sum(fn (QuotationLine $l) => $l->qty * $l->cost);
 
         return Inertia::render('admin/sales/quotations/show', [
@@ -82,7 +83,7 @@ class QuotationController extends SalesController
                 'contact' => $q->contact?->name, 'opportunity' => $q->opportunity ? ['title' => $q->opportunity->title, 'url' => route('admin.sales.opportunities.show', $q->opportunity)] : null,
                 'owner' => $q->owner?->name, 'approver' => $q->approver?->name, 'approved_at' => $q->approved_at?->toDateTimeString(),
                 'terms' => $q->terms, 'notes' => $q->notes,
-                'subtotal' => $q->subtotal, 'discount_total' => $q->discount_total, 'tax_total' => $q->tax_total, 'total' => $q->total,
+                'subtotal' => $q->subtotal, 'discount_total' => $q->discount_total, 'tax_total' => $q->tax_total, 'total' => $q->total, 'currency' => $q->currency, 'exchange_rate' => $q->exchange_rate,
                 'max_discount' => $q->maxDiscount(), 'required_level' => $q->requiredLevel(),
                 'margin' => $showCost && $cost > 0 && $net > 0 ? ['pct' => round(($net - $cost) / $net * 100, 1), 'cost' => $cost] : null,
             ],
@@ -169,7 +170,7 @@ class QuotationController extends SalesController
         }
 
         $order = $q->toOrder($request->user(), $data['po_no'] ?? null, isset($data['po_date']) ? Carbon::parse($data['po_date']) : null);
-        $problem = SalesOrder::creditProblem($q->customer, $order->total);
+        $problem = SalesOrder::creditProblem($q->customer, $order->toBase($order->total));
 
         return redirect()->route('admin.sales.sales-orders.show', $order)->with('success', "Pesanan {$order->number} dibuat")->with('warning', $problem);
     }
@@ -228,15 +229,17 @@ class QuotationController extends SalesController
 
         return Inertia::render('admin/sales/quotations/form', [
             'quotation' => $quotation ? [
-                ...$quotation->only(['customer_id', 'contact_id', 'subject', 'opportunity_id', 'terms', 'notes']),
+                ...$quotation->only(['customer_id', 'contact_id', 'subject', 'opportunity_id', 'terms', 'notes', 'currency']), 'exchange_rate' => $quotation->isForeign() ? $quotation->exchange_rate : '',
                 'quote_date' => $quotation->quote_date->toDateString(), 'valid_until' => $quotation->valid_until->toDateString(),
                 'lines' => $quotation->lines->map(fn (QuotationLine $l) => $l->only(['item_id', 'description', 'qty', 'unit', 'unit_price', 'discount_pct', 'tax_rate']))->values(),
             ] : null,
             'defaults' => [
                 'customer_id' => $request->integer('customer_id') ?: '', 'opportunity_id' => $request->integer('opportunity_id') ?: '',
                 'quote_date' => Biz::today()->toDateString(), 'valid_until' => Biz::today()->addDays((int) SalesSettings::get('quote_valid_days'))->toDateString(),
-                'terms' => SalesSettings::get('terms'), 'ppn_rate' => $ppn,
+                'terms' => SalesSettings::get('terms'), 'ppn_rate' => $ppn, 'currency' => Fx::BASE, 'exchange_rate' => '',
             ],
+            'currencies' => Fx::options(),
+            'rates' => Fx::latest(),
             'options' => [
                 'customers' => $customers->map(fn (Customer $c) => ['value' => (string) $c->id, 'label' => $c->name])->values(),
                 'contacts' => CustomerContact::whereIn('customer_id', $ids)->orderBy('name')->get()->groupBy('customer_id')->map(fn ($g) => $g->map(fn (CustomerContact $c) => ['value' => (string) $c->id, 'label' => $c->name])->values()),

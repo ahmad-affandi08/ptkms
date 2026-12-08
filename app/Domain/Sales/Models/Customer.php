@@ -108,7 +108,7 @@ class Customer extends Model implements HasMedia
     /** Piutang yang belum dibayar. */
     public function outstanding(): float
     {
-        return (float) $this->invoices()->where('status', 'issued')->selectRaw('COALESCE(SUM(total - paid_total), 0) as due')->value('due');
+        return (float) $this->invoices()->where('status', 'issued')->selectRaw('COALESCE(SUM((total - paid_total) * exchange_rate), 0) as due')->value('due');
     }
 
     /**

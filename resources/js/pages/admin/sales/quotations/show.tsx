@@ -33,6 +33,8 @@ type Props = {
         discount_total: number;
         tax_total: number;
         total: number;
+        currency: string;
+        exchange_rate: number;
         max_discount: number;
         required_level: 'none' | 'manager' | 'director';
         margin: { pct: number; cost: number } | null;
@@ -299,7 +301,12 @@ export default function QuotationShow({
                         {
                             label: 'Harga satuan',
                             align: 'right',
-                            render: (l) => <Money value={l.unit_price} />,
+                            render: (l) => (
+                                <Money
+                                    value={l.unit_price}
+                                    currency={q.currency}
+                                />
+                            ),
                         },
                         {
                             label: 'Diskon',
@@ -318,11 +325,17 @@ export default function QuotationShow({
                         {
                             label: 'Jumlah',
                             align: 'right',
-                            render: (l) => <Money value={l.line_total} />,
+                            render: (l) => (
+                                <Money
+                                    value={l.line_total}
+                                    currency={q.currency}
+                                />
+                            ),
                         },
                     ]}
                 />
                 <Totals
+                    currency={q.currency}
                     rows={[
                         { label: 'Subtotal', value: q.subtotal },
                         { label: 'Diskon', value: q.discount_total },

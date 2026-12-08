@@ -8,13 +8,14 @@ import {
     KeyValue,
     Money,
     MoneyField,
+    NumberField,
     PageHeader,
     Section,
     SelectField,
     StatusBadge,
     TextField,
 } from '@/admin/components';
-import { toIsoDate } from '@/admin/lib/format';
+import { formatCurrency, toIsoDate } from '@/admin/lib/format';
 import { DocTable, PAYMENT_STATUS, Totals, qty } from '../shared';
 
 type Props = {
@@ -35,6 +36,8 @@ type Props = {
         discount_total: number;
         tax_total: number;
         total: number;
+        currency: string;
+        exchange_rate: number;
         paid_total: number;
         outstanding: number;
     };
@@ -61,11 +64,13 @@ type Props = {
         number: string;
         date: string;
         total: number;
+        currency: string;
         url: string;
     }[];
     methods: Record<string, string>;
     accounts: Record<string, string>;
     credit_available: number;
+    rates: Record<string, number>;
     actions: {
         use_credit: boolean;
         return: boolean;
@@ -86,11 +91,15 @@ type Props = {
 
 function PaymentButton({
     outstanding,
+    currency,
+    rate,
     methods,
     accounts,
     url,
 }: {
     outstanding: number;
+    currency: string;
+    rate: number | undefined;
     methods: Record<string, string>;
     accounts: Record<string, string>;
     url: string;
@@ -102,7 +111,9 @@ function PaymentButton({
         method: 'transfer',
         account_id: '',
         reference: '',
+        exchange_rate: '' as number | '',
     });
+    const foreign = currency !== 'IDR';
 
     return (
         <>
@@ -129,11 +140,25 @@ function PaymentButton({
                         <MoneyField
                             form={form}
                             name="amount"
-                            label="Jumlah (Rp)"
+                            label={`Jumlah (${currency})`}
                             required
-                            min={1}
-                            description={`Sisa tagihan Rp ${new Intl.NumberFormat('id-ID').format(outstanding)}`}
+                            min={0.01}
+                            description={`Sisa tagihan ${formatCurrency(outstanding, currency)}`}
                         />
+                        {foreign && (
+                            <NumberField
+                                form={form}
+                                name="exchange_rate"
+                                label={`Kurs terima (Rp per 1 ${currency})`}
+                                min={0}
+                                decimalScale={6}
+                                description={
+                                    rate
+                                        ? `Kosongkan untuk kurs tanggal bayar (terbaru Rp ${rate.toLocaleString('id-ID')}). Selisih dengan kurs faktur menjadi laba/rugi selisih kurs.`
+                                        : 'Kurs belum diisi di Mata Uang & Kurs; isi di sini.'
+                                }
+                            />
+                        )}
                         <DateField
                             form={form}
                             name="paid_on"
@@ -189,6 +214,7 @@ export default function InvoiceShow({
     methods,
     accounts,
     credit_available,
+    rates,
     actions,
     urls,
 }: Props) {
@@ -207,6 +233,8 @@ export default function InvoiceShow({
                         {actions.pay && (
                             <PaymentButton
                                 outstanding={i.outstanding}
+                                currency={i.currency}
+                                rate={rates[i.currency]}
                                 methods={methods}
                                 accounts={accounts}
                                 url={urls.pay}
@@ -217,11 +245,11 @@ export default function InvoiceShow({
                                 label="Pakai saldo kredit"
                                 url={urls.use_credit}
                                 icon="wallet"
-                                modalTitle={`Pakai saldo kredit pelanggan (tersedia ${credit_available.toLocaleString('id-ID')})`}
+                                modalTitle={`Pakai saldo kredit pelanggan (tersedia ${formatCurrency(credit_available, i.currency)})`}
                                 fields={[
                                     {
                                         name: 'amount',
-                                        label: 'Jumlah (Rp)',
+                                        label: `Jumlah (${i.currency})`,
                                         type: 'number',
                                         required: true,
                                         defaultValue: Math.min(
@@ -377,7 +405,12 @@ export default function InvoiceShow({
                         {
                             label: 'Harga satuan',
                             align: 'right',
-                            render: (l) => <Money value={l.unit_price} />,
+                            render: (l) => (
+                                <Money
+                                    value={l.unit_price}
+                                    currency={i.currency}
+                                />
+                            ),
                         },
                         {
                             label: 'Diskon',
@@ -390,11 +423,17 @@ export default function InvoiceShow({
                         {
                             label: 'Jumlah (setelah diskon)',
                             align: 'right',
-                            render: (l) => <Money value={l.line_total} />,
+                            render: (l) => (
+                                <Money
+                                    value={l.line_total}
+                                    currency={i.currency}
+                                />
+                            ),
                         },
                     ]}
                 />
                 <Totals
+                    currency={i.currency}
                     rows={[
                         { label: 'Subtotal', value: i.subtotal },
                         { label: 'Diskon', value: i.discount_total },
@@ -421,7 +460,9 @@ export default function InvoiceShow({
                         {
                             label: 'Jumlah',
                             align: 'right',
-                            render: (p) => <Money value={p.amount} />,
+                            render: (p) => (
+                                <Money value={p.amount} currency={i.currency} />
+                            ),
                         },
                         {
                             label: 'Cara',
@@ -469,7 +510,12 @@ export default function InvoiceShow({
                             {
                                 label: 'Total',
                                 align: 'right',
-                                render: (r) => <Money value={r.total} />,
+                                render: (r) => (
+                                    <Money
+                                        value={r.total}
+                                        currency={i.currency}
+                                    />
+                                ),
                             },
                         ]}
                     />
