@@ -51,6 +51,7 @@ type Bill = {
 };
 
 type Abilities = {
+    use_credit: boolean;
     return: boolean;
     edit: boolean;
     post: boolean;
@@ -63,14 +64,17 @@ type Abilities = {
 export default function SupplierBillShow({
     bill: b,
     abilities,
+    credit_available,
     tolerance_pct,
     urls,
 }: {
     bill: Bill;
     abilities: Abilities;
+    credit_available: number;
     tolerance_pct: number;
     urls: Record<
         | 'index'
+        | 'use_credit'
         | 'return'
         | 'edit'
         | 'post'
@@ -114,6 +118,35 @@ export default function SupplierBillShow({
                                     message: `Tagihan dicocokkan dengan barang yang diterima dan harga pesanan, lalu terkunci. Selisih harga di atas ${tolerance_pct}% menahan tagihan.`,
                                     confirmLabel: 'Posting',
                                 }}
+                            />
+                        )}
+                        {abilities.use_credit && (
+                            <ActionButton
+                                label="Pakai piutang pemasok"
+                                url={urls.use_credit}
+                                icon="wallet"
+                                modalTitle={`Pakai piutang ke pemasok (tersedia ${credit_available.toLocaleString('id-ID')})`}
+                                fields={[
+                                    {
+                                        name: 'amount',
+                                        label: 'Jumlah (Rp)',
+                                        type: 'number',
+                                        required: true,
+                                        defaultValue: Math.min(
+                                            credit_available,
+                                            b.outstanding,
+                                        ),
+                                    },
+                                    {
+                                        name: 'used_on',
+                                        label: 'Tanggal',
+                                        type: 'date',
+                                        required: true,
+                                        defaultValue: new Date()
+                                            .toISOString()
+                                            .slice(0, 10),
+                                    },
+                                ]}
                             />
                         )}
                         {abilities.return && (

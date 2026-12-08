@@ -5,7 +5,6 @@ namespace App\Support;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use RuntimeException;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\ExecutableFinder;
 
@@ -47,11 +46,11 @@ final class ChromePdf
                 "--print-to-pdf=$pdfPath", "file://$htmlPath",
             ]);
         } catch (ProcessSignaledException $e) {
-            throw new RuntimeException("Chrome mati (signal {$e->getSignal()}): ".trim($e->getProcess()->getErrorOutput()), 0, $e);
+            throw new PdfFailed("Chrome mati (signal {$e->getSignal()}): ".trim($e->getProcess()->getErrorOutput()), 0, $e);
         }
 
         if (! is_file($pdfPath)) {
-            throw new RuntimeException('Chrome gagal membuat PDF: '.trim($run->errorOutput()));
+            throw new PdfFailed('Chrome gagal membuat PDF: '.trim($run->errorOutput()));
         }
     }
 
@@ -64,6 +63,6 @@ final class ChromePdf
             }
         }
 
-        throw new RuntimeException('Chrome/Chromium tidak ditemukan. Pasang atau isi CHROME_PATH di .env.');
+        throw new PdfFailed('Chrome/Chromium tidak ditemukan. Pasang atau isi CHROME_PATH di .env.');
     }
 }

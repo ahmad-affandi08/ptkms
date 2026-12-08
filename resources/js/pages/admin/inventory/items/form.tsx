@@ -79,6 +79,7 @@ const SERIAL_STATUS: StatusMap = {
     in_stock: { label: 'Di gudang', color: 'green' },
     sold: { label: 'Terjual', color: 'blue' },
     scrapped: { label: 'Dihapus (rusak)', color: 'red' },
+    returned: { label: 'Dikembalikan ke pemasok', color: 'orange' },
 };
 const MOVEMENT_TYPE: Record<string, string> = {
     receipt: 'Barang masuk',

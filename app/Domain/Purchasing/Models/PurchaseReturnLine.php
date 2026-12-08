@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property float $unit_cost
  * @property bool $restock
  * @property int|null $item_id
+ * @property int|null $batch_id
+ * @property list<array{no: string, delivered_on: string|null, warranty_until: string|null}>|null $serials
  * @property int $supplier_bill_line_id
  */
 class PurchaseReturnLine extends Model
@@ -26,7 +28,7 @@ class PurchaseReturnLine extends Model
 
     protected function casts(): array
     {
-        return ['qty' => 'float', 'unit_price' => 'float', 'discount_pct' => 'float', 'tax_rate' => 'float', 'line_total' => 'float', 'unit_cost' => 'float', 'restock' => 'boolean'];
+        return ['qty' => 'float', 'unit_price' => 'float', 'discount_pct' => 'float', 'tax_rate' => 'float', 'line_total' => 'float', 'unit_cost' => 'float', 'restock' => 'boolean', 'serials' => 'array'];
     }
 
     /** @return BelongsTo<PurchaseReturn, $this> */

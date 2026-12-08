@@ -3,10 +3,12 @@
 namespace App\Domain\Sales\Support;
 
 use App\Domain\Purchasing\Models\PurchaseOrder;
+use App\Domain\Purchasing\Models\PurchaseReturn;
 use App\Domain\Sales\Models\DeliveryOrder;
 use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\InvoicePayment;
 use App\Domain\Sales\Models\Quotation;
+use App\Domain\Sales\Models\SalesReturn;
 use App\Models\Setting;
 use App\Support\ChromePdf;
 use Illuminate\Database\Eloquent\Model;
@@ -15,7 +17,8 @@ use Illuminate\Support\Facades\File;
 /** Penawaran, surat jalan (dan BAST-nya), faktur (dan kwitansi pembayarannya), dan pesanan pembelian dalam PDF A4 (Chrome headless, seperti laporan servis). */
 final class DocumentPdf
 {
-    public const TYPES = ['quotation' => Quotation::class, 'delivery' => DeliveryOrder::class, 'invoice' => Invoice::class, 'receipt' => InvoicePayment::class, 'bast' => DeliveryOrder::class, 'purchase' => PurchaseOrder::class];
+    public const TYPES = ['quotation' => Quotation::class, 'delivery' => DeliveryOrder::class, 'invoice' => Invoice::class, 'receipt' => InvoicePayment::class, 'bast' => DeliveryOrder::class, 'purchase' => PurchaseOrder::class,
+        'sales_return' => SalesReturn::class, 'purchase_return' => PurchaseReturn::class];
 
     /** $type 'bast' memilih BAST untuk surat jalan; model yang sama dengan jenis 'delivery'. */
     public static function filename(Model $doc, ?string $type = null): string
@@ -26,6 +29,8 @@ final class DocumentPdf
             $doc instanceof Quotation => 'Penawaran',
             $doc instanceof DeliveryOrder => 'Surat Jalan',
             $doc instanceof PurchaseOrder => 'Pesanan Pembelian',
+            $doc instanceof SalesReturn => 'Nota Kredit',
+            $doc instanceof PurchaseReturn => 'Nota Debit',
             default => 'Faktur',
         };
 
@@ -53,6 +58,12 @@ final class DocumentPdf
             ]],
             $doc instanceof PurchaseOrder => ['pdf.purchase-order', 'PESANAN PEMBELIAN', [
                 'No.' => $doc->number, 'Tanggal' => $doc->order_date->translatedFormat('d F Y'), 'Perkiraan tiba' => $doc->expected_date?->translatedFormat('d F Y'),
+            ]],
+            $doc instanceof SalesReturn => ['pdf.sales-return', 'NOTA KREDIT (RETUR PENJUALAN)', [
+                'No.' => $doc->number, 'Tanggal' => $doc->return_date->translatedFormat('d F Y'), 'Faktur' => $doc->invoice->number,
+            ]],
+            $doc instanceof PurchaseReturn => ['pdf.purchase-return', 'NOTA DEBIT (RETUR PEMBELIAN)', [
+                'No.' => $doc->number, 'Tanggal' => $doc->return_date->translatedFormat('d F Y'), 'Tagihan' => $doc->bill->number, 'Faktur pemasok' => $doc->bill->supplier_invoice_no,
             ]],
             default => throw new \InvalidArgumentException('Jenis dokumen tidak dikenal.'),
         };

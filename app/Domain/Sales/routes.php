@@ -54,11 +54,14 @@ Route::middleware($any(Sales::INVOICE_ACCESS))->group(function () {
     Route::resource('invoices', InvoiceController::class)->only(['index', 'show', 'update']);
     Route::post('invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void');
     Route::post('invoices/{invoice}/payments', [InvoiceController::class, 'pay'])->name('invoices.payments.store');
+    Route::post('invoices/{invoice}/use-credit', [InvoiceController::class, 'useCredit'])->name('invoices.use-credit');
 });
 
 Route::middleware('can:faktur.kelola')->group(function () {
     Route::get('sales-returns/create', [SalesReturnController::class, 'create'])->name('sales-returns.create');
     Route::post('sales-returns', [SalesReturnController::class, 'store'])->name('sales-returns.store');
+    Route::post('sales-returns/{sales_return}/void', [SalesReturnController::class, 'void'])->whereNumber('sales_return')->name('sales-returns.void');
+    Route::post('sales-returns/{sales_return}/refund', [SalesReturnController::class, 'refund'])->whereNumber('sales_return')->name('sales-returns.refund');
 });
 Route::middleware($any(Sales::INVOICE_ACCESS))->group(function () {
     Route::get('sales-returns', [SalesReturnController::class, 'index'])->name('sales-returns.index');

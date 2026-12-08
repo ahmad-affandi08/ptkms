@@ -16,7 +16,7 @@ class StockSerial extends Model
 {
     use Audited;
 
-    public const STATUSES = ['in_stock' => 'Di gudang', 'sold' => 'Terjual', 'scrapped' => 'Dihapus (rusak)'];
+    public const STATUSES = ['in_stock' => 'Di gudang', 'sold' => 'Terjual', 'scrapped' => 'Dihapus (rusak)', 'returned' => 'Dikembalikan ke pemasok'];
 
     protected $guarded = [];
 

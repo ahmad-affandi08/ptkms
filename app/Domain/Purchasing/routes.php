@@ -43,6 +43,9 @@ Route::resource('supplier-bills', SupplierBillController::class)->only(['index',
 Route::middleware('can:hutang.kelola')->group(function () {
     Route::get('purchase-returns/create', [PurchaseReturnController::class, 'create'])->name('purchase-returns.create');
     Route::post('purchase-returns', [PurchaseReturnController::class, 'store'])->name('purchase-returns.store');
+    Route::post('purchase-returns/{purchase_return}/void', [PurchaseReturnController::class, 'void'])->whereNumber('purchase_return')->name('purchase-returns.void');
+    Route::post('purchase-returns/{purchase_return}/refund', [PurchaseReturnController::class, 'refund'])->whereNumber('purchase_return')->name('purchase-returns.refund');
+    Route::post('supplier-bills/{supplier_bill}/use-credit', [SupplierBillController::class, 'useCredit'])->name('supplier-bills.use-credit');
 });
 Route::middleware('can_any:pembelian.lihat,hutang.kelola,hutang.setujui')->group(function () {
     Route::get('purchase-returns', [PurchaseReturnController::class, 'index'])->name('purchase-returns.index');

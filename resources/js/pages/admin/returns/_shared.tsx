@@ -4,11 +4,14 @@ import {
     Button,
     Checkbox,
     Group,
+    MultiSelect,
     NumberInput,
+    Select,
     Table,
     Text,
 } from '@mantine/core';
 import {
+    ActionButton,
     DataTable,
     DateField,
     DateText,
@@ -17,12 +20,18 @@ import {
     PageHeader,
     Section,
     SelectField,
+    StatusBadge,
     TextField,
 } from '@/admin/components';
 import type { Column } from '@/admin/components';
-import type { Paginated } from '@/admin/lib/types';
+import type { Paginated, SelectOption, StatusMap } from '@/admin/lib/types';
 
 type Copy = Record<string, string>;
+
+const STATUS: StatusMap = {
+    posted: { label: 'Berlaku', color: 'green' },
+    void: { label: 'Dibatalkan', color: 'gray' },
+};
 
 type CreateLine = {
     id: number;
@@ -36,14 +45,31 @@ type CreateLine = {
     restockable: boolean;
     restock_required: boolean;
     note: string | null;
+    tracking: 'none' | 'serial' | 'batch';
+    serial_options: {
+        value: string;
+        label: string;
+        warehouse_id?: number | null;
+    }[];
+    batch_options: {
+        value: string;
+        label: string;
+        max: number;
+        warehouse_id?: number;
+    }[];
 };
 
-type Pick = { qty: number | ''; restock: boolean };
+type Pick = {
+    qty: number | '';
+    restock: boolean;
+    serials: string[];
+    batch_id: string;
+};
 
 const estimate = (l: CreateLine, qty: number) =>
     qty * l.unit_price * (1 - l.discount_pct / 100) * (1 + l.tax_rate / 100);
 
-/** Form retur (penjualan atau pembelian): pilih jumlah per baris dokumen asal, tanggal, alasan, dan gudang bila barang keluar atau kembali. */
+/** Form retur (penjualan atau pembelian): pilih jumlah per baris dokumen asal, tanggal, alasan, dan gudang bila barang keluar atau kembali. Barang bernomor seri atau berbatch memilih nomor seri atau batch-nya. */
 export function ReturnCreate({
     document,
     lines,
@@ -71,7 +97,12 @@ export function ReturnCreate({
         lines: Object.fromEntries(
             lines.map((l) => [
                 l.id,
-                { qty: '', restock: l.restock_required } as Pick,
+                {
+                    qty: '',
+                    restock: l.restock_required,
+                    serials: [],
+                    batch_id: '',
+                } as Pick,
             ]),
         ) as Record<number, Pick>,
     });
@@ -89,6 +120,9 @@ export function ReturnCreate({
             Number(form.data.lines[l.id].qty) > 0 &&
             form.data.lines[l.id].restock,
     );
+    const wh = form.data.warehouse_id;
+    const fits = (o: { warehouse_id?: number | null }) =>
+        o.warehouse_id == null || wh === '' || String(o.warehouse_id) === wh;
 
     return (
         <>
@@ -103,9 +137,20 @@ export function ReturnCreate({
                     form.transform((d) => ({
                         ...d,
                         lines: Object.fromEntries(
-                            Object.entries(d.lines).filter(
-                                ([, v]) => Number(v.qty) > 0,
-                            ),
+                            Object.entries(d.lines)
+                                .filter(([, v]) => Number(v.qty) > 0)
+                                .map(([id, v]) => [
+                                    id,
+                                    {
+                                        qty: v.qty,
+                                        restock: v.restock,
+                                        serials: v.restock ? v.serials : [],
+                                        batch_id:
+                                            v.restock && v.batch_id
+                                                ? Number(v.batch_id)
+                                                : null,
+                                    },
+                                ]),
                         ),
                     }));
                     form.post(urls.store);
@@ -123,60 +168,127 @@ export function ReturnCreate({
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
-                            {lines.map((l) => (
-                                <Table.Tr key={l.id}>
-                                    <Table.Td>
-                                        {l.description}
-                                        {l.note && (
-                                            <Text size="xs" c="dimmed">
-                                                {l.note}
-                                            </Text>
-                                        )}
-                                    </Table.Td>
-                                    <Table.Td ta="right" className="tnum">
-                                        {l.qty} {l.unit}
-                                    </Table.Td>
-                                    <Table.Td ta="right" className="tnum">
-                                        {l.returnable}
-                                    </Table.Td>
-                                    <Table.Td>
-                                        <NumberInput
-                                            aria-label={`Jumlah retur ${l.description}`}
-                                            min={0}
-                                            max={l.returnable}
-                                            decimalScale={2}
-                                            disabled={l.returnable <= 0}
-                                            value={form.data.lines[l.id].qty}
-                                            onChange={(v) =>
-                                                setLine(l.id, {
-                                                    qty:
-                                                        v === ''
-                                                            ? ''
-                                                            : Number(v),
-                                                })
-                                            }
-                                        />
-                                    </Table.Td>
-                                    <Table.Td>
-                                        <Checkbox
-                                            aria-label={`${copy.restock}: ${l.description}`}
-                                            disabled={
-                                                !l.restockable ||
-                                                l.restock_required
-                                            }
-                                            checked={
-                                                form.data.lines[l.id].restock
-                                            }
-                                            onChange={(e) =>
-                                                setLine(l.id, {
-                                                    restock:
-                                                        e.currentTarget.checked,
-                                                })
-                                            }
-                                        />
-                                    </Table.Td>
-                                </Table.Tr>
-                            ))}
+                            {lines.map((l) => {
+                                const pick = form.data.lines[l.id];
+                                const serialMode =
+                                    l.tracking === 'serial' && pick.restock;
+                                const batchMode =
+                                    l.tracking === 'batch' && pick.restock;
+                                const batch = l.batch_options.find(
+                                    (o) => o.value === pick.batch_id,
+                                );
+
+                                return (
+                                    <Table.Tr key={l.id}>
+                                        <Table.Td>
+                                            {l.description}
+                                            {l.note && (
+                                                <Text size="xs" c="dimmed">
+                                                    {l.note}
+                                                </Text>
+                                            )}
+                                            {serialMode && (
+                                                <MultiSelect
+                                                    mt="xs"
+                                                    size="xs"
+                                                    searchable
+                                                    clearable
+                                                    aria-label={`Nomor seri ${l.description}`}
+                                                    placeholder="Pilih nomor seri"
+                                                    data={l.serial_options.filter(
+                                                        fits,
+                                                    )}
+                                                    value={pick.serials}
+                                                    onChange={(v) =>
+                                                        setLine(l.id, {
+                                                            serials: v,
+                                                            qty: v.length,
+                                                        })
+                                                    }
+                                                />
+                                            )}
+                                            {batchMode && (
+                                                <Select
+                                                    mt="xs"
+                                                    size="xs"
+                                                    searchable
+                                                    aria-label={`Batch ${l.description}`}
+                                                    placeholder="Pilih batch"
+                                                    data={l.batch_options.filter(
+                                                        fits,
+                                                    )}
+                                                    value={
+                                                        pick.batch_id || null
+                                                    }
+                                                    onChange={(v) =>
+                                                        setLine(l.id, {
+                                                            batch_id: v ?? '',
+                                                        })
+                                                    }
+                                                />
+                                            )}
+                                        </Table.Td>
+                                        <Table.Td ta="right" className="tnum">
+                                            {l.qty} {l.unit}
+                                        </Table.Td>
+                                        <Table.Td ta="right" className="tnum">
+                                            {l.returnable}
+                                        </Table.Td>
+                                        <Table.Td>
+                                            <NumberInput
+                                                aria-label={`Jumlah retur ${l.description}`}
+                                                min={0}
+                                                max={
+                                                    batchMode && batch
+                                                        ? Math.min(
+                                                              l.returnable,
+                                                              batch.max,
+                                                          )
+                                                        : l.returnable
+                                                }
+                                                decimalScale={2}
+                                                disabled={
+                                                    l.returnable <= 0 ||
+                                                    serialMode
+                                                }
+                                                value={pick.qty}
+                                                onChange={(v) =>
+                                                    setLine(l.id, {
+                                                        qty:
+                                                            v === ''
+                                                                ? ''
+                                                                : Number(v),
+                                                    })
+                                                }
+                                            />
+                                        </Table.Td>
+                                        <Table.Td>
+                                            <Checkbox
+                                                aria-label={`${copy.restock}: ${l.description}`}
+                                                disabled={
+                                                    !l.restockable ||
+                                                    l.restock_required
+                                                }
+                                                checked={pick.restock}
+                                                onChange={(e) =>
+                                                    setLine(l.id, {
+                                                        restock:
+                                                            e.currentTarget
+                                                                .checked,
+                                                        ...(e.currentTarget
+                                                            .checked
+                                                            ? {}
+                                                            : {
+                                                                  serials: [],
+                                                                  batch_id: '',
+                                                              }),
+                                                    })
+                                                }
+                                            />
+                                        </Table.Td>
+                                    </Table.Tr>
+                                );
+                            })}
                         </Table.Tbody>
                     </Table>
                 </Section>
@@ -212,8 +324,9 @@ export function ReturnCreate({
                         </strong>
                         . {copy.balance} saat ini{' '}
                         <Money value={document.outstanding} />; retur yang
-                        melebihi sisa dicatat sebagai saldo kredit. Retur tidak
-                        bisa dibatalkan setelah dicatat.
+                        melebihi sisa dicatat sebagai saldo kredit yang bisa
+                        dipakai atau dikembalikan. Retur bisa dibatalkan selama
+                        saldo kreditnya belum dipakai.
                     </Alert>
                 </Section>
                 <Group justify="flex-end" mb="lg">
@@ -241,16 +354,22 @@ type ShowLine = {
     unit_price: number;
     line_total: number;
     restock: boolean;
+    detail: string | null;
 };
 
 export function ReturnShow({
     return: r,
     lines,
+    uses,
+    abilities,
+    accounts,
     copy,
     urls,
 }: {
     return: {
         number: string;
+        status: string;
+        void_reason: string | null;
         date: string;
         reason: string;
         party: string;
@@ -262,11 +381,15 @@ export function ReturnShow({
         total: number;
         applied: number;
         balance: number;
+        balance_left: number;
         journal_url: string | null;
     };
     lines: ShowLine[];
+    uses: { id: number; date: string; amount: number; label: string }[];
+    abilities: { void: boolean; refund: boolean };
+    accounts: SelectOption[];
     copy: Copy;
-    urls: { index: string };
+    urls: { index: string; pdf: string; void: string; refund: string };
 }) {
     return (
         <>
@@ -278,11 +401,84 @@ export function ReturnShow({
                     { label: copy.title, url: urls.index },
                     { label: r.number },
                 ]}
+                actions={
+                    <>
+                        <ActionButton
+                            label="PDF"
+                            url={urls.pdf}
+                            method="get"
+                            newTab
+                            icon="printer"
+                        />
+                        {abilities.refund && (
+                            <ActionButton
+                                label={copy.refund}
+                                url={urls.refund}
+                                icon="cash"
+                                modalTitle={copy.refund}
+                                fields={[
+                                    {
+                                        name: 'amount',
+                                        label: 'Jumlah (Rp)',
+                                        type: 'number',
+                                        required: true,
+                                        defaultValue: r.balance_left,
+                                        description: `Maksimal ${r.balance_left.toLocaleString('id-ID')}.`,
+                                    },
+                                    {
+                                        name: 'account_id',
+                                        label: copy.refund_account,
+                                        type: 'select',
+                                        options: accounts,
+                                        required: true,
+                                    },
+                                    {
+                                        name: 'used_on',
+                                        label: 'Tanggal',
+                                        type: 'date',
+                                        required: true,
+                                        defaultValue: new Date()
+                                            .toISOString()
+                                            .slice(0, 10),
+                                    },
+                                ]}
+                            />
+                        )}
+                        {abilities.void && (
+                            <ActionButton
+                                label="Batalkan retur"
+                                url={urls.void}
+                                icon="x"
+                                color="red"
+                                modalTitle="Batalkan retur"
+                                fields={[
+                                    {
+                                        name: 'reason',
+                                        label: 'Alasan pembatalan',
+                                        type: 'text',
+                                        required: true,
+                                    },
+                                ]}
+                            />
+                        )}
+                    </>
+                }
             />
+            {r.status === 'void' && (
+                <Alert color="gray" mb="md">
+                    Retur ini dibatalkan: {r.void_reason}
+                </Alert>
+            )}
             <Section title="Ringkasan">
                 <KeyValue
                     columns={3}
                     items={[
+                        {
+                            label: 'Status',
+                            value: (
+                                <StatusBadge value={r.status} map={STATUS} />
+                            ),
+                        },
                         {
                             label: 'Tanggal',
                             value: <DateText value={r.date} />,
@@ -313,6 +509,10 @@ export function ReturnShow({
                             value: <Money value={r.balance} />,
                         },
                         {
+                            label: copy.balance_left,
+                            value: <Money value={r.balance_left} />,
+                        },
+                        {
                             label: 'Jurnal',
                             value: r.journal_url && (
                                 <Link href={r.journal_url}>Lihat jurnal</Link>
@@ -335,7 +535,14 @@ export function ReturnShow({
                     <Table.Tbody>
                         {lines.map((l) => (
                             <Table.Tr key={l.id}>
-                                <Table.Td>{l.description}</Table.Td>
+                                <Table.Td>
+                                    {l.description}
+                                    {l.detail && (
+                                        <Text size="xs" c="dimmed">
+                                            {l.detail}
+                                        </Text>
+                                    )}
+                                </Table.Td>
                                 <Table.Td ta="right" className="tnum">
                                     {l.qty} {l.unit}
                                 </Table.Td>
@@ -353,6 +560,32 @@ export function ReturnShow({
                     </Table.Tbody>
                 </Table>
             </Section>
+            {uses.length > 0 && (
+                <Section title={copy.uses} flush>
+                    <Table verticalSpacing="xs" horizontalSpacing="md" striped>
+                        <Table.Thead>
+                            <Table.Tr>
+                                <Table.Th>Tanggal</Table.Th>
+                                <Table.Th>Keterangan</Table.Th>
+                                <Table.Th ta="right">Jumlah</Table.Th>
+                            </Table.Tr>
+                        </Table.Thead>
+                        <Table.Tbody>
+                            {uses.map((u) => (
+                                <Table.Tr key={u.id}>
+                                    <Table.Td>
+                                        <DateText value={u.date} />
+                                    </Table.Td>
+                                    <Table.Td>{u.label}</Table.Td>
+                                    <Table.Td ta="right" className="tnum">
+                                        <Money value={u.amount} />
+                                    </Table.Td>
+                                </Table.Tr>
+                            ))}
+                        </Table.Tbody>
+                    </Table>
+                </Section>
+            )}
         </>
     );
 }
@@ -364,18 +597,20 @@ type IndexRow = {
     party: string;
     document: string;
     total: number;
-    applied: number;
+    status: string;
     balance: number;
     url: string;
 };
 
 export function ReturnIndex({
     table,
+    filterOptions,
     title,
     partyLabel,
     balanceLabel,
 }: {
     table: Paginated<IndexRow>;
+    filterOptions: { status: Record<string, string> };
     title: string;
     partyLabel: string;
     balanceLabel: string;
@@ -409,6 +644,12 @@ export function ReturnIndex({
             hideOnMobile: true,
             render: (r) => <Money value={r.balance} />,
         },
+        {
+            key: 'status',
+            label: 'Status',
+            hideOnMobile: true,
+            render: (r) => <StatusBadge value={r.status} map={STATUS} />,
+        },
     ];
 
     return (
@@ -421,6 +662,14 @@ export function ReturnIndex({
             <DataTable
                 table={table}
                 columns={columns}
+                filters={[
+                    {
+                        name: 'status',
+                        label: 'Status',
+                        type: 'select',
+                        options: filterOptions.status,
+                    },
+                ]}
                 emptyText="Belum ada retur."
                 searchPlaceholder="Cari nomor, pihak, atau dokumen asal…"
             />

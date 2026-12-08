@@ -11,12 +11,14 @@ use App\Domain\Inventory\Models\StockReceipt;
 use App\Domain\Payroll\Models\PayrollRun;
 use App\Domain\Payroll\Models\PayslipLine;
 use App\Domain\Purchasing\Models\PurchaseReturn;
+use App\Domain\Purchasing\Models\PurchaseReturnCreditUse;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Models\SupplierPayment;
 use App\Domain\Sales\Models\DeliveryOrder;
 use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\InvoicePayment;
 use App\Domain\Sales\Models\SalesReturn;
+use App\Domain\Sales\Models\SalesReturnCreditUse;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -106,6 +108,29 @@ final class Ledger
         ], $return);
     }
 
+    public static function salesReturnVoid(SalesReturn $return): ?Journal
+    {
+        return self::undo("sales-return:{$return->id}", "retur {$return->number} dibatalkan");
+    }
+
+    /** Saldo kredit pelanggan dipakai membayar faktur: Dr saldo kredit pelanggan, Cr piutang usaha. */
+    public static function salesCreditUse(SalesReturnCreditUse $use, SalesReturn $return): ?Journal
+    {
+        return self::post("sales-credit-use:{$use->id}", $use->used_on, "Pemakaian saldo kredit {$return->number} untuk faktur {$use->invoice->number}", [
+            ['account' => self::account('customer_deposit'), 'debit' => $use->amount, 'memo' => $return->customer->name],
+            ['account' => self::account('receivable'), 'credit' => $use->amount, 'memo' => $return->customer->name],
+        ], $use);
+    }
+
+    /** Saldo kredit dikembalikan ke pelanggan sebagai uang: Dr saldo kredit pelanggan, Cr kas/bank. */
+    public static function salesCreditRefund(SalesReturnCreditUse $use, SalesReturn $return, Account $account): ?Journal
+    {
+        return self::post("sales-credit-use:{$use->id}", $use->used_on, "Pengembalian saldo kredit {$return->number} ke pelanggan", [
+            ['account' => self::account('customer_deposit'), 'debit' => $use->amount, 'memo' => $return->customer->name],
+            ['account' => $account, 'credit' => $use->amount, 'memo' => $return->number],
+        ], $use);
+    }
+
     /**
      * Retur pembelian: utang berkurang (sebesar yang dipakai) dan kelebihannya jadi piutang ke pemasok; PPN masukan dan nilai barang dikreditkan.
      * Barang bergudang keluar dari persediaan pada harga pokok, selisihnya dengan harga tagihan ke selisih harga pembelian; selain itu ke akun biaya barisnya.
@@ -130,6 +155,29 @@ final class Ledger
         }
 
         return self::post("purchase-return:{$return->id}", $return->return_date, "Retur pembelian {$return->number} atas tagihan {$return->bill->number}", $lines, $return);
+    }
+
+    public static function purchaseReturnVoid(PurchaseReturn $return): ?Journal
+    {
+        return self::undo("purchase-return:{$return->id}", "retur {$return->number} dibatalkan");
+    }
+
+    /** Piutang ke pemasok dipakai mengurangi tagihan: Dr utang usaha, Cr piutang ke pemasok. */
+    public static function purchaseCreditUse(PurchaseReturnCreditUse $use, PurchaseReturn $return): ?Journal
+    {
+        return self::post("purchase-credit-use:{$use->id}", $use->used_on, "Pemakaian piutang {$return->number} untuk tagihan {$use->bill->number}", [
+            ['account' => self::account('payable'), 'debit' => $use->amount, 'memo' => $return->supplier->name],
+            ['account' => self::account('supplier_deposit'), 'credit' => $use->amount, 'memo' => $return->supplier->name],
+        ], $use);
+    }
+
+    /** Pemasok mengembalikan uang: Dr kas/bank, Cr piutang ke pemasok. */
+    public static function purchaseCreditRefund(PurchaseReturnCreditUse $use, PurchaseReturn $return, Account $account): ?Journal
+    {
+        return self::post("purchase-credit-use:{$use->id}", $use->used_on, "Penerimaan kembali piutang {$return->number} dari pemasok", [
+            ['account' => $account, 'debit' => $use->amount, 'memo' => $return->number],
+            ['account' => self::account('supplier_deposit'), 'credit' => $use->amount, 'memo' => $return->supplier->name],
+        ], $use);
     }
 
     public static function receipt(StockReceipt $receipt): ?Journal

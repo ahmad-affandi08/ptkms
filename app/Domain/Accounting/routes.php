@@ -3,6 +3,8 @@
 use App\Domain\Accounting\Http\Controllers\AccountController;
 use App\Domain\Accounting\Http\Controllers\AccountingSettingsController;
 use App\Domain\Accounting\Http\Controllers\BankReconciliationController;
+use App\Domain\Accounting\Http\Controllers\BudgetController;
+use App\Domain\Accounting\Http\Controllers\BudgetReportController;
 use App\Domain\Accounting\Http\Controllers\FinanceVoucherController;
 use App\Domain\Accounting\Http\Controllers\FixedAssetController;
 use App\Domain\Accounting\Http\Controllers\JournalController;
@@ -23,6 +25,12 @@ Route::middleware('can:akuntansi.pengaturan')->group(function () {
     Route::get('accounting-settings', [AccountingSettingsController::class, 'edit'])->name('settings.edit');
     Route::put('accounting-settings', [AccountingSettingsController::class, 'update'])->name('settings.update');
     Route::post('reconciliation/backfill', [ReportController::class, 'backfill'])->name('reconciliation.backfill');
+});
+
+Route::middleware('can:anggaran.kelola')->group(function () {
+    Route::post('budgets', [BudgetController::class, 'store'])->name('budgets.store');
+    Route::put('budgets/{budget}', [BudgetController::class, 'update'])->whereNumber('budget')->name('budgets.update');
+    Route::delete('budgets/{budget}', [BudgetController::class, 'destroy'])->whereNumber('budget')->name('budgets.destroy');
 });
 
 Route::middleware('can:akuntansi.jurnal')->group(function () {
@@ -48,6 +56,10 @@ Route::middleware('can:akuntansi.lihat')->group(function () {
     Route::get('reconciliation', [ReportController::class, 'reconciliation'])->name('reconciliation.index');
     Route::get('bank-reconciliations', [BankReconciliationController::class, 'index'])->name('bank-reconciliations.index');
     Route::get('bank-reconciliations/{bank_reconciliation}', [BankReconciliationController::class, 'show'])->whereNumber('bank_reconciliation')->name('bank-reconciliations.show');
+    Route::get('budgets', [BudgetController::class, 'index'])->name('budgets.index');
+    Route::get('budgets/{budget}', [BudgetController::class, 'show'])->whereNumber('budget')->name('budgets.show');
+    Route::get('budget-report', [BudgetReportController::class, 'index'])->name('budget-report.index');
+    Route::get('budget-report.csv', [BudgetReportController::class, 'csv'])->name('budget-report.csv');
     Route::get('vat', [VatReportController::class, 'index'])->name('vat.index');
     Route::get('vat.csv', [VatReportController::class, 'csv'])->name('vat.csv');
 });

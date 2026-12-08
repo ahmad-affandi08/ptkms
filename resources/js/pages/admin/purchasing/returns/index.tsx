@@ -1,8 +1,11 @@
 import { ReturnIndex } from '../../returns/_shared';
 
-export default function PurchaseReturnIndex(props: {
-    table: React.ComponentProps<typeof ReturnIndex>['table'];
-}) {
+export default function PurchaseReturnIndex(
+    props: Pick<
+        React.ComponentProps<typeof ReturnIndex>,
+        'table' | 'filterOptions'
+    >,
+) {
     return (
         <ReturnIndex
             {...props}

@@ -65,7 +65,9 @@ type Props = {
     }[];
     methods: Record<string, string>;
     accounts: Record<string, string>;
+    credit_available: number;
     actions: {
+        use_credit: boolean;
         return: boolean;
         tax_no: boolean;
         void: boolean;
@@ -74,6 +76,7 @@ type Props = {
     urls: {
         index: string;
         pdf: string;
+        use_credit: string;
         return: string;
         update: string;
         void: string;
@@ -185,6 +188,7 @@ export default function InvoiceShow({
     returns,
     methods,
     accounts,
+    credit_available,
     actions,
     urls,
 }: Props) {
@@ -206,6 +210,35 @@ export default function InvoiceShow({
                                 methods={methods}
                                 accounts={accounts}
                                 url={urls.pay}
+                            />
+                        )}
+                        {actions.use_credit && (
+                            <ActionButton
+                                label="Pakai saldo kredit"
+                                url={urls.use_credit}
+                                icon="wallet"
+                                modalTitle={`Pakai saldo kredit pelanggan (tersedia ${credit_available.toLocaleString('id-ID')})`}
+                                fields={[
+                                    {
+                                        name: 'amount',
+                                        label: 'Jumlah (Rp)',
+                                        type: 'number',
+                                        required: true,
+                                        defaultValue: Math.min(
+                                            credit_available,
+                                            i.outstanding,
+                                        ),
+                                    },
+                                    {
+                                        name: 'used_on',
+                                        label: 'Tanggal',
+                                        type: 'date',
+                                        required: true,
+                                        defaultValue: new Date()
+                                            .toISOString()
+                                            .slice(0, 10),
+                                    },
+                                ]}
                             />
                         )}
                         {actions.return && (

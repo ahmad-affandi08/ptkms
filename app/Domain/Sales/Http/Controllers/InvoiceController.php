@@ -9,7 +9,9 @@ use App\Domain\Sales\Models\Invoice;
 use App\Domain\Sales\Models\InvoiceLine;
 use App\Domain\Sales\Models\InvoicePayment;
 use App\Domain\Sales\Models\SalesOrder;
+use App\Domain\Sales\Models\SalesReturn;
 use App\Support\Biz;
+use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -68,14 +70,15 @@ class InvoiceController extends SalesController
                 'id' => $l->id, 'description' => $l->description, 'qty' => $l->qty, 'unit' => $l->unit, 'unit_price' => $l->unit_price, 'discount_pct' => $l->discount_pct,
                 'tax_rate' => $l->tax_rate, 'line_total' => $l->line_total,
             ])->values(),
-            'payments' => $i->payments->map(fn (InvoicePayment $p) => ['id' => $p->id, 'paid_on' => $p->paid_on->toDateString(), 'amount' => $p->amount, 'method' => $p->method, 'reference' => $p->reference, 'receipt_url' => $p->method === 'credit' ? null : route('documents.pdf', ['type' => 'receipt', 'id' => $p->id])])->values(),
-            'methods' => InvoicePayment::METHODS + ['credit' => 'Nota kredit (retur)'],
+            'payments' => $i->payments->map(fn (InvoicePayment $p) => ['id' => $p->id, 'paid_on' => $p->paid_on->toDateString(), 'amount' => $p->amount, 'method' => $p->method, 'reference' => $p->reference, 'receipt_url' => in_array($p->method, ['credit', 'credit_use'], true) ? null : route('documents.pdf', ['type' => 'receipt', 'id' => $p->id])])->values(),
+            'methods' => InvoicePayment::METHODS + ['credit' => 'Nota kredit (retur)', 'credit_use' => 'Pemakaian saldo kredit'],
             'returns' => $i->returns->map(fn ($r) => ['id' => $r->id, 'number' => $r->number, 'date' => $r->return_date->toDateString(), 'total' => $r->total, 'url' => route('admin.sales.sales-returns.show', $r)])->values(),
             'accounts' => $manage ? Account::usable()->where('is_bank', true)->get()->mapWithKeys(fn (Account $a) => [$a->id => $a->label()])->all() : [],
-            'actions' => ['return' => $issued && $manage, 'tax_no' => $issued && $manage, 'void' => $issued && $i->paid_total <= 0 && $manage, 'pay' => $issued && $manage && $i->outstanding() > 0],
+            'credit_available' => SalesReturn::customerCredit($i->customer_id),
+            'actions' => ['use_credit' => $issued && $manage && $i->outstanding() > 0 && SalesReturn::customerCredit($i->customer_id) > 0, 'return' => $issued && $manage, 'tax_no' => $issued && $manage, 'void' => $issued && $i->paid_total <= 0 && $manage, 'pay' => $issued && $manage && $i->outstanding() > 0],
             'urls' => [
                 'index' => route('admin.sales.invoices.index'), 'pdf' => route('documents.pdf', ['type' => 'invoice', 'id' => $i->id]),
-                'return' => route('admin.sales.sales-returns.create', ['invoice' => $i->id]), 'update' => route('admin.sales.invoices.update', $i), 'void' => route('admin.sales.invoices.void', $i), 'pay' => route('admin.sales.invoices.payments.store', $i),
+                'use_credit' => route('admin.sales.invoices.use-credit', $i), 'return' => route('admin.sales.sales-returns.create', ['invoice' => $i->id]), 'update' => route('admin.sales.invoices.update', $i), 'void' => route('admin.sales.invoices.void', $i), 'pay' => route('admin.sales.invoices.payments.store', $i),
             ],
         ]);
     }
@@ -97,6 +100,17 @@ class InvoiceController extends SalesController
         $i->void($request->validate(['reason' => ['required', 'string', 'max:255']])['reason']);
 
         return back()->with('success', 'Faktur dibatalkan.');
+    }
+
+    /** Pakai saldo kredit pelanggan (dari retur) untuk membayar faktur ini. */
+    public function useCredit(Request $request, string $invoice): RedirectResponse
+    {
+        $i = Invoice::visibleTo($request->user())->findOrFail($invoice);
+        $this->abortUnless($request->user()->can('faktur.kelola'));
+        $data = $request->validate(['amount' => ['required', 'numeric', 'min:1'], 'used_on' => ['required', 'date']]);
+        $used = SalesReturn::useCredit($i, (float) $data['amount'], Carbon::parse($data['used_on']), $request->user());
+
+        return back()->with('success', 'Saldo kredit dipakai '.Money::rp($used).'.');
     }
 
     public function pay(Request $request, string $invoice): RedirectResponse

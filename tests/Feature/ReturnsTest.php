@@ -137,14 +137,14 @@ class ReturnsTest extends TestCase
         $invoice->refresh()->void('coba');
     }
 
-    public function test_serial_tracked_goods_cannot_be_restocked_and_dates_and_status_are_checked(): void
+    public function test_a_serial_tracked_return_needs_serial_numbers_and_dates_and_status_are_checked(): void
     {
         $by = $this->user();
         $invoice = $this->invoice('serial');
         $line = $invoice->lines()->firstOrFail();
 
         foreach ([
-            [CarbonImmutable::parse('2026-12-10'), [$line->id => ['qty' => 1, 'restock' => true]]],  // bernomor seri tidak bisa dikembalikan ke stok
+            [CarbonImmutable::parse('2026-12-10'), [$line->id => ['qty' => 1, 'restock' => true]]],  // bernomor seri wajib memilih nomor seri
             [CarbonImmutable::parse('2026-11-30'), [$line->id => ['qty' => 1]]],                       // sebelum tanggal faktur
             [CarbonImmutable::parse('2027-01-10'), [$line->id => ['qty' => 1]]],                       // masa depan
             [CarbonImmutable::parse('2026-12-10'), [$line->id => ['qty' => 0]]],                       // tidak ada yang dipilih

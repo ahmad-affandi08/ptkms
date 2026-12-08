@@ -37,6 +37,7 @@ class Journal extends Model
         'invoice' => 'Faktur penjualan', 'invoice_payment' => 'Pembayaran pelanggan', 'delivery_order' => 'Surat jalan', 'stock_receipt' => 'Penerimaan barang',
         'stock_adjustment' => 'Penyesuaian stok', 'supplier_bill' => 'Tagihan pemasok', 'supplier_payment' => 'Pembayaran pemasok', 'finance_voucher' => 'Voucher pembayaran',
         'payroll_run' => 'Penggajian', 'fixed_asset' => 'Aset tetap', 'sales_return' => 'Retur penjualan', 'purchase_return' => 'Retur pembelian',
+        'sales_return_credit_use' => 'Saldo kredit pelanggan', 'purchase_return_credit_use' => 'Piutang ke pemasok',
     ];
 
     protected $guarded = [];

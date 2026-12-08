@@ -6,6 +6,7 @@ use App\Admin\Table;
 use App\Domain\Accounting\Models\Account;
 use App\Domain\Purchasing\Http\Requests\SupplierBillRequest;
 use App\Domain\Purchasing\Models\PurchaseOrder;
+use App\Domain\Purchasing\Models\PurchaseReturn;
 use App\Domain\Purchasing\Models\Supplier;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Purchasing\Models\SupplierBillLine;
@@ -14,6 +15,8 @@ use App\Domain\Purchasing\Support\PurchaseSettings;
 use App\Domain\Sales\Support\SalesSettings;
 use App\Http\Controllers\Controller;
 use App\Support\Biz;
+use App\Support\Money;
+use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -100,11 +103,12 @@ class SupplierBillController extends Controller
             ],
             'abilities' => [
                 'edit' => $manage && $b->status === 'draft', 'post' => $manage && $b->status === 'draft', 'delete' => $manage && $b->status === 'draft', 'release' => $b->canReleaseBy($user),
-                'return' => $manage && $open, 'tax_number' => $manage && $open, 'void' => $manage && $open && $b->paid_total <= 0,
+                'return' => $manage && $open, 'use_credit' => $manage && $open && $b->outstanding() > 0 && PurchaseReturn::supplierCredit($b->supplier_id) > 0, 'tax_number' => $manage && $open, 'void' => $manage && $open && $b->paid_total <= 0,
             ],
+            'credit_available' => PurchaseReturn::supplierCredit($b->supplier_id),
             'tolerance_pct' => (float) PurchaseSettings::get('bill_tolerance_pct'),
             'urls' => [
-                'return' => route('admin.purchasing.purchase-returns.create', ['bill' => $b->id]), 'index' => route('admin.purchasing.supplier-bills.index'), 'edit' => route('admin.purchasing.supplier-bills.edit', $b), 'post' => route('admin.purchasing.supplier-bills.post', $b),
+                'return' => route('admin.purchasing.purchase-returns.create', ['bill' => $b->id]), 'use_credit' => route('admin.purchasing.supplier-bills.use-credit', $b), 'index' => route('admin.purchasing.supplier-bills.index'), 'edit' => route('admin.purchasing.supplier-bills.edit', $b), 'post' => route('admin.purchasing.supplier-bills.post', $b),
                 'destroy' => route('admin.purchasing.supplier-bills.destroy', $b), 'release' => route('admin.purchasing.supplier-bills.release', $b),
                 'tax_number' => route('admin.purchasing.supplier-bills.tax-number', $b), 'void' => route('admin.purchasing.supplier-bills.void', $b),
             ],
@@ -172,6 +176,15 @@ class SupplierBillController extends Controller
         $supplierBill->void($data['reason']);
 
         return back()->with('success', 'Tagihan dibatalkan.');
+    }
+
+    /** Pakai piutang ke pemasok (dari retur) untuk mengurangi tagihan ini. */
+    public function useCredit(Request $request, SupplierBill $supplierBill): RedirectResponse
+    {
+        $data = $request->validate(['amount' => ['required', 'numeric', 'min:1'], 'used_on' => ['required', 'date']]);
+        $used = PurchaseReturn::useCredit($supplierBill, (float) $data['amount'], CarbonImmutable::parse($data['used_on']), $request->user());
+
+        return back()->with('success', 'Piutang ke pemasok dipakai '.Money::rp($used).'.');
     }
 
     /** @param  array<int, array<string, mixed>>  $lines */
