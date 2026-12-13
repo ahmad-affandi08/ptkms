@@ -46,9 +46,15 @@ final class Shell
         $optional = array_values(array_filter(['servis', 'persetujuan', 'gudang', 'ajuan'], $has));
         $chosen = [...$keep, ...array_slice($optional, 0, self::MAX_TABS - count($keep))];
 
-        // Urutan tampil tetap: Beranda, kerja (servis/persetujuan/gudang), Absen di tengah, Pengajuan, Saya.
+        // Absen (tombol bundar) selalu di tengah: tab kerja pertama di kirinya, yang kedua (atau satu-satunya) di kanannya, lalu Saya di ujung.
+        $work = array_values(array_filter($chosen, fn (string $key) => ! in_array($key, ['home', 'absen', 'saya'], true)));
+        $hasAbsen = in_array('absen', $chosen, true);
+        $order = $hasAbsen
+            ? ['home', ...(count($work) >= 2 ? [$work[0]] : []), 'absen', ...array_slice($work, count($work) >= 2 ? 1 : 0), 'saya']
+            : ['home', ...$work, 'saya'];
+
         $tabs = [];
-        foreach (['home', 'servis', 'persetujuan', 'gudang', 'absen', 'ajuan', 'saya'] as $key) {
+        foreach ($order as $key) {
             in_array($key, $chosen, true) && $tabs[] = ['key' => $key, 'label' => $labels[$key], 'url' => route($routes[$key])];
         }
 

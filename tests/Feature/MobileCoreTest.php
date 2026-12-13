@@ -193,6 +193,7 @@ class MobileCoreTest extends TestCase
         $this->employee($director);
         $tabs = $keys($director);
         $this->assertLessThanOrEqual(5, count($tabs));
+        $this->assertSame(['home', 'servis', 'absen', 'persetujuan', 'saya'], $tabs, 'Absen tetap di tengah');
         $this->assertSame(['home', 'absen', 'saya'], array_values(array_intersect($tabs, ['home', 'absen', 'saya'])));
 
         $this->actingAs($director)->get(route('admin.mobile.home'))->assertOk()->assertInertia(fn (Assert $page) => $page
