@@ -8,9 +8,11 @@ use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\PublicSiteOnly;
 use App\Http\Middleware\SetLocale;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(PublicSiteOnly::class)->group(function () {
+// Header Link (preload aset) hanya untuk situs publik: di panel admin daftarnya panjang dan bersama cookie sesi melewati buffer fastcgi 4k nginx (502).
+Route::middleware([PublicSiteOnly::class, AddLinkHeadersForPreloadedAssets::class])->group(function () {
     // Bahasa Indonesia di root, English di /en. Slug sama untuk kedua bahasa.
     foreach (['id' => '', 'en' => 'en'] as $locale => $prefix) {
         Route::prefix($prefix)

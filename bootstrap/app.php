@@ -8,7 +8,6 @@ use App\Support\PdfFailed;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Inertia\Inertia;
@@ -25,7 +24,6 @@ return Application::configure(basePath: dirname(__DIR__))
             AuthenticateSession::class, // kata sandi diganti: sesi di perangkat lain langsung tidak berlaku
             SecurityHeaders::class,
             HandleInertiaRequests::class,
-            AddLinkHeadersForPreloadedAssets::class,
         ]);
         $middleware->alias(['admin' => EnsureAdminUser::class, 'can_any' => CanAny::class]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
