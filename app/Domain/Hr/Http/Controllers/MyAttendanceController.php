@@ -3,13 +3,10 @@
 namespace App\Domain\Hr\Http\Controllers;
 
 use App\Domain\Hr\Http\Requests\ClockRequest;
-use App\Domain\Hr\Models\Attendance;
+use App\Domain\Hr\Support\AttendanceSnapshot;
 use App\Domain\Hr\Support\Clock;
-use App\Domain\Hr\Support\HrSettings;
-use App\Domain\Hr\Support\LeaveLedger;
 use App\Domain\Hr\Support\Staff;
 use App\Http\Controllers\Controller;
-use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -22,27 +19,9 @@ class MyAttendanceController extends Controller
     {
         $employee = Staff::of($request->user()) ?? abort(403);
         $employee->attendance_mode === 'exempt' && abort(403, 'Anda tidak diwajibkan absen.');
-        $employee->load(['location', 'schedule']);
-        $today = Clock::current($employee);
-        $schedule = $employee->workSchedule();
-        $annual = LeaveLedger::annualType();
-        $time = fn (?CarbonInterface $t) => $t?->format('H:i');
 
         return Inertia::render('admin/hr/my-attendance/index', [
-            'now' => now(Clock::timezone($employee))->toIso8601String(),
-            'timezone' => $today->timezone ?? Clock::timezone($employee),
-            'schedule' => $schedule ? substr($schedule->start_time, 0, 5).' – '.substr($schedule->end_time, 0, 5) : null,
-            'employee' => ['name' => $employee->full_name, 'mode' => $employee->attendance_mode, 'location' => $employee->location?->name, 'radius_m' => $employee->location?->radius_m],
-            'today' => $today ? [
-                'in' => $time($today->localIn()), 'out' => $time($today->localOut()), 'late_minutes' => $today->late_minutes, 'early_leave_minutes' => $today->early_leave_minutes,
-                'work_minutes' => $today->work_minutes,
-            ] : null,
-            'noLocation' => $employee->attendance_mode === 'office' && ! $employee->location,
-            'selfie' => (bool) HrSettings::get('require_selfie'),
-            'leaveBalance' => $annual ? LeaveLedger::available($employee, $annual) : null,
-            'recent' => Attendance::where('employee_id', $employee->id)->orderByDesc('date')->limit(14)->get()->map(fn (Attendance $a) => [
-                'id' => $a->id, 'date' => $a->date->toDateString(), 'in' => $time($a->localIn()), 'out' => $time($a->localOut()), 'late_minutes' => $a->late_minutes, 'mode' => $a->mode,
-            ])->all(),
+            ...AttendanceSnapshot::for($employee),
             'urls' => [
                 'clock_in' => route('admin.hr.my-attendance.clock-in'), 'clock_out' => route('admin.hr.my-attendance.clock-out'),
                 'leave' => route('admin.hr.leave-requests.create'), 'overtime' => route('admin.hr.overtime-requests.create'), 'correction' => route('admin.hr.attendance-corrections.create'),

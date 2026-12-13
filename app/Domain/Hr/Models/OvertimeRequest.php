@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * @property CarbonInterface $date
+ * @property CarbonInterface|null $decided_at
  */
 class OvertimeRequest extends Model
 {
@@ -89,6 +90,28 @@ class OvertimeRequest extends Model
             self::weekHours($employee, $date) + $hours > Overtime::MAX_WEEKLY_HOURS => 'Lembur paling banyak '.Overtime::MAX_WEEKLY_HOURS.' jam seminggu (PP 35/2021 Pasal 26).',
             default => null,
         };
+    }
+
+    /**
+     * Jam, pengali, dan masalah sebelum diajukan (masukan mentah dari query; null bila belum lengkap). Dipakai form desktop dan mobile.
+     *
+     * @return array{hours: float, day_label: string, weighted: float, problem: string|null}|null
+     */
+    public static function preview(Employee $employee, mixed $date, mixed $start, mixed $end): ?array
+    {
+        $valid = fn ($v) => is_string($v) && preg_match('/^\d{2}:\d{2}$/', $v);
+        if (! (is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && $valid($start) && $valid($end))) {
+            return null;
+        }
+        $day = Carbon::parse($date);
+        $hours = self::hoursBetween($start, $end);
+        $type = Workdays::dayType($employee->workSchedule(), $day);
+
+        return [
+            'hours' => $hours, 'day_label' => Overtime::DAY_TYPES[$type],
+            'weighted' => Overtime::weighted($hours, $type, count($employee->workSchedule()->work_days ?? [1, 2, 3, 4, 5])),
+            'problem' => self::problem($employee, $day, $start, $end),
+        ];
     }
 
     public static function file(Employee $employee, CarbonInterface $date, string $start, string $end, string $reason): self

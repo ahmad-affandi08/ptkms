@@ -396,6 +396,26 @@ class BusinessTrip extends Model implements HasMedia
         ])->all());
     }
 
+    /**
+     * Isian formulir pertanggungjawaban: biaya sebenarnya per hari, hotel, dan uang makan. Belum pernah disimpan = isian awal sama dengan rencana.
+     *
+     * @return array<string, mixed>
+     */
+    public function settlementValues(): array
+    {
+        $fresh = $this->settlement_status === null;
+
+        return [
+            'days' => $this->days->map(fn (BusinessTripDay $d) => [
+                'date' => $d->date->toDateString(), 'city' => $d->city, 'customer' => $d->customer,
+                'planned_total' => $d->total(),
+                ...collect(BusinessTripDay::COSTS)->keys()->mapWithKeys(fn (string $c) => [BusinessTripDay::actual($c) => (float) $d->getAttribute($fresh ? $c : BusinessTripDay::actual($c))])->all(),
+                'act_other_label' => $fresh ? $d->other_label : $d->act_other_label,
+            ])->all(),
+            'actual_hotel' => $fresh ? $this->hotel_total : $this->actual_hotel, 'actual_meal' => $fresh ? $this->meal_total : $this->actual_meal, 'settlement_note' => $this->settlement_note ?? '',
+        ];
+    }
+
     /** Pemilik boleh mengisi pertanggungjawaban setelah perjalanannya selesai, sampai Keuangan menyetujuinya. */
     public function canSettleBy(User $user): bool
     {

@@ -4,7 +4,6 @@ namespace App\Domain\Hr\Http\Controllers;
 
 use App\Admin\Table;
 use App\Domain\Hr\Http\Requests\StoreLeaveRequest;
-use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\LeaveType;
 use App\Domain\Hr\Support\LeaveLedger;
@@ -71,7 +70,7 @@ class LeaveRequestController extends Controller
             ])->all(),
             'defaults' => ['contact_phone' => (string) $employee->phone],
             // Hitungan hari dan saldo dimuat sebagian (partial reload) saat isian berubah, supaya karyawan tahu sebelum mengajukan.
-            'preview' => Inertia::optional(fn () => $this->preview($employee, $request)),
+            'preview' => Inertia::optional(fn () => LeaveRequest::preview($employee, $request->query('leave_type_id'), $request->query('start_date'), $request->query('end_date'), $request->query('half_day'))),
             'urls' => ['index' => route('admin.hr.leave-requests.index'), 'store' => route('admin.hr.leave-requests.store'), 'create' => route('admin.hr.leave-requests.create')],
         ]);
     }
@@ -130,29 +129,5 @@ class LeaveRequestController extends Controller
             'reject_url' => $decide ? route('admin.hr.leave-requests.reject', $r) : null,
             'cancel_url' => $r->canCancelBy($user) ? route('admin.hr.leave-requests.cancel', $r) : null,
         ];
-    }
-
-    /** @return array{days: float, balance: float|null, problem: string|null, attachment_required: bool}|null */
-    private function preview(Employee $employee, Request $request): ?array
-    {
-        $type = LeaveType::whereKey($request->query('leave_type_id'))->first();
-        $from = $this->date($request->query('start_date'));
-        $to = $this->date($request->query('end_date'));
-        if (! $type || ! $from || ! $to) {
-            return null;
-        }
-        $half = $request->string('half_day')->toString() ?: null;
-
-        return [
-            'days' => LeaveRequest::countDays($employee, $type, $from, $to, $half),
-            'balance' => $type->uses_balance ? LeaveLedger::available($employee, $type, $from) : null,
-            'problem' => LeaveRequest::problem($employee, $type, $from, $to, $half),
-            'attachment_required' => $type->attachment_after_days !== null && LeaveRequest::countDays($employee, $type, $from, $to, null) > $type->attachment_after_days,
-        ];
-    }
-
-    private function date(mixed $value): ?Carbon
-    {
-        return is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? Carbon::parse($value) : null;
     }
 }

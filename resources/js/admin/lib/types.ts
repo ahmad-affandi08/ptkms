@@ -23,6 +23,7 @@ export type AdminUrls = {
     notifications_read: string;
     logout: string;
     profile: string;
+    mobile: string;
 };
 
 export type AdminShared = {

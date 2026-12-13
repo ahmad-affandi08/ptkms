@@ -25,7 +25,7 @@ final class Shared
                 'unread' => $user->unreadNotifications()->count(),
                 'urls' => [
                     'dashboard' => route('admin.dashboard'), 'notifications' => route('admin.notifications.index'), 'search' => route('admin.search'), 'notifications_read' => route('admin.notifications.read'),
-                    'logout' => route('admin.logout'), 'profile' => route('admin.profile.edit'),
+                    'logout' => route('admin.logout'), 'profile' => route('admin.profile.edit'), 'mobile' => route('admin.mobile.home'),
                 ],
             ],
         ];

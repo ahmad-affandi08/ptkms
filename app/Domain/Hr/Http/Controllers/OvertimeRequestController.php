@@ -4,11 +4,9 @@ namespace App\Domain\Hr\Http\Controllers;
 
 use App\Admin\Table;
 use App\Domain\Hr\Http\Requests\StoreOvertimeRequest;
-use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\OvertimeRequest;
 use App\Domain\Hr\Support\Overtime;
 use App\Domain\Hr\Support\Staff;
-use App\Domain\Hr\Support\Workdays;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Biz;
@@ -47,7 +45,7 @@ class OvertimeRequestController extends Controller
 
         return Inertia::render('admin/hr/overtime-requests/create', [
             'defaults' => ['date' => Biz::today()->toDateString()],
-            'preview' => Inertia::optional(fn () => $this->preview($employee, $request)),
+            'preview' => Inertia::optional(fn () => OvertimeRequest::preview($employee, $request->query('date'), $request->query('start_time'), $request->query('end_time'))),
             'urls' => ['index' => route('admin.hr.overtime-requests.index'), 'store' => route('admin.hr.overtime-requests.store'), 'create' => route('admin.hr.overtime-requests.create')],
         ]);
     }
@@ -92,27 +90,6 @@ class OvertimeRequestController extends Controller
             'approve_url' => $decide ? route('admin.hr.overtime-requests.approve', $r) : null,
             'reject_url' => $decide ? route('admin.hr.overtime-requests.reject', $r) : null,
             'cancel_url' => $r->canCancelBy($user) ? route('admin.hr.overtime-requests.cancel', $r) : null,
-        ];
-    }
-
-    /** @return array{hours: float, day_label: string, weighted: float, problem: string|null}|null */
-    private function preview(Employee $employee, Request $request): ?array
-    {
-        $date = $request->query('date');
-        $start = $request->query('start_time');
-        $end = $request->query('end_time');
-        $valid = fn ($v) => is_string($v) && preg_match('/^\d{2}:\d{2}$/', $v);
-        if (! (is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && $valid($start) && $valid($end))) {
-            return null;
-        }
-        $day = Carbon::parse($date);
-        $hours = OvertimeRequest::hoursBetween($start, $end);
-        $type = Workdays::dayType($employee->workSchedule(), $day);
-
-        return [
-            'hours' => $hours, 'day_label' => Overtime::DAY_TYPES[$type],
-            'weighted' => Overtime::weighted($hours, $type, count($employee->workSchedule()->work_days ?? [1, 2, 3, 4, 5])),
-            'problem' => OvertimeRequest::problem($employee, $day, $start, $end),
         ];
     }
 }

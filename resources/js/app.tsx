@@ -30,6 +30,11 @@ void createInertiaApp({
             return (await load()).default;
         }
 
+        // Aplikasi mobile (/m) membawa kerangkanya sendiri dan tidak memuat Mantine.
+        if (name.startsWith('admin/m/')) {
+            return (await load()).default;
+        }
+
         // Mantine dan seluruh kerangka admin hanya ikut terunduh lewat impor ini.
         const [{ default: Page }, { AdminLayout, AuthLayout }] =
             await Promise.all([load(), import('@/admin/layouts')]);

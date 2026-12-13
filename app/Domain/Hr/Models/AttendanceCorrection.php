@@ -6,16 +6,19 @@ use App\Domain\Hr\Support\Clock;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\LocksRow;
 use App\Models\User;
+use App\Support\Bell;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
  * @property CarbonInterface $date
+ * @property CarbonInterface|null $decided_at
  */
 class AttendanceCorrection extends Model
 {
@@ -53,6 +56,33 @@ class AttendanceCorrection extends Model
     public function decider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');
+    }
+
+    /**
+     * Ajukan koreksi untuk karyawan dan beri tahu atasan dan SDM.
+     *
+     * @param  array<string, mixed>  $data  date, clock_in, clock_out, reason
+     */
+    public static function file(Employee $employee, array $data): self
+    {
+        $correction = static::create([...Arr::only($data, ['date', 'clock_in', 'clock_out', 'reason']), 'employee_id' => $employee->id]);
+
+        $text = "{$employee->full_name} - {$correction->date->translatedFormat('d M Y')}: {$correction->reason}";
+        $url = route('admin.hr.attendance-corrections.index');
+        Bell::send($employee->manager?->user, 'Pengajuan koreksi absen', $text, $url);
+        User::permission('absensi.kelola')->where('is_active', true)->get()->each(fn (User $hr) => Bell::send($hr, 'Pengajuan koreksi absen', $text, $url));
+
+        return $correction;
+    }
+
+    /** Pemohon membatalkan selama masih menunggu (pemeriksaan pemilik dilakukan pemanggil). */
+    public function cancel(): void
+    {
+        DB::transaction(function () {
+            $this->lockFresh();
+            $this->status === 'pending' || throw new DomainException('Hanya yang menunggu yang bisa dibatalkan.');
+            $this->update(['status' => 'cancelled']);
+        });
     }
 
     /** SDM memutuskan semuanya; atasan hanya untuk bawahannya; tidak ada yang memutuskan koreksinya sendiri. */

@@ -128,6 +128,15 @@ Fitur akuntansi tambahan:
 
 Belum ada, dan perlu dibicarakan dengan akuntan: penutupan tahun (laba tahun lalu tampil sebagai "laba berjalan" di neraca sampai ditutup manual), pencatatan PPh, dan jurnal per proyek atau departemen. Laporan belum dibandingkan dengan Accurate: jalankan paralel beberapa bulan dan cocokkan neraca saldo tiap akhir bulan sebelum meninggalkan Accurate.
 
+## Aplikasi mobile (PWA)
+
+Tampilan ponsel untuk karyawan dan teknisi di **`/admin/m`** (di `dashboard.kmsidn.com/m`): navigasi bawah, tombol besar, dan bisa dipasang di layar utama (manifest `admin/manifest.webmanifest`, `public/sw.js`). Dibuka dari menu pengguna › **Aplikasi mobile**, atau dipasang lewat layar **Saya**. Layar: **Beranda** (absen hari ini, jalan pintas, servis berjalan), **Absen** (GPS, selfie, jarak ke kantor), **Servis** (daftar, laporan, foto, tanda tangan pelanggan), **Pengajuan** (cuti, lembur, koreksi, dinas), **Slip gaji**, **Saya**, dan **Notifikasi**.
+
+- Tidak ada aturan bisnis baru: layar mobile memakai model dan logika domain yang sama (`Clock`, `LeaveRequest`, `ServiceReport`, `PayslipController::data`, dst.), jadi hasilnya sama dengan layar desktop. Kodenya di `app/Domain/Mobile` (satu berkas rute per area di `routes/`), layarnya di `resources/js/pages/admin/m`, komponennya di `resources/js/admin/mobile` (tanpa Mantine), gayanya di `resources/css/mobile.css`.
+- Tab menurut hak pengguna: **Servis** untuk pemegang izin servis, **Absen** dan **Pengajuan** untuk karyawan aktif (Absen tidak untuk yang dibebaskan absen). Akun tanpa data karyawan hanya melihat Beranda dan Saya.
+- Aplikasi butuh internet (absen, laporan, gaji tidak disimpan di cache); tanpa sinyal muncul halaman luring.
+- Rancangan visual (PNG) dan sumbernya ada di `docs/design/mobile`.
+
 ## Deploy ke VPS
 
 **Cara cepat (disarankan):** `scripts/deploy.sh` menjalankan semua langkah di bawah (cadangan database, mode pemeliharaan, kode, dependensi, build, migrasi, cache, layanan) dan **membiarkan situs dalam mode pemeliharaan bila ada langkah gagal** supaya kode setengah jadi tidak melayani pengunjung. Jalankan di server dan di latar belakang agar tahan koneksi SSH putus:

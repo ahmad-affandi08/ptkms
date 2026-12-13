@@ -106,6 +106,7 @@ function Shell({ children }: { children: ReactNode }) {
                             <UserMenu
                                 user={auth.user}
                                 profileUrl={admin.urls.profile}
+                                mobileUrl={admin.urls.mobile}
                                 logoutUrl={admin.urls.logout}
                             />
                         )}

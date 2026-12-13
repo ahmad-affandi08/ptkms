@@ -14,6 +14,7 @@ use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -95,6 +96,30 @@ class LeaveRequest extends Model implements HasMedia
             $type->uses_balance && $days > LeaveLedger::available($employee, $type, $from) => 'Saldo cuti tidak cukup (tersedia '.LeaveLedger::available($employee, $type, $from).' hari).',
             default => null,
         };
+    }
+
+    /**
+     * Hitungan hari, saldo, dan masalah sebelum diajukan (masukan mentah dari query; null bila belum lengkap). Dipakai form desktop dan mobile.
+     *
+     * @return array{days: float, balance: float|null, problem: string|null, attachment_required: bool}|null
+     */
+    public static function preview(Employee $employee, mixed $typeId, mixed $start, mixed $end, mixed $half): ?array
+    {
+        $date = fn (mixed $v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? Carbon::parse($v) : null;
+        $type = LeaveType::whereKey($typeId)->first();
+        $from = $date($start);
+        $to = $date($end);
+        if (! $type || ! $from || ! $to) {
+            return null;
+        }
+        $half = is_string($half) && $half !== '' ? $half : null;
+
+        return [
+            'days' => self::countDays($employee, $type, $from, $to, $half),
+            'balance' => $type->uses_balance ? LeaveLedger::available($employee, $type, $from) : null,
+            'problem' => self::problem($employee, $type, $from, $to, $half),
+            'attachment_required' => $type->attachment_after_days !== null && self::countDays($employee, $type, $from, $to, null) > $type->attachment_after_days,
+        ];
     }
 
     private static function overlaps(Employee $employee, CarbonInterface $from, CarbonInterface $to): bool

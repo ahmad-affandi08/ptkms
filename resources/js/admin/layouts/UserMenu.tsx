@@ -1,6 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { Avatar, Menu, Text, UnstyledButton } from '@mantine/core';
-import { IconLogout, IconUser } from '@tabler/icons-react';
+import { IconDeviceMobile, IconLogout, IconUser } from '@tabler/icons-react';
 
 function initials(name: string) {
     return name
@@ -14,10 +14,12 @@ function initials(name: string) {
 export function UserMenu({
     user,
     profileUrl,
+    mobileUrl,
     logoutUrl,
 }: {
     user: { name: string; email: string };
     profileUrl: string;
+    mobileUrl: string;
     logoutUrl: string;
 }) {
     return (
@@ -63,6 +65,13 @@ export function UserMenu({
                     leftSection={<IconUser size={15} />}
                 >
                     Profil
+                </Menu.Item>
+                <Menu.Item
+                    component="a"
+                    href={mobileUrl}
+                    leftSection={<IconDeviceMobile size={15} />}
+                >
+                    Aplikasi mobile
                 </Menu.Item>
                 <Menu.Item
                     color="red"

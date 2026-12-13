@@ -1,5 +1,6 @@
 @php
     $isAdmin = str_starts_with($page['component'], 'admin/');
+    $isMobile = str_starts_with($page['component'], 'admin/m/');
     $site = \App\Models\Setting::get();
     $org = array_filter([
         '@context' => 'https://schema.org',
@@ -17,8 +18,15 @@
 <html lang="{{ app()->getLocale() }}" @if ($isAdmin) data-admin @endif>
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#f6f6f4">
+        <meta name="viewport" content="width=device-width, initial-scale=1{{ $isMobile ? ', viewport-fit=cover' : '' }}">
+        <meta name="theme-color" content="{{ $isMobile ? '#b83336' : '#f6f6f4' }}">
+        @if ($isMobile)
+            <link rel="manifest" href="{{ route('admin.mobile.manifest') }}">
+            <meta name="mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-title" content="KMS">
+            <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        @endif
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/images/icon-192.png" type="image/png" sizes="192x192">

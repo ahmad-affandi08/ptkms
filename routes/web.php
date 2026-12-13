@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Mobile\Http\Controllers\ManifestController;
 use App\Http\Controllers\DocumentPdfController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\ServiceReportPdfController;
@@ -51,3 +52,7 @@ $adminDomain && $pdfRoute->domain($adminDomain);
 $documentRoute = Route::get(($adminDomain ? '' : 'admin/').'documents/{type}/{id}/pdf', DocumentPdfController::class)
     ->whereNumber('id')->middleware(['web', 'auth', 'admin'])->name('documents.pdf');
 $adminDomain && $documentRoute->domain($adminDomain);
+
+// Manifest PWA: publik (peramban mengambilnya tanpa cookie), isinya tidak rahasia.
+$manifestRoute = Route::get(($adminDomain ? '' : 'admin/').'manifest.webmanifest', ManifestController::class)->middleware('web')->name('admin.mobile.manifest');
+$adminDomain && $manifestRoute->domain($adminDomain);

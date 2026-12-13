@@ -239,8 +239,12 @@ class ServiceReportController extends Controller
         ];
     }
 
-    /** @return array<string, mixed> */
-    private function detail(ServiceReport $r, User $user): array
+    /**
+     * Dipakai juga oleh aplikasi mobile (Mobile\ServisController) supaya data laporannya sama persis dengan di desktop.
+     *
+     * @return array<string, mixed>
+     */
+    public function detail(ServiceReport $r, User $user): array
     {
         $r->loadMissing(['technician:id,name', 'creator:id,name', 'logs.user:id,name', 'media']);
         $media = fn (string $collection) => $r->getMedia($collection)->map(fn (Media $m) => [

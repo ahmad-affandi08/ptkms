@@ -124,7 +124,7 @@ class PayslipController extends Controller
      *
      * @return array<string, mixed>
      */
-    private static function data(Payslip $payslip): array
+    public static function data(Payslip $payslip): array
     {
         $payslip->loadMissing(['run', 'lines']);
         $by = $payslip->lines->groupBy('kind');

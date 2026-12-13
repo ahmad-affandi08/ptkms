@@ -9,10 +9,7 @@ use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Support\HrSettings;
 use App\Domain\Hr\Support\Staff;
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Support\Bell;
 use App\Support\Biz;
-use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,13 +64,7 @@ class AttendanceCorrectionController extends Controller
 
     public function store(StoreAttendanceCorrectionRequest $request): RedirectResponse
     {
-        $employee = $request->target()->load('manager.user');
-        $correction = AttendanceCorrection::create([...$request->safe()->only(['date', 'clock_in', 'clock_out', 'reason']), 'employee_id' => $employee->id]);
-
-        $text = "{$employee->full_name} - {$correction->date->translatedFormat('d M Y')}: {$correction->reason}";
-        $url = route('admin.hr.attendance-corrections.index');
-        Bell::send($employee->manager?->user, 'Pengajuan koreksi absen', $text, $url);
-        User::permission('absensi.kelola')->where('is_active', true)->get()->each(fn (User $hr) => Bell::send($hr, 'Pengajuan koreksi absen', $text, $url));
+        AttendanceCorrection::file($request->target()->load('manager.user'), $request->safe()->only(['date', 'clock_in', 'clock_out', 'reason']));
 
         return redirect()->route('admin.hr.attendance-corrections.index')->with('success', 'Koreksi absen diajukan.');
     }
@@ -96,8 +87,7 @@ class AttendanceCorrectionController extends Controller
     public function cancel(Request $request, AttendanceCorrection $attendanceCorrection): RedirectResponse
     {
         abort_unless($attendanceCorrection->employee->is(Staff::of($request->user())), 403);
-        $attendanceCorrection->status === 'pending' || throw new DomainException('Hanya yang menunggu yang bisa dibatalkan.');
-        $attendanceCorrection->update(['status' => 'cancelled']);
+        $attendanceCorrection->cancel();
 
         return back()->with('success', 'Pengajuan dibatalkan.');
     }

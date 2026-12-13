@@ -17,25 +17,16 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 /** Pertanggungjawaban perjalanan dinas setelah pulang: biaya sebenarnya, bukti, verifikasi Keuangan, dan voucher kekurangan. */
 class BusinessTripSettlementController extends Controller
 {
-    private const MAX_RECEIPTS = 20;
+    public const MAX_RECEIPTS = 20;
 
     public function edit(Request $request, BusinessTrip $businessTrip): Response
     {
         $t = $businessTrip->load(['employee', 'days']);
         abort_unless($t->canSettleBy($this->user($request)), 403);
-        $fresh = $t->settlement_status === null; // belum pernah disimpan: isian awal = rencana
 
         return Inertia::render('admin/hr/business-trips/settlement', [
             'trip' => ['id' => $t->id, 'number' => $t->number, 'employee' => $t->employee->full_name, 'total_advance' => $t->total_advance, 'review_note' => $t->settlement_review_note],
-            'values' => [
-                'days' => $t->days->map(fn (BusinessTripDay $d) => [
-                    'date' => $d->date->toDateString(), 'city' => $d->city, 'customer' => $d->customer,
-                    'planned_total' => $d->total(),
-                    ...collect(BusinessTripDay::COSTS)->keys()->mapWithKeys(fn (string $c) => [BusinessTripDay::actual($c) => (float) $d->getAttribute($fresh ? $c : BusinessTripDay::actual($c))])->all(),
-                    'act_other_label' => $fresh ? $d->other_label : $d->act_other_label,
-                ])->all(),
-                'actual_hotel' => $fresh ? $t->hotel_total : $t->actual_hotel, 'actual_meal' => $fresh ? $t->meal_total : $t->actual_meal, 'settlement_note' => $t->settlement_note ?? '',
-            ],
+            'values' => $t->settlementValues(),
             'planned' => ['hotel' => $t->hotel_total, 'meal' => $t->meal_total],
             'costs' => BusinessTripDay::COSTS,
             'receipts' => $t->receiptList(true),
