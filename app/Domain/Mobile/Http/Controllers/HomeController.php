@@ -5,6 +5,7 @@ namespace App\Domain\Mobile\Http\Controllers;
 use App\Domain\FieldService\Models\ServiceReport;
 use App\Domain\Hr\Support\Clock;
 use App\Domain\Hr\Support\Staff;
+use App\Domain\Mobile\Support\Shell;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Biz;
@@ -42,7 +43,11 @@ class HomeController extends Controller
         }
 
         $has = fn (string $name) => Route::has($name);
+        $pending = self::pendingDecisions($user);
+        $warehouse = self::warehouseTasks($user);
         $actions = array_values(array_filter([
+            $user->canAny(Shell::APPROVER_PERMISSIONS) && $has('admin.mobile.persetujuan.index') ? ['key' => 'persetujuan', 'label' => 'Persetujuan', 'url' => route('admin.mobile.persetujuan.index'), 'badge' => $pending] : null,
+            $user->canAny(Shell::WAREHOUSE_PERMISSIONS) && $has('admin.mobile.gudang.index') ? ['key' => 'gudang', 'label' => 'Gudang', 'url' => route('admin.mobile.gudang.index'), 'badge' => $warehouse] : null,
             $user->canAny(['servis.kelola', 'servis.kerjakan']) && $has('admin.mobile.servis.index') ? ['key' => 'servis', 'label' => 'Servis', 'url' => route('admin.mobile.servis.index')] : null,
             $staff && $has('admin.mobile.ajuan.index') ? ['key' => 'cuti', 'label' => 'Cuti', 'url' => route('admin.mobile.ajuan.index', ['buat' => 'cuti'])] : null,
             $staff && $has('admin.mobile.ajuan.index') ? ['key' => 'lembur', 'label' => 'Lembur', 'url' => route('admin.mobile.ajuan.index', ['buat' => 'lembur'])] : null,
@@ -60,8 +65,6 @@ class HomeController extends Controller
                 ])->all();
         }
 
-        $waiting = Staff::pendingLeave($user) + Staff::pendingOvertime($user) + Staff::pendingCorrections($user) + Staff::pendingTrips($user);
-
         return Inertia::render('admin/m/home', [
             'greeting' => $hour < 4 ? 'Selamat malam' : ($hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 18 ? 'Selamat sore' : 'Selamat malam'))),
             'name' => $name,
@@ -70,7 +73,19 @@ class HomeController extends Controller
             'actions' => $actions,
             'jobs' => $jobs,
             'jobs_url' => $has('admin.mobile.servis.index') ? route('admin.mobile.servis.index') : null,
-            'waiting' => ['count' => $waiting, 'url' => $waiting > 0 ? route('admin.dashboard') : null],
+            'waiting' => ['count' => $pending, 'url' => $pending > 0 ? ($has('admin.mobile.persetujuan.index') ? route('admin.mobile.persetujuan.index') : route('admin.dashboard')) : null],
         ]);
+    }
+
+    /** Hal yang menunggu keputusan pengguna: hitungan yang sama dengan kotak Persetujuan. */
+    private static function pendingDecisions(User $user): int
+    {
+        return $user->canAny(Shell::APPROVER_PERMISSIONS) ? PersetujuanFeed::count($user) : 0;
+    }
+
+    /** Pekerjaan gudang yang menunggu (draf penerimaan + surat jalan draf). */
+    private static function warehouseTasks(User $user): int
+    {
+        return $user->canAny(Shell::WAREHOUSE_PERMISSIONS) ? GudangFeed::count($user) : 0;
     }
 }

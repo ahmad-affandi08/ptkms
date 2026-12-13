@@ -9,26 +9,47 @@ use Illuminate\Support\Facades\Route;
 /** Kerangka aplikasi mobile bagi satu pengguna: tab navigasi bawah yang boleh dipakainya dan tautan umum. */
 final class Shell
 {
+    /** Izin yang membuka kotak Persetujuan: atasan tim, penyetuju dinas/penawaran/pembelian/hutang, pemeriksa voucher, dan pengelola SDM. */
+    public const APPROVER_PERMISSIONS = ['cuti.setujui-tim', 'lembur.setujui-tim', 'perjalanan.setujui', 'penjualan.setujui-diskon', 'pembelian.setujui', 'hutang.setujui', 'voucher.periksa', 'cuti.kelola', 'lembur.kelola', 'absensi.kelola'];
+
+    public const WAREHOUSE_PERMISSIONS = ['stok.lihat', 'stok.kelola', 'pengiriman.kelola'];
+
+    /** Tab bawah paling banyak ini (lebih dari itu tidak muat di ibu jari); sisanya dijangkau dari jalan pintas Beranda. */
+    private const MAX_TABS = 5;
+
     /**
-     * Tab menurut hak pengguna: Servis untuk pemegang izin servis, Absen dan Pengajuan untuk karyawan aktif (Absen tidak untuk yang dibebaskan absen).
+     * Tab menurut hak pengguna. Beranda, Absen (karyawan yang wajib absen), dan Saya selalu ada bila berhak; sisa tempat diisi menurut urutan
+     * prioritas: Servis, Persetujuan (atasan), Gudang, lalu Pengajuan.
      *
      * @return list<array{key: string, label: string, url: string}>
      */
     public static function tabs(User $user): array
     {
         $staff = Staff::of($user);
-        $wanted = [
-            ['home', 'Beranda', true],
-            ['servis', 'Servis', $user->canAny(['servis.kelola', 'servis.kerjakan'])],
-            ['absen', 'Absen', $staff !== null && $staff->attendance_mode !== 'exempt'],
-            ['ajuan', 'Pengajuan', $staff !== null],
-            ['saya', 'Saya', true],
+        $routes = [
+            'home' => 'admin.mobile.home', 'servis' => 'admin.mobile.servis.index', 'persetujuan' => 'admin.mobile.persetujuan.index', 'gudang' => 'admin.mobile.gudang.index',
+            'absen' => 'admin.mobile.absen', 'ajuan' => 'admin.mobile.ajuan.index', 'saya' => 'admin.mobile.saya',
         ];
-        $routes = ['home' => 'admin.mobile.home', 'servis' => 'admin.mobile.servis.index', 'absen' => 'admin.mobile.absen', 'ajuan' => 'admin.mobile.ajuan.index', 'saya' => 'admin.mobile.saya'];
+        $labels = ['home' => 'Beranda', 'servis' => 'Servis', 'persetujuan' => 'Persetujuan', 'gudang' => 'Gudang', 'absen' => 'Absen', 'ajuan' => 'Pengajuan', 'saya' => 'Saya'];
+        $allowed = [
+            'home' => true,
+            'servis' => $user->canAny(['servis.kelola', 'servis.kerjakan']),
+            'persetujuan' => $user->canAny(self::APPROVER_PERMISSIONS),
+            'gudang' => $user->canAny(self::WAREHOUSE_PERMISSIONS),
+            'absen' => $staff !== null && $staff->attendance_mode !== 'exempt',
+            'ajuan' => $staff !== null,
+            'saya' => true,
+        ];
+        $has = fn (string $key) => $allowed[$key] && Route::has($routes[$key]);
 
+        $keep = array_values(array_filter(['home', 'absen', 'saya'], $has));
+        $optional = array_values(array_filter(['servis', 'persetujuan', 'gudang', 'ajuan'], $has));
+        $chosen = [...$keep, ...array_slice($optional, 0, self::MAX_TABS - count($keep))];
+
+        // Urutan tampil tetap: Beranda, kerja (servis/persetujuan/gudang), Absen di tengah, Pengajuan, Saya.
         $tabs = [];
-        foreach ($wanted as [$key, $label, $allowed]) {
-            $allowed && Route::has($routes[$key]) && $tabs[] = ['key' => $key, 'label' => $label, 'url' => route($routes[$key])];
+        foreach (['home', 'servis', 'persetujuan', 'gudang', 'absen', 'ajuan', 'saya'] as $key) {
+            in_array($key, $chosen, true) && $tabs[] = ['key' => $key, 'label' => $labels[$key], 'url' => route($routes[$key])];
         }
 
         return $tabs;

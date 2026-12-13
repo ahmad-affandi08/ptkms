@@ -487,6 +487,25 @@ button.m-card:active {
     justify-content: center;
 }
 
+/* lencana hitungan di pojok tile */
+.m-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: var(--red);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--bg);
+}
+
 /* kartu jam (hero) */
 .m-hero {
     position: relative;

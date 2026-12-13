@@ -1,5 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    IconBuildingWarehouse,
+    IconChecklist,
     IconClock,
     IconFileText,
     IconHome,
@@ -14,6 +16,8 @@ import type { MobileProps } from './types';
 const TAB_ICONS = {
     home: IconHome,
     servis: IconTool,
+    persetujuan: IconChecklist,
+    gudang: IconBuildingWarehouse,
     absen: IconClock,
     ajuan: IconFileText,
     saya: IconUser,
@@ -27,6 +31,8 @@ function activeTab(component: string): string {
         (
             {
                 dinas: 'ajuan',
+                persetujuan: 'persetujuan',
+                gudang: 'gudang',
                 slip: 'saya',
                 absen: 'absen',
                 servis: 'servis',

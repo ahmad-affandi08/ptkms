@@ -175,4 +175,27 @@ class MobileCoreTest extends TestCase
         $this->assertSame(0, $me->unreadNotifications()->count());
         $this->assertSame(1, DatabaseNotification::count());
     }
+
+    public function test_work_tabs_follow_permissions_and_never_exceed_five(): void
+    {
+        $keys = fn (User $u) => collect(Shell::tabs($u))->pluck('key')->all();
+
+        $manager = $this->user(Access::MANAJER);
+        $this->employee($manager);
+        $this->assertSame(['home', 'persetujuan', 'absen', 'ajuan', 'saya'], $keys($manager));
+
+        $warehouse = $this->user(Access::GUDANG);
+        $this->employee($warehouse);
+        $this->assertSame(['home', 'gudang', 'absen', 'ajuan', 'saya'], $keys($warehouse));
+
+        // Direktur memegang semuanya: Beranda, Absen, dan Saya tetap, dua sisanya menurut prioritas; sisanya lewat jalan pintas Beranda.
+        $director = $this->user(Access::DIREKTUR);
+        $this->employee($director);
+        $tabs = $keys($director);
+        $this->assertLessThanOrEqual(5, count($tabs));
+        $this->assertSame(['home', 'absen', 'saya'], array_values(array_intersect($tabs, ['home', 'absen', 'saya'])));
+
+        $this->actingAs($director)->get(route('admin.mobile.home'))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('actions', fn ($a) => collect($a)->pluck('key')->contains('persetujuan') && collect($a)->pluck('key')->contains('gudang')));
+    }
 }

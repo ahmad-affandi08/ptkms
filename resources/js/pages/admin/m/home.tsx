@@ -2,6 +2,8 @@ import { Head, Link } from '@inertiajs/react';
 import {
     IconActivity,
     IconBell,
+    IconBuildingWarehouse,
+    IconChecklist,
     IconCalendar,
     IconCheck,
     IconChevronRight,
@@ -42,7 +44,7 @@ type Attendance = {
     no_location: boolean;
     url: string;
 };
-type Action = { key: string; label: string; url: string };
+type Action = { key: string; label: string; url: string; badge?: number };
 type Job = {
     id: number;
     dispatch_no: string;
@@ -62,6 +64,18 @@ const ACTIONS: Record<
         fg: string;
     }
 > = {
+    persetujuan: {
+        icon: IconChecklist,
+        tone: 'm-amber',
+        bg: '#fcefd0',
+        fg: '#8a5200',
+    },
+    gudang: {
+        icon: IconBuildingWarehouse,
+        tone: 'm-blue',
+        bg: '#e0ecf9',
+        fg: '#1f5a99',
+    },
     servis: { icon: IconTool, tone: 'm-red', bg: '#fbe6e6', fg: '#b83336' },
     cuti: { icon: IconCalendar, tone: 'm-red', bg: '#fbe6e6', fg: '#b83336' },
     lembur: { icon: IconMoon, tone: 'm-blue', bg: '#e0ecf9', fg: '#1f5a99' },
@@ -191,12 +205,11 @@ export default function Home({
 
             {waiting.count > 0 && waiting.url && (
                 <div className="m-mt12">
-                    <a href={waiting.url}>
+                    <Link href={waiting.url}>
                         <Note tone="amber" icon={IconActivity}>
                             {waiting.count} pengajuan menunggu keputusan Anda
-                            (buka tampilan lengkap)
                         </Note>
-                    </a>
+                    </Link>
                 </div>
             )}
 
@@ -218,9 +231,21 @@ export default function Home({
                             <Link key={a.key} href={a.url}>
                                 <div
                                     className="m-qt"
-                                    style={{ background: bg, color: fg }}
+                                    style={{
+                                        background: bg,
+                                        color: fg,
+                                        position: 'relative',
+                                    }}
                                 >
                                     <Icon size={27} stroke={1.8} />
+                                    {!!a.badge && (
+                                        <span
+                                            className="m-badge"
+                                            aria-label={`${a.badge} menunggu`}
+                                        >
+                                            {a.badge > 99 ? '99+' : a.badge}
+                                        </span>
+                                    )}
                                 </div>
                                 {a.label}
                             </Link>
