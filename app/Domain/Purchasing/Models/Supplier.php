@@ -4,6 +4,7 @@ namespace App\Domain\Purchasing\Models;
 
 use App\Domain\Sales\Models\Customer;
 use App\Models\Concerns\Audited;
+use App\Support\DocumentNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -32,7 +33,7 @@ class Supplier extends Model
     protected static function booted(): void
     {
         static::saving(fn (self $supplier) => $supplier->name_key = Customer::key($supplier->name));
-        static::creating(fn (self $supplier) => $supplier->code = filled($supplier->code) ? $supplier->code : 'SUP-'.str_pad((string) ((static::max('id') ?? 0) + 1), 4, '0', STR_PAD_LEFT));
+        static::creating(fn (self $supplier) => $supplier->code = filled($supplier->code) ? $supplier->code : DocumentNumber::code($supplier, 'code', 'SUP'));
     }
 
     public static function nameTaken(string $name, ?int $ignoreId = null): bool

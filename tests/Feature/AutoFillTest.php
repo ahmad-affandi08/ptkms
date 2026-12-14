@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Hr\Models\Employee;
 use App\Domain\Inventory\Models\Item;
+use App\Domain\Purchasing\Models\Supplier;
+use App\Domain\Sales\Models\Customer;
 use App\Domain\Site\Models\Post;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -34,5 +37,19 @@ class AutoFillTest extends TestCase
         $this->assertSame('cara-merawat-alat', $post->slug);
         $this->assertSame('Bersihkan alat setiap hari. Paragraf kedua.', $post->excerpt['id']);
         $this->assertSame('Custom summary', $post->excerpt['en']);
+    }
+
+    public function test_automatic_codes_skip_numbers_already_taken(): void
+    {
+        // Nomor impor atau isian manual bisa mendahului id: dulu penyimpanan gagal karena nomor kembar.
+        foreach ([[Supplier::class, 'SUP'], [Customer::class, 'CUST']] as [$class, $prefix]) {
+            $taken = sprintf('%s-%04d', $prefix, (int) $class::max('id') + 2);
+            $class::create(['name' => "Lama $prefix", 'code' => $taken]);
+            $this->assertNotSame($taken, $class::create(['name' => "Baru $prefix"])->code);
+        }
+
+        $next = (int) Employee::max('id') + 2;
+        Employee::factory()->create(['employee_no' => sprintf('KMS-%04d', $next)]);
+        $this->assertSame(sprintf('KMS-%04d', $next + 1), Employee::factory()->create(['employee_no' => null])->employee_no);
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Concerns\Audited;
 use App\Models\Concerns\LocksRow;
 use App\Models\User;
 use App\Support\Biz;
+use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Database\Eloquent\Model;
@@ -191,6 +192,6 @@ class FixedAsset extends Model
 
     public static function nextCode(): string
     {
-        return 'AST-'.str_pad((string) ((static::max('id') ?? 0) + 1), 4, '0', STR_PAD_LEFT);
+        return DocumentNumber::code(new self, 'code', 'AST');
     }
 }

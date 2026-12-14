@@ -5,6 +5,7 @@ namespace App\Domain\Hr\Models;
 use App\Domain\Payroll\Models\Compensation;
 use App\Models\Concerns\Audited;
 use App\Models\User;
+use App\Support\DocumentNumber;
 use Carbon\CarbonInterface;
 use Database\Factories\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -89,7 +90,7 @@ class Employee extends Model implements HasMedia
     protected static function booted(): void
     {
         static::creating(function (self $employee) {
-            $employee->employee_no = filled($employee->employee_no) ? $employee->employee_no : 'KMS-'.str_pad((string) ((static::max('id') ?? 0) + 1), 4, '0', STR_PAD_LEFT);
+            $employee->employee_no = filled($employee->employee_no) ? $employee->employee_no : DocumentNumber::code($employee, 'employee_no', 'KMS');
         });
     }
 

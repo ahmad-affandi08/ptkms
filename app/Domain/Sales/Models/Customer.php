@@ -6,6 +6,7 @@ use App\Domain\Sales\SalesServiceProvider;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\HasImages;
 use App\Models\User;
+use App\Support\DocumentNumber;
 use App\Support\Provinces;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,7 +41,7 @@ class Customer extends Model implements HasMedia
             $customer->province_code && $customer->city ??= Provinces::name($customer->province_code);
         });
         static::creating(function (self $customer) {
-            $customer->code = filled($customer->code) ? $customer->code : 'CUST-'.str_pad((string) ((static::max('id') ?? 0) + 1), 4, '0', STR_PAD_LEFT);
+            $customer->code = filled($customer->code) ? $customer->code : DocumentNumber::code($customer, 'code', 'CUST');
         });
     }
 
