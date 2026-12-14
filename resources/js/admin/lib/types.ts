@@ -24,6 +24,8 @@ export type AdminUrls = {
     logout: string;
     profile: string;
     mobile: string;
+    help: string;
+    help_context: string;
 };
 
 export type AdminShared = {

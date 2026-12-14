@@ -172,6 +172,6 @@ class AdminShellTest extends TestCase
     {
         $user = $this->user(Access::KARYAWAN);
         $request = Request::create('/admin');
-        $this->assertSame([], Registry::nav($user, $request), 'tanpa domain terdaftar tidak ada menu');
+        $this->assertSame(['Pusat Bantuan'], collect(Registry::nav($user, $request))->flatMap(fn (array $g) => array_column($g['items'], 'label'))->all(), 'tanpa izin hanya Pusat Bantuan, yang terbuka untuk semua');
     }
 }

@@ -119,6 +119,7 @@ final class Access
             'peran.kelola' => 'Mengatur peran dan hak akses',
             'pengaturan.kelola' => 'Mengubah pengaturan situs',
             'audit.lihat' => 'Melihat log audit: siapa mengubah apa dan kapan',
+            'bantuan.kelola' => 'Menulis artikel Pusat Bantuan dan mengatur nomor WhatsApp admin',
         ],
     ];
 
@@ -127,14 +128,14 @@ final class Access
     {
         return [
             self::DIREKTUR => self::all(),
-            self::ADMIN_SISTEM => ['pengguna.kelola', 'pengaturan.kelola'],
+            self::ADMIN_SISTEM => ['pengguna.kelola', 'pengaturan.kelola', 'bantuan.kelola'],
             self::MANAJER => ['voucher.periksa', 'absensi.lihat-tim', 'cuti.setujui-tim', 'lembur.setujui-tim', 'perjalanan.setujui', 'penjualan.lihat-tim', 'penjualan.setujui-diskon', 'harga-beli.lihat', 'pembelian.lihat', 'pembelian.setujui', 'hutang.setujui', 'akuntansi.lihat'],
             self::SALES => ['pelanggan.kelola', 'penjualan.kelola'],
             self::ADMIN_OPERASIONAL => ['konten.kelola', 'servis.kelola', 'pengguna.kelola-teknisi', 'pelanggan.kelola', 'pelanggan.lihat-semua', 'penjualan.kelola', 'penjualan.lihat-semua', 'stok.lihat', 'pengiriman.kelola'],
             self::TEKNISI => ['servis.kerjakan'],
             self::GUDANG => ['stok.lihat', 'stok.kelola', 'pengiriman.kelola', 'pembelian.lihat', 'pemasok.kelola', 'pembelian.kelola'],
             self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat', 'pembelian.lihat', 'hutang.kelola', 'akuntansi.lihat', 'akuntansi.jurnal', 'aset.kelola', 'anggaran.kelola', 'kurs.kelola', 'gaji.lihat', 'gaji.setujui', 'perjalanan.lihat-semua', 'perjalanan.cairkan'],
-            self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'perjalanan.lihat-semua', 'sdm.pengaturan', 'gaji.lihat', 'gaji.kelola'],
+            self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'perjalanan.lihat-semua', 'sdm.pengaturan', 'gaji.lihat', 'gaji.kelola', 'bantuan.kelola'],
             self::KARYAWAN => [],
         ];
     }

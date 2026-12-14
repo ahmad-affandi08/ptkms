@@ -25,6 +25,7 @@ class SayaController extends Controller
             'employee' => $staff ? ['no' => $staff->employee_no, 'job_title' => $staff->job_title, 'department' => $staff->department?->name] : null,
             'slip_url' => $staff ? route('admin.mobile.slip') : null,
             'notifications_url' => route('admin.mobile.notifikasi'),
+            'help_url' => route('admin.mobile.panduan.index'),
         ]);
     }
 

@@ -15,5 +15,6 @@ export type MobileProps = {
         desktop: string;
         logout: string;
         profile: string;
+        help: string;
     };
 };

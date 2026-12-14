@@ -137,6 +137,14 @@ Tampilan ponsel untuk karyawan dan teknisi di **`/admin/m`** (di `dashboard.kmsi
 - Aplikasi butuh internet (absen, laporan, gaji tidak disimpan di cache); tanpa sinyal muncul halaman luring.
 - Rancangan visual (PNG) dan sumbernya ada di `docs/design/mobile`.
 
+## Pusat Bantuan (panduan pengguna)
+
+Menu **Sistem › Pusat Bantuan** (back office), tombol **?** di header (artikel untuk halaman yang sedang dibuka), dan **Panduan** di aplikasi HP (tab Saya atau ikon **?** di Beranda) dengan **Cek HP saya**. Isinya satu sumber di tabel `help_articles`, disaring menurut izin pengguna.
+
+- Artikel ditulis dan diubah di **Pusat Bantuan › Kelola artikel** (izin `bantuan.kelola`: Admin Sistem, SDM, Direktur), tanpa deploy. `database/data/help_articles.php` hanya isi **awal**, dibaca sekali oleh migrasi.
+- Tombol **Tanya admin** membuka WhatsApp dengan pesan terisi. Nomornya diisi di layar Kelola artikel; bila kosong dipakai nomor WhatsApp perusahaan di Pengaturan Situs.
+- Setiap artikel punya "Apakah ini membantu?"; hitungannya tampil di daftar Kelola supaya artikel yang buruk ketahuan.
+
 ## Deploy ke VPS
 
 **Cara cepat (disarankan):** `scripts/deploy.sh` menjalankan semua langkah di bawah (cadangan database, mode pemeliharaan, kode, dependensi, build, migrasi, cache, layanan) dan **membiarkan situs dalam mode pemeliharaan bila ada langkah gagal** supaya kode setengah jadi tidak melayani pengunjung. Jalankan di server dan di latar belakang agar tahan koneksi SSH putus:

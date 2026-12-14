@@ -68,7 +68,7 @@ final class Shell
             'tabs' => self::tabs($user),
             'unread' => $user->unreadNotifications()->count(),
             'urls' => [
-                'notifications' => route('admin.mobile.notifikasi'), 'notifications_read' => route('admin.notifications.read'),
+                'notifications' => route('admin.mobile.notifikasi'), 'help' => route('admin.mobile.panduan.index'), 'notifications_read' => route('admin.notifications.read'),
                 'desktop' => route('admin.dashboard'), 'logout' => route('admin.logout'), 'profile' => route('admin.profile.edit'),
             ],
         ];

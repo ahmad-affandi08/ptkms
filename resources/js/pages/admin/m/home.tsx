@@ -8,6 +8,7 @@ import {
     IconCheck,
     IconChevronRight,
     IconEdit,
+    IconHelp,
     IconLogin2,
     IconLogout2,
     IconMoon,
@@ -193,12 +194,19 @@ export default function Home({
                         <div className="m-h2">{name}</div>
                     </div>
                 </div>
-                <IconBtn
-                    icon={IconBell}
-                    label="Notifikasi"
-                    href={mobile.urls.notifications}
-                    dot={mobile.unread > 0}
-                />
+                <div className="m-row m-gap8">
+                    <IconBtn
+                        icon={IconHelp}
+                        label="Panduan"
+                        href={mobile.urls.help}
+                    />
+                    <IconBtn
+                        icon={IconBell}
+                        label="Notifikasi"
+                        href={mobile.urls.notifications}
+                        dot={mobile.unread > 0}
+                    />
+                </div>
             </div>
 
             {attendance && <ClockCard a={attendance} />}

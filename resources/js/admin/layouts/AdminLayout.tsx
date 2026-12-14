@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { AdminProviders } from '../app-shell';
 import type { AdminPageProps } from '../lib/types';
 import { CommandPalette, CommandPaletteTrigger } from './CommandPalette';
+import { HelpDrawer } from './HelpDrawer';
 import { NotificationBell } from './NotificationBell';
 import { Sidebar } from './Sidebar';
 import { UserMenu } from './UserMenu';
@@ -97,6 +98,10 @@ function Shell({ children }: { children: ReactNode }) {
                     </Link>
                     <div className="ml-auto flex items-center gap-1">
                         <CommandPaletteTrigger />
+                        <HelpDrawer
+                            contextUrl={admin.urls.help_context}
+                            indexUrl={admin.urls.help}
+                        />
                         <NotificationBell
                             initialUnread={admin.unread}
                             listUrl={admin.urls.notifications}

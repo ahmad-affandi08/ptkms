@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     IconBell,
+    IconHelp,
     IconChevronRight,
     IconDeviceDesktop,
     IconDownload,
@@ -102,6 +103,7 @@ export default function Saya({
     employee,
     slip_url,
     notifications_url,
+    help_url,
 }: {
     user: { name: string; email: string; roles: string[] };
     employee: {
@@ -111,6 +113,7 @@ export default function Saya({
     } | null;
     slip_url: string | null;
     notifications_url: string;
+    help_url: string;
 }) {
     const { mobile } = usePage<{ mobile: MobileProps }>().props;
     const { event, standalone, ios, install } = useInstall();
@@ -155,6 +158,12 @@ export default function Saya({
                         href={slip_url}
                     />
                 )}
+                <Item
+                    icon={IconHelp}
+                    tone="amber"
+                    label="Panduan"
+                    href={help_url}
+                />
                 <Item
                     icon={IconBell}
                     tone="red"

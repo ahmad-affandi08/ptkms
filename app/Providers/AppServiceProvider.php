@@ -18,6 +18,7 @@ use App\Domain\FieldService\Models\Partner;
 use App\Domain\FieldService\Models\PartnerLocation;
 use App\Domain\FieldService\Models\ServiceReport;
 use App\Domain\FieldService\Models\ServiceReportLog;
+use App\Domain\Help\Models\HelpArticle;
 use App\Domain\Hr\Console\HrReminders;
 use App\Domain\Hr\Models\Attendance;
 use App\Domain\Hr\Models\AttendanceCorrection;
@@ -122,6 +123,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Kolom polimorfik menyimpan alias ini, bukan nama kelas, sehingga model bebas dipindah namespace-nya. Model baru wajib didaftarkan di sini.
         Relation::enforceMorphMap([
+            'help_article' => HelpArticle::class,
             'payroll_component' => PayrollComponent::class,
             'payroll_compensation' => Compensation::class,
             'payroll_run' => PayrollRun::class,

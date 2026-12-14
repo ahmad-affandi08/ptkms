@@ -103,13 +103,13 @@ class HrScreensTest extends TestCase
         $groups = fn () => collect($this->get(route('admin.dashboard'))->viewData('page')['props']['admin']['nav'])->mapWithKeys(fn ($g) => [$g['group'] => collect($g['items'])->pluck('label')->all()])->all();
 
         $this->actingAs($this->staff(Access::KARYAWAN)->user);
-        $this->assertSame(['SDM' => ['Absen Saya', 'Riwayat Absensi', 'Koreksi Absen', 'Cuti & Izin', 'Saldo Cuti', 'Lembur', 'Perjalanan Dinas'], 'Penggajian' => ['Slip Gaji Saya']], $groups());
+        $this->assertSame(['SDM' => ['Absen Saya', 'Riwayat Absensi', 'Koreksi Absen', 'Cuti & Izin', 'Saldo Cuti', 'Lembur', 'Perjalanan Dinas'], 'Penggajian' => ['Slip Gaji Saya'], 'Sistem' => ['Pusat Bantuan']], $groups());
 
         $this->actingAs($this->staff(Access::KARYAWAN, ['attendance_mode' => 'exempt'])->user);
         $this->assertNotContains('Absen Saya', $groups()['SDM']);
 
         $this->actingAs(User::factory()->withRole(Access::KARYAWAN)->create(['is_active' => true]));
-        $this->assertSame([], $groups(), 'akun tanpa data karyawan dan tanpa izin tidak melihat menu SDM');
+        $this->assertSame(['Sistem' => ['Pusat Bantuan']], $groups(), 'akun tanpa data karyawan dan tanpa izin tidak melihat menu SDM');
 
         $this->actingAs($this->staff(Access::SDM)->user);
         $all = $groups();
