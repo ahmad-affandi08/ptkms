@@ -4,6 +4,7 @@ namespace App\Domain\Mobile\Support;
 
 use App\Domain\Hr\Support\Staff;
 use App\Models\User;
+use App\Support\Access;
 use Illuminate\Support\Facades\Route;
 
 /** Kerangka aplikasi mobile bagi satu pengguna: tab navigasi bawah yang boleh dipakainya dan tautan umum. */
@@ -14,12 +15,32 @@ final class Shell
 
     public const WAREHOUSE_PERMISSIONS = ['stok.lihat', 'stok.kelola', 'pengiriman.kelola'];
 
+    public const PROSPECT_PERMISSIONS = ['penjualan.kelola', 'penjualan.lihat-tim'];
+
+    /**
+     * Menu kerja yang relevan di ponsel, bukan sekadar yang diizinkan: Direktur memegang semua izin, tetapi tidak mengerjakan servis
+     * dan gudang (kecuali ia juga diberi peran yang mengerjakannya).
+     *
+     * @return array{servis: bool, persetujuan: bool, gudang: bool, prospek: bool}
+     */
+    public static function menus(User $user): array
+    {
+        $direksi = $user->hasRole(Access::DIREKTUR) && ! $user->hasAnyRole([Access::TEKNISI, Access::GUDANG, Access::ADMIN_OPERASIONAL]);
+
+        return [
+            'servis' => ! $direksi && $user->canAny(['servis.kelola', 'servis.kerjakan']),
+            'persetujuan' => $user->canAny(self::APPROVER_PERMISSIONS),
+            'gudang' => ! $direksi && $user->canAny(self::WAREHOUSE_PERMISSIONS),
+            'prospek' => $user->canAny(self::PROSPECT_PERMISSIONS),
+        ];
+    }
+
     /** Tab bawah paling banyak ini (lebih dari itu tidak muat di ibu jari); sisanya dijangkau dari jalan pintas Beranda. */
     private const MAX_TABS = 5;
 
     /**
      * Tab menurut hak pengguna. Beranda, Absen (karyawan yang wajib absen), dan Saya selalu ada bila berhak; sisa tempat diisi menurut urutan
-     * prioritas: Servis, Persetujuan (atasan), Gudang, lalu Pengajuan.
+     * prioritas: Servis, Persetujuan (atasan), Gudang, Prospek (sales), lalu Pengajuan.
      *
      * @return list<array{key: string, label: string, url: string}>
      */
@@ -27,15 +48,13 @@ final class Shell
     {
         $staff = Staff::of($user);
         $routes = [
-            'home' => 'admin.mobile.home', 'servis' => 'admin.mobile.servis.index', 'persetujuan' => 'admin.mobile.persetujuan.index', 'gudang' => 'admin.mobile.gudang.index',
+            'home' => 'admin.mobile.home', 'servis' => 'admin.mobile.servis.index', 'persetujuan' => 'admin.mobile.persetujuan.index', 'gudang' => 'admin.mobile.gudang.index', 'prospek' => 'admin.mobile.prospek.index',
             'absen' => 'admin.mobile.absen', 'ajuan' => 'admin.mobile.ajuan.index', 'saya' => 'admin.mobile.saya',
         ];
-        $labels = ['home' => 'Beranda', 'servis' => 'Servis', 'persetujuan' => 'Persetujuan', 'gudang' => 'Gudang', 'absen' => 'Absen', 'ajuan' => 'Pengajuan', 'saya' => 'Saya'];
+        $labels = ['home' => 'Beranda', 'servis' => 'Servis', 'persetujuan' => 'Persetujuan', 'gudang' => 'Gudang', 'prospek' => 'Prospek', 'absen' => 'Absen', 'ajuan' => 'Pengajuan', 'saya' => 'Saya'];
         $allowed = [
             'home' => true,
-            'servis' => $user->canAny(['servis.kelola', 'servis.kerjakan']),
-            'persetujuan' => $user->canAny(self::APPROVER_PERMISSIONS),
-            'gudang' => $user->canAny(self::WAREHOUSE_PERMISSIONS),
+            ...self::menus($user),
             'absen' => $staff !== null && $staff->attendance_mode !== 'exempt',
             'ajuan' => $staff !== null,
             'saya' => true,
@@ -43,7 +62,7 @@ final class Shell
         $has = fn (string $key) => $allowed[$key] && Route::has($routes[$key]);
 
         $keep = array_values(array_filter(['home', 'absen', 'saya'], $has));
-        $optional = array_values(array_filter(['servis', 'persetujuan', 'gudang', 'ajuan'], $has));
+        $optional = array_values(array_filter(['servis', 'persetujuan', 'gudang', 'prospek', 'ajuan'], $has));
         $chosen = [...$keep, ...array_slice($optional, 0, self::MAX_TABS - count($keep))];
 
         // Absen (tombol bundar) selalu di tengah: tab kerja pertama di kirinya, yang kedua (atau satu-satunya) di kanannya, lalu Saya di ujung.

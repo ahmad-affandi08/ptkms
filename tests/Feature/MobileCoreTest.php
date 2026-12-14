@@ -182,7 +182,7 @@ class MobileCoreTest extends TestCase
 
         $manager = $this->user(Access::MANAJER);
         $this->employee($manager);
-        $this->assertSame(['home', 'persetujuan', 'absen', 'ajuan', 'saya'], $keys($manager));
+        $this->assertSame(['home', 'persetujuan', 'absen', 'prospek', 'saya'], $keys($manager));
 
         $warehouse = $this->user(Access::GUDANG);
         $this->employee($warehouse);
@@ -193,10 +193,10 @@ class MobileCoreTest extends TestCase
         $this->employee($director);
         $tabs = $keys($director);
         $this->assertLessThanOrEqual(5, count($tabs));
-        $this->assertSame(['home', 'servis', 'absen', 'persetujuan', 'saya'], $tabs, 'Absen tetap di tengah');
+        $this->assertSame(['home', 'persetujuan', 'absen', 'prospek', 'saya'], $tabs, 'Absen tetap di tengah; Direktur tidak mendapat menu Servis dan Gudang');
         $this->assertSame(['home', 'absen', 'saya'], array_values(array_intersect($tabs, ['home', 'absen', 'saya'])));
 
         $this->actingAs($director)->get(route('admin.mobile.home'))->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->where('actions', fn ($a) => collect($a)->pluck('key')->contains('persetujuan') && collect($a)->pluck('key')->contains('gudang')));
+            ->where('actions', fn ($a) => collect($a)->pluck('key')->contains('persetujuan') && ! collect($a)->pluck('key')->contains('gudang')));
     }
 }

@@ -43,12 +43,14 @@ class HomeController extends Controller
         }
 
         $has = fn (string $name) => Route::has($name);
+        $menus = Shell::menus($user);
         $pending = self::pendingDecisions($user);
         $warehouse = self::warehouseTasks($user);
         $actions = array_values(array_filter([
-            $user->canAny(Shell::APPROVER_PERMISSIONS) && $has('admin.mobile.persetujuan.index') ? ['key' => 'persetujuan', 'label' => 'Persetujuan', 'url' => route('admin.mobile.persetujuan.index'), 'badge' => $pending] : null,
-            $user->canAny(Shell::WAREHOUSE_PERMISSIONS) && $has('admin.mobile.gudang.index') ? ['key' => 'gudang', 'label' => 'Gudang', 'url' => route('admin.mobile.gudang.index'), 'badge' => $warehouse] : null,
-            $user->canAny(['servis.kelola', 'servis.kerjakan']) && $has('admin.mobile.servis.index') ? ['key' => 'servis', 'label' => 'Servis', 'url' => route('admin.mobile.servis.index')] : null,
+            $menus['persetujuan'] && $has('admin.mobile.persetujuan.index') ? ['key' => 'persetujuan', 'label' => 'Persetujuan', 'url' => route('admin.mobile.persetujuan.index'), 'badge' => $pending] : null,
+            $menus['gudang'] && $has('admin.mobile.gudang.index') ? ['key' => 'gudang', 'label' => 'Gudang', 'url' => route('admin.mobile.gudang.index'), 'badge' => $warehouse] : null,
+            $menus['prospek'] && $has('admin.mobile.prospek.index') ? ['key' => 'prospek', 'label' => 'Prospek', 'url' => route('admin.mobile.prospek.index')] : null,
+            $menus['servis'] && $has('admin.mobile.servis.index') ? ['key' => 'servis', 'label' => 'Servis', 'url' => route('admin.mobile.servis.index')] : null,
             $staff && $has('admin.mobile.ajuan.index') ? ['key' => 'cuti', 'label' => 'Cuti', 'url' => route('admin.mobile.ajuan.index', ['buat' => 'cuti'])] : null,
             $staff && $has('admin.mobile.ajuan.index') ? ['key' => 'lembur', 'label' => 'Lembur', 'url' => route('admin.mobile.ajuan.index', ['buat' => 'lembur'])] : null,
             $staff && $has('admin.mobile.ajuan.index') ? ['key' => 'koreksi', 'label' => 'Koreksi', 'url' => route('admin.mobile.ajuan.index', ['buat' => 'koreksi'])] : null,
@@ -56,7 +58,7 @@ class HomeController extends Controller
         ]));
 
         $jobs = [];
-        if ($user->canAny(['servis.kelola', 'servis.kerjakan'])) {
+        if ($menus['servis']) {
             $show = $has('admin.mobile.servis.show');
             $jobs = ServiceReport::visibleTo($user)->whereIn('status', ['open', 'progress'])->orderByRaw("status = 'progress' desc")->latest('opened_at')->limit(3)->get()
                 ->map(fn (ServiceReport $r) => [
@@ -72,7 +74,7 @@ class HomeController extends Controller
             'attendance' => $attendance,
             'actions' => $actions,
             'jobs' => $jobs,
-            'jobs_url' => $has('admin.mobile.servis.index') ? route('admin.mobile.servis.index') : null,
+            'jobs_url' => $menus['servis'] && $has('admin.mobile.servis.index') ? route('admin.mobile.servis.index') : null,
             'waiting' => ['count' => $pending, 'url' => $pending > 0 ? ($has('admin.mobile.persetujuan.index') ? route('admin.mobile.persetujuan.index') : route('admin.dashboard')) : null],
         ]);
     }

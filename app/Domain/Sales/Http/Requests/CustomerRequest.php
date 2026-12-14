@@ -22,13 +22,7 @@ class CustomerRequest extends FormRequest
         $ignore = $this->route('customer') ? (int) $this->route('customer') : null;
 
         return [
-            'name' => ['required', 'string', 'max:160', function (string $attribute, mixed $value, Closure $fail) use ($ignore) {
-                // Dicek ke semua sales supaya satu rumah sakit tidak didata dua kali; pemiliknya disebut agar bisa berkoordinasi.
-                if (Customer::nameTaken((string) $value, $ignore)) {
-                    $owner = Customer::where('name_key', Customer::key((string) $value))->with('owner')->first()?->owner?->name;
-                    $fail('Pelanggan dengan nama serupa sudah terdaftar'.($owner ? " atas nama $owner" : '').'. Hubungi pemiliknya atau admin operasional.');
-                }
-            }],
+            'name' => ['required', 'string', 'max:160', self::uniqueName($ignore)],
             'type' => ['required', Rule::in(array_keys(Customer::TYPES))],
             'status' => ['required', Rule::in(array_keys(Customer::STATUSES))],
             'address' => ['nullable', 'string', 'max:255'],
@@ -43,6 +37,17 @@ class CustomerRequest extends FormRequest
             'billing_address' => ['nullable', 'string', 'max:2000'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
+    }
+
+    /** Dicek ke semua sales supaya satu rumah sakit tidak didata dua kali; pemiliknya disebut agar bisa berkoordinasi. */
+    public static function uniqueName(?int $ignore = null): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($ignore) {
+            if (Customer::nameTaken((string) $value, $ignore)) {
+                $owner = Customer::where('name_key', Customer::key((string) $value))->with('owner')->first()?->owner?->name;
+                $fail('Pelanggan dengan nama serupa sudah terdaftar'.($owner ? " atas nama $owner" : '').'. Hubungi pemiliknya atau admin operasional.');
+            }
+        };
     }
 
     private function existingOwner(): ?int

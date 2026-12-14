@@ -1103,3 +1103,25 @@ button.m-card:active {
 .m-note svg {
     flex: none;
 }
+
+/* Funnel prospek */
+.m-funnel {
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 4px;
+    background: var(--s1);
+}
+.m-funnel i {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--red);
+}
+.m-funnel-n {
+    min-width: 34px;
+    text-align: right;
+    font-size: 24px;
+}
+.m-on-stage {
+    color: var(--red);
+}

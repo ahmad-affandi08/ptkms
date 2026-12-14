@@ -3,6 +3,7 @@ import {
     IconBuildingWarehouse,
     IconChecklist,
     IconClock,
+    IconFilter,
     IconFileText,
     IconHome,
     IconTool,
@@ -19,6 +20,7 @@ const TAB_ICONS = {
     persetujuan: IconChecklist,
     gudang: IconBuildingWarehouse,
     absen: IconClock,
+    prospek: IconFilter,
     ajuan: IconFileText,
     saya: IconUser,
 } as const;
@@ -33,6 +35,7 @@ function activeTab(component: string): string {
                 dinas: 'ajuan',
                 persetujuan: 'persetujuan',
                 gudang: 'gudang',
+                prospek: 'prospek',
                 slip: 'saya',
                 absen: 'absen',
                 servis: 'servis',
