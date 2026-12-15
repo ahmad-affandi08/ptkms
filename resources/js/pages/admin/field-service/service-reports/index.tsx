@@ -87,7 +87,7 @@ export default function Index({
         technician: Record<string, string>;
     };
     technicians: Record<string, string>;
-    urls: { create: string | null };
+    urls: { create: string | null; recap: string | null };
 }) {
     const hasTechnicians = Object.keys(filterOptions.technician).length > 0;
 
@@ -99,11 +99,22 @@ export default function Index({
                 description="Dispatch servis alat dan hasil pekerjaan teknisi."
                 breadcrumbs={[{ label: 'Servis' }, { label: 'Laporan Servis' }]}
                 actions={
-                    urls.create && (
-                        <Button component={Link} href={urls.create}>
-                            Tambah laporan
-                        </Button>
-                    )
+                    <div className="flex flex-wrap gap-2">
+                        {urls.recap && (
+                            <Button
+                                component={Link}
+                                href={urls.recap}
+                                variant="default"
+                            >
+                                Rekap per teknisi
+                            </Button>
+                        )}
+                        {urls.create && (
+                            <Button component={Link} href={urls.create}>
+                                Tambah laporan
+                            </Button>
+                        )}
+                    </div>
                 }
             />
             <DataTable

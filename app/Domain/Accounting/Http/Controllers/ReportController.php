@@ -11,19 +11,19 @@ use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Sales\Models\Invoice;
 use App\Http\Controllers\Controller;
 use App\Support\Biz;
-use App\Support\Csv;
+use App\Support\ReportDownload;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
  * Laporan akuntansi (buku besar, neraca saldo, laba rugi, neraca, pemeriksaan buku). Rentang tanggal lewat query string
- * (`from`, `to`); `csv=1` mengunduh CSV (titik koma, BOM UTF-8, dibuka dengan Excel). Semua angka dari Reports/Ledger.
+ * (`from`, `to`); `format=xlsx|pdf` mengunduh Excel atau PDF berkop. Semua angka dari Reports/Ledger.
  */
 class ReportController extends Controller
 {
@@ -43,13 +43,32 @@ class ReportController extends Controller
     }
 
     /**
-     * @param  list<list<string|float|int>>  $rows  baris pertama = judul kolom
+     * @param  list<array{0: string, 1?: string, 2?: int, 3?: int, 4?: int}>  $columns
+     * @param  list<array{type?: string, cells: list<mixed>}>  $rows
+     * @param  array<string, string>  $meta
      */
-    private function csv(string $name, ?CarbonImmutable $from, CarbonImmutable $to, array $rows): StreamedResponse
+    private function download(string $format, string $title, ?CarbonImmutable $from, CarbonImmutable $to, array $columns, array $rows, array $meta = [], bool $landscape = false, ?string $note = null): HttpResponse
     {
-        $period = $from ? $from->translatedFormat('d F Y').' s.d. '.$to->translatedFormat('d F Y') : 'Per '.$to->translatedFormat('d F Y');
+        $period = $from ? ['Periode' => $from->translatedFormat('d F Y').' – '.$to->translatedFormat('d F Y')] : ['Per tanggal' => $to->translatedFormat('d F Y')];
 
-        return Csv::download(str($name)->slug().'-'.$to->toDateString().'.csv', $name, $period, array_shift($rows), $rows);
+        return ReportDownload::send(['title' => $title, 'meta' => $period + $meta + ['Mata uang' => 'Rupiah (IDR)'], 'columns' => $columns, 'rows' => $rows, 'landscape' => $landscape, 'note' => $note ?? ''], $format, $title.'-'.$to->toDateString());
+    }
+
+    /**
+     * Kelompok akun (judul, daftar akun, total) menjadi baris laporan.
+     *
+     * @param  list<array{code: string, name: string, amount: float}>  $accounts
+     * @return list<array{type?: string, cells: list<mixed>}>
+     */
+    private function section(string $label, array $accounts, ?string $totalLabel = null): array
+    {
+        $rows = [['type' => 'group', 'cells' => [$label]]];
+        foreach ($accounts as $a) {
+            $rows[] = ['type' => 'sub', 'cells' => [$a['code'], $a['name'], $a['amount']]];
+        }
+        $rows[] = ['type' => 'total', 'cells' => ['', $totalLabel ?? 'Total '.mb_strtolower($label), round((float) array_sum(array_column($accounts, 'amount')), 2)]];
+
+        return $rows;
     }
 
     /**
@@ -58,7 +77,7 @@ class ReportController extends Controller
      */
     private function urls(string $route, array $query): array
     {
-        return ['index' => route($route), 'csv' => route($route, [...$query, 'csv' => 1])];
+        return ['index' => route($route), 'export' => route($route, $query)];
     }
 
     /**
@@ -70,7 +89,7 @@ class ReportController extends Controller
         return array_map(fn (array $r) => ['code' => $r['account']->code, 'name' => $r['account']->name, 'amount' => $r['amount']], $rows);
     }
 
-    public function ledger(Request $request): Response|StreamedResponse
+    public function ledger(Request $request): Response|HttpResponse
     {
         [$from, $to] = $this->range($request);
         // Satu akun dengan puluhan ribu baris tidak boleh dimuat sekaligus ke halaman: rentang dibatasi 12 bulan (persilakan memilih rentang lain).
@@ -79,16 +98,18 @@ class ReportController extends Controller
         $account = $request->integer('account') ? Account::find($request->integer('account')) : null;
         $ledger = $account ? Reports::ledger($account, $from, $to) : null;
 
-        if ($request->boolean('csv')) {
-            $rows = [['Tanggal', 'Nomor jurnal', 'Keterangan', 'Debit', 'Kredit', 'Saldo']];
+        if ($format = ReportDownload::wants($request)) {
+            $rows = [];
             if ($ledger) {
-                $rows[] = ['', '', 'Saldo awal', '', '', $ledger['opening']];
+                $rows[] = ['cells' => ['', '', 'Saldo awal', null, null, $ledger['opening']], 'type' => 'total'];
                 foreach ($ledger['rows'] as $r) {
-                    $rows[] = [$r['journal']->date->toDateString(), $r['journal']->number, $r['journal']->description, $r['line']->debit, $r['line']->credit, $r['balance']];
+                    $rows[] = ['cells' => [$r['journal']->date->translatedFormat('d M Y'), $r['journal']->number, $r['journal']->description, $r['line']->debit, $r['line']->credit, $r['balance']]];
                 }
+                $rows[] = ['type' => 'grand', 'cells' => ['', '', 'Saldo akhir', null, null, $ledger['closing']]];
             }
 
-            return $this->csv('Buku Besar', $from, $to, $rows);
+            return $this->download($format, 'Buku Besar', $from, $to, [['Tanggal', 'left', 14, 11], ['No. jurnal', 'left', 20, 16], ['Keterangan', 'left', 50, 33], ['Debit', 'right', 18, 14], ['Kredit', 'right', 18, 14], ['Saldo', 'right', 20, 14]],
+                $rows, ['Akun' => $account?->label() ?? '(belum memilih akun)'], true, $account ? null : 'Pilih akun terlebih dahulu pada layar Buku Besar.');
         }
 
         return Inertia::render('admin/accounting/general-ledger/index', [
@@ -107,16 +128,18 @@ class ReportController extends Controller
         ]);
     }
 
-    public function trialBalance(Request $request): Response|StreamedResponse
+    public function trialBalance(Request $request): Response|HttpResponse
     {
         [$from, $to] = $this->range($request);
         $rows = Reports::trialBalance($from, $to);
 
-        if ($request->boolean('csv')) {
-            return $this->csv('Neraca Saldo', $from, $to, [
-                ['Kode', 'Akun', 'Saldo awal (D+/K-)', 'Mutasi debit', 'Mutasi kredit', 'Saldo akhir debit', 'Saldo akhir kredit'],
-                ...array_map(fn ($r) => [$r['account']->code, $r['account']->name, $r['opening'], $r['debit'], $r['credit'], max($r['closing'], 0), max(-$r['closing'], 0)], $rows),
-            ]);
+        if ($format = ReportDownload::wants($request)) {
+            $lines = array_map(fn ($r) => ['cells' => [$r['account']->code, $r['account']->name, $r['opening'], $r['debit'], $r['credit'], max($r['closing'], 0), max(-$r['closing'], 0)]], $rows);
+            $lines[] = ['type' => 'grand', 'cells' => ['', 'TOTAL', null, array_sum(array_column($rows, 'debit')), array_sum(array_column($rows, 'credit')),
+                array_sum(array_map(fn ($r) => max($r['closing'], 0), $rows)), array_sum(array_map(fn ($r) => max(-$r['closing'], 0), $rows))]];
+
+            return $this->download($format, 'Neraca Saldo', $from, $to, [['Kode', 'left', 10, 8], ['Akun', 'left', 40, 28], ['Saldo awal (D+/K-)', 'right', 20, 13], ['Mutasi debit', 'right', 18, 13], ['Mutasi kredit', 'right', 18, 13], ['Saldo akhir debit', 'right', 18, 13], ['Saldo akhir kredit', 'right', 18, 13]],
+                $lines, [], true);
         }
 
         $debit = array_sum(array_map(fn ($r) => max($r['closing'], 0), $rows));
@@ -134,22 +157,17 @@ class ReportController extends Controller
         ]);
     }
 
-    public function incomeStatement(Request $request): Response|StreamedResponse
+    public function incomeStatement(Request $request): Response|HttpResponse
     {
         [$from, $to] = $this->range($request);
         $report = Reports::incomeStatement($from, $to);
 
-        if ($request->boolean('csv')) {
-            $rows = [['Kelompok', 'Kode', 'Akun', 'Jumlah']];
-            foreach (['revenue' => 'Pendapatan', 'cogs' => 'Harga pokok', 'expense' => 'Beban'] as $key => $label) {
-                foreach ($report[$key] as $r) {
-                    $rows[] = [$label, $r['account']->code, $r['account']->name, $r['amount']];
-                }
-            }
-            $rows[] = ['Laba kotor', '', '', $report['gross']];
-            $rows[] = ['Laba bersih', '', '', $report['net']];
+        if ($format = ReportDownload::wants($request)) {
+            $lines = [...$this->section('Pendapatan', $this->amounts($report['revenue'])), ...$this->section('Harga pokok penjualan', $this->amounts($report['cogs']), 'Total harga pokok'),
+                ['type' => 'grand', 'cells' => ['', 'Laba kotor', $report['gross']]], ...$this->section('Beban operasional', $this->amounts($report['expense'])),
+                ['type' => 'grand', 'cells' => ['', 'Laba bersih', $report['net']]]];
 
-            return $this->csv('Laba Rugi', $from, $to, $rows);
+            return $this->download($format, 'Laporan Laba Rugi', $from, $to, [['Kode', 'left', 10, 12], ['Akun', 'left', 50, 58], ['Jumlah (Rp)', 'right', 20, 30]], $lines);
         }
 
         $groups = [];
@@ -165,23 +183,18 @@ class ReportController extends Controller
         ]);
     }
 
-    public function balanceSheet(Request $request): Response|StreamedResponse
+    public function balanceSheet(Request $request): Response|HttpResponse
     {
         $to = $this->date($request, 'to', Biz::today()->toImmutable());
         $report = Reports::balanceSheet($to);
 
-        if ($request->boolean('csv')) {
-            $rows = [['Kelompok', 'Kode', 'Akun', 'Jumlah']];
-            foreach (['asset' => 'Aset', 'liability' => 'Kewajiban', 'equity' => 'Ekuitas'] as $key => $label) {
-                foreach ($report[$key] as $r) {
-                    $rows[] = [$label, $r['account']->code, $r['account']->name, $r['amount']];
-                }
-            }
-            $rows[] = ['Ekuitas', '', 'Laba berjalan (belum ditutup)', $report['earnings']];
-            $rows[] = ['Total aset', '', '', $report['assets']];
-            $rows[] = ['Total kewajiban + ekuitas', '', '', round($report['liabilities'] + $report['equities'], 2)];
+        if ($format = ReportDownload::wants($request)) {
+            $equity = [...$this->amounts($report['equity']), ['code' => '', 'name' => 'Laba berjalan (belum ditutup)', 'amount' => $report['earnings']]];
+            $lines = [...$this->section('Aset', $this->amounts($report['asset'])), ['type' => 'grand', 'cells' => ['', 'TOTAL ASET', $report['assets']]],
+                ...$this->section('Kewajiban', $this->amounts($report['liability'])), ...$this->section('Ekuitas', $equity),
+                ['type' => 'grand', 'cells' => ['', 'TOTAL KEWAJIBAN DAN EKUITAS', round($report['liabilities'] + $report['equities'], 2)]]];
 
-            return $this->csv('Neraca', null, $to, $rows);
+            return $this->download($format, 'Laporan Posisi Keuangan (Neraca)', null, $to, [['Kode', 'left', 10, 12], ['Akun', 'left', 50, 58], ['Jumlah (Rp)', 'right', 20, 30]], $lines);
         }
 
         return Inertia::render('admin/accounting/balance-sheet/index', [
@@ -210,15 +223,14 @@ class ReportController extends Controller
     }
 
     /** Memeriksa buku besar terhadap buku pembantu (faktur, tagihan, stok). Selisih berarti ada yang belum dijurnalkan atau saldo awal belum dimasukkan. */
-    public function reconciliation(Request $request): Response|StreamedResponse
+    public function reconciliation(Request $request): Response|HttpResponse
     {
         $checks = $this->checks();
 
-        if ($request->boolean('csv')) {
-            return $this->csv('Pemeriksaan Buku', null, Biz::today()->toImmutable(), [
-                ['Pemeriksaan', 'Buku besar', 'Buku pembantu', 'Selisih'],
-                ...array_map(fn ($c) => [$c['label'], $c['ledger'], $c['subledger'], round($c['ledger'] - $c['subledger'], 2)], $checks),
-            ]);
+        if ($format = ReportDownload::wants($request)) {
+            $lines = array_map(fn ($c) => ['cells' => [$c['label'], $c['ledger'], $c['subledger'], round($c['ledger'] - $c['subledger'], 2), $c['note']]], $checks);
+
+            return $this->download($format, 'Pemeriksaan Buku', null, Biz::today()->toImmutable(), [['Pemeriksaan', 'left', 26, 18], ['Buku besar', 'right', 20, 16], ['Buku pembantu', 'right', 20, 16], ['Selisih', 'right', 18, 14], ['Keterangan', 'left', 60, 36]], $lines, [], true);
         }
 
         return Inertia::render('admin/accounting/reconciliation/index', [
@@ -226,7 +238,7 @@ class ReportController extends Controller
             'pending' => array_map('count', Ledger::pending()),
             'start' => AccountingSettings::startDate()?->toDateString(),
             'locked' => AccountingSettings::lockedUntil()?->toDateString(),
-            'urls' => ['csv' => route('admin.accounting.reconciliation.index', ['csv' => 1]), 'backfill' => route('admin.accounting.reconciliation.backfill')],
+            'urls' => ['export' => route('admin.accounting.reconciliation.index'), 'backfill' => route('admin.accounting.reconciliation.backfill')],
         ]);
     }
 

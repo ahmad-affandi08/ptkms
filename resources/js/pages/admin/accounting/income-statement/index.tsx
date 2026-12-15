@@ -1,6 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import { Table, Text } from '@mantine/core';
-import { ActionButton, Money, PageHeader, Section } from '@/admin/components';
+import { ExportButtons, Money, PageHeader, Section } from '@/admin/components';
 import { RangeBar, ReportTable } from '../shared';
 import { ReportHeader } from '@/admin/components';
 
@@ -17,7 +17,7 @@ type Props = {
     gross: number;
     net: number;
     empty: boolean;
-    urls: { index: string; csv: string };
+    urls: { index: string; export: string };
 };
 
 export default function IncomeStatement({
@@ -37,15 +37,7 @@ export default function IncomeStatement({
                 printable
                 title="Laba Rugi"
                 description="Pendapatan, harga pokok, dan beban pada periode."
-                actions={
-                    <ActionButton
-                        label="Unduh CSV"
-                        url={urls.csv}
-                        method="get"
-                        newTab
-                        icon="download"
-                    />
-                }
+                actions={<ExportButtons url={urls.export} />}
             />
             <RangeBar form={form} url={urls.index} />
             <ReportHeader title="Laba Rugi" from={range.from} to={range.to} />

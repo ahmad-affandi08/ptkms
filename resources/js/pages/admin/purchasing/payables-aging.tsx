@@ -1,6 +1,12 @@
 import { Head } from '@inertiajs/react';
 import { Table, Text } from '@mantine/core';
-import { EmptyState, Money, PageHeader, Section } from '@/admin/components';
+import {
+    EmptyState,
+    ExportButtons,
+    Money,
+    PageHeader,
+    Section,
+} from '@/admin/components';
 import { ReportHeader } from '@/admin/components';
 
 type Row = { name: string; total: number } & Record<string, number | string>;
@@ -11,19 +17,26 @@ export default function PayablesAging({
     grand,
     buckets,
     note,
+    export: exportUrl,
 }: {
     rows: Row[];
     totals: Record<string, number>;
     grand: number;
     buckets: Record<string, string>;
     note: string;
+    export: string;
 }) {
     const keys = Object.keys(buckets);
 
     return (
         <>
             <Head title="Umur Utang" />
-            <PageHeader printable title="Umur Utang" description={note} />
+            <PageHeader
+                printable
+                title="Umur Utang"
+                description={note}
+                actions={<ExportButtons url={exportUrl} />}
+            />
             <ReportHeader title="Umur Utang" />
             <Section flush>
                 {rows.length === 0 ? (

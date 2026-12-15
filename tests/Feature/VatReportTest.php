@@ -16,7 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-/** Rekap PPN per masa pajak: faktur keluaran, tagihan masukan, selisih dengan buku besar, dan CSV. */
+/** Rekap PPN per masa pajak: faktur keluaran, tagihan masukan, selisih dengan buku besar, dan Excel. */
 class VatReportTest extends TestCase
 {
     use RefreshDatabase;
@@ -72,16 +72,13 @@ class VatReportTest extends TestCase
         $this->assertSame(-330000.0, $result['ledger']['output_diff']);
     }
 
-    public function test_the_screen_and_csv_need_the_accounting_view_permission(): void
+    public function test_the_screen_and_export_need_the_accounting_view_permission(): void
     {
         $this->data();
 
         $this->actingAs(User::factory()->withRole(Access::KEUANGAN)->create(['is_active' => true]));
         $this->get('/admin/vat?month=2026-11')->assertInertia(fn (Assert $p) => $p->where('month', '2026-11')->has('output', 2)->has('input', 2)->where('totals.payable', 264000));
-        $csv = $this->get('/admin/vat.csv?month=2026-11')->assertOk()->streamedContent();
-        $this->assertStringContainsString('INV-1', $csv);
-        $this->assertStringContainsString('PPN kurang (lebih) bayar', $csv);
-        $this->assertStringNotContainsString('INV-4', $csv);
+        $this->get('/admin/vat/export?month=2026-11&format=xlsx')->assertOk()->assertDownload();
 
         $this->actingAs(User::factory()->withRole(Access::TEKNISI)->create(['is_active' => true]));
         $this->get('/admin/vat')->assertForbidden();

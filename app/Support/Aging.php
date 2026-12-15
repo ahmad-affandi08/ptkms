@@ -5,7 +5,10 @@ namespace App\Support;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Sales\Models\Invoice;
 
-/** Umur piutang atau utang per pihak: belum jatuh tempo, 1-30, 31-60, 61-90, dan lebih dari 90 hari terlambat. */
+/**
+ * @phpstan-import-type ReportData from ReportXlsx
+ *
+ * Umur piutang atau utang per pihak: belum jatuh tempo, 1-30, 31-60, 61-90, dan lebih dari 90 hari terlambat. */
 final class Aging
 {
     public const BUCKETS = ['current' => 'Belum jatuh tempo', 'd30' => '1–30 hari', 'd60' => '31–60 hari', 'd90' => '61–90 hari', 'over' => '> 90 hari'];
@@ -34,6 +37,25 @@ final class Aging
         }
 
         return array_values(collect($rows)->sortByDesc('total')->all());
+    }
+
+    /**
+     * Susunan laporan (Excel/PDF) umur piutang atau utang.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return ReportData
+     */
+    public static function report(string $title, string $party, array $rows, string $note): array
+    {
+        $keys = array_keys(self::BUCKETS);
+        $lines = array_map(fn (array $r) => ['cells' => [$r['name'], ...array_map(fn ($k) => $r[$k], $keys), $r['total']]], $rows);
+        $lines[] = ['type' => 'grand', 'cells' => ['TOTAL', ...array_map(fn ($k) => array_sum(array_column($rows, $k)), $keys), array_sum(array_column($rows, 'total'))]];
+
+        return [
+            'title' => $title, 'meta' => ['Per tanggal' => Biz::today()->translatedFormat('d F Y'), 'Mata uang' => 'Rupiah (IDR)'], 'landscape' => true,
+            'columns' => [[$party, 'left', 36, 26], ...array_map(fn ($label) => [$label, 'right', 18, 12], array_values(self::BUCKETS)), ['Total', 'right', 20, 14]],
+            'rows' => $lines, 'note' => $note,
+        ];
     }
 
     /**

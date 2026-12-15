@@ -3,6 +3,7 @@ import { Table, Text } from '@mantine/core';
 import {
     ActionButton,
     DateText,
+    ExportButtons,
     Money,
     PageHeader,
     Section,
@@ -22,7 +23,7 @@ type Props = {
     pending: Record<string, number>;
     start: string | null;
     locked: string | null;
-    urls: { csv: string; backfill: string };
+    urls: { export: string; backfill: string };
 };
 
 export default function Reconciliation({
@@ -52,13 +53,7 @@ export default function Reconciliation({
                                 confirm="Dokumen aktif bertanggal pada atau setelah tanggal mulai yang belum punya jurnal akan dijurnalkan. Aman diulang."
                             />
                         )}
-                        <ActionButton
-                            label="Unduh CSV"
-                            url={urls.csv}
-                            method="get"
-                            newTab
-                            icon="download"
-                        />
+                        <ExportButtons url={urls.export} />
                     </>
                 }
             />

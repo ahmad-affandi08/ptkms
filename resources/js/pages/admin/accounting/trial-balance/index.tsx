@@ -1,8 +1,8 @@
 import { Head, useForm } from '@inertiajs/react';
 import { Table, Text } from '@mantine/core';
 import {
-    ActionButton,
     EmptyState,
+    ExportButtons,
     Money,
     PageHeader,
     Section,
@@ -31,7 +31,7 @@ type Props = {
         closing_credit: number;
     };
     balanced: boolean;
-    urls: { index: string; csv: string };
+    urls: { index: string; export: string };
 };
 
 const dash = (n: number) => (Math.abs(n) < 0.005 ? '-' : <Money value={n} />);
@@ -52,15 +52,7 @@ export default function TrialBalance({
                 printable
                 title="Neraca Saldo"
                 description="Saldo awal, mutasi, dan saldo akhir tiap akun pada periode."
-                actions={
-                    <ActionButton
-                        label="Unduh CSV"
-                        url={urls.csv}
-                        method="get"
-                        newTab
-                        icon="download"
-                    />
-                }
+                actions={<ExportButtons url={urls.export} />}
             />
             <RangeBar form={form} url={urls.index} />
             <ReportHeader

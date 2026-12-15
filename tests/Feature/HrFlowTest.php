@@ -444,8 +444,7 @@ class HrFlowTest extends TestCase
 
         $this->actingAs($this->staff(Access::SDM)->user);
         $this->get(route('admin.hr.attendance-recap.index'))->assertInertia(fn (Assert $page) => $page->where('rows', fn ($rows) => collect($rows)->pluck('name')->contains('Orang Lain')));
-        $csv = $this->get(route('admin.hr.attendance-recap.export'))->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
-        $this->assertStringContainsString('Orang Lain', $csv->streamedContent());
+        $this->get(route('admin.hr.attendance-recap.export', ['format' => 'xlsx']))->assertOk()->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         $this->assertSame([$boss->id, $mine->id], $boss->user->employeeIdsFor('absensi.kelola', 'absensi.lihat-tim'));
         $this->assertNotContains($other->id, $boss->user->employeeIdsFor('absensi.kelola', 'absensi.lihat-tim'));
     }

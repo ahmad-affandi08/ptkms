@@ -1,6 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { Select, Table, Text } from '@mantine/core';
-import { ActionButton, PageHeader, Section } from '@/admin/components';
+import { ExportButtons, PageHeader, Section } from '@/admin/components';
 import { ReportHeader } from '@/admin/components';
 
 type Row = { id: number; name: string; department: string | null } & Record<
@@ -43,15 +43,7 @@ export default function AttendanceRecap({
                 title="Rekap Absensi Bulanan"
                 description="Angka ini yang dipakai penggajian (potongan alfa, lembur)."
                 breadcrumbs={[{ label: 'SDM' }, { label: 'Rekap Absensi' }]}
-                actions={
-                    <ActionButton
-                        label="Unduh CSV"
-                        url={urls.export}
-                        method="get"
-                        newTab
-                        icon="download"
-                    />
-                }
+                actions={<ExportButtons url={urls.export} />}
             />
             <div className="mb-3 flex flex-wrap gap-2 print:hidden">
                 <Select

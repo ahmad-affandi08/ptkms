@@ -1,6 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import { SimpleGrid, Table, Text } from '@mantine/core';
-import { ActionButton, Money, PageHeader, Section } from '@/admin/components';
+import { ExportButtons, Money, PageHeader, Section } from '@/admin/components';
 import { RangeBar, ReportTable } from '../shared';
 import { ReportHeader } from '@/admin/components';
 
@@ -19,7 +19,7 @@ type Props = {
         liabilities_equities: number;
     };
     difference: number;
-    urls: { index: string; csv: string };
+    urls: { index: string; export: string };
 };
 
 function Rows({ rows }: { rows: Row[] }) {
@@ -58,15 +58,7 @@ export default function BalanceSheet({
                 printable
                 title="Neraca"
                 description="Aset, kewajiban, dan ekuitas per tanggal."
-                actions={
-                    <ActionButton
-                        label="Unduh CSV"
-                        url={urls.csv}
-                        method="get"
-                        newTab
-                        icon="download"
-                    />
-                }
+                actions={<ExportButtons url={urls.export} />}
             />
             <RangeBar form={form} url={urls.index} asOf />
             <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">

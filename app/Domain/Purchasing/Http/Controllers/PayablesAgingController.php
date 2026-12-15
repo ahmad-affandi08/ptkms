@@ -5,6 +5,10 @@ namespace App\Domain\Purchasing\Http\Controllers;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Http\Controllers\Controller;
 use App\Support\Aging;
+use App\Support\Biz;
+use App\Support\ReportDownload;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,12 +23,16 @@ class PayablesAgingController extends Controller
         return Aging::rows($bills, fn (SupplierBill $b) => [$b->supplier_id, $b->supplier->name]);
     }
 
-    public function __invoke(): Response
+    public function __invoke(Request $request): Response|HttpResponse
     {
+        $note = 'Tagihan pemasok yang belum lunas, termasuk yang ditahan. Umur dihitung dari tanggal jatuh tempo.';
+        if ($format = ReportDownload::wants($request)) {
+            return ReportDownload::send(Aging::report('Umur Utang Usaha', 'Pemasok', self::rows(), $note), $format, 'umur-utang-'.Biz::today()->toDateString());
+        }
+
         return Inertia::render('admin/purchasing/payables-aging', [
             ...Aging::viewData(self::rows()),
-            'buckets' => Aging::BUCKETS,
-            'note' => 'Tagihan pemasok yang belum lunas, termasuk yang ditahan. Umur dihitung dari tanggal jatuh tempo.',
+            'buckets' => Aging::BUCKETS, 'note' => $note, 'export' => route('admin.purchasing.payables-aging'),
         ]);
     }
 }

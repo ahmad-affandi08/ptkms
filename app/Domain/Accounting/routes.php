@@ -73,9 +73,9 @@ Route::middleware('can:akuntansi.lihat')->group(function () {
     Route::get('budgets', [BudgetController::class, 'index'])->name('budgets.index');
     Route::get('budgets/{budget}', [BudgetController::class, 'show'])->whereNumber('budget')->name('budgets.show');
     Route::get('budget-report', [BudgetReportController::class, 'index'])->name('budget-report.index');
-    Route::get('budget-report.csv', [BudgetReportController::class, 'csv'])->name('budget-report.csv');
+    Route::get('budget-report/export', [BudgetReportController::class, 'export'])->name('budget-report.export');
     Route::get('vat', [VatReportController::class, 'index'])->name('vat.index');
-    Route::get('vat.csv', [VatReportController::class, 'csv'])->name('vat.csv');
+    Route::get('vat/export', [VatReportController::class, 'export'])->name('vat.export');
 });
 
 // Aset tetap: melihat butuh akuntansi.lihat atau aset.kelola; mengubah, menyusutkan, dan melepas butuh aset.kelola.

@@ -1,8 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Alert, SimpleGrid, Table, Text } from '@mantine/core';
 import {
-    ActionButton,
     DateText,
+    ExportButtons,
     Money,
     PageHeader,
     Section,
@@ -37,7 +37,7 @@ type Props = {
         input_diff: number;
     };
     missing_tax_invoice: number;
-    urls: { index: string; csv: string };
+    urls: { index: string; export: string };
 };
 
 function RowsTable({
@@ -139,15 +139,7 @@ export default function VatIndex({
             <PageHeader
                 title="Rekap PPN"
                 description="Bahan SPT Masa PPN: PPN keluaran dari faktur penjualan terbit dan PPN masukan dari tagihan pemasok yang sudah dibukukan. Pelaporan resmi tetap lewat e-Faktur/Coretax."
-                actions={
-                    <ActionButton
-                        label="Unduh CSV"
-                        url={urls.csv}
-                        method="get"
-                        newTab
-                        icon="download"
-                    />
-                }
+                actions={<ExportButtons url={urls.export} />}
             />
             <div className="mb-3 flex items-end gap-3 print:hidden">
                 <label className="text-sm">

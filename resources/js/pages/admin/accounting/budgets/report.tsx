@@ -1,7 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { Alert, Button, Select, Table, Text } from '@mantine/core';
 import { useState } from 'react';
-import { ActionButton, Money, PageHeader, Section } from '@/admin/components';
+import { ExportButtons, Money, PageHeader, Section } from '@/admin/components';
 
 type Row = {
     account_id: number;
@@ -40,7 +40,7 @@ export default function BudgetReport({
         groups: Group[];
         net: { budget: number; actual: number; variance: number };
     } | null;
-    urls: { index: string; csv: string; budgets: string };
+    urls: { index: string; export: string; budgets: string };
 }) {
     const [state, setState] = useState({
         year: year ?? '',
@@ -62,12 +62,8 @@ export default function BudgetReport({
                 description="Anggaran per akun dibandingkan dengan buku besar pada rentang bulan. Selisih positif berarti menguntungkan: pendapatan di atas anggaran atau biaya di bawah anggaran."
                 actions={
                     year && (
-                        <ActionButton
-                            label="Unduh CSV"
-                            url={`${urls.csv}?${new URLSearchParams(query).toString()}`}
-                            method="get"
-                            newTab
-                            icon="download"
+                        <ExportButtons
+                            url={`${urls.export}?${new URLSearchParams(query).toString()}`}
                         />
                     )
                 }

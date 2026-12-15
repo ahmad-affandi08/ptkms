@@ -1,9 +1,9 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Alert, Anchor, Table, Text } from '@mantine/core';
 import {
-    ActionButton,
     DateText,
     EmptyState,
+    ExportButtons,
     Money,
     PageHeader,
     Section,
@@ -31,7 +31,7 @@ type Props = {
     accounts: SelectOption[];
     account: { id: string; label: string; normal: string } | null;
     ledger: { opening: number; closing: number; rows: LedgerRow[] } | null;
-    urls: { index: string; csv: string };
+    urls: { index: string; export: string };
 };
 
 const dash = (n: number) => (Math.abs(n) < 0.005 ? '-' : <Money value={n} />);
@@ -57,17 +57,7 @@ export default function GeneralLedger({
                 printable
                 title="Buku Besar"
                 description="Mutasi dan saldo berjalan satu akun pada rentang tanggal."
-                actions={
-                    ledger && (
-                        <ActionButton
-                            label="Unduh CSV"
-                            url={urls.csv}
-                            method="get"
-                            newTab
-                            icon="download"
-                        />
-                    )
-                }
+                actions={ledger && <ExportButtons url={urls.export} />}
             />
             <RangeBar form={form} url={urls.index}>
                 <SelectField

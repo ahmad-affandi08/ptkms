@@ -40,7 +40,7 @@ class ServiceReportController extends Controller
             'table' => $table->map(fn (ServiceReport $r) => $this->row($r, $manager))->get(),
             'filterOptions' => ['status' => ServiceReport::STATUSES, 'technician' => $manager ? $this->technicians() : []],
             'technicians' => $manager ? $this->technicians() : [],
-            'urls' => ['create' => $manager ? route('admin.field-service.service-reports.create') : null],
+            'urls' => ['create' => $manager ? route('admin.field-service.service-reports.create') : null, 'recap' => $manager ? route('admin.field-service.service-reports.recap') : null],
         ]);
     }
 

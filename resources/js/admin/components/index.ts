@@ -10,6 +10,7 @@ export type { Column, TableFilter } from './DataTable';
 export { DateText } from './DateText';
 export { EmptyIllustration } from './EmptyIllustration';
 export { EmptyState } from './EmptyState';
+export { ExportButtons } from './ExportButtons';
 export {
     DateField,
     FileField,

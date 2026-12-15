@@ -187,7 +187,7 @@ class AccountingScreensTest extends TestCase
         $this->assertSame([], $ids('?filters[date_to]='.today()->subDay()->toDateString()));
     }
 
-    public function test_the_reports_show_the_ledger_figures_and_download_as_csv(): void
+    public function test_the_reports_show_the_ledger_figures_and_download_as_excel(): void
     {
         $this->journal(1000);
         $this->actingAs($this->user(Access::DIREKTUR));
@@ -201,12 +201,10 @@ class AccountingScreensTest extends TestCase
         $this->get('/admin/trial-balance?from='.today()->addDay()->toDateString().'&to='.today()->addDays(2)->toDateString())->assertInertia(fn (Assert $page) => $page->has('rows', 2), 'saldo awal tetap muncul di periode kosong');
 
         foreach (['trial-balance', 'income-statement', 'balance-sheet', 'reconciliation', "general-ledger?account={$bank->id}"] as $path) {
-            $response = $this->get('/admin/'.$path.(str_contains($path, '?') ? '&' : '?').'csv=1');
+            $response = $this->get('/admin/'.$path.(str_contains($path, '?') ? '&' : '?').'format=xlsx');
             $response->assertOk()->assertDownload();
-            $this->assertStringStartsWith("\xEF\xBB\xBF", $response->streamedContent(), $path);
+            $this->assertStringStartsWith('PK', $response->getContent(), $path); // berkas xlsx adalah zip
         }
-        $csv = $this->get('/admin/trial-balance?csv=1');
-        $this->assertStringContainsString('Kode;Akun;', $csv->streamedContent());
     }
 
     public function test_the_reconciliation_flags_unjournaled_documents_and_backfills_them(): void

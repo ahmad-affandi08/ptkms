@@ -2,6 +2,7 @@
 
 use App\Domain\FieldService\Http\Controllers\PartnerController;
 use App\Domain\FieldService\Http\Controllers\PartnerLocationController;
+use App\Domain\FieldService\Http\Controllers\ServiceRecapController;
 use App\Domain\FieldService\Http\Controllers\ServiceReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('service-reports')->name('service-reports.')->controller(ServiceReportController::class)->group(function () {
     Route::middleware('can:servis.kelola')->group(function () {
         Route::get('create', 'create')->name('create');
+        Route::get('recap', ServiceRecapController::class)->name('recap');
         Route::post('/', 'store')->name('store');
         Route::post('{serviceReport}/assign', 'assign')->whereNumber('serviceReport')->name('assign');
         Route::post('{serviceReport}/reopen', 'reopen')->whereNumber('serviceReport')->name('reopen');

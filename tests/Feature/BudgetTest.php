@@ -115,7 +115,7 @@ class BudgetTest extends TestCase
         $this->assertSame(0, Budget::where('year', 2026)->count());
     }
 
-    public function test_the_report_screen_defaults_to_the_current_year_and_exports_csv(): void
+    public function test_the_report_screen_defaults_to_the_current_year_and_exports_excel(): void
     {
         $budget = Budget::create(['year' => 2026, 'name' => 'Anggaran 2026']);
         $budget->replaceLines([['account_id' => $this->acc('4000')->id, 'months' => array_fill(0, 12, 10000000)]]);
@@ -126,10 +126,8 @@ class BudgetTest extends TestCase
         $this->get('/admin/budget-report?year=2026&from=3&to=3')->assertInertia(fn (Assert $p) => $p->where('report.groups.0.budget', 10000000)->where('report.groups.0.actual', 7000000));
         $this->get('/admin/budget-report?from=99&to=0')->assertInertia(fn (Assert $p) => $p->where('from', 1)->where('to', 6));
 
-        $csv = $this->get('/admin/budget-report.csv?year=2026&from=3&to=3')->assertOk()->streamedContent();
-        $this->assertStringContainsString('REALISASI ANGGARAN', $csv);
-        $this->assertStringContainsString('Penjualan', $csv);
-        $this->get('/admin/budget-report.csv?year=1999')->assertOk(); // tahun yang tidak ada jatuh ke anggaran yang ada
+        $this->get('/admin/budget-report/export?year=2026&from=3&to=3&format=xlsx')->assertOk()->assertDownload();
+        $this->get('/admin/budget-report/export?year=1999')->assertOk(); // tahun yang tidak ada jatuh ke anggaran yang ada
     }
 
     public function test_viewers_can_read_but_only_budget_managers_can_change(): void

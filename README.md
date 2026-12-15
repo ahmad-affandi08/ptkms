@@ -53,7 +53,7 @@ Log audit (Sistem › Log audit, izin `audit.lihat`, bawaan hanya Direktur): set
 
 ## SDM dan absensi (pengganti Gawey)
 
-Menu **SDM**: Karyawan (data pribadi, kepegawaian, riwayat kontrak, dokumen, data sensitif terenkripsi), Absensi Saya, Riwayat Absensi, Rekap Absensi (+ CSV), Koreksi Absen, Cuti & Izin, Saldo Cuti, Lembur, Klaim Biaya, Pinjaman Karyawan, Pengumuman, Jadwal Shift, Rekrutmen, Onboarding, Penilaian Kinerja, Perjalanan Dinas. Menu **Pengaturan SDM**: Departemen, Lokasi Kerja, Jadwal Kerja, Hari Libur, Jenis Cuti, Aturan Cuti & Absensi, Aturan Perjalanan Dinas. Layanan mandiri (absen, cuti, lembur, saldo) tidak butuh izin: cukup punya data karyawan aktif yang terhubung ke akun login.
+Menu **SDM**: Karyawan (data pribadi, kepegawaian, riwayat kontrak, dokumen, data sensitif terenkripsi), Absensi Saya, Riwayat Absensi, Rekap Absensi (+ Excel/PDF), Koreksi Absen, Cuti & Izin, Saldo Cuti, Lembur, Klaim Biaya, Pinjaman Karyawan, Pengumuman, Jadwal Shift, Rekrutmen, Onboarding, Penilaian Kinerja, Perjalanan Dinas. Menu **Pengaturan SDM**: Departemen, Lokasi Kerja, Jadwal Kerja, Hari Libur, Jenis Cuti, Aturan Cuti & Absensi, Aturan Perjalanan Dinas. Layanan mandiri (absen, cuti, lembur, saldo) tidak butuh izin: cukup punya data karyawan aktif yang terhubung ke akun login.
 
 Urutan menyiapkan (SDM): isi Lokasi Kerja (koordinat dan radius), cek Jadwal Kerja, isi Hari Libur (tombol "Isi libur tetap" menambah 5 libur nasional bertanggal tetap; libur keagamaan dan cuti bersama diisi manual sesuai SKB 3 Menteri), lalu lengkapi tiap karyawan: tanggal masuk, atasan langsung, jadwal, lokasi, tipe absen. Akun yang sudah ada otomatis menjadi karyawan (tanggal masuk sengaja kosong; tanpa itu hak cuti belum dihitung).
 
@@ -109,7 +109,7 @@ Belum ada: retur pembelian dan nota debit/kredit pemasok, uang muka pemasok, pem
 
 ## Akuntansi (Fase 4)
 
-Buku besar berganda yang diisi **otomatis** dari dokumen, plus jurnal manual. Menu grup Akuntansi: Jurnal, Buku Besar, Neraca Saldo, Laba Rugi, Neraca, Bagan Akun, Pemeriksaan Buku, Aturan Akuntansi. Laporan bisa diunduh CSV (pemisah titik koma, buka dengan Excel).
+Buku besar berganda yang diisi **otomatis** dari dokumen, plus jurnal manual. Menu grup Akuntansi: Jurnal, Buku Besar, Neraca Saldo, Laba Rugi, Neraca, Bagan Akun, Pemeriksaan Buku, Aturan Akuntansi. Laporan bisa diunduh CSV (pemisah titik koma, buka dengan Excel). **Semua laporan** (Buku Besar, Neraca Saldo, Laba Rugi, Neraca, Pemeriksaan Buku, Rekap PPN, Realisasi Anggaran, Umur Piutang/Utang, Rekap Absensi, Rekap Servis per teknisi) diunduh sebagai **Excel** (angka asli, siap dihitung) atau **PDF** berkop lewat `?format=xlsx|pdf` (`App\Support\ReportDownload`, `ReportXlsx`, `ReportPdf`); CSV hanya untuk format mesin (bank, SPT, BPJS, PPh 21).
 
 Jurnal otomatis (satu dokumen satu jurnal, di transaksi yang sama dengan dokumennya):
 

@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { Table, Text } from '@mantine/core';
-import { Money, PageHeader, Section } from '@/admin/components';
+import { ExportButtons, Money, PageHeader, Section } from '@/admin/components';
 import { ReportHeader } from '@/admin/components';
 
 type Row = { name: string; total: number } & Record<string, string | number>;
@@ -12,6 +12,7 @@ type Props = {
     buckets: Record<string, string>;
     party: string;
     note: string;
+    export: string;
 };
 
 export default function ReceivablesAging({
@@ -21,6 +22,7 @@ export default function ReceivablesAging({
     buckets,
     party,
     note,
+    export: exportUrl,
 }: Props) {
     const keys = Object.keys(buckets);
 
@@ -31,6 +33,7 @@ export default function ReceivablesAging({
                 printable
                 title="Umur Piutang"
                 description="Piutang per pelanggan menurut keterlambatan dari jatuh tempo."
+                actions={<ExportButtons url={exportUrl} />}
             />
             <ReportHeader title="Umur Piutang" />
             <Section flush>
