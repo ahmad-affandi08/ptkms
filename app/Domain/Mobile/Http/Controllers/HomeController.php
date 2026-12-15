@@ -31,7 +31,7 @@ class HomeController extends Controller
         if ($canClock) {
             $staff->load(['location', 'schedule']);
             $today = Clock::current($staff);
-            $schedule = $staff->workSchedule();
+            $schedule = $staff->scheduleOn(Clock::today($staff));
             $attendance = [
                 'state' => ! $today?->clock_in_at ? 'in' : (! $today->clock_out_at ? 'out' : 'done'),
                 'in' => $today?->localIn()?->format('H:i'), 'out' => $today?->localOut()?->format('H:i'),
@@ -77,6 +77,7 @@ class HomeController extends Controller
             'actions' => $actions,
             'jobs' => $jobs,
             'jobs_url' => $menus['servis'] && $has('admin.mobile.servis.index') ? route('admin.mobile.servis.index') : null,
+            'reviews' => $staff ? ['count' => PenilaianController::toReview($user)->count() + PenilaianController::unread($user)->count(), 'url' => route('admin.mobile.penilaian.index')] : null,
             'announcements' => Announcement::active()->limit(2)->get()->map(fn (Announcement $a) => PengumumanController::card($a))->all(),
             'announcements_url' => $has('admin.mobile.pengumuman') ? route('admin.mobile.pengumuman') : null,
             'waiting' => ['count' => $pending, 'url' => $pending > 0 ? ($has('admin.mobile.persetujuan.index') ? route('admin.mobile.persetujuan.index') : route('admin.dashboard')) : null],

@@ -105,7 +105,7 @@ class OvertimeRequest extends Model
         }
         $day = Carbon::parse($date);
         $hours = self::hoursBetween($start, $end);
-        $type = Workdays::dayType($employee->workSchedule(), $day);
+        $type = Workdays::dayTypeFor($employee, $day);
 
         return [
             'hours' => $hours, 'day_label' => Overtime::DAY_TYPES[$type],
@@ -120,7 +120,7 @@ class OvertimeRequest extends Model
 
         $schedule = $employee->workSchedule();
         $hours = self::hoursBetween($start, $end);
-        $dayType = Workdays::dayType($schedule, $date);
+        $dayType = Workdays::dayTypeFor($employee, $date);
 
         $request = static::create([
             'employee_id' => $employee->id, 'date' => $date, 'start_time' => $start, 'end_time' => $end, 'hours' => $hours, 'day_type' => $dayType,

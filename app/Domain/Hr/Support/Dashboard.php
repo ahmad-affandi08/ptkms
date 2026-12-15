@@ -42,12 +42,12 @@ final class Dashboard
         $present = Attendance::whereDate('date', Biz::today())->pluck('employee_id')->all();
         $onLeave = LeaveRequest::where('status', 'approved')->whereDate('start_date', '<=', Biz::today())->whereDate('end_date', '>=', Biz::today())->pluck('employee_id')->all();
 
-        return array_values(Employee::with(['schedule', 'location'])->active()->where('attendance_mode', '!=', 'exempt')->whereNotIn('id', [...$present, ...$onLeave])->orderBy('full_name')->get()
+        return array_values(Employee::with(['schedule', 'location', 'shifts' => fn ($q) => $q->whereDate('date', Biz::today())->with('workSchedule')])->active()->where('attendance_mode', '!=', 'exempt')->whereNotIn('id', [...$present, ...$onLeave])->orderBy('full_name')->get()
             ->filter(function (Employee $e) use ($holidays) {
-                $schedule = $e->workSchedule();
                 $now = now(Clock::timezone($e));
+                $schedule = $e->scheduleOn($now);
 
-                return Workdays::isWorkday($schedule, $now, $holidays) && $schedule && $now->format('H:i:s') > $schedule->start_time;
+                return Workdays::isWorkdayFor($e, $now, $holidays) && $schedule && $now->format('H:i:s') > $schedule->start_time;
             })->map(fn (Employee $e): string => $e->full_name)->all());
     }
 

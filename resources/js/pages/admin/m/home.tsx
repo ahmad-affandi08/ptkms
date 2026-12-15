@@ -183,6 +183,7 @@ export default function Home({
     waiting,
     announcements,
     announcements_url,
+    reviews,
 }: {
     greeting: string;
     name: string;
@@ -200,6 +201,7 @@ export default function Home({
         at: string;
     }[];
     announcements_url: string | null;
+    reviews: { count: number; url: string } | null;
 }) {
     const { mobile } = usePage<{ mobile: MobileProps }>().props;
     const push = usePush();
@@ -231,6 +233,16 @@ export default function Home({
             </div>
 
             {attendance && <ClockCard a={attendance} />}
+
+            {reviews && reviews.count > 0 && (
+                <div className="m-mt12">
+                    <Link href={reviews.url}>
+                        <Note tone="amber" icon={IconActivity}>
+                            {reviews.count} penilaian kinerja menunggu Anda
+                        </Note>
+                    </Link>
+                </div>
+            )}
 
             {push.state === 'off' && (
                 <div className="m-mt12">

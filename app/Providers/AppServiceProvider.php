@@ -25,16 +25,19 @@ use App\Domain\Hr\Models\Attendance;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\BusinessTrip;
 use App\Domain\Hr\Models\BusinessTripDay;
+use App\Domain\Hr\Models\Candidate;
 use App\Domain\Hr\Models\Department;
 use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\EmployeeContract;
 use App\Domain\Hr\Models\EmployeeLoan;
 use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\Holiday;
+use App\Domain\Hr\Models\JobOpening;
 use App\Domain\Hr\Models\LeaveBalance;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\LeaveType;
 use App\Domain\Hr\Models\OvertimeRequest;
+use App\Domain\Hr\Models\ReviewCycle;
 use App\Domain\Hr\Models\WorkLocation;
 use App\Domain\Hr\Models\WorkSchedule;
 use App\Domain\Inventory\Models\Item;
@@ -204,6 +207,9 @@ class AppServiceProvider extends ServiceProvider
             'expense_claim' => ExpenseClaim::class,
             'employee_loan' => EmployeeLoan::class,
             'announcement' => Announcement::class,
+            'review_cycle' => ReviewCycle::class,
+            'job_opening' => JobOpening::class,
+            'candidate' => Candidate::class,
             'business_trip_day' => BusinessTripDay::class,
             'work_location' => WorkLocation::class,
             'work_schedule' => WorkSchedule::class,

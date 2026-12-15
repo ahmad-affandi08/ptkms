@@ -17,7 +17,11 @@ use App\Domain\Hr\Http\Controllers\LeaveBalanceController;
 use App\Domain\Hr\Http\Controllers\LeaveRequestController;
 use App\Domain\Hr\Http\Controllers\LeaveTypeController;
 use App\Domain\Hr\Http\Controllers\MyAttendanceController;
+use App\Domain\Hr\Http\Controllers\OnboardingController;
 use App\Domain\Hr\Http\Controllers\OvertimeRequestController;
+use App\Domain\Hr\Http\Controllers\RecruitmentController;
+use App\Domain\Hr\Http\Controllers\ReviewCycleController;
+use App\Domain\Hr\Http\Controllers\ShiftRosterController;
 use App\Domain\Hr\Http\Controllers\TripSettingsController;
 use App\Domain\Hr\Http\Controllers\WorkLocationController;
 use App\Domain\Hr\Http\Controllers\WorkScheduleController;
@@ -113,6 +117,35 @@ Route::middleware($staff('pinjaman.kelola', 'pinjaman.setujui-tim', 'pinjaman.ca
     Route::post('employee-loans/{employee_loan}/cancel', [EmployeeLoanController::class, 'cancel'])->name('employee-loans.cancel');
     Route::post('employee-loans/{employee_loan}/postpone', [EmployeeLoanController::class, 'postpone'])->middleware('can:pinjaman.kelola')->name('employee-loans.postpone');
     Route::post('employee-loans/{employee_loan}/voucher', [EmployeeLoanController::class, 'voucher'])->middleware('can:pinjaman.cairkan')->name('employee-loans.voucher');
+});
+
+// Jadwal shift mingguan: hanya pengelola absensi.
+Route::middleware('can:absensi.kelola')->group(function () {
+    Route::get('shift-roster', [ShiftRosterController::class, 'index'])->name('shift-roster.index');
+    Route::put('shift-roster', [ShiftRosterController::class, 'update'])->name('shift-roster.update');
+});
+
+// Rekrutmen dan onboarding: pengelola rekrutmen.
+Route::middleware('can:rekrutmen.kelola')->group(function () {
+    Route::get('recruitment', [RecruitmentController::class, 'index'])->name('recruitment.index');
+    Route::post('recruitment', [RecruitmentController::class, 'store'])->name('recruitment.store');
+    Route::put('recruitment/{job_opening}', [RecruitmentController::class, 'update'])->name('recruitment.update');
+    Route::post('recruitment/{job_opening}/toggle', [RecruitmentController::class, 'toggle'])->name('recruitment.toggle');
+    Route::get('recruitment/{job_opening}/candidates', [RecruitmentController::class, 'candidates'])->name('recruitment.candidates.index');
+    Route::post('recruitment/{job_opening}/candidates', [RecruitmentController::class, 'storeCandidate'])->name('recruitment.candidates.store');
+    Route::post('candidates/{candidate}/advance', [RecruitmentController::class, 'advance'])->name('recruitment.candidates.advance');
+    Route::post('candidates/{candidate}/reject', [RecruitmentController::class, 'reject'])->name('recruitment.candidates.reject');
+    Route::post('candidates/{candidate}/hire', [RecruitmentController::class, 'hire'])->name('recruitment.candidates.hire');
+    Route::get('onboarding', [OnboardingController::class, 'index'])->name('onboarding.index');
+    Route::post('onboarding/{onboarding_task}/toggle', [OnboardingController::class, 'toggle'])->name('onboarding.toggle');
+});
+
+// Penilaian kinerja: siklus dikelola SDM; atasan dan karyawan memakai aplikasi mobile.
+Route::middleware('can:kinerja.kelola')->group(function () {
+    Route::get('performance-cycles', [ReviewCycleController::class, 'index'])->name('performance-cycles.index');
+    Route::post('performance-cycles', [ReviewCycleController::class, 'store'])->name('performance-cycles.store');
+    Route::get('performance-cycles/{performance_cycle}', [ReviewCycleController::class, 'show'])->name('performance-cycles.show');
+    Route::post('performance-cycles/{performance_cycle}/close', [ReviewCycleController::class, 'close'])->name('performance-cycles.close');
 });
 
 // Pengumuman: ditulis pemegang pengumuman.kelola; dibaca semua pengguna di aplikasi mobile.

@@ -14,7 +14,7 @@ final class AttendanceSnapshot
     {
         $employee->load(['location', 'schedule']);
         $today = Clock::current($employee);
-        $schedule = $employee->workSchedule();
+        $schedule = $employee->scheduleOn(Clock::today($employee));
         $annual = LeaveLedger::annualType();
         $time = fn (?CarbonInterface $t) => $t?->format('H:i');
 

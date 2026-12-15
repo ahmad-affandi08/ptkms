@@ -32,7 +32,7 @@ final class Recap
         // Alfa hanya dihitung sejak absensi dipakai; tanpa ini bulan sebelum sistem berjalan tampak alfa semua.
         $since = HrSettings::get('attendance_start') ?: Attendance::min('date');
 
-        $employees = Employee::with(['department', 'schedule'])->when($employeeIds !== null, fn ($q) => $q->whereIn('id', $employeeIds))
+        $employees = Employee::with(['department', 'schedule', 'shifts' => fn ($q) => $q->whereBetween('date', [$from->toDateString(), $to->toDateString()])->with('workSchedule')])->when($employeeIds !== null, fn ($q) => $q->whereIn('id', $employeeIds))
             ->when($departmentId, fn ($q) => $q->where('department_id', $departmentId))
             ->where(fn ($q) => $q->where('status', 'active')->orWhereBetween('end_date', [$from->toDateString(), $to->toDateString()])->orWhere('end_date', '>', $to->toDateString()))
             ->orderBy('full_name')->get();
@@ -45,12 +45,11 @@ final class Recap
         return $employees->map(function (Employee $employee) use ($from, $to, $yesterday, $since, $holidays, $attendances, $leaves, $overtime) {
             $row = array_fill_keys(array_keys(self::COLUMNS), 0);
             $byDate = ($attendances[$employee->id] ?? collect())->keyBy(fn (Attendance $a) => $a->date->toDateString());
-            $schedule = $employee->workSchedule();
             $exempt = $employee->attendance_mode === 'exempt';
 
             for ($day = $from->copy(); $day->lte($to); $day = $day->copy()->addDay()) {
                 $key = $day->toDateString();
-                if (($employee->join_date && $day->lt($employee->join_date)) || ($employee->end_date && $day->gt($employee->end_date)) || ! Workdays::isWorkday($schedule, $day, $holidays)) {
+                if (($employee->join_date && $day->lt($employee->join_date)) || ($employee->end_date && $day->gt($employee->end_date)) || ! Workdays::isWorkdayFor($employee, $day, $holidays)) {
                     continue;
                 }
                 $row['workdays']++;

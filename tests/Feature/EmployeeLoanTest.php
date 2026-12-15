@@ -196,6 +196,10 @@ class EmployeeLoanTest extends TestCase
         $this->assertSame(0, PayrollCalculator::calculate($this->makeRun(5))->adjustments()->count());
         $june = PayrollCalculator::calculate($this->makeRun(6));
         $this->assertStringEndsWith('(1/12)', $june->adjustments()->sole()->label);
+
+        // Karyawan melihat penundaannya di riwayat pengajuan.
+        $this->actingAs($me->user)->get(route('admin.mobile.ajuan.show', ['loan', $loan->id]))->assertOk()
+            ->assertInertia(fn ($p) => $p->where('history.1.label', 'Disetujui')->where('history.2.label', 'Cicilan ditunda'));
     }
 
     public function test_the_whole_balance_is_deducted_from_the_final_pay_of_someone_who_leaves(): void

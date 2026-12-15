@@ -112,6 +112,8 @@ final class Access
             'pinjaman.kelola' => 'Melihat dan menyetujui semua pengajuan pinjaman karyawan',
             'pinjaman.cairkan' => 'Membuat voucher pencairan dari pinjaman karyawan yang sudah disetujui',
             'pengumuman.kelola' => 'Menulis, mengubah, dan menghapus pengumuman untuk karyawan',
+            'rekrutmen.kelola' => 'Mengelola lowongan, kandidat, penerimaan karyawan baru, dan daftar onboarding',
+            'kinerja.kelola' => 'Membuka siklus penilaian kinerja dan melihat semua hasilnya; menilai karyawan yang tidak punya atasan',
             'sdm.pengaturan' => 'Mengatur data induk SDM: departemen, lokasi kerja, jadwal, hari libur, dan aturan cuti',
         ],
         'Penggajian' => [
@@ -142,7 +144,7 @@ final class Access
             self::TEKNISI => ['servis.kerjakan'],
             self::GUDANG => ['stok.lihat', 'stok.kelola', 'pengiriman.kelola', 'pembelian.lihat', 'pemasok.kelola', 'pembelian.kelola'],
             self::KEUANGAN => ['voucher.buat', 'faktur.kelola', 'pelanggan.lihat-semua', 'penjualan.lihat-semua', 'harga-beli.lihat', 'pembelian.lihat', 'hutang.kelola', 'akuntansi.lihat', 'akuntansi.jurnal', 'aset.kelola', 'anggaran.kelola', 'kurs.kelola', 'gaji.lihat', 'gaji.setujui', 'perjalanan.lihat-semua', 'perjalanan.cairkan', 'klaim.cairkan', 'pinjaman.cairkan'],
-            self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'klaim.kelola', 'pinjaman.kelola', 'pengumuman.kelola', 'perjalanan.lihat-semua', 'sdm.pengaturan', 'gaji.lihat', 'gaji.kelola', 'bantuan.kelola'],
+            self::SDM => ['karyawan.lihat', 'karyawan.kelola', 'karyawan.data-sensitif', 'absensi.kelola', 'cuti.kelola', 'lembur.kelola', 'klaim.kelola', 'pinjaman.kelola', 'pengumuman.kelola', 'kinerja.kelola', 'rekrutmen.kelola', 'perjalanan.lihat-semua', 'sdm.pengaturan', 'gaji.lihat', 'gaji.kelola', 'bantuan.kelola'],
             self::KARYAWAN => [],
         ];
     }

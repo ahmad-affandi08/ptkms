@@ -1,12 +1,14 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     IconBell,
+    IconCalendar,
     IconHelp,
     IconChevronRight,
     IconDeviceDesktop,
     IconDownload,
     IconLock,
     IconLogout,
+    IconStar,
     IconWallet,
 } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
@@ -103,6 +105,8 @@ export default function Saya({
     user,
     employee,
     slip_url,
+    jadwal_url,
+    penilaian_url,
     notifications_url,
     help_url,
 }: {
@@ -113,6 +117,8 @@ export default function Saya({
         department: string | null;
     } | null;
     slip_url: string | null;
+    jadwal_url: string | null;
+    penilaian_url: string | null;
     notifications_url: string;
     help_url: string;
 }) {
@@ -152,6 +158,22 @@ export default function Saya({
             </Card>
 
             <Card flat className="m-mt16">
+                {jadwal_url && (
+                    <Item
+                        icon={IconCalendar}
+                        tone="blue"
+                        label="Jadwal kerja"
+                        href={jadwal_url}
+                    />
+                )}
+                {penilaian_url && (
+                    <Item
+                        icon={IconStar}
+                        tone="amber"
+                        label="Penilaian kinerja"
+                        href={penilaian_url}
+                    />
+                )}
                 {slip_url && (
                     <Item
                         icon={IconWallet}

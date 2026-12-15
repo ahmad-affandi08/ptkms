@@ -170,7 +170,7 @@ class AjuanController extends Controller
             $last = $from->copy()->addDays(6)->min($to);
             $holidays = Holiday::between($from, $last);
             for ($day = $from->copy(); $day->lte($last); $day->addDay()) {
-                $strip[] = ['date' => $day->toDateString(), 'on' => $type->counts_calendar_days || Workdays::isWorkday($employee->workSchedule(), $day, $holidays)];
+                $strip[] = ['date' => $day->toDateString(), 'on' => $type->counts_calendar_days || Workdays::isWorkdayFor($employee, $day, $holidays)];
             }
         }
 
@@ -192,7 +192,7 @@ class AjuanController extends Controller
             'leave' => LeaveRequest::where('employee_id', $employee->id)->with('type')->findOrFail($id),
             'overtime' => OvertimeRequest::where('employee_id', $employee->id)->with('decider')->findOrFail($id),
             'correction' => AttendanceCorrection::where('employee_id', $employee->id)->with('decider')->findOrFail($id),
-            'loan' => EmployeeLoan::where('employee_id', $employee->id)->with(['decider', 'voucher', 'repayments'])->findOrFail($id),
+            'loan' => EmployeeLoan::where('employee_id', $employee->id)->with(['decider', 'voucher', 'repayments.run', 'skips'])->findOrFail($id),
             'claim' => ExpenseClaim::where('employee_id', $employee->id)->with(['decider', 'voucher'])->findOrFail($id),
             default => abort(404),
         };
@@ -311,10 +311,27 @@ class AjuanController extends Controller
                 $approved ? ['Mulai dipotong', $l->startLabel()] : null,
                 $approved ? ['Sudah dicicil', $l->repayments->count().' dari '.$l->installments.' · sisa '.Money::rp($l->remaining())] : null,
             ])),
-            ...$this->decision($l->status, $l->created_at, $l->decided_at, $l->decider?->name, $l->decision_note, $l->updated_at),
+            ...$this->loanHistory($l),
             'attachments' => [],
             'cancel_url' => $l->canCancelBy($user) ? route('admin.mobile.ajuan.cancel', ['loan', $l->id]) : null,
         ];
+    }
+
+    /**
+     * Riwayat keputusan, lalu tiap cicilan yang terpotong dan tiap penundaan menurut waktunya.
+     *
+     * @return array{history: list<array<string, mixed>>, rejection: array<string, mixed>|null}
+     */
+    private function loanHistory(EmployeeLoan $l): array
+    {
+        $out = $this->decision($l->status, $l->created_at, $l->decided_at, $l->decider?->name, $l->decision_note, $l->updated_at);
+        $events = $l->repayments->map(fn ($r) => [$r->created_at, 'Cicilan dipotong '.Money::rp($r->amount), $r->run?->title])
+            ->concat($l->skips->map(fn ($k) => [$k->created_at, 'Cicilan ditunda', Carbon::create($k->year, $k->month, 1)->translatedFormat('F Y')]))
+            ->sortBy(fn (array $e) => $e[0])
+            ->map(fn (array $e) => ['label' => $e[1], 'at' => $this->when($e[0]), 'by' => null, 'note' => $e[2]]);
+        $out['history'] = [...$out['history'], ...$events->values()->all()];
+
+        return $out;
     }
 
     /** @return array<string, mixed> */

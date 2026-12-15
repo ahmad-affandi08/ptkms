@@ -185,6 +185,36 @@ class Employee extends Model implements HasMedia
         return $this->schedule ?? WorkSchedule::default();
     }
 
+    /** @return HasMany<OnboardingTask, $this> */
+    public function onboardingTasks(): HasMany
+    {
+        return $this->hasMany(OnboardingTask::class);
+    }
+
+    /** @return HasMany<ShiftAssignment, $this> */
+    public function shifts(): HasMany
+    {
+        return $this->hasMany(ShiftAssignment::class);
+    }
+
+    /** Penugasan shift pada tanggal itu, bila ada. Memakai relasi `shifts` yang sudah dimuat agar rekap sebulan tidak mengulang query per hari. */
+    public function shiftOn(CarbonInterface $date): ?ShiftAssignment
+    {
+        $key = $date->toDateString();
+
+        return $this->relationLoaded('shifts')
+            ? $this->shifts->first(fn (ShiftAssignment $s) => $s->date->toDateString() === $key)
+            : $this->shifts()->whereDate('date', $key)->first();
+    }
+
+    /** Jadwal yang berlaku pada tanggal itu: shift yang ditugaskan, kalau tidak jadwal tetap karyawan (hari libur shift memakai jadwal tetap untuk jam acuannya). */
+    public function scheduleOn(CarbonInterface $date): ?WorkSchedule
+    {
+        $shift = $this->shiftOn($date);
+
+        return $shift && ! $shift->isOff() ? $shift->workSchedule : $this->workSchedule();
+    }
+
     /**
      * Semua bawahan, langsung maupun tidak langsung.
      *

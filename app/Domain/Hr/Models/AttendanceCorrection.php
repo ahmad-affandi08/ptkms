@@ -104,7 +104,7 @@ class AttendanceCorrection extends Model
 
             $employee = $this->employee;
             $tz = Clock::timezone($employee);
-            $schedule = $employee->workSchedule();
+            $schedule = $employee->scheduleOn($this->date);
             $day = $this->date->toDateString();
             $utc = fn (?string $time) => $time ? Carbon::parse("$day $time", $tz)->utc() : null;
 

@@ -62,7 +62,7 @@ final class Clock
         LeaveRequest::where('employee_id', $employee->id)->where('status', 'approved')->whereDate('start_date', '<=', $day)->whereDate('end_date', '>=', $day)->exists()
             && throw new DomainException('Hari ini Anda sedang cuti. Batalkan cuti dulu bila ingin masuk kerja.');
 
-        $schedule = $employee->workSchedule();
+        $schedule = $employee->scheduleOn($day);
         $attendance = Attendance::create([
             'employee_id' => $employee->id, 'date' => $day->toDateString(), 'timezone' => self::timezone($employee), 'clock_in_at' => now(),
             'in_latitude' => $lat, 'in_longitude' => $lng, 'in_accuracy_m' => $accuracy, 'in_distance_m' => $distance,

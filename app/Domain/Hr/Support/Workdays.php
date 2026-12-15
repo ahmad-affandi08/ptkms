@@ -2,6 +2,7 @@
 
 namespace App\Domain\Hr\Support;
 
+use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\Holiday;
 use App\Domain\Hr\Models\WorkSchedule;
 use Carbon\CarbonInterface;
@@ -13,6 +14,37 @@ final class Workdays
     public static function isWorkday(?WorkSchedule $schedule, CarbonInterface $date, array $holidays): bool
     {
         return ! isset($holidays[$date->toDateString()]) && ($schedule?->isWorkDay($date) ?? $date->isWeekday());
+    }
+
+    /**
+     * Hari kerja karyawan ini pada tanggal itu: shift yang ditugaskan menimpa jadwal tetap (libur shift = bukan hari kerja).
+     *
+     * @param  array<string, string>  $holidays  hasil Holiday::between()
+     */
+    public static function isWorkdayFor(Employee $employee, CarbonInterface $date, array $holidays): bool
+    {
+        $shift = $employee->shiftOn($date);
+
+        return match (true) {
+            $shift === null => self::isWorkday($employee->workSchedule(), $date, $holidays),
+            $shift->isOff() => false,
+            default => ! isset($holidays[$date->toDateString()]),
+        };
+    }
+
+    /** Seperti dayType(), tetapi menghormati shift yang ditugaskan pada tanggal itu. */
+    public static function dayTypeFor(Employee $employee, CarbonInterface $date): string
+    {
+        $shift = $employee->shiftOn($date);
+        if ($shift === null) {
+            return self::dayType($employee->workSchedule(), $date);
+        }
+
+        return match (true) {
+            Holiday::whereDate('date', $date->toDateString())->exists() => 'holiday',
+            $shift->isOff() => 'rest_day',
+            default => 'workday',
+        };
     }
 
     public static function count(?WorkSchedule $schedule, CarbonInterface $from, CarbonInterface $to): int
