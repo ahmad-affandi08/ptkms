@@ -31,6 +31,7 @@ Route::middleware('can:konten.kelola')->group(function () {
 
     Route::resource('inquiries', InquiryController::class)->only(['index', 'show', 'update', 'destroy']);
     Route::post('inquiries/{inquiry}/done', [InquiryController::class, 'done'])->name('inquiries.done');
+    Route::post('inquiries/{inquiry}/service', [InquiryController::class, 'service'])->middleware('can:servis.kelola')->name('inquiries.service');
     Route::post('inquiries/{inquiry}/lead', [InquiryController::class, 'lead'])->middleware('can:penjualan.kelola')->name('inquiries.lead');
 });
 

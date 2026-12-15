@@ -49,6 +49,7 @@ type Props = {
         lines: (Omit<Line, 'item_id'> & { item_id: number | null })[];
     } | null;
     defaults: {
+        subject?: string;
         customer_id: number | '';
         opportunity_id: number | '';
         quote_date: string;
@@ -155,7 +156,7 @@ export default function QuotationForm({
     const form = useForm({
         customer_id: String(quotation?.customer_id ?? defaults.customer_id),
         contact_id: quotation?.contact_id ? String(quotation.contact_id) : '',
-        subject: quotation?.subject ?? '',
+        subject: quotation?.subject ?? defaults.subject ?? '',
         opportunity_id: String(
             quotation?.opportunity_id ?? defaults.opportunity_id ?? '',
         ),

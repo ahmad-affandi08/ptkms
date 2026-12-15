@@ -305,6 +305,11 @@ class ServiceReportController extends Controller
                 'pdf_download' => route('service-reports.pdf', ['report' => $r->id, 'download' => 1]),
             ],
             'status_color' => self::BADGES[$r->status] ?? 'gray',
+            'inquiry_url' => $r->inquiry_id && $user->can('konten.kelola') ? route('admin.site.inquiries.show', $r->inquiry_id) : null,
+            // Pekerjaan selesai yang perlu ditagih: penawaran baru terisi pelanggan dan judulnya; barang jasa dipilih di formulir.
+            'quotation_url' => $r->status === 'done' && $user->can('penjualan.kelola')
+                ? route('admin.sales.quotations.create', array_filter(['customer_id' => $r->customer_id, 'subject' => 'Servis '.$r->device_name.' ('.$r->dispatch_no.')']))
+                : null,
         ];
     }
 

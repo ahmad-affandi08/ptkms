@@ -3,6 +3,7 @@
 namespace App\Domain\Site\Http\Controllers;
 
 use App\Admin\Table;
+use App\Domain\FieldService\Models\ServiceReport;
 use App\Domain\Sales\Models\Customer;
 use App\Domain\Sales\Models\Opportunity;
 use App\Domain\Site\Http\Requests\InquiryRequest;
@@ -39,6 +40,7 @@ class InquiryController extends Controller
     public function show(Request $request, Inquiry $inquiry): Response
     {
         $opportunity = Opportunity::query()->where('inquiry_id', $inquiry->id)->first();
+        $report = ServiceReport::query()->where('inquiry_id', $inquiry->id)->first();
 
         return Inertia::render('admin/site/inquiries/show', [
             'inquiry' => [
@@ -48,10 +50,12 @@ class InquiryController extends Controller
             ],
             'statuses' => Inquiry::STATUSES,
             'opportunity_url' => $opportunity && Route::has('admin.sales.opportunities.show') ? route('admin.sales.opportunities.show', $opportunity) : null,
+            'report_url' => $report && $request->user()->canAny(['servis.kelola', 'servis.kerjakan']) ? route('admin.field-service.service-reports.show', $report->id) : null,
+            'can_service' => ! $report && $inquiry->topic === 'service' && $request->user()->can('servis.kelola'),
             'can_lead' => ! $opportunity && $request->user()->can('penjualan.kelola'),
             'urls' => [
                 'index' => route('admin.site.inquiries.index'), 'update' => route('admin.site.inquiries.update', $inquiry), 'destroy' => route('admin.site.inquiries.destroy', $inquiry),
-                'done' => route('admin.site.inquiries.done', $inquiry), 'lead' => route('admin.site.inquiries.lead', $inquiry),
+                'done' => route('admin.site.inquiries.done', $inquiry), 'lead' => route('admin.site.inquiries.lead', $inquiry), 'service' => route('admin.site.inquiries.service', $inquiry),
             ],
         ]);
     }
@@ -101,6 +105,22 @@ class InquiryController extends Controller
         });
 
         return redirect()->route('admin.sales.opportunities.show', $opportunity)->with('success', 'Prospek dibuat. Pelanggan: '.$opportunity->customer->name);
+    }
+
+    /** Permintaan servis dari situs menjadi laporan servis baru (belum ditugaskan); pelanggan ditautkan otomatis bila namanya cocok. Izin: `servis.kelola`. */
+    public function service(Inquiry $inquiry): RedirectResponse
+    {
+        $report = ServiceReport::query()->where('inquiry_id', $inquiry->id)->first() ?? DB::transaction(function () use ($inquiry) {
+            $report = ServiceReport::create([
+                'inquiry_id' => $inquiry->id, 'customer_name' => Str::limit(filled($inquiry->institution) ? $inquiry->institution : $inquiry->name, 120, ''),
+                'customer_phone' => $inquiry->phone, 'device_name' => Str::limit($inquiry->item->name ?? 'Perlu dipastikan teknisi', 100, ''), 'complaint' => $inquiry->message,
+            ]);
+            $inquiry->status === 'new' && $inquiry->update(['status' => 'in_progress']);
+
+            return $report;
+        });
+
+        return redirect()->route('admin.field-service.service-reports.show', $report->id)->with('success', 'Laporan servis dibuat dari permintaan ini. Tugaskan ke teknisi.');
     }
 
     private function whatsapp(Inquiry $inquiry): ?string

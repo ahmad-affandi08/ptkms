@@ -23,6 +23,7 @@ use Throwable;
 
 /**
  * @property array<string, mixed>|null $details
+ * @property int|null $customer_id
  * @property Carbon $opened_at
  * @property Carbon|null $completed_at
  */

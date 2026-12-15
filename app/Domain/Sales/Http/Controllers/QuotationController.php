@@ -18,6 +18,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -234,7 +235,7 @@ class QuotationController extends SalesController
                 'lines' => $quotation->lines->map(fn (QuotationLine $l) => $l->only(['item_id', 'description', 'qty', 'unit', 'unit_price', 'discount_pct', 'tax_rate']))->values(),
             ] : null,
             'defaults' => [
-                'customer_id' => $request->integer('customer_id') ?: '', 'opportunity_id' => $request->integer('opportunity_id') ?: '',
+                'customer_id' => $request->integer('customer_id') ?: '', 'subject' => Str::limit($request->string('subject')->toString(), 255, ''), 'opportunity_id' => $request->integer('opportunity_id') ?: '',
                 'quote_date' => Biz::today()->toDateString(), 'valid_until' => Biz::today()->addDays((int) SalesSettings::get('quote_valid_days'))->toDateString(),
                 'terms' => SalesSettings::get('terms'), 'ppn_rate' => $ppn, 'currency' => Fx::BASE, 'exchange_rate' => '',
             ],

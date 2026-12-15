@@ -34,18 +34,23 @@ type Urls = {
     destroy: string;
     done: string;
     lead: string;
+    service: string;
 };
 
 export default function Show({
     inquiry,
     statuses,
     opportunity_url,
+    report_url,
+    can_service,
     can_lead,
     urls,
 }: {
     inquiry: Inquiry;
     statuses: Record<string, string>;
     opportunity_url: string | null;
+    report_url: string | null;
+    can_service: boolean;
     can_lead: boolean;
     urls: Urls;
 }) {
@@ -70,6 +75,23 @@ export default function Show({
                                 icon="user-plus"
                                 confirm="Membuat pelanggan (bila belum terdaftar) dan prospek atas nama Anda."
                             />
+                        )}
+                        {can_service && (
+                            <ActionButton
+                                label="Buat laporan servis"
+                                url={urls.service}
+                                icon="tool"
+                                confirm="Membuat laporan servis baru dari permintaan ini, lalu Anda tinggal menugaskannya ke teknisi."
+                            />
+                        )}
+                        {report_url && (
+                            <Button
+                                component={Link}
+                                href={report_url}
+                                variant="default"
+                            >
+                                Buka laporan servis
+                            </Button>
                         )}
                         {opportunity_url && (
                             <Button

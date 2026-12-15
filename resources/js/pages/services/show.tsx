@@ -33,10 +33,18 @@ export default function ServiceShow({
                     )}
                     <Prose html={service.body} />
                     <Link
-                        href={lp('/kontak')}
+                        href={lp(
+                            service.slug.startsWith('servis')
+                                ? '/kontak?perlu=service'
+                                : '/kontak',
+                        )}
                         className="mt-10 inline-block rounded-sm bg-signal px-6 py-3 font-semibold text-white hover:bg-signal-dark"
                     >
-                        {t('Hubungi kami')}
+                        {t(
+                            service.slug.startsWith('servis')
+                                ? 'Minta servis'
+                                : 'Hubungi kami',
+                        )}
                     </Link>
                 </div>
                 {others.length > 0 && (

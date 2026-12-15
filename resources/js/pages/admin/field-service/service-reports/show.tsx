@@ -95,6 +95,24 @@ export default function Show({
                                 Isi / ubah laporan
                             </Button>
                         )}
+                        {r.quotation_url && (
+                            <Button
+                                component={Link}
+                                href={r.quotation_url}
+                                variant="default"
+                            >
+                                Buat penawaran
+                            </Button>
+                        )}
+                        {r.inquiry_url && (
+                            <Button
+                                component={Link}
+                                href={r.inquiry_url}
+                                variant="default"
+                            >
+                                Permintaan asal
+                            </Button>
+                        )}
                         <ReportActions report={r} technicians={technicians} />
                     </div>
                 }

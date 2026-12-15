@@ -94,6 +94,7 @@ const en = {
     'Pertanyaan umum': 'Frequently asked questions',
     'Layanan lain': 'Other services',
     'Hubungi kami': 'Contact us',
+    'Minta servis': 'Request service',
     'Kirim pesan dan kami balas pada jam kerja, atau langsung chat lewat WhatsApp.':
         'Send a message and we will reply during office hours, or chat with us directly on WhatsApp.',
     Alamat: 'Address',

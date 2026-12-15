@@ -34,7 +34,7 @@ class Item extends Model implements HasMedia
 
     public const EXCERPT_FROM = 'web_description';
 
-    public const KINDS = ['equipment' => 'Alat kesehatan', 'spare_part' => 'Suku cadang', 'consumable' => 'Habis pakai', 'service' => 'Jasa (tanpa stok)', 'software' => 'Software (tanpa stok)'];
+    public const KINDS = ['equipment' => 'Alat kesehatan', 'spare_part' => 'Suku cadang', 'consumable' => 'Habis pakai', 'service' => 'Jasa / layanan (tanpa stok)', 'software' => 'Software (tanpa stok)'];
 
     /** Jenis yang tidak punya stok fisik. */
     public const NON_STOCK = ['service', 'software'];
@@ -71,7 +71,8 @@ class Item extends Model implements HasMedia
      */
     public function scopeOnSite(Builder $query): Builder
     {
-        return $query->visible()->where('is_active', true);
+        // Jasa dijual lewat halaman Layanan, bukan katalog produk.
+        return $query->visible()->where('is_active', true)->where('kind', '!=', 'service');
     }
 
     /** @return array<string, mixed> */

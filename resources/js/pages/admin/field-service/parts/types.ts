@@ -74,6 +74,8 @@ export type ReportDetail = {
         pdf: string;
         pdf_download: string;
     };
+    inquiry_url: string | null;
+    quotation_url: string | null;
 };
 
 export type ReportOptions = {
