@@ -8,6 +8,7 @@ use App\Domain\Accounting\Models\FinanceVoucherLog;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\BusinessTrip;
 use App\Domain\Hr\Models\BusinessTripDay;
+use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\OvertimeRequest;
 use App\Domain\Hr\Support\LeaveLedger;
@@ -28,7 +29,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 final class PersetujuanDetail
 {
     /** Batas panjang catatan tolak/kembalikan sama dengan controller desktop tiap jenis. */
-    public const NOTE_MAX = ['leave' => 255, 'overtime' => 255, 'correction' => 255, 'trip' => 500, 'settlement' => 500, 'quotation' => 255, 'order' => 255, 'payment' => 255, 'voucher' => 500];
+    public const NOTE_MAX = ['leave' => 255, 'overtime' => 255, 'correction' => 255, 'claim' => 500, 'trip' => 500, 'settlement' => 500, 'quotation' => 255, 'order' => 255, 'payment' => 255, 'voucher' => 500];
 
     /** @return array<string, mixed> */
     public static function for(string $kind, Model $m, User $user): array
@@ -37,6 +38,7 @@ final class PersetujuanDetail
             $m instanceof LeaveRequest => self::leave($m),
             $m instanceof OvertimeRequest => self::overtime($m),
             $m instanceof AttendanceCorrection => self::correction($m),
+            $m instanceof ExpenseClaim => self::claim($m, $user),
             $m instanceof BusinessTrip && $kind === 'settlement' => self::settlement($m, $user),
             $m instanceof BusinessTrip => self::trip($m),
             $m instanceof Quotation => self::quotation($m, $user),
@@ -113,6 +115,23 @@ final class PersetujuanDetail
                 ['Setara upah', AjuanFeed::num($r->weighted_hours).' jam'], ['Pekerjaan', (string) $r->reason],
             ]),
             'history' => [['label' => 'Diajukan', 'at' => self::when($r->created_at), 'by' => null, 'note' => null]],
+            'confirm' => null,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function claim(ExpenseClaim $c, User $user): array
+    {
+        $c->loadMissing('employee');
+
+        return [
+            'title' => 'Klaim '.mb_strtolower($c->categoryLabel()), 'who' => $c->employee->full_name, ...self::pending(ExpenseClaim::STATUSES[$c->status] ?? $c->status), 'since' => self::when($c->created_at),
+            'hero' => ['label' => 'Jumlah klaim', 'value' => $c->amountLabel(), 'sub' => $c->number],
+            'rows' => self::rows([
+                ['Tanggal pengeluaran', $c->spent_on->translatedFormat('l, j F Y')], ['Jenis', $c->categoryLabel()], ['Keterangan', $c->description],
+            ]),
+            'attachments' => $c->canSeeReceiptsBy($user) ? $c->receiptList() : [],
+            'history' => [['label' => 'Diajukan', 'at' => self::when($c->created_at), 'by' => null, 'note' => null]],
             'confirm' => null,
         ];
     }

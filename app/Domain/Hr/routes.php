@@ -8,6 +8,7 @@ use App\Domain\Hr\Http\Controllers\BusinessTripSettlementController;
 use App\Domain\Hr\Http\Controllers\ContractController;
 use App\Domain\Hr\Http\Controllers\DepartmentController;
 use App\Domain\Hr\Http\Controllers\EmployeeController;
+use App\Domain\Hr\Http\Controllers\ExpenseClaimController;
 use App\Domain\Hr\Http\Controllers\HolidayController;
 use App\Domain\Hr\Http\Controllers\HrSettingsController;
 use App\Domain\Hr\Http\Controllers\LeaveBalanceController;
@@ -90,6 +91,16 @@ Route::middleware($staff('lembur.kelola', 'lembur.setujui-tim'))->group(function
     Route::post('overtime-requests/{overtime_request}/approve', [OvertimeRequestController::class, 'approve'])->middleware('can_any:lembur.kelola,lembur.setujui-tim')->name('overtime-requests.approve');
     Route::post('overtime-requests/{overtime_request}/reject', [OvertimeRequestController::class, 'reject'])->middleware('can_any:lembur.kelola,lembur.setujui-tim')->name('overtime-requests.reject');
     Route::post('overtime-requests/{overtime_request}/cancel', [OvertimeRequestController::class, 'cancel'])->name('overtime-requests.cancel');
+});
+
+// Klaim biaya: karyawan aktif melihat miliknya; atasan, SDM, dan Keuangan melihat yang relevan (dibatasi visibleTo). Pengajuan lewat aplikasi mobile.
+Route::middleware($staff('klaim.kelola', 'klaim.setujui-tim', 'klaim.cairkan'))->group(function () {
+    Route::get('expense-claims', [ExpenseClaimController::class, 'index'])->name('expense-claims.index');
+    Route::get('expense-claims/{expense_claim}/receipts/{media}', [ExpenseClaimController::class, 'receipt'])->whereNumber('media')->name('expense-claims.receipts.show');
+    Route::post('expense-claims/{expense_claim}/approve', [ExpenseClaimController::class, 'approve'])->middleware('can_any:klaim.kelola,klaim.setujui-tim')->name('expense-claims.approve');
+    Route::post('expense-claims/{expense_claim}/reject', [ExpenseClaimController::class, 'reject'])->middleware('can_any:klaim.kelola,klaim.setujui-tim')->name('expense-claims.reject');
+    Route::post('expense-claims/{expense_claim}/cancel', [ExpenseClaimController::class, 'cancel'])->name('expense-claims.cancel');
+    Route::post('expense-claims/{expense_claim}/voucher', [ExpenseClaimController::class, 'voucher'])->middleware('can:klaim.cairkan')->name('expense-claims.voucher');
 });
 
 // Perjalanan dinas: karyawan aktif mengajukan sendiri; atasan yang ditunjuk dan pemegang izin melihat yang relevan (dibatasi visibleTo).

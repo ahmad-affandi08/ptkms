@@ -3,10 +3,12 @@
 namespace App\Domain\Mobile\Http\Controllers;
 
 use App\Domain\Hr\Http\Requests\StoreAttendanceCorrectionRequest;
+use App\Domain\Hr\Http\Requests\StoreExpenseClaimRequest;
 use App\Domain\Hr\Http\Requests\StoreLeaveRequest;
 use App\Domain\Hr\Http\Requests\StoreOvertimeRequest;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\Holiday;
 use App\Domain\Hr\Models\LeaveBalance;
 use App\Domain\Hr\Models\LeaveRequest;
@@ -33,7 +35,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class AjuanController extends Controller
 {
     /** Nilai `?buat=` dari layar lain → segmen form yang dibuka. */
-    private const OPEN = ['cuti' => 'leave', 'lembur' => 'overtime', 'koreksi' => 'correction'];
+    private const OPEN = ['cuti' => 'leave', 'lembur' => 'overtime', 'koreksi' => 'correction', 'klaim' => 'claim'];
 
     public function index(Request $request): Response
     {
@@ -54,6 +56,10 @@ class AjuanController extends Controller
                     'value' => (string) $t->id, 'label' => $t->name, 'basis' => $t->basis, 'calendar' => $t->counts_calendar_days,
                 ])->all(),
                 'phone' => (string) $employee->phone,
+                'claim' => [
+                    'categories' => array_map(fn (string $k) => ['value' => $k, 'label' => ExpenseClaim::CATEGORIES[$k][0]], array_keys(ExpenseClaim::CATEGORIES)),
+                    'min' => Biz::today()->subDays(ExpenseClaim::BACK_DAYS)->toDateString(), 'max_receipts' => ExpenseClaim::MAX_RECEIPTS,
+                ],
                 'today' => Biz::today()->toDateString(),
                 'correction' => ['min' => Biz::today()->subDays($window)->toDateString(), 'days' => $window],
                 // Penerima pengajuan: atasan langsung yang punya akun; bila tidak ada, SDM.
@@ -61,7 +67,7 @@ class AjuanController extends Controller
             ],
             'urls' => [
                 'index' => route('admin.mobile.ajuan.index'),
-                'leave_store' => route('admin.mobile.ajuan.leave.store'), 'overtime_store' => route('admin.mobile.ajuan.overtime.store'), 'correction_store' => route('admin.mobile.ajuan.correction.store'),
+                'leave_store' => route('admin.mobile.ajuan.leave.store'), 'overtime_store' => route('admin.mobile.ajuan.overtime.store'), 'correction_store' => route('admin.mobile.ajuan.correction.store'), 'claim_store' => route('admin.mobile.ajuan.claim.store'),
                 'leave_preview' => route('admin.mobile.ajuan.leave.preview'), 'overtime_preview' => route('admin.mobile.ajuan.overtime.preview'),
                 'trip_create' => route('admin.hr.business-trips.create'),
             ],
@@ -78,6 +84,7 @@ class AjuanController extends Controller
             ...match (true) {
                 $record instanceof LeaveRequest => $this->leaveDetail($record, $user),
                 $record instanceof OvertimeRequest => $this->overtimeDetail($record, $user),
+                $record instanceof ExpenseClaim => $this->claimDetail($record, $user),
                 default => $this->correctionDetail($record),
             },
             'urls' => ['index' => route('admin.mobile.ajuan.index')],
@@ -112,6 +119,16 @@ class AjuanController extends Controller
         AttendanceCorrection::file($request->target()->load('manager.user'), $request->safe()->only(['date', 'clock_in', 'clock_out', 'reason']));
 
         return redirect()->route('admin.mobile.ajuan.index')->with('success', 'Koreksi absen diajukan.');
+    }
+
+    public function storeClaim(StoreExpenseClaimRequest $request): RedirectResponse
+    {
+        ExpenseClaim::file(
+            Staff::of($request->user()) ?? abort(403), Carbon::parse($request->input('spent_on')), $request->input('category'), (float) $request->input('amount'),
+            trim($request->input('description')), array_values($request->file('receipts', [])),
+        );
+
+        return redirect()->route('admin.mobile.ajuan.index')->with('success', 'Klaim terkirim.');
     }
 
     public function cancel(Request $request, string $kind, int $id): RedirectResponse
@@ -154,12 +171,13 @@ class AjuanController extends Controller
 
     // --- Pembantu -----------------------------------------------------------------------------------------------
 
-    private function find(Employee $employee, string $kind, int $id): LeaveRequest|OvertimeRequest|AttendanceCorrection
+    private function find(Employee $employee, string $kind, int $id): LeaveRequest|OvertimeRequest|AttendanceCorrection|ExpenseClaim
     {
         return match ($kind) {
             'leave' => LeaveRequest::where('employee_id', $employee->id)->with('type')->findOrFail($id),
             'overtime' => OvertimeRequest::where('employee_id', $employee->id)->with('decider')->findOrFail($id),
             'correction' => AttendanceCorrection::where('employee_id', $employee->id)->with('decider')->findOrFail($id),
+            'claim' => ExpenseClaim::where('employee_id', $employee->id)->with(['decider', 'voucher'])->findOrFail($id),
             default => abort(404),
         };
     }
@@ -242,6 +260,24 @@ class AjuanController extends Controller
             ...$this->decision($r->status, $r->created_at, $r->decided_at, $r->decider?->name, $r->decision_note, $r->updated_at),
             'attachments' => [],
             'cancel_url' => $r->canCancelBy($user) ? route('admin.mobile.ajuan.cancel', ['overtime', $r->id]) : null,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function claimDetail(ExpenseClaim $c, User $user): array
+    {
+        $paid = $c->paymentLabel();
+
+        return [
+            'title' => 'Klaim '.mb_strtolower($c->categoryLabel()), 'status_label' => $paid ?? (ExpenseClaim::STATUSES[$c->status] ?? $c->status),
+            ...AjuanFeed::badge($c->status === 'approved' && $paid === 'Sudah dibayar' ? 'done' : $c->status),
+            'rows' => [
+                ['Nomor', $c->number], ['Tanggal pengeluaran', $c->spent_on->translatedFormat('l, j F Y')], ['Jumlah', $c->amountLabel()],
+                ['Jenis', $c->categoryLabel()], ['Keterangan', $c->description],
+            ],
+            ...$this->decision($c->status, $c->created_at, $c->decided_at, $c->decider?->name, $c->decision_note, $c->updated_at),
+            'attachments' => $c->canSeeReceiptsBy($user) ? $c->receiptList() : [],
+            'cancel_url' => $c->canCancelBy($user) ? route('admin.mobile.ajuan.cancel', ['claim', $c->id]) : null,
         ];
     }
 

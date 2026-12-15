@@ -18,6 +18,7 @@ export type Kind =
     | 'leave'
     | 'overtime'
     | 'correction'
+    | 'claim'
     | 'trip'
     | 'settlement'
     | 'quotation'
@@ -36,6 +37,7 @@ export const KINDS: Record<
     leave: { icon: IconCalendar, tone: 'red', label: 'Cuti' },
     overtime: { icon: IconMoon, tone: 'blue', label: 'Lembur' },
     correction: { icon: IconPencil, tone: 'gray', label: 'Koreksi absensi' },
+    claim: { icon: IconReceipt, tone: 'green', label: 'Klaim biaya' },
     trip: { icon: IconPlane, tone: 'amber', label: 'Perjalanan dinas' },
     settlement: {
         icon: IconReceipt,

@@ -54,6 +54,7 @@ class HomeController extends Controller
             $staff && $has('admin.mobile.ajuan.index') ? ['key' => 'cuti', 'label' => 'Cuti', 'url' => route('admin.mobile.ajuan.index', ['buat' => 'cuti'])] : null,
             $staff && $has('admin.mobile.ajuan.index') ? ['key' => 'lembur', 'label' => 'Lembur', 'url' => route('admin.mobile.ajuan.index', ['buat' => 'lembur'])] : null,
             $staff && $has('admin.mobile.ajuan.index') ? ['key' => 'koreksi', 'label' => 'Koreksi', 'url' => route('admin.mobile.ajuan.index', ['buat' => 'koreksi'])] : null,
+            $staff && $has('admin.mobile.ajuan.index') ? ['key' => 'klaim', 'label' => 'Klaim', 'url' => route('admin.mobile.ajuan.index', ['buat' => 'klaim'])] : null,
             $staff ? ['key' => 'slip', 'label' => 'Slip gaji', 'url' => route('admin.mobile.slip')] : null,
         ]));
 

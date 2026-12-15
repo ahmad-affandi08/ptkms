@@ -188,7 +188,7 @@ class MobilePersetujuanTest extends TestCase
 
         $props = $this->inbox($boss->user);
         $this->assertSame(3, $props['total']);
-        $this->assertSame(['leave', 'overtime', 'correction', 'trip', 'quotation', 'order', 'payment', 'voucher'], array_column($props['filters'], 'value'));
+        $this->assertSame(['leave', 'overtime', 'correction', 'claim', 'trip', 'quotation', 'order', 'payment', 'voucher'], array_column($props['filters'], 'value'));
         $this->assertSame(['leave-'.$leave->id], array_column($this->inbox($boss->user, ['kind' => 'leave'])['feed']['items'], 'key'));
     }
 

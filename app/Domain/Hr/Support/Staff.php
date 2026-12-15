@@ -5,6 +5,7 @@ namespace App\Domain\Hr\Support;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\BusinessTrip;
 use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\OvertimeRequest;
 use App\Models\User;
@@ -57,6 +58,12 @@ final class Staff
         return self::decidable(OvertimeRequest::query(), $user, 'lembur.kelola', 'lembur.setujui-tim', ['pending'], 'pending');
     }
 
+    /** @return Builder<ExpenseClaim>|null */
+    public static function claimQuery(User $user): ?Builder
+    {
+        return self::decidable(ExpenseClaim::query(), $user, 'klaim.kelola', 'klaim.setujui-tim', ['pending'], 'pending');
+    }
+
     /** @return Builder<AttendanceCorrection>|null */
     public static function correctionQuery(User $user): ?Builder
     {
@@ -84,6 +91,11 @@ final class Staff
     public static function pendingOvertime(User $user): int
     {
         return self::overtimeQuery($user)?->count() ?? 0;
+    }
+
+    public static function pendingClaims(User $user): int
+    {
+        return self::claimQuery($user)?->count() ?? 0;
     }
 
     public static function pendingCorrections(User $user): int

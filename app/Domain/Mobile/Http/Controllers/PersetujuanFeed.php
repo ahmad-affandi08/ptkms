@@ -5,6 +5,7 @@ namespace App\Domain\Mobile\Http\Controllers;
 use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\BusinessTrip;
+use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\OvertimeRequest;
 use App\Domain\Hr\Support\Staff;
@@ -30,27 +31,27 @@ final class PersetujuanFeed
     public const MAX = 200;
 
     /** Jenis yang diputuskan di layar mobile atau (sign) diserahkan ke tampilan lengkap. */
-    public const KINDS = ['leave', 'overtime', 'correction', 'trip', 'settlement', 'quotation', 'order', 'payment', 'voucher', 'sign'];
+    public const KINDS = ['leave', 'overtime', 'correction', 'claim', 'trip', 'settlement', 'quotation', 'order', 'payment', 'voucher', 'sign'];
 
     /** Jenis yang punya layar detail di mobile (tanda tangan voucher butuh unggah QR, tetap di tampilan lengkap). */
-    public const DETAIL_KINDS = ['leave', 'overtime', 'correction', 'trip', 'settlement', 'quotation', 'order', 'payment', 'voucher'];
+    public const DETAIL_KINDS = ['leave', 'overtime', 'correction', 'claim', 'trip', 'settlement', 'quotation', 'order', 'payment', 'voucher'];
 
     /** Kunci segmen filter → [label, jenis yang dicakup]. */
     public const FILTERS = [
-        'leave' => ['Cuti', ['leave']], 'overtime' => ['Lembur', ['overtime']], 'correction' => ['Koreksi', ['correction']], 'trip' => ['Dinas', ['trip', 'settlement']],
+        'leave' => ['Cuti', ['leave']], 'overtime' => ['Lembur', ['overtime']], 'correction' => ['Koreksi', ['correction']], 'claim' => ['Klaim', ['claim']], 'trip' => ['Dinas', ['trip', 'settlement']],
         'quotation' => ['Penawaran', ['quotation']], 'order' => ['Pembelian', ['order']], 'payment' => ['Pembayaran', ['payment']], 'voucher' => ['Voucher', ['voucher', 'sign']],
     ];
 
     /** Sejak kapan baris menunggu keputusan (ekspresi SQL): dasar urutan dan umur permintaan. */
     private const SINCE = [
-        'leave' => 'coalesce(manager_at, created_at)', 'overtime' => 'created_at', 'correction' => 'created_at',
+        'leave' => 'coalesce(manager_at, created_at)', 'overtime' => 'created_at', 'correction' => 'created_at', 'claim' => 'created_at',
         'trip' => 'coalesce(step1_at, submitted_at, created_at)', 'settlement' => 'coalesce(settlement_submitted_at, updated_at)',
         'quotation' => 'updated_at', 'order' => 'updated_at', 'payment' => 'created_at', 'voucher' => 'coalesce(submitted_at, updated_at)', 'sign' => 'coalesce(approved_at, updated_at)',
     ];
 
     /** Relasi yang dimuat daftar. */
     private const WITH = [
-        'leave' => ['employee', 'type'], 'overtime' => ['employee'], 'correction' => ['employee'], 'trip' => ['employee', 'days'], 'settlement' => ['employee', 'days'],
+        'leave' => ['employee', 'type'], 'overtime' => ['employee'], 'correction' => ['employee'], 'claim' => ['employee'], 'trip' => ['employee', 'days'], 'settlement' => ['employee', 'days'],
         'quotation' => ['customer'], 'order' => ['supplier'], 'payment' => ['supplier'], 'voucher' => ['maker'], 'sign' => ['maker'],
     ];
 
@@ -67,6 +68,7 @@ final class PersetujuanFeed
             'leave' => Staff::leaveQuery($user),
             'overtime' => Staff::overtimeQuery($user),
             'correction' => Staff::correctionQuery($user),
+            'claim' => Staff::claimQuery($user),
             'trip' => Staff::tripQuery($user),
             'settlement' => $user->can('perjalanan.cairkan') ? BusinessTrip::where('settlement_status', 'submitted')->whereDoesntHave('employee', fn ($e) => $e->where('user_id', $user->id)) : null,
             'quotation' => self::quotations($user),
@@ -169,6 +171,7 @@ final class PersetujuanFeed
             $m instanceof LeaveRequest => [$m->type->name, $m->employee->full_name, $m->period().' · '.AjuanFeed::num($m->days).' hari', null],
             $m instanceof OvertimeRequest => ['Lembur', $m->employee->full_name, $m->date->translatedFormat('D, j M').' · '.substr($m->start_time, 0, 5).'–'.substr($m->end_time, 0, 5).' · '.AjuanFeed::num($m->hours).' jam', null],
             $m instanceof AttendanceCorrection => ['Koreksi absensi', $m->employee->full_name, $m->date->translatedFormat('D, j M Y').' · '.$m->reason, null],
+            $m instanceof ExpenseClaim => ['Klaim '.mb_strtolower($m->categoryLabel()), $m->employee->full_name, $m->spent_on->translatedFormat('D, j M').' · '.$m->description, Money::rp($m->amount)],
             $m instanceof BusinessTrip && $kind === 'settlement' => ['Pertanggungjawaban dinas', $m->employee->full_name, self::destination($m).' · '.$m->number, 'Biaya '.Money::rp($m->actual_total)],
             $m instanceof BusinessTrip => ['Dinas ke '.self::destination($m), $m->employee->full_name, $m->depart_on->translatedFormat('j M').' – '.$m->return_on->translatedFormat('j M Y').' · '.BusinessTrip::spanDays($m->depart_on, $m->return_on).' hari', 'Uang muka '.Money::rp($m->total_advance)],
             $m instanceof Quotation => ["Penawaran $m->number", $m->customer->name, $m->subject ?: 'Menunggu persetujuan diskon', Money::in($m->total, $m->currency)],

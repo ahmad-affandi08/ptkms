@@ -3,12 +3,13 @@ import {
     IconMoon,
     IconPencil,
     IconPlane,
+    IconReceipt,
 } from '@tabler/icons-react';
 import type { ComponentType } from 'react';
 import { Btn, Sheet, hariTanggal, tglPendek } from '@/admin/mobile';
 
 export type Tone = 'red' | 'green' | 'amber' | 'blue' | 'gray';
-export type Kind = 'leave' | 'overtime' | 'correction' | 'trip';
+export type Kind = 'leave' | 'overtime' | 'correction' | 'trip' | 'claim';
 
 type IconType = ComponentType<{ size?: number; stroke?: number }>;
 
@@ -21,6 +22,7 @@ export const KINDS: Record<
     overtime: { icon: IconMoon, tone: 'blue', label: 'Lembur' },
     correction: { icon: IconPencil, tone: 'gray', label: 'Koreksi' },
     trip: { icon: IconPlane, tone: 'amber', label: 'Dinas' },
+    claim: { icon: IconReceipt, tone: 'green', label: 'Klaim' },
 };
 
 /** Angka gaya Indonesia: 2,5. */

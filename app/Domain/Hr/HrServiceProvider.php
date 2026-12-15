@@ -7,6 +7,7 @@ use App\Domain\Hr\Models\Attendance;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\BusinessTrip;
 use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\OvertimeRequest;
 use App\Domain\Hr\Support\Clock;
@@ -35,6 +36,7 @@ class HrServiceProvider extends DomainProvider
         Route::bind('attendance_correction', fn (string $id) => AttendanceCorrection::visibleTo($user())->findOrFail($id));
         Route::bind('leave_request', fn (string $id) => LeaveRequest::visibleTo($user())->findOrFail($id));
         Route::bind('overtime_request', fn (string $id) => OvertimeRequest::visibleTo($user())->findOrFail($id));
+        Route::bind('expense_claim', fn (string $id) => ExpenseClaim::visibleTo($user())->findOrFail($id));
         Route::bind('business_trip', fn (string $id) => BusinessTrip::visibleTo($user())->findOrFail($id));
     }
 
@@ -62,6 +64,7 @@ class HrServiceProvider extends DomainProvider
             $hr('Cuti & Izin', 'admin.hr.leave-requests.index', 'calendar-event', 6, $self(['cuti.kelola', 'cuti.setujui-tim']), fn (User $u) => Staff::pendingLeave($u)),
             $hr('Saldo Cuti', 'admin.hr.leave-balances.index', 'scale', 7, $self(['cuti.kelola'])),
             $hr('Lembur', 'admin.hr.overtime-requests.index', 'clock', 8, $self(['lembur.kelola', 'lembur.setujui-tim']), fn (User $u) => Staff::pendingOvertime($u)),
+            $hr('Klaim Biaya', 'admin.hr.expense-claims.index', 'receipt', 10, $self(['klaim.kelola', 'klaim.setujui-tim', 'klaim.cairkan']), fn (User $u) => Staff::pendingClaims($u)),
             $hr('Perjalanan Dinas', 'admin.hr.business-trips.index', 'plane', 9, $self(['perjalanan.lihat-semua', 'perjalanan.setujui']), fn (User $u) => Staff::pendingTrips($u)),
             $settings('Departemen', 'admin.hr.departments.index', 'building', 1),
             $settings('Lokasi Kerja', 'admin.hr.work-locations.index', 'map-pin', 2),

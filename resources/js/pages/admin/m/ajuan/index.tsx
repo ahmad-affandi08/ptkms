@@ -41,6 +41,7 @@ const SHEET_TITLE: Record<FormKind, string> = {
     leave: 'Ajukan cuti',
     overtime: 'Ajukan lembur',
     correction: 'Koreksi absensi',
+    claim: 'Klaim biaya',
 };
 
 function LeaveSummary({ leave }: { leave: NonNullable<LeaveCard> }) {
@@ -159,6 +160,7 @@ export default function AjuanIndex({
                         { value: 'overtime', label: 'Lembur' },
                         { value: 'correction', label: 'Koreksi' },
                         { value: 'trip', label: 'Dinas' },
+                        { value: 'claim', label: 'Klaim' },
                     ]}
                     value={kind}
                     onChange={(v) => visit(v === 'all' ? {} : { kind: v })}
@@ -181,7 +183,7 @@ export default function AjuanIndex({
                             ? 'Belum ada pengajuan'
                             : `Belum ada pengajuan ${KINDS[kind].label.toLowerCase()}`
                     }
-                    text="Ketuk Buat pengajuan untuk mengajukan cuti, lembur, atau koreksi absensi."
+                    text="Ketuk Buat pengajuan untuk mengajukan cuti, lembur, koreksi absensi, atau klaim biaya."
                 />
             )}
             {feed.more && (

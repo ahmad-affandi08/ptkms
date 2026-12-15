@@ -27,6 +27,7 @@ use App\Domain\Hr\Models\BusinessTripDay;
 use App\Domain\Hr\Models\Department;
 use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\EmployeeContract;
+use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\Holiday;
 use App\Domain\Hr\Models\LeaveBalance;
 use App\Domain\Hr\Models\LeaveRequest;
@@ -197,6 +198,7 @@ class AppServiceProvider extends ServiceProvider
             'leave_type' => LeaveType::class,
             'overtime_request' => OvertimeRequest::class,
             'business_trip' => BusinessTrip::class,
+            'expense_claim' => ExpenseClaim::class,
             'business_trip_day' => BusinessTripDay::class,
             'work_location' => WorkLocation::class,
             'work_schedule' => WorkSchedule::class,

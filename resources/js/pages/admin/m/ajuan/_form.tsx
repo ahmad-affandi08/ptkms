@@ -15,7 +15,7 @@ import {
 } from '@/admin/mobile';
 import { compressImage, num } from './_parts';
 
-export type FormKind = 'leave' | 'overtime' | 'correction';
+export type FormKind = 'leave' | 'overtime' | 'correction' | 'claim';
 
 export type FormProps = {
     types: {
@@ -27,6 +27,11 @@ export type FormProps = {
     phone: string;
     today: string;
     correction: { min: string; days: number };
+    claim: {
+        categories: { value: string; label: string }[];
+        min: string;
+        max_receipts: number;
+    };
     approver: string | null;
 };
 
@@ -34,6 +39,7 @@ export type FormUrls = {
     leave_store: string;
     overtime_store: string;
     correction_store: string;
+    claim_store: string;
     leave_preview: string;
     overtime_preview: string;
     trip_create: string;
@@ -554,7 +560,127 @@ function CorrectionForm({
     );
 }
 
-/** Isi lembar "Buat pengajuan": segmen Cuti, Lembur, Koreksi. Ketiganya tetap terpasang (disembunyikan) supaya isian tidak hilang saat berpindah segmen. */
+/** Klaim biaya di luar dinas: foto nota wajib, jumlah dalam rupiah. */
+function ClaimForm({
+    props,
+    urls,
+    onDone,
+}: {
+    props: FormProps;
+    urls: FormUrls;
+    onDone: () => void;
+}) {
+    const form = useForm({
+        spent_on: props.today,
+        category: props.claim.categories[0]?.value ?? '',
+        amount: '',
+        description: '',
+        receipts: [] as File[],
+    });
+    const d = form.data;
+    const errors = form.errors as Record<string, string | undefined>;
+    const thumbs = useMemo(
+        () => d.receipts.map((f) => URL.createObjectURL(f)),
+        [d.receipts],
+    );
+    useEffect(
+        () => () => thumbs.forEach((u) => URL.revokeObjectURL(u)),
+        [thumbs],
+    );
+    const max = props.claim.max_receipts;
+    const digits = d.amount.replace(/\D/g, '');
+
+    return (
+        <form
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.post(urls.claim_store, {
+                    forceFormData: true,
+                    preserveScroll: true,
+                    preserveState: true,
+                    onSuccess: onDone,
+                });
+            }}
+        >
+            <DateField
+                className="m-mt12"
+                label="Tanggal pengeluaran"
+                value={d.spent_on}
+                onChange={(v) => form.setData('spent_on', v)}
+                error={errors.spent_on}
+            />
+            <SelectField
+                className="m-mt10"
+                label="Jenis"
+                value={d.category}
+                onChange={(v) => form.setData('category', v)}
+                options={props.claim.categories}
+                error={errors.category}
+            />
+            <TextField
+                className="m-mt10"
+                label="Jumlah (Rp)"
+                inputMode="numeric"
+                placeholder="mis. 125000"
+                value={
+                    digits === '' ? '' : Number(digits).toLocaleString('id-ID')
+                }
+                onChange={(v) => form.setData('amount', v)}
+                error={errors.amount}
+            />
+            <TextArea
+                className="m-mt10"
+                label="Keterangan (untuk apa)"
+                value={d.description}
+                onChange={(v) => form.setData('description', v)}
+                rows={2}
+                maxLength={255}
+                error={errors.description}
+            />
+            <div className="m-mt12">
+                <div className="m-s" style={{ marginBottom: 8 }}>
+                    Foto nota atau struk{' '}
+                    <b style={{ color: 'var(--red)' }}>· wajib</b>
+                </div>
+                <Photos
+                    items={d.receipts.map((f, i) => ({
+                        id: i,
+                        url: thumbs[i] ?? null,
+                        name: f.name,
+                    }))}
+                    max={max}
+                    onAdd={async (files) => {
+                        const small = await Promise.all(
+                            files.map((f) => compressImage(f)),
+                        );
+                        form.setData(
+                            'receipts',
+                            [...d.receipts, ...small].slice(0, max),
+                        );
+                    }}
+                    onRemove={(id) =>
+                        form.setData(
+                            'receipts',
+                            d.receipts.filter((_, i) => i !== id),
+                        )
+                    }
+                />
+                {(errors.receipts || firstError(errors, 'receipts.')) && (
+                    <div className="m-errtext">
+                        {errors.receipts ?? firstError(errors, 'receipts.')}
+                    </div>
+                )}
+            </div>
+            <Approver name={props.approver} />
+            <Submit
+                busy={form.processing}
+                disabled={d.receipts.length === 0 || digits === ''}
+            />
+        </form>
+    );
+}
+
+/** Isi lembar "Buat pengajuan": segmen Cuti, Lembur, Koreksi, Klaim. Semuanya tetap terpasang (disembunyikan) supaya isian tidak hilang saat berpindah segmen. */
 export function RequestForm({
     kind,
     onKind,
@@ -575,6 +701,7 @@ export function RequestForm({
                     { value: 'leave', label: 'Cuti' },
                     { value: 'overtime', label: 'Lembur' },
                     { value: 'correction', label: 'Koreksi' },
+                    { value: 'claim', label: 'Klaim' },
                 ]}
                 value={kind}
                 onChange={onKind}
@@ -587,6 +714,9 @@ export function RequestForm({
             </div>
             <div hidden={kind !== 'correction'}>
                 <CorrectionForm props={props} urls={urls} onDone={onDone} />
+            </div>
+            <div hidden={kind !== 'claim'}>
+                <ClaimForm props={props} urls={urls} onDone={onDone} />
             </div>
         </>
     );

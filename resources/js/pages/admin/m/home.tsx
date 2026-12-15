@@ -13,6 +13,7 @@ import {
     IconLogin2,
     IconLogout2,
     IconMoon,
+    IconReceipt,
     IconTool,
     IconWallet,
 } from '@tabler/icons-react';
@@ -88,6 +89,7 @@ const ACTIONS: Record<
     cuti: { icon: IconCalendar, tone: 'm-red', bg: '#fbe6e6', fg: '#b83336' },
     lembur: { icon: IconMoon, tone: 'm-blue', bg: '#e0ecf9', fg: '#1f5a99' },
     koreksi: { icon: IconEdit, tone: 'm-amber', bg: '#fcefd0', fg: '#8a5200' },
+    klaim: { icon: IconReceipt, tone: 'm-amber', bg: '#fcefd0', fg: '#8a5200' },
     slip: { icon: IconWallet, tone: 'm-green', bg: '#dcf2e6', fg: '#146c43' },
 };
 

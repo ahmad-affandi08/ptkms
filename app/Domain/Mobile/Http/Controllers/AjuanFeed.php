@@ -5,15 +5,17 @@ namespace App\Domain\Mobile\Http\Controllers;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\BusinessTrip;
 use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\OvertimeRequest;
 use App\Support\Biz;
+use App\Support\Money;
 use Illuminate\Support\Collection;
 
-/** Daftar gabungan pengajuan milik satu karyawan (cuti, lembur, koreksi absen, perjalanan dinas) dengan label status yang seragam. */
+/** Daftar gabungan pengajuan milik satu karyawan (cuti, lembur, koreksi absen, perjalanan dinas, klaim biaya) dengan label status yang seragam. */
 final class AjuanFeed
 {
-    public const KINDS = ['leave', 'overtime', 'correction', 'trip'];
+    public const KINDS = ['leave', 'overtime', 'correction', 'trip', 'claim'];
 
     public const PAGE = 40;
 
@@ -69,7 +71,7 @@ final class AjuanFeed
      * Pengajuan terbaru, paling banyak `$limit`; `more` bila masih ada yang lebih lama. Tiap jenis diambil `$limit + 1` baris teratas,
      * yang pasti mencakup bagiannya dalam urutan gabungan.
      *
-     * @param  'all'|'leave'|'overtime'|'correction'|'trip'  $kind
+     * @param  'all'|'leave'|'overtime'|'correction'|'trip'|'claim'  $kind
      * @return array{items: list<array<string, mixed>>, more: bool}
      */
     public static function for(Employee $employee, string $kind, int $limit): array
@@ -91,6 +93,10 @@ final class AjuanFeed
         $want('correction') && $rows = $rows->concat(AttendanceCorrection::where('employee_id', $employee->id)->latest('id')->limit($take)->get()->map(fn (AttendanceCorrection $r) => [
             'at' => $r->created_at, 'key' => "correction-$r->id", 'kind' => 'correction', 'title' => 'Koreksi absensi', 'from' => $r->date->toDateString(), 'to' => null,
             'detail' => null, 'note' => $r->reason, 'status' => $r->status, 'url' => route('admin.mobile.ajuan.show', ['correction', $r->id]),
+        ]));
+        $want('claim') && $rows = $rows->concat(ExpenseClaim::where('employee_id', $employee->id)->latest('id')->limit($take)->get()->map(fn (ExpenseClaim $c) => [
+            'at' => $c->created_at, 'key' => "claim-$c->id", 'kind' => 'claim', 'title' => 'Klaim '.mb_strtolower($c->categoryLabel()), 'from' => $c->spent_on->toDateString(), 'to' => null,
+            'detail' => Money::rp($c->amount), 'note' => $c->description, 'status' => $c->status, 'url' => route('admin.mobile.ajuan.show', ['claim', $c->id]),
         ]));
         $want('trip') && $rows = $rows->concat(BusinessTrip::where('employee_id', $employee->id)->with('days')->latest('id')->limit($take)->get()->map(fn (BusinessTrip $t) => [
             'at' => $t->created_at, 'key' => "trip-$t->id", 'kind' => 'trip', 'title' => 'Dinas ke '.($t->days->pluck('city')->map(fn ($c) => trim((string) $c))->filter()->unique()->implode(', ') ?: '-'),
