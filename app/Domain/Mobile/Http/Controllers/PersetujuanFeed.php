@@ -107,6 +107,18 @@ final class PersetujuanFeed
         return array_sum(self::counts($user));
     }
 
+    /** Berapa item menunggu keputusan pengguna ini lebih dari sekian hari (untuk pengingat pagi). */
+    public static function overdue(User $user, int $days): int
+    {
+        $before = now()->subDays($days);
+        $total = 0;
+        foreach (self::KINDS as $kind) {
+            $total += (int) self::query($kind, $user)?->whereRaw(self::SINCE[$kind].' < ?', [$before])->count();
+        }
+
+        return $total;
+    }
+
     /** Satu baris menurut jenis dan id, hanya bila masih menunggu keputusan pengguna ini. */
     public static function find(string $kind, int $id, User $user): ?Model
     {

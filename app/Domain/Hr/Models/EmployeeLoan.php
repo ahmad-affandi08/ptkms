@@ -46,6 +46,9 @@ class EmployeeLoan extends Model
     /** Pinjaman paling banyak sekian kali upah tetap sebulan. */
     public const WAGE_MULTIPLE = 3;
 
+    /** Paling banyak berapa kali cicilan satu pinjaman boleh ditunda. */
+    public const MAX_SKIPS = 2;
+
     protected $guarded = [];
 
     protected function casts(): array
@@ -91,6 +94,12 @@ class EmployeeLoan extends Model
     public function repayments(): HasMany
     {
         return $this->hasMany(LoanRepayment::class);
+    }
+
+    /** @return HasMany<LoanSkip, $this> */
+    public function skips(): HasMany
+    {
+        return $this->hasMany(LoanSkip::class);
     }
 
     // --- Saldo --------------------------------------------------------------------------------------------------
@@ -243,21 +252,83 @@ class EmployeeLoan extends Model
 
     // --- Potongan gaji ------------------------------------------------------------------------------------------
 
-    /** Cicilan yang jatuh pada periode gaji ini (0 bila belum waktunya, belum dicairkan, atau sudah lunas). */
-    public function installmentFor(PayrollRun $run): float
+    /** Karyawan keluar pada atau sebelum akhir bulan periode ini (tanggal berhenti sudah diisi): sisa pinjaman dilunasi dari gaji terakhir. */
+    public function settlesIn(PayrollRun $run): bool
     {
-        $due = $this->status === 'approved' && $this->finance_voucher_id !== null && $this->start_year !== null
-            && ($run->year * 12 + $run->month) >= ($this->start_year * 12 + (int) $this->start_month);
+        $end = $this->employee->end_date;
 
-        return $due ? min($this->monthly, $this->remaining()) : 0.0;
+        return $end !== null && $end->lte(Carbon::create($run->year, $run->month, 1)->endOfMonth());
     }
 
-    /** Label cicilan ke-n dari total, mis. "Cicilan pinjaman PJ/… (3/10)". */
-    public function installmentLabel(): string
+    /** Cicilan yang jatuh pada periode gaji ini (0 bila belum waktunya, belum dicairkan, ditunda, atau sudah lunas); gaji terakhir karyawan keluar = seluruh sisa. */
+    public function installmentFor(PayrollRun $run): float
     {
+        if ($this->status !== 'approved' || $this->finance_voucher_id === null || $this->start_year === null) {
+            return 0.0;
+        }
+        if ($this->settlesIn($run)) {
+            return $this->remaining();
+        }
+        $due = ($run->year * 12 + $run->month) >= ($this->start_year * 12 + (int) $this->start_month);
+        $skipped = $this->skips()->where('year', $run->year)->where('month', $run->month)->exists();
+
+        return $due && ! $skipped ? min($this->monthly, $this->remaining()) : 0.0;
+    }
+
+    /** Label cicilan ke-n, mis. "Cicilan pinjaman PJ/… (3/10)"; n melewati total bila ada cicilan yang ditunda. */
+    public function installmentLabel(bool $settlement = false): string
+    {
+        if ($settlement) {
+            return "Pelunasan pinjaman {$this->number} (karyawan keluar)";
+        }
         $n = $this->repayments()->count() + 1;
 
-        return "Cicilan pinjaman {$this->number} ({$n}/{$this->installments})";
+        return "Cicilan pinjaman {$this->number} (".$n.'/'.max($n, $this->installments).')';
+    }
+
+    // --- Tunda cicilan -----------------------------------------------------------------------------------------
+
+    /** Periode gaji berikutnya yang cicilannya masih bisa ditunda: belum ditunda dan belum ada periode yang disetujui untuk bulan itu. */
+    public function nextDueMonth(): ?Carbon
+    {
+        if ($this->stage() !== 'running') {
+            return null;
+        }
+        $closed = PayrollRun::whereIn('status', ['approved', 'paid'])->get(['year', 'month'])->map(fn (PayrollRun $r) => $r->year * 12 + $r->month)->all();
+        $skipped = $this->skips()->get(['year', 'month'])->map(fn (LoanSkip $k) => $k->year * 12 + $k->month)->all();
+        $month = Carbon::create($this->start_year, (int) $this->start_month, 1);
+        for ($i = 0; $i < 36; $i++, $month = $month->copy()->addMonthNoOverflow()) {
+            $key = $month->year * 12 + $month->month;
+            if (! in_array($key, $closed, true) && ! in_array($key, $skipped, true)) {
+                return $month;
+            }
+        }
+
+        return null;
+    }
+
+    public function canPostponeBy(User $user): bool
+    {
+        return $user->can('pinjaman.kelola') && $this->employee->end_date === null
+            && $this->skips()->count() < self::MAX_SKIPS && $this->nextDueMonth() !== null;
+    }
+
+    /** Tunda cicilan periode berikutnya; periode itu bila sudah dihitung jadi basi sehingga harus dihitung ulang sebelum disetujui. */
+    public function postpone(User $by): Carbon
+    {
+        $month = DB::transaction(function () use ($by) {
+            $this->lockFresh();
+            $this->canPostponeBy($by) || throw new DomainException('Cicilan tidak bisa ditunda (sudah ditunda '.self::MAX_SKIPS.' kali, belum berjalan, atau karyawan sudah punya tanggal keluar).');
+            $month = $this->nextDueMonth() ?? throw new DomainException('Tidak ada periode yang bisa ditunda.');
+            LoanSkip::create(['employee_loan_id' => $this->id, 'year' => $month->year, 'month' => $month->month, 'created_by' => $by->id]);
+            PayrollAdjustment::where('employee_loan_id', $this->id)->whereHas('run', fn ($q) => $q->where('year', $month->year)->where('month', $month->month))->update(['updated_at' => now()]);
+
+            return $month;
+        });
+
+        Bell::send($this->employee->user, 'Cicilan pinjaman ditunda', "{$this->number}: cicilan {$month->translatedFormat('F Y')} tidak dipotong; sisa pinjaman tetap {$this->amountLabel()} dikurangi yang sudah dibayar.", $this->url());
+
+        return $month;
     }
 
     /**
@@ -268,12 +339,12 @@ class EmployeeLoan extends Model
     public static function syncDeductions(PayrollRun $run, Collection|array $employeeIds): void
     {
         $run->adjustments()->whereNotNull('employee_loan_id')->delete();
-        $loans = static::where('status', 'approved')->whereNotNull('finance_voucher_id')->whereIn('employee_id', $employeeIds)->get();
+        $loans = static::with('employee')->where('status', 'approved')->whereNotNull('finance_voucher_id')->whereIn('employee_id', $employeeIds)->get();
         foreach ($loans as $loan) {
             $amount = $loan->installmentFor($run);
             $amount > 0 && $run->adjustments()->create([
                 'employee_id' => $loan->employee_id, 'employee_loan_id' => $loan->id, 'kind' => 'deduction', 'type' => 'kasbon', 'taxable' => false,
-                'label' => $loan->installmentLabel(), 'amount' => $amount,
+                'label' => $loan->installmentLabel($loan->settlesIn($run)), 'amount' => $amount,
             ]);
         }
     }

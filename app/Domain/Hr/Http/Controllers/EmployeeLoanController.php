@@ -33,6 +33,9 @@ class EmployeeLoanController extends Controller
                     'approve_url' => $l->canDecideBy($user) ? route('admin.hr.employee-loans.approve', $l) : null,
                     'reject_url' => $l->canDecideBy($user) ? route('admin.hr.employee-loans.reject', $l) : null,
                     'cancel_url' => $l->canCancelBy($user) ? route('admin.hr.employee-loans.cancel', $l) : null,
+                    'leaving' => $l->stage() === 'running' && $l->employee->end_date !== null,
+                    'postpone_url' => $l->canPostponeBy($user) ? route('admin.hr.employee-loans.postpone', $l) : null,
+                    'postpone_label' => ($m = $l->canPostponeBy($user) ? $l->nextDueMonth() : null) ? 'Tunda cicilan '.$m->translatedFormat('F Y') : null,
                     'voucher_url' => $l->canVoucherBy($user) ? route('admin.hr.employee-loans.voucher', $l) : null,
                 ]),
             'filterOptions' => ['status' => EmployeeLoan::STATUSES],
@@ -59,6 +62,13 @@ class EmployeeLoanController extends Controller
         $employeeLoan->cancel($this->user($request));
 
         return back()->with('success', 'Pinjaman dibatalkan.');
+    }
+
+    public function postpone(Request $request, EmployeeLoan $employeeLoan): RedirectResponse
+    {
+        $month = $employeeLoan->postpone($this->user($request));
+
+        return back()->with('success', 'Cicilan '.$month->translatedFormat('F Y').' ditunda. Bila periodenya sudah dihitung, hitung ulang dulu.');
     }
 
     public function voucher(Request $request, EmployeeLoan $employeeLoan): RedirectResponse

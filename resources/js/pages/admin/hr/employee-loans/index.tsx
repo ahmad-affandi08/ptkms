@@ -30,6 +30,9 @@ type Row = {
     reject_url: string | null;
     cancel_url: string | null;
     voucher_url: string | null;
+    postpone_url: string | null;
+    postpone_label: string | null;
+    leaving: boolean;
 };
 
 const STAGE: StatusMap = {
@@ -105,6 +108,11 @@ const columns: Column<Row>[] = [
                         </Anchor>
                     </div>
                 )}
+                {r.leaving && (
+                    <Text size="xs" c="orange" mt={2}>
+                        Karyawan keluar: sisa dilunasi dari gaji terakhir
+                    </Text>
+                )}
                 {r.note && (
                     <Text size="xs" c="dimmed" mt={2}>
                         {r.note}
@@ -147,6 +155,15 @@ export default function EmployeeLoans({
                             row={r}
                             approveConfirm="Setujui pinjaman ini? Cicilan mulai dipotong dari gaji bulan depan."
                         />
+                        {r.postpone_url && (
+                            <ActionButton
+                                label={r.postpone_label ?? 'Tunda cicilan'}
+                                url={r.postpone_url}
+                                icon="clock"
+                                iconOnly
+                                confirm={`${r.postpone_label}? Bulan itu tidak dipotong dan cicilan mundur sebulan (paling banyak 2 kali).`}
+                            />
+                        )}
                         {r.voucher_url && (
                             <ActionButton
                                 label="Buat voucher pencairan"

@@ -10,6 +10,7 @@ use App\Domain\Payroll\Models\Opening;
 use App\Domain\Payroll\Models\PayrollAdjustment;
 use App\Domain\Payroll\Models\PayrollRun;
 use App\Domain\Payroll\Models\Payslip;
+use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use DomainException;
@@ -59,7 +60,13 @@ final class PayrollCalculator
             $totals = ['gross' => 0, 'employer' => 0, 'pph' => 0, 'net' => 0];
 
             foreach ($employees as $employee) {
-                $slip = self::slip($run, $employee, $from, $to, $s, $recap[$employee->id] ?? [], $adjustments[$employee->id] ?? collect(), $history[$employee->id] ?? []);
+                $mine = $adjustments[$employee->id] ?? collect();
+                $slip = self::slip($run, $employee, $from, $to, $s, $recap[$employee->id] ?? [], $mine, $history[$employee->id] ?? []);
+                if ($slip['payslip']['net_pay'] < 0 && ($trimmed = self::trimLoanDeduction($mine, -$slip['payslip']['net_pay'])) > 0) {
+                    // Cicilan/pelunasan pinjaman dikurangi seperlunya (bukan pajak, jadi hitung ulang slipnya persis); sisanya tetap jadi tagihan di pinjaman.
+                    $slip = self::slip($run, $employee, $from, $to, $s, $recap[$employee->id] ?? [], $mine->reject(fn (PayrollAdjustment $a) => $a->amount <= 0), $history[$employee->id] ?? []);
+                    $slip['payslip']['details']['warnings'][] = 'Potongan pinjaman dikurangi '.Money::rp($trimmed).' karena gaji tidak cukup; sisanya tetap tercatat di pinjaman karyawan.';
+                }
                 $payslip = $run->payslips()->create($slip['payslip']);
                 $payslip->lines()->createMany($slip['lines']);
                 $totals['gross'] += $slip['payslip']['gross_cash'];
@@ -109,6 +116,28 @@ final class PayrollCalculator
         });
 
         return $count;
+    }
+
+    /**
+     * Kurangi potongan pinjaman otomatis sebanyak-banyaknya $short supaya gaji bersih tidak negatif (yang membuat periode tak bisa disetujui).
+     *
+     * @param  Collection<int, PayrollAdjustment>  $adjustments
+     * @return float yang benar-benar dikurangkan
+     */
+    private static function trimLoanDeduction(Collection $adjustments, float $short): float
+    {
+        $trimmed = 0.0;
+        foreach ($adjustments->filter(fn (PayrollAdjustment $a) => $a->employee_loan_id !== null) as $adj) {
+            $cut = min((float) $adj->amount, $short - $trimmed);
+            if ($cut <= 0) {
+                break;
+            }
+            $adj->amount = round((float) $adj->amount - $cut, 2);
+            $adj->amount > 0 ? $adj->save() : $adj->delete();
+            $trimmed += $cut;
+        }
+
+        return $trimmed;
     }
 
     /** Upah tetap sebulan penuh: gaji pokok + tunjangan tetap yang aktif. */

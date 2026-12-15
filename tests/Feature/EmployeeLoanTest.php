@@ -7,7 +7,9 @@ use App\Domain\Accounting\Support\Chart;
 use App\Domain\Hr\HrServiceProvider;
 use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\EmployeeLoan;
+use App\Domain\Hr\Models\LoanSkip;
 use App\Domain\Payroll\Models\Compensation;
+use App\Domain\Payroll\Models\Opening;
 use App\Domain\Payroll\Models\PayrollAdjustment;
 use App\Domain\Payroll\Models\PayrollRun;
 use App\Domain\Payroll\Support\PayrollCalculator;
@@ -158,5 +160,101 @@ class EmployeeLoanTest extends TestCase
         $this->file($me, 2_000_000, 2);
         $this->actingAs($me->user)->get(route('admin.mobile.ajuan.index', ['kind' => 'loan']))->assertOk();
         $this->actingAs($boss->user)->get(route('admin.hr.employee-loans.index'))->assertOk();
+    }
+
+    /** Pinjaman Rp5 juta / 3 bulan yang sudah disetujui atasan dan dicairkan; cicilan pertama April 2026. */
+    private function runningLoan(?Employee &$me = null, int $amount = 5_000_000): EmployeeLoan
+    {
+        $boss = $this->staff(Access::MANAJER);
+        $finance = $this->staff(Access::KEUANGAN);
+        $me = $this->staff(Access::KARYAWAN, ['manager_id' => $boss->id], paid: true);
+        $loan = $this->file($me, $amount, 12);
+        $this->actingAs($boss->user)->post(route('admin.mobile.persetujuan.approve', ['loan', $loan->id]))->assertSessionHas('success');
+        $this->actingAs($finance->user)->post(route('admin.hr.employee-loans.voucher', $loan))->assertRedirect();
+
+        return $loan->refresh();
+    }
+
+    public function test_hr_can_postpone_an_installment_twice_and_the_loan_stretches(): void
+    {
+        $loan = $this->runningLoan($me);
+        $hr = $this->user(Access::SDM);
+
+        $april = PayrollCalculator::calculate($this->makeRun(4));
+        $this->assertSame(1, $april->adjustments()->count());
+
+        $this->actingAs($me->user)->post(route('admin.hr.employee-loans.postpone', $loan))->assertForbidden();
+        Carbon::setTestNow(now()->addMinute());
+        $this->actingAs($hr)->post(route('admin.hr.employee-loans.postpone', $loan))->assertSessionHas('success');
+        $this->actingAs($this->user(Access::KEUANGAN))->post(route('admin.payroll.runs.approve', $april))->assertSessionHas('error'); // sudah basi: hitung ulang dulu
+        $this->assertSame(0, PayrollCalculator::calculate($april->refresh())->adjustments()->count());
+
+        $this->actingAs($hr)->post(route('admin.hr.employee-loans.postpone', $loan))->assertSessionHas('success');
+        $this->post(route('admin.hr.employee-loans.postpone', $loan))->assertSessionHas('error'); // batas dua kali
+        $this->assertSame([[2026, 4], [2026, 5]], LoanSkip::orderBy('month')->get()->map(fn ($k) => [$k->year, $k->month])->all());
+
+        $this->assertSame(0, PayrollCalculator::calculate($this->makeRun(5))->adjustments()->count());
+        $june = PayrollCalculator::calculate($this->makeRun(6));
+        $this->assertStringEndsWith('(1/12)', $june->adjustments()->sole()->label);
+    }
+
+    public function test_the_whole_balance_is_deducted_from_the_final_pay_of_someone_who_leaves(): void
+    {
+        $loan = $this->runningLoan($me);
+        $me->update(['status' => 'resigned', 'end_date' => '2026-04-20']);
+        Opening::create(['employee_id' => $me->id, 'year' => 2026, 'months' => 3, 'gross' => 30_000_000, 'deductions' => 0, 'pph21' => 0]); // gaji terakhir = masa pajak terakhir
+
+        $this->actingAs($this->user(Access::SDM))->post(route('admin.hr.employee-loans.postpone', $loan))->assertSessionHas('error'); // sudah keluar: tidak ada yang ditunda
+        $run = PayrollCalculator::calculate($this->makeRun(4));
+        $adj = $run->adjustments()->sole();
+        $this->assertSame(5_000_000.0, (float) $adj->amount);
+        $this->assertStringContainsString('Pelunasan', $adj->label);
+
+        $this->payAndApprove($run->refresh());
+        $this->assertTrue($loan->refresh()->isSettled());
+    }
+
+    public function test_a_final_pay_too_small_for_the_loan_is_trimmed_instead_of_going_negative(): void
+    {
+        $loan = $this->runningLoan($me, 30_000_000);
+        $me->update(['status' => 'resigned', 'end_date' => '2026-04-20']);
+        Opening::create(['employee_id' => $me->id, 'year' => 2026, 'months' => 3, 'gross' => 30_000_000, 'deductions' => 0, 'pph21' => 0]);
+
+        $run = PayrollCalculator::calculate($this->makeRun(4));
+        $slip = $run->payslips()->sole();
+        $this->assertGreaterThanOrEqual(0, (float) $slip->net_pay);
+        $this->assertLessThan(30_000_000, (float) $run->adjustments()->sole()->amount);
+        $this->assertStringContainsString('dikurangi', implode(' ', $slip->details['warnings']));
+
+        $this->payAndApprove($run->refresh()); // tidak tersumbat gaji negatif
+        $loan->refresh();
+        $this->assertFalse($loan->isSettled());
+        $this->assertGreaterThan(0, $loan->remaining());
+        $this->assertSame(30_000_000.0 - (float) $loan->repaid(), $loan->remaining());
+    }
+
+    public function test_approving_a_run_tells_each_employee_their_slip_is_out(): void
+    {
+        $me = $this->staff(Access::KARYAWAN, paid: true);
+        $this->payAndApprove($this->makeRun(4));
+
+        $this->assertSame(['Slip gaji terbit'], $me->user->fresh()->notifications->pluck('data.title')->all());
+    }
+
+    public function test_the_morning_reminder_counts_only_requests_waiting_more_than_three_days(): void
+    {
+        $boss = $this->staff(Access::MANAJER);
+        $late = $this->staff(Access::KARYAWAN, ['manager_id' => $boss->id], paid: true);
+        $fresh = $this->staff(Access::KARYAWAN, ['manager_id' => $boss->id], paid: true);
+        $this->file($late)->forceFill(['created_at' => now()->subDays(5)])->save();
+        $this->file($fresh);
+
+        $this->artisan('mobile:remind-approvals')->assertSuccessful();
+        $this->artisan('mobile:remind-approvals')->assertSuccessful(); // sekali sehari
+
+        $reminders = $boss->user->fresh()->notifications->where('data.title', 'Pengajuan menunggu keputusan');
+        $this->assertCount(1, $reminders);
+        $this->assertStringContainsString('1 pengajuan', $reminders->first()->data['body']);
+        $this->assertCount(0, $late->user->fresh()->notifications->where('data.title', 'Pengajuan menunggu keputusan'));
     }
 }

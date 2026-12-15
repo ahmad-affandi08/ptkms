@@ -42,14 +42,16 @@ class AutoFillTest extends TestCase
     public function test_automatic_codes_skip_numbers_already_taken(): void
     {
         // Nomor impor atau isian manual bisa mendahului id: dulu penyimpanan gagal karena nomor kembar.
+        // Nomor yang "diambil" dibuat dari id barisnya sendiri, jadi tes tidak bergantung pada hitungan auto-increment tes lain.
         foreach ([[Supplier::class, 'SUP'], [Customer::class, 'CUST']] as [$class, $prefix]) {
-            $taken = sprintf('%s-%04d', $prefix, (int) $class::max('id') + 2);
-            $class::create(['name' => "Lama $prefix", 'code' => $taken]);
+            $old = $class::create(['name' => "Lama $prefix"]);
+            $taken = sprintf('%s-%04d', $prefix, $old->id + 1);
+            $old->update(['code' => $taken]);
             $this->assertNotSame($taken, $class::create(['name' => "Baru $prefix"])->code);
         }
 
-        $next = (int) Employee::max('id') + 2;
-        Employee::factory()->create(['employee_no' => sprintf('KMS-%04d', $next)]);
-        $this->assertSame(sprintf('KMS-%04d', $next + 1), Employee::factory()->create(['employee_no' => null])->employee_no);
+        $old = Employee::factory()->create();
+        $old->update(['employee_no' => sprintf('KMS-%04d', $old->id + 1)]);
+        $this->assertSame(sprintf('KMS-%04d', $old->id + 2), Employee::factory()->create(['employee_no' => null])->employee_no);
     }
 }

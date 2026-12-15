@@ -15,6 +15,7 @@ use App\Domain\Payroll\Support\PayrollCalculator;
 use App\Domain\Payroll\Support\PayrollSettings;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Bell;
 use App\Support\Biz;
 use Carbon\CarbonImmutable;
 use DomainException;
@@ -193,6 +194,9 @@ class PayrollRunController extends Controller
             EmployeeLoan::recordRepayments($run);
             $run->update(['status' => 'approved', 'approved_by' => $request->user()->id, 'approved_at' => now()]);
         });
+
+        // Karyawan diberi tahu (lonceng + push) bahwa slipnya terbit; satu pemberitahuan per slip.
+        $run->payslips()->with('employee.user')->get()->each(fn (Payslip $s) => Bell::send($s->employee?->user, 'Slip gaji terbit', "Slip {$run->title} sudah bisa dibuka.", route('admin.mobile.slip'), 'Buka slip', route('admin.mobile.slip', absolute: false)));
 
         return back()->with('success', 'Periode gaji disetujui dan dijurnalkan. Slip kini terlihat oleh karyawan.');
     }

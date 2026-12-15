@@ -111,6 +111,7 @@ Route::middleware($staff('pinjaman.kelola', 'pinjaman.setujui-tim', 'pinjaman.ca
     Route::post('employee-loans/{employee_loan}/approve', [EmployeeLoanController::class, 'approve'])->middleware('can_any:pinjaman.kelola,pinjaman.setujui-tim')->name('employee-loans.approve');
     Route::post('employee-loans/{employee_loan}/reject', [EmployeeLoanController::class, 'reject'])->middleware('can_any:pinjaman.kelola,pinjaman.setujui-tim')->name('employee-loans.reject');
     Route::post('employee-loans/{employee_loan}/cancel', [EmployeeLoanController::class, 'cancel'])->name('employee-loans.cancel');
+    Route::post('employee-loans/{employee_loan}/postpone', [EmployeeLoanController::class, 'postpone'])->middleware('can:pinjaman.kelola')->name('employee-loans.postpone');
     Route::post('employee-loans/{employee_loan}/voucher', [EmployeeLoanController::class, 'voucher'])->middleware('can:pinjaman.cairkan')->name('employee-loans.voucher');
 });
 

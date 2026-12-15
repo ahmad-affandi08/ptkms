@@ -46,6 +46,7 @@ use App\Domain\Inventory\Models\StockReceipt;
 use App\Domain\Inventory\Models\StockReceiptLine;
 use App\Domain\Inventory\Models\StockSerial;
 use App\Domain\Inventory\Models\Warehouse;
+use App\Domain\Mobile\Console\ApprovalReminders;
 use App\Domain\Payroll\Models\Compensation;
 use App\Domain\Payroll\Models\PayrollAdjustment;
 use App\Domain\Payroll\Models\PayrollComponent;
@@ -122,7 +123,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         // Laravel hanya menemukan perintah di app/Console/Commands; perintah domain didaftarkan di sini.
-        $this->commands([AccountingBackfill::class, HrReminders::class, PurchasingReminders::class, SalesReminders::class]);
+        $this->commands([AccountingBackfill::class, ApprovalReminders::class, HrReminders::class, PurchasingReminders::class, SalesReminders::class]);
 
         // Kolom polimorfik menyimpan alias ini, bukan nama kelas, sehingga model bebas dipindah namespace-nya. Model baru wajib didaftarkan di sini.
         Relation::enforceMorphMap([
