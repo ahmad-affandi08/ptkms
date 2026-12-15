@@ -5,6 +5,7 @@ namespace App\Domain\Mobile\Http\Controllers;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\BusinessTrip;
 use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\EmployeeLoan;
 use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\OvertimeRequest;
@@ -15,7 +16,7 @@ use Illuminate\Support\Collection;
 /** Daftar gabungan pengajuan milik satu karyawan (cuti, lembur, koreksi absen, perjalanan dinas, klaim biaya) dengan label status yang seragam. */
 final class AjuanFeed
 {
-    public const KINDS = ['leave', 'overtime', 'correction', 'trip', 'claim'];
+    public const KINDS = ['leave', 'overtime', 'correction', 'trip', 'claim', 'loan'];
 
     public const PAGE = 40;
 
@@ -33,6 +34,14 @@ final class AjuanFeed
         [$label, $tone] = self::BADGES[$status];
 
         return ['label' => $label, 'tone' => $tone];
+    }
+
+    /** Status seragam pinjaman: disetujui yang sudah lunas "selesai", yang menunggu dicairkan atau dicicil "berjalan". */
+    public static function loanStatus(EmployeeLoan $l): string
+    {
+        return match ($l->stage()) {
+            'settled' => 'done', 'running', 'disbursing' => 'running', default => $l->status,
+        };
     }
 
     /** Status seragam cuti: dua tahap menunggu (atasan, SDM) sama-sama "menunggu". */
@@ -71,7 +80,7 @@ final class AjuanFeed
      * Pengajuan terbaru, paling banyak `$limit`; `more` bila masih ada yang lebih lama. Tiap jenis diambil `$limit + 1` baris teratas,
      * yang pasti mencakup bagiannya dalam urutan gabungan.
      *
-     * @param  'all'|'leave'|'overtime'|'correction'|'trip'|'claim'  $kind
+     * @param  'all'|'leave'|'overtime'|'correction'|'trip'|'claim'|'loan'  $kind
      * @return array{items: list<array<string, mixed>>, more: bool}
      */
     public static function for(Employee $employee, string $kind, int $limit): array
@@ -97,6 +106,10 @@ final class AjuanFeed
         $want('claim') && $rows = $rows->concat(ExpenseClaim::where('employee_id', $employee->id)->latest('id')->limit($take)->get()->map(fn (ExpenseClaim $c) => [
             'at' => $c->created_at, 'key' => "claim-$c->id", 'kind' => 'claim', 'title' => 'Klaim '.mb_strtolower($c->categoryLabel()), 'from' => $c->spent_on->toDateString(), 'to' => null,
             'detail' => Money::rp($c->amount), 'note' => $c->description, 'status' => $c->status, 'url' => route('admin.mobile.ajuan.show', ['claim', $c->id]),
+        ]));
+        $want('loan') && $rows = $rows->concat(EmployeeLoan::where('employee_id', $employee->id)->latest('id')->limit($take)->get()->map(fn (EmployeeLoan $l) => [
+            'at' => $l->created_at, 'key' => "loan-$l->id", 'kind' => 'loan', 'title' => 'Pinjaman '.Money::rp($l->amount), 'from' => $l->created_at->toDateString(), 'to' => null,
+            'detail' => $l->installments.' cicilan', 'note' => $l->reason, 'status' => self::loanStatus($l), 'url' => route('admin.mobile.ajuan.show', ['loan', $l->id]),
         ]));
         $want('trip') && $rows = $rows->concat(BusinessTrip::where('employee_id', $employee->id)->with('days')->latest('id')->limit($take)->get()->map(fn (BusinessTrip $t) => [
             'at' => $t->created_at, 'key' => "trip-$t->id", 'kind' => 'trip', 'title' => 'Dinas ke '.($t->days->pluck('city')->map(fn ($c) => trim((string) $c))->filter()->unique()->implode(', ') ?: '-'),

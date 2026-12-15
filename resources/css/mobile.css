@@ -446,13 +446,16 @@ button.m-card:active {
 /* kontrol segmen, jalan pintas */
 .m-seg {
     display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
     background: #ece9e6;
     border-radius: 16px;
     padding: 4px;
     gap: 2px;
 }
 .m-seg > * {
-    flex: 1;
+    flex: 1 0 auto;
+    padding: 0 12px;
     height: 36px;
     border-radius: 12px;
     display: flex;

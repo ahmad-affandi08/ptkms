@@ -8,6 +8,7 @@ use App\Domain\Payroll\Models\PayrollAdjustment;
 use App\Domain\Payroll\Models\PayrollRun;
 use App\Http\Controllers\Controller;
 use Carbon\CarbonImmutable;
+use DomainException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +47,7 @@ class AdjustmentController extends Controller
     public function destroy(PayrollRun $run, PayrollAdjustment $adjustment): RedirectResponse
     {
         abort_unless($adjustment->payroll_run_id === $run->id, 404);
+        $adjustment->employee_loan_id && throw new DomainException('Cicilan pinjaman dipotong otomatis dan tidak bisa dihapus di sini.');
         DB::transaction(function () use ($run, $adjustment) {
             $run = PayrollRun::lockEditable($run);
             $adjustment->delete();

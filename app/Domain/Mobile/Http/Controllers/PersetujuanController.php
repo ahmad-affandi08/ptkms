@@ -5,6 +5,7 @@ namespace App\Domain\Mobile\Http\Controllers;
 use App\Domain\Accounting\Models\FinanceVoucher;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\BusinessTrip;
+use App\Domain\Hr\Models\EmployeeLoan;
 use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\OvertimeRequest;
@@ -29,6 +30,7 @@ class PersetujuanController extends Controller
         'overtime' => ['Tolak', 'Alasan penolakan', 'Lembur disetujui.', 'Lembur ditolak.'],
         'correction' => ['Tolak', 'Alasan penolakan', 'Koreksi disetujui, absensi diperbarui.', 'Koreksi ditolak.'],
         'claim' => ['Tolak', 'Alasan penolakan', 'Klaim disetujui.', 'Klaim ditolak.'],
+        'loan' => ['Tolak', 'Alasan penolakan', 'Pinjaman disetujui.', 'Pinjaman ditolak.'],
         'trip' => ['Tolak', 'Alasan penolakan', 'Perjalanan dinas disetujui.', 'Perjalanan dinas ditolak.'],
         'settlement' => ['Kembalikan', 'Alasan pengembalian', 'Pertanggungjawaban disetujui.', 'Pertanggungjawaban dikembalikan ke pemohon.'],
         'quotation' => ['Kembalikan', 'Catatan untuk sales', 'Penawaran disetujui.', 'Penawaran dikembalikan ke sales.'],
@@ -96,7 +98,7 @@ class PersetujuanController extends Controller
                 $record->reviewSettlement($user, true, null);
             } elseif ($record instanceof FinanceVoucher) {
                 $record->approve($user);
-            } elseif ($record instanceof OvertimeRequest || $record instanceof AttendanceCorrection || $record instanceof ExpenseClaim || $record instanceof BusinessTrip || $record instanceof Quotation || $record instanceof PurchaseOrder || $record instanceof SupplierPayment) {
+            } elseif ($record instanceof OvertimeRequest || $record instanceof AttendanceCorrection || $record instanceof ExpenseClaim || $record instanceof EmployeeLoan || $record instanceof BusinessTrip || $record instanceof Quotation || $record instanceof PurchaseOrder || $record instanceof SupplierPayment) {
                 $record->approve($user);
             } else {
                 abort(404);
@@ -123,7 +125,7 @@ class PersetujuanController extends Controller
                 $record instanceof BusinessTrip && $kind === 'settlement' => $record->reviewSettlement($user, false, $note),
                 $record instanceof Quotation, $record instanceof PurchaseOrder => $record->sendBack($user, $note),
                 $record instanceof SupplierPayment => $record->cancel($user, $note),
-                $record instanceof LeaveRequest, $record instanceof OvertimeRequest, $record instanceof AttendanceCorrection, $record instanceof ExpenseClaim, $record instanceof BusinessTrip,
+                $record instanceof LeaveRequest, $record instanceof OvertimeRequest, $record instanceof AttendanceCorrection, $record instanceof ExpenseClaim, $record instanceof EmployeeLoan, $record instanceof BusinessTrip,
                 $record instanceof FinanceVoucher => $record->reject($user, $note),
                 default => abort(404),
             };
@@ -180,6 +182,7 @@ class PersetujuanController extends Controller
             'overtime' => route('admin.hr.overtime-requests.index'),
             'correction' => route('admin.hr.attendance-corrections.index'),
             'claim' => route('admin.hr.expense-claims.index'),
+            'loan' => route('admin.hr.employee-loans.index'),
             'trip', 'settlement' => route('admin.hr.business-trips.show', $record),
             'quotation' => route('admin.sales.quotations.show', $record),
             'order' => route('admin.purchasing.purchase-orders.show', $record),

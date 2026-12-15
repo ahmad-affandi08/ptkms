@@ -1,0 +1,320 @@
+<?php
+
+namespace App\Domain\Hr\Models;
+
+use App\Domain\Accounting\Models\FinanceVoucher;
+use App\Domain\Accounting\Support\AccountingSettings;
+use App\Domain\Payroll\Models\PayrollAdjustment;
+use App\Domain\Payroll\Models\PayrollRun;
+use App\Domain\Payroll\Support\PayrollCalculator;
+use App\Models\Concerns\Audited;
+use App\Models\Concerns\LocksRow;
+use App\Models\User;
+use App\Support\Bell;
+use App\Support\Biz;
+use App\Support\DocumentNumber;
+use App\Support\Money;
+use Carbon\CarbonInterface;
+use DomainException;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Pinjaman karyawan. Alur: diajukan → atasan atau SDM menyetujui (cicilan mulai bulan gaji berikutnya) → Keuangan membuat voucher pencairan
+ * (debit Piutang Karyawan) → setiap periode gaji memotong cicilan otomatis (jenis "kasbon", jurnal gaji mengkredit Piutang Karyawan) → lunas.
+ * Cicilan baru dipotong setelah voucher dibuat; tercatat sebagai pembayaran saat periode gajinya disetujui.
+ *
+ * @property CarbonInterface|null $decided_at
+ */
+class EmployeeLoan extends Model
+{
+    use Audited, LocksRow;
+
+    public const STATUSES = ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan'];
+
+    public const MAX_AMOUNT = 50_000_000;
+
+    public const MIN_AMOUNT = 100_000;
+
+    public const MAX_INSTALLMENTS = 12;
+
+    /** Pinjaman paling banyak sekian kali upah tetap sebulan. */
+    public const WAGE_MULTIPLE = 3;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return ['amount' => 'float', 'monthly' => 'float', 'decided_at' => 'datetime'];
+    }
+
+    /**
+     * Pengaju melihat miliknya; pemegang pinjaman.kelola atau pinjaman.cairkan melihat semuanya; atasan melihat milik bawahannya.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->can('pinjaman.kelola') || $user->can('pinjaman.cairkan')) {
+            return $query;
+        }
+        $ids = $user->employeeIdsFor('pinjaman.kelola', 'pinjaman.setujui-tim');
+
+        return $ids === null ? $query : $query->whereIn('employee_id', $ids);
+    }
+
+    /** @return BelongsTo<Employee, $this> */
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function decider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decided_by');
+    }
+
+    /** @return BelongsTo<FinanceVoucher, $this> */
+    public function voucher(): BelongsTo
+    {
+        return $this->belongsTo(FinanceVoucher::class, 'finance_voucher_id');
+    }
+
+    /** @return HasMany<LoanRepayment, $this> */
+    public function repayments(): HasMany
+    {
+        return $this->hasMany(LoanRepayment::class);
+    }
+
+    // --- Saldo --------------------------------------------------------------------------------------------------
+
+    public function repaid(): float
+    {
+        return round((float) $this->repayments()->sum('amount'), 2);
+    }
+
+    public function remaining(): float
+    {
+        return max(0.0, round($this->amount - $this->repaid(), 2));
+    }
+
+    public function isSettled(): bool
+    {
+        return $this->status === 'approved' && $this->finance_voucher_id !== null && $this->remaining() <= 0;
+    }
+
+    /** Cicilan per bulan: dibulatkan ke atas ke rupiah penuh. */
+    public static function monthlyFor(float $amount, int $installments): float
+    {
+        return (float) ceil($amount / max(1, $installments));
+    }
+
+    /** Pinjaman yang masih berjalan (menunggu keputusan, atau disetujui dan belum lunas): satu karyawan satu pinjaman. */
+    public static function openFor(Employee $employee): ?self
+    {
+        return static::where('employee_id', $employee->id)->whereIn('status', ['pending', 'approved'])->get()
+            ->first(fn (self $l) => $l->status === 'pending' || ! $l->isSettled());
+    }
+
+    public static function problem(Employee $employee, float $amount, int $installments): ?string
+    {
+        $wage = $employee->compensation ? PayrollCalculator::fixedWage($employee) : 0;
+        $cap = (int) min(self::MAX_AMOUNT, $wage * self::WAGE_MULTIPLE);
+
+        return match (true) {
+            $wage <= 0 => 'Data gaji Anda belum diisi, jadi cicilan belum bisa dipotong dari slip. Hubungi SDM.',
+            $amount < self::MIN_AMOUNT => 'Jumlah pinjaman minimal '.Money::rp(self::MIN_AMOUNT).'.',
+            $amount > $cap => 'Jumlah pinjaman paling banyak '.Money::rp($cap).' ('.self::WAGE_MULTIPLE.' kali upah tetap sebulan).',
+            $installments < 1 || $installments > self::MAX_INSTALLMENTS => 'Lama cicilan 1 sampai '.self::MAX_INSTALLMENTS.' bulan.',
+            default => null,
+        };
+    }
+
+    // --- Pengajuan dan keputusan --------------------------------------------------------------------------------
+
+    public static function file(Employee $employee, float $amount, int $installments, string $reason): self
+    {
+        ($problem = self::problem($employee, $amount, $installments)) && throw new DomainException($problem);
+
+        $loan = DB::transaction(function () use ($employee, $amount, $installments, $reason) {
+            // Karyawan dikunci supaya dua pengajuan bersamaan tidak sama-sama lolos cek "satu pinjaman".
+            Employee::lockForUpdate()->findOrFail($employee->id);
+            self::openFor($employee) && throw new DomainException('Masih ada pinjaman yang berjalan atau menunggu keputusan; ajukan lagi setelah lunas.');
+
+            return static::create([
+                'number' => DocumentNumber::next('PJ'), 'employee_id' => $employee->id, 'amount' => round($amount, 2), 'installments' => $installments,
+                'monthly' => self::monthlyFor($amount, $installments), 'reason' => $reason,
+            ]);
+        });
+
+        $text = "{$employee->full_name}: pinjaman {$loan->amountLabel()} dicicil {$installments} bulan.";
+        Bell::send($employee->manager?->user, 'Pengajuan pinjaman baru', $text, $loan->url());
+        User::permission('pinjaman.kelola')->where('is_active', true)->get()->each(fn (User $u) => Bell::send($u, 'Pengajuan pinjaman baru', $text, $loan->url()));
+
+        return $loan;
+    }
+
+    private function isOwner(User $user): bool
+    {
+        return $this->employee->user_id !== null && $this->employee->user_id === $user->id;
+    }
+
+    public function canDecideBy(User $user): bool
+    {
+        if ($this->status !== 'pending' || $this->isOwner($user)) {
+            return false;
+        }
+
+        return $user->can('pinjaman.kelola') || ($user->can('pinjaman.setujui-tim') && $user->employee?->isSubordinate($this->employee));
+    }
+
+    public function canCancelBy(User $user): bool
+    {
+        return $this->status === 'pending' && ($this->isOwner($user) || $user->can('pinjaman.kelola'));
+    }
+
+    public function canVoucherBy(User $user): bool
+    {
+        return $this->status === 'approved' && ! $this->finance_voucher_id && $user->can('pinjaman.cairkan') && $user->can('voucher.buat');
+    }
+
+    public function approve(User $by, ?string $note = null): void
+    {
+        DB::transaction(function () use ($by, $note) {
+            $this->lockFresh();
+            $this->canDecideBy($by) || throw new DomainException('Pinjaman tidak bisa disetujui oleh Anda.');
+            $start = Biz::today()->startOfMonth()->addMonthNoOverflow();
+            $this->update(['status' => 'approved', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note, 'start_year' => $start->year, 'start_month' => $start->month]);
+        });
+
+        Bell::send($this->employee->user, 'Pinjaman disetujui', "{$this->number}: {$this->amountLabel()} akan dicairkan Keuangan; cicilan mulai {$this->startLabel()}.", $this->url());
+        User::permission('pinjaman.cairkan')->where('is_active', true)->get()->each(
+            fn (User $u) => Bell::send($u, 'Pinjaman karyawan siap dicairkan', "{$this->employee->full_name}: {$this->amountLabel()} ({$this->number}).", $this->url()),
+        );
+    }
+
+    public function reject(User $by, string $note): void
+    {
+        DB::transaction(function () use ($by, $note) {
+            $this->lockFresh();
+            (filled($note) && $this->canDecideBy($by)) || throw new DomainException('Pinjaman tidak bisa ditolak (alasan wajib diisi).');
+            $this->update(['status' => 'rejected', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
+        });
+
+        Bell::send($this->employee->user, 'Pinjaman ditolak', "{$this->number}: $note", $this->url());
+    }
+
+    public function cancel(User $by): void
+    {
+        DB::transaction(function () use ($by) {
+            $this->lockFresh();
+            $this->canCancelBy($by) || throw new DomainException('Pinjaman tidak bisa dibatalkan.');
+            $this->update(['status' => 'cancelled']);
+        });
+    }
+
+    /** Voucher pencairan (draf): debit Piutang Karyawan; jurnal terbentuk saat voucher ditandatangani. Cicilan mulai dipotong setelah voucher ada. */
+    public function createVoucher(User $by): FinanceVoucher
+    {
+        return DB::transaction(function () use ($by) {
+            $this->lockFresh();
+            $this->canVoucherBy($by) || throw new DomainException('Voucher tidak bisa dibuat (pinjaman belum disetujui, sudah dibuat, atau Anda tidak berwenang).');
+
+            $account = AccountingSettings::account('employee_receivable');
+            $e = $this->employee;
+            $voucher = FinanceVoucher::create([
+                'maker_id' => $by->id, 'pay_to' => $e->bank_account_name ?: $e->full_name, 'bank_name' => $e->bank_name,
+                'amount_in_words' => Money::words((int) round($this->amount)),
+                'note' => "Pinjaman karyawan {$this->number}: {$e->full_name}, {$this->installments} cicilan",
+            ]);
+            $voucher->items()->create(['acc_no' => $account->code, 'account_name' => $account->name, 'description' => "Pinjaman {$e->full_name}", 'amount' => $this->amount]);
+            $this->update(['finance_voucher_id' => $voucher->id]);
+
+            return $voucher;
+        });
+    }
+
+    // --- Potongan gaji ------------------------------------------------------------------------------------------
+
+    /** Cicilan yang jatuh pada periode gaji ini (0 bila belum waktunya, belum dicairkan, atau sudah lunas). */
+    public function installmentFor(PayrollRun $run): float
+    {
+        $due = $this->status === 'approved' && $this->finance_voucher_id !== null && $this->start_year !== null
+            && ($run->year * 12 + $run->month) >= ($this->start_year * 12 + (int) $this->start_month);
+
+        return $due ? min($this->monthly, $this->remaining()) : 0.0;
+    }
+
+    /** Label cicilan ke-n dari total, mis. "Cicilan pinjaman PJ/… (3/10)". */
+    public function installmentLabel(): string
+    {
+        $n = $this->repayments()->count() + 1;
+
+        return "Cicilan pinjaman {$this->number} ({$n}/{$this->installments})";
+    }
+
+    /**
+     * Isi ulang potongan cicilan otomatis periode ini (panggil di dalam transaksi hitung, periode terkunci): buang yang lama, buat yang baru.
+     *
+     * @param  Collection<int, int>|list<int>  $employeeIds
+     */
+    public static function syncDeductions(PayrollRun $run, Collection|array $employeeIds): void
+    {
+        $run->adjustments()->whereNotNull('employee_loan_id')->delete();
+        $loans = static::where('status', 'approved')->whereNotNull('finance_voucher_id')->whereIn('employee_id', $employeeIds)->get();
+        foreach ($loans as $loan) {
+            $amount = $loan->installmentFor($run);
+            $amount > 0 && $run->adjustments()->create([
+                'employee_id' => $loan->employee_id, 'employee_loan_id' => $loan->id, 'kind' => 'deduction', 'type' => 'kasbon', 'taxable' => false,
+                'label' => $loan->installmentLabel(), 'amount' => $amount,
+            ]);
+        }
+    }
+
+    /** Catat cicilan periode ini sebagai terbayar (dipanggil saat periode gaji disetujui, setelah itu slipnya terkunci). */
+    public static function recordRepayments(PayrollRun $run): void
+    {
+        /** @var Collection<int, PayrollAdjustment> $rows */
+        $rows = $run->adjustments()->whereNotNull('employee_loan_id')->get();
+        foreach ($rows as $adj) {
+            LoanRepayment::updateOrCreate(['employee_loan_id' => $adj->employee_loan_id, 'payroll_run_id' => $run->id], ['amount' => $adj->amount]);
+        }
+    }
+
+    // --- Tampilan -----------------------------------------------------------------------------------------------
+
+    public function amountLabel(): string
+    {
+        return Money::rp($this->amount);
+    }
+
+    public function startLabel(): string
+    {
+        return $this->start_year ? Carbon::create($this->start_year, (int) $this->start_month, 1)->translatedFormat('F Y') : '-';
+    }
+
+    public function url(): string
+    {
+        return route('admin.hr.employee-loans.index');
+    }
+
+    /** Tahap untuk karyawan dan daftar: menunggu, menunggu pencairan, berjalan (n dari m), atau lunas. */
+    public function stage(): string
+    {
+        return match (true) {
+            $this->status !== 'approved' => $this->status,
+            $this->finance_voucher_id === null => 'disbursing',
+            $this->isSettled() => 'settled',
+            default => 'running',
+        };
+    }
+
+    public const STAGES = ['disbursing' => 'Menunggu pencairan', 'running' => 'Dicicil', 'settled' => 'Lunas'];
+}

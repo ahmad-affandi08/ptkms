@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Hr\Http\Controllers\AnnouncementController;
 use App\Domain\Hr\Http\Controllers\AttendanceController;
 use App\Domain\Hr\Http\Controllers\AttendanceCorrectionController;
 use App\Domain\Hr\Http\Controllers\AttendanceRecapController;
@@ -8,6 +9,7 @@ use App\Domain\Hr\Http\Controllers\BusinessTripSettlementController;
 use App\Domain\Hr\Http\Controllers\ContractController;
 use App\Domain\Hr\Http\Controllers\DepartmentController;
 use App\Domain\Hr\Http\Controllers\EmployeeController;
+use App\Domain\Hr\Http\Controllers\EmployeeLoanController;
 use App\Domain\Hr\Http\Controllers\ExpenseClaimController;
 use App\Domain\Hr\Http\Controllers\HolidayController;
 use App\Domain\Hr\Http\Controllers\HrSettingsController;
@@ -102,6 +104,18 @@ Route::middleware($staff('klaim.kelola', 'klaim.setujui-tim', 'klaim.cairkan'))-
     Route::post('expense-claims/{expense_claim}/cancel', [ExpenseClaimController::class, 'cancel'])->name('expense-claims.cancel');
     Route::post('expense-claims/{expense_claim}/voucher', [ExpenseClaimController::class, 'voucher'])->middleware('can:klaim.cairkan')->name('expense-claims.voucher');
 });
+
+// Pinjaman karyawan: sama seperti klaim; pengajuan lewat aplikasi mobile.
+Route::middleware($staff('pinjaman.kelola', 'pinjaman.setujui-tim', 'pinjaman.cairkan'))->group(function () {
+    Route::get('employee-loans', [EmployeeLoanController::class, 'index'])->name('employee-loans.index');
+    Route::post('employee-loans/{employee_loan}/approve', [EmployeeLoanController::class, 'approve'])->middleware('can_any:pinjaman.kelola,pinjaman.setujui-tim')->name('employee-loans.approve');
+    Route::post('employee-loans/{employee_loan}/reject', [EmployeeLoanController::class, 'reject'])->middleware('can_any:pinjaman.kelola,pinjaman.setujui-tim')->name('employee-loans.reject');
+    Route::post('employee-loans/{employee_loan}/cancel', [EmployeeLoanController::class, 'cancel'])->name('employee-loans.cancel');
+    Route::post('employee-loans/{employee_loan}/voucher', [EmployeeLoanController::class, 'voucher'])->middleware('can:pinjaman.cairkan')->name('employee-loans.voucher');
+});
+
+// Pengumuman: ditulis pemegang pengumuman.kelola; dibaca semua pengguna di aplikasi mobile.
+Route::middleware('can:pengumuman.kelola')->resource('announcements', AnnouncementController::class)->only(['index', 'store', 'update', 'destroy']);
 
 // Perjalanan dinas: karyawan aktif mengajukan sendiri; atasan yang ditunjuk dan pemegang izin melihat yang relevan (dibatasi visibleTo).
 Route::middleware($staff('perjalanan.lihat-semua', 'perjalanan.setujui'))->group(function () {

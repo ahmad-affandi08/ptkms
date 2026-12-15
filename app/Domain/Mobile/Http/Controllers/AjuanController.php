@@ -3,11 +3,13 @@
 namespace App\Domain\Mobile\Http\Controllers;
 
 use App\Domain\Hr\Http\Requests\StoreAttendanceCorrectionRequest;
+use App\Domain\Hr\Http\Requests\StoreEmployeeLoanRequest;
 use App\Domain\Hr\Http\Requests\StoreExpenseClaimRequest;
 use App\Domain\Hr\Http\Requests\StoreLeaveRequest;
 use App\Domain\Hr\Http\Requests\StoreOvertimeRequest;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\EmployeeLoan;
 use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\Holiday;
 use App\Domain\Hr\Models\LeaveBalance;
@@ -19,9 +21,11 @@ use App\Domain\Hr\Support\LeaveLedger;
 use App\Domain\Hr\Support\Overtime;
 use App\Domain\Hr\Support\Staff;
 use App\Domain\Hr\Support\Workdays;
+use App\Domain\Payroll\Support\PayrollCalculator;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Biz;
+use App\Support\Money;
 use Carbon\CarbonInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +39,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class AjuanController extends Controller
 {
     /** Nilai `?buat=` dari layar lain → segmen form yang dibuka. */
-    private const OPEN = ['cuti' => 'leave', 'lembur' => 'overtime', 'koreksi' => 'correction', 'klaim' => 'claim'];
+    private const OPEN = ['cuti' => 'leave', 'lembur' => 'overtime', 'koreksi' => 'correction', 'klaim' => 'claim', 'pinjaman' => 'loan'];
 
     public function index(Request $request): Response
     {
@@ -56,6 +60,7 @@ class AjuanController extends Controller
                     'value' => (string) $t->id, 'label' => $t->name, 'basis' => $t->basis, 'calendar' => $t->counts_calendar_days,
                 ])->all(),
                 'phone' => (string) $employee->phone,
+                'loan' => $this->loanForm($employee),
                 'claim' => [
                     'categories' => array_map(fn (string $k) => ['value' => $k, 'label' => ExpenseClaim::CATEGORIES[$k][0]], array_keys(ExpenseClaim::CATEGORIES)),
                     'min' => Biz::today()->subDays(ExpenseClaim::BACK_DAYS)->toDateString(), 'max_receipts' => ExpenseClaim::MAX_RECEIPTS,
@@ -67,7 +72,7 @@ class AjuanController extends Controller
             ],
             'urls' => [
                 'index' => route('admin.mobile.ajuan.index'),
-                'leave_store' => route('admin.mobile.ajuan.leave.store'), 'overtime_store' => route('admin.mobile.ajuan.overtime.store'), 'correction_store' => route('admin.mobile.ajuan.correction.store'), 'claim_store' => route('admin.mobile.ajuan.claim.store'),
+                'leave_store' => route('admin.mobile.ajuan.leave.store'), 'overtime_store' => route('admin.mobile.ajuan.overtime.store'), 'correction_store' => route('admin.mobile.ajuan.correction.store'), 'claim_store' => route('admin.mobile.ajuan.claim.store'), 'loan_store' => route('admin.mobile.ajuan.loan.store'),
                 'leave_preview' => route('admin.mobile.ajuan.leave.preview'), 'overtime_preview' => route('admin.mobile.ajuan.overtime.preview'),
                 'trip_create' => route('admin.hr.business-trips.create'),
             ],
@@ -85,6 +90,7 @@ class AjuanController extends Controller
                 $record instanceof LeaveRequest => $this->leaveDetail($record, $user),
                 $record instanceof OvertimeRequest => $this->overtimeDetail($record, $user),
                 $record instanceof ExpenseClaim => $this->claimDetail($record, $user),
+                $record instanceof EmployeeLoan => $this->loanDetail($record, $user),
                 default => $this->correctionDetail($record),
             },
             'urls' => ['index' => route('admin.mobile.ajuan.index')],
@@ -131,6 +137,15 @@ class AjuanController extends Controller
         return redirect()->route('admin.mobile.ajuan.index')->with('success', 'Klaim terkirim.');
     }
 
+    public function storeLoan(StoreEmployeeLoanRequest $request): RedirectResponse
+    {
+        EmployeeLoan::file(
+            Staff::of($request->user()) ?? abort(403), (float) $request->input('amount'), (int) $request->input('installments'), trim($request->input('reason')),
+        );
+
+        return redirect()->route('admin.mobile.ajuan.index')->with('success', 'Pengajuan pinjaman terkirim.');
+    }
+
     public function cancel(Request $request, string $kind, int $id): RedirectResponse
     {
         $user = $request->user() ?? abort(403);
@@ -171,12 +186,13 @@ class AjuanController extends Controller
 
     // --- Pembantu -----------------------------------------------------------------------------------------------
 
-    private function find(Employee $employee, string $kind, int $id): LeaveRequest|OvertimeRequest|AttendanceCorrection|ExpenseClaim
+    private function find(Employee $employee, string $kind, int $id): LeaveRequest|OvertimeRequest|AttendanceCorrection|ExpenseClaim|EmployeeLoan
     {
         return match ($kind) {
             'leave' => LeaveRequest::where('employee_id', $employee->id)->with('type')->findOrFail($id),
             'overtime' => OvertimeRequest::where('employee_id', $employee->id)->with('decider')->findOrFail($id),
             'correction' => AttendanceCorrection::where('employee_id', $employee->id)->with('decider')->findOrFail($id),
+            'loan' => EmployeeLoan::where('employee_id', $employee->id)->with(['decider', 'voucher', 'repayments'])->findOrFail($id),
             'claim' => ExpenseClaim::where('employee_id', $employee->id)->with(['decider', 'voucher'])->findOrFail($id),
             default => abort(404),
         };
@@ -260,6 +276,44 @@ class AjuanController extends Controller
             ...$this->decision($r->status, $r->created_at, $r->decided_at, $r->decider?->name, $r->decision_note, $r->updated_at),
             'attachments' => [],
             'cancel_url' => $r->canCancelBy($user) ? route('admin.mobile.ajuan.cancel', ['overtime', $r->id]) : null,
+        ];
+    }
+
+    /**
+     * Batas dan keadaan pinjaman untuk form: batas jumlah dari upah tetap, dan pinjaman yang masih berjalan (bila ada, form dikunci).
+     *
+     * @return array<string, mixed>
+     */
+    private function loanForm(Employee $employee): array
+    {
+        $employee->loadMissing('compensation.items.component');
+        $wage = $employee->compensation ? PayrollCalculator::fixedWage($employee) : 0;
+        $open = EmployeeLoan::openFor($employee);
+
+        return [
+            'max_amount' => (int) min(EmployeeLoan::MAX_AMOUNT, $wage * EmployeeLoan::WAGE_MULTIPLE), 'min_amount' => (int) EmployeeLoan::MIN_AMOUNT,
+            'max_installments' => EmployeeLoan::MAX_INSTALLMENTS, 'has_wage' => $wage > 0,
+            'open' => $open ? ['number' => $open->number, 'status' => $open->status === 'pending' ? 'menunggu keputusan' : 'masih dicicil'] : null,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function loanDetail(EmployeeLoan $l, User $user): array
+    {
+        $stage = $l->stage();
+        $label = EmployeeLoan::STAGES[$stage] ?? EmployeeLoan::STATUSES[$stage] ?? $stage;
+        $approved = $l->status === 'approved';
+
+        return [
+            'title' => 'Pinjaman '.$l->amountLabel(), 'status_label' => $label, ...AjuanFeed::badge(AjuanFeed::loanStatus($l)),
+            'rows' => array_values(array_filter([
+                ['Nomor', $l->number], ['Jumlah', $l->amountLabel()], ['Cicilan', $l->installments.'× '.Money::rp($l->monthly).' (terakhir menyesuaikan)'], ['Keperluan', $l->reason],
+                $approved ? ['Mulai dipotong', $l->startLabel()] : null,
+                $approved ? ['Sudah dicicil', $l->repayments->count().' dari '.$l->installments.' · sisa '.Money::rp($l->remaining())] : null,
+            ])),
+            ...$this->decision($l->status, $l->created_at, $l->decided_at, $l->decider?->name, $l->decision_note, $l->updated_at),
+            'attachments' => [],
+            'cancel_url' => $l->canCancelBy($user) ? route('admin.mobile.ajuan.cancel', ['loan', $l->id]) : null,
         ];
     }
 

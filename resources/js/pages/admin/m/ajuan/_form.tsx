@@ -15,7 +15,7 @@ import {
 } from '@/admin/mobile';
 import { compressImage, num } from './_parts';
 
-export type FormKind = 'leave' | 'overtime' | 'correction' | 'claim';
+export type FormKind = 'leave' | 'overtime' | 'correction' | 'claim' | 'loan';
 
 export type FormProps = {
     types: {
@@ -27,6 +27,13 @@ export type FormProps = {
     phone: string;
     today: string;
     correction: { min: string; days: number };
+    loan: {
+        max_amount: number;
+        min_amount: number;
+        max_installments: number;
+        has_wage: boolean;
+        open: { number: string; status: string } | null;
+    };
     claim: {
         categories: { value: string; label: string }[];
         min: string;
@@ -40,6 +47,7 @@ export type FormUrls = {
     overtime_store: string;
     correction_store: string;
     claim_store: string;
+    loan_store: string;
     leave_preview: string;
     overtime_preview: string;
     trip_create: string;
@@ -560,6 +568,116 @@ function CorrectionForm({
     );
 }
 
+const rp = (n: number): string => `Rp${n.toLocaleString('id-ID')}`;
+
+/** Pinjaman karyawan: cicilan dipotong otomatis dari gaji; hitungan cicilan ditampilkan sebelum kirim. */
+function LoanForm({
+    props,
+    urls,
+    onDone,
+}: {
+    props: FormProps;
+    urls: FormUrls;
+    onDone: () => void;
+}) {
+    const loan = props.loan;
+    const form = useForm({ amount: '', installments: '6', reason: '' });
+    const d = form.data;
+    const errors = form.errors as Record<string, string | undefined>;
+    const amount = Number(d.amount.replace(/\D/g, '')) || 0;
+    const months = Number(d.installments) || 1;
+    const monthly = Math.ceil(amount / months);
+    const blocked = !loan.has_wage || loan.open !== null;
+    const problem =
+        amount === 0
+            ? null
+            : amount < loan.min_amount
+              ? `Minimal ${rp(loan.min_amount)}.`
+              : amount > loan.max_amount
+                ? `Paling banyak ${rp(loan.max_amount)} (3 kali upah tetap sebulan).`
+                : null;
+
+    return (
+        <form
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.post(urls.loan_store, {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onSuccess: onDone,
+                });
+            }}
+        >
+            {!loan.has_wage && (
+                <div className="m-mt12">
+                    <Note tone="amber" icon={IconAlertCircle}>
+                        Data gaji Anda belum diisi, jadi cicilan belum bisa
+                        dipotong dari slip. Hubungi SDM.
+                    </Note>
+                </div>
+            )}
+            {loan.open && (
+                <div className="m-mt12">
+                    <Note tone="amber" icon={IconAlertCircle}>
+                        Pinjaman {loan.open.number} {loan.open.status}. Ajukan
+                        lagi setelah lunas.
+                    </Note>
+                </div>
+            )}
+            <TextField
+                className="m-mt12"
+                label="Jumlah pinjaman (Rp)"
+                inputMode="numeric"
+                placeholder={`maks. ${loan.max_amount.toLocaleString('id-ID')}`}
+                value={amount === 0 ? '' : amount.toLocaleString('id-ID')}
+                onChange={(v) => form.setData('amount', v)}
+                error={errors.amount}
+            />
+            <SelectField
+                className="m-mt10"
+                label="Dicicil selama"
+                value={d.installments}
+                onChange={(v) => form.setData('installments', v)}
+                options={Array.from(
+                    { length: loan.max_installments },
+                    (_, i) => ({
+                        value: String(i + 1),
+                        label: `${i + 1} bulan`,
+                    }),
+                )}
+                error={errors.installments}
+            />
+            <div className="m-mt10" aria-live="polite">
+                {problem && (
+                    <Note tone="red" icon={IconAlertCircle}>
+                        {problem}
+                    </Note>
+                )}
+                {!problem && amount > 0 && (
+                    <Note tone="green" icon={IconCheck}>
+                        {rp(monthly)} per bulan selama {months} bulan, dipotong
+                        dari gaji mulai bulan depan setelah dicairkan.
+                    </Note>
+                )}
+            </div>
+            <TextArea
+                className="m-mt10"
+                label="Keperluan"
+                value={d.reason}
+                onChange={(v) => form.setData('reason', v)}
+                rows={2}
+                maxLength={255}
+                error={errors.reason}
+            />
+            <Approver name={props.approver} />
+            <Submit
+                busy={form.processing}
+                disabled={blocked || !!problem || amount === 0}
+            />
+        </form>
+    );
+}
+
 /** Klaim biaya di luar dinas: foto nota wajib, jumlah dalam rupiah. */
 function ClaimForm({
     props,
@@ -680,7 +798,7 @@ function ClaimForm({
     );
 }
 
-/** Isi lembar "Buat pengajuan": segmen Cuti, Lembur, Koreksi, Klaim. Semuanya tetap terpasang (disembunyikan) supaya isian tidak hilang saat berpindah segmen. */
+/** Isi lembar "Buat pengajuan": segmen Cuti, Lembur, Koreksi, Klaim, Pinjaman. Semuanya tetap terpasang (disembunyikan) supaya isian tidak hilang saat berpindah segmen. */
 export function RequestForm({
     kind,
     onKind,
@@ -702,6 +820,7 @@ export function RequestForm({
                     { value: 'overtime', label: 'Lembur' },
                     { value: 'correction', label: 'Koreksi' },
                     { value: 'claim', label: 'Klaim' },
+                    { value: 'loan', label: 'Pinjaman' },
                 ]}
                 value={kind}
                 onChange={onKind}
@@ -717,6 +836,9 @@ export function RequestForm({
             </div>
             <div hidden={kind !== 'claim'}>
                 <ClaimForm props={props} urls={urls} onDone={onDone} />
+            </div>
+            <div hidden={kind !== 'loan'}>
+                <LoanForm props={props} urls={urls} onDone={onDone} />
             </div>
         </>
     );

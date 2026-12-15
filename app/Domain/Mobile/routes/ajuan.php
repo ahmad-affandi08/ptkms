@@ -11,5 +11,6 @@ Route::post('ajuan/cuti', [AjuanController::class, 'storeLeave'])->name('ajuan.l
 Route::post('ajuan/lembur', [AjuanController::class, 'storeOvertime'])->name('ajuan.overtime.store');
 Route::post('ajuan/koreksi', [AjuanController::class, 'storeCorrection'])->name('ajuan.correction.store');
 Route::post('ajuan/klaim', [AjuanController::class, 'storeClaim'])->name('ajuan.claim.store');
-Route::get('ajuan/{kind}/{id}', [AjuanController::class, 'show'])->whereIn('kind', ['leave', 'overtime', 'correction', 'claim'])->whereNumber('id')->name('ajuan.show');
-Route::post('ajuan/{kind}/{id}/batal', [AjuanController::class, 'cancel'])->whereIn('kind', ['leave', 'overtime', 'correction', 'claim'])->whereNumber('id')->name('ajuan.cancel');
+Route::post('ajuan/pinjaman', [AjuanController::class, 'storeLoan'])->name('ajuan.loan.store');
+Route::get('ajuan/{kind}/{id}', [AjuanController::class, 'show'])->whereIn('kind', ['leave', 'overtime', 'correction', 'claim', 'loan'])->whereNumber('id')->name('ajuan.show');
+Route::post('ajuan/{kind}/{id}/batal', [AjuanController::class, 'cancel'])->whereIn('kind', ['leave', 'overtime', 'correction', 'claim', 'loan'])->whereNumber('id')->name('ajuan.cancel');

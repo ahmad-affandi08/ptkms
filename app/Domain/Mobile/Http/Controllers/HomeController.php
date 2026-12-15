@@ -3,6 +3,7 @@
 namespace App\Domain\Mobile\Http\Controllers;
 
 use App\Domain\FieldService\Models\ServiceReport;
+use App\Domain\Hr\Models\Announcement;
 use App\Domain\Hr\Support\Clock;
 use App\Domain\Hr\Support\Staff;
 use App\Domain\Mobile\Support\Shell;
@@ -76,6 +77,8 @@ class HomeController extends Controller
             'actions' => $actions,
             'jobs' => $jobs,
             'jobs_url' => $menus['servis'] && $has('admin.mobile.servis.index') ? route('admin.mobile.servis.index') : null,
+            'announcements' => Announcement::active()->limit(2)->get()->map(fn (Announcement $a) => PengumumanController::card($a))->all(),
+            'announcements_url' => $has('admin.mobile.pengumuman') ? route('admin.mobile.pengumuman') : null,
             'waiting' => ['count' => $pending, 'url' => $pending > 0 ? ($has('admin.mobile.persetujuan.index') ? route('admin.mobile.persetujuan.index') : route('admin.dashboard')) : null],
         ]);
     }

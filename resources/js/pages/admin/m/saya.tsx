@@ -22,6 +22,7 @@ import {
     Title,
 } from '@/admin/mobile';
 import type { MobileProps } from '@/admin/mobile';
+import { usePush } from '@/admin/mobile';
 
 type BeforeInstall = Event & { prompt: () => Promise<void> };
 type Icon = ComponentType<{ size?: number; stroke?: number }>;
@@ -117,6 +118,7 @@ export default function Saya({
 }) {
     const { mobile } = usePage<{ mobile: MobileProps }>().props;
     const { event, standalone, ios, install } = useInstall();
+    const push = usePush();
 
     return (
         <>
@@ -190,6 +192,47 @@ export default function Saya({
                     plain
                 />
             </Card>
+
+            {push.state !== 'unsupported' && (
+                <Card className="m-mt16">
+                    <div className="m-row m-gap12">
+                        <Tile icon={IconBell} tone="red" />
+                        <div className="m-grow">
+                            <div className="m-h3">Notifikasi di HP</div>
+                            <div className="m-s m-mt4">
+                                {push.state === 'on'
+                                    ? 'Aktif: persetujuan, pengumuman, dan kabar lain masuk ke HP ini walau aplikasi tertutup.'
+                                    : push.state === 'blocked'
+                                      ? 'Diblokir di pengaturan peramban. Izinkan notifikasi untuk situs ini lalu coba lagi.'
+                                      : ios && !standalone
+                                        ? 'Di iPhone, pasang dulu ke layar utama, lalu aktifkan dari sini.'
+                                        : 'Dapatkan kabar persetujuan dan pengumuman di HP walau aplikasi tertutup.'}
+                            </div>
+                        </div>
+                    </div>
+                    {push.state !== 'blocked' && (
+                        <div className="m-mt12">
+                            {push.state === 'on' ? (
+                                <Btn
+                                    small
+                                    variant="line"
+                                    onClick={push.disable}
+                                >
+                                    Matikan di HP ini
+                                </Btn>
+                            ) : (
+                                <Btn
+                                    small
+                                    loading={push.state === 'busy'}
+                                    onClick={push.enable}
+                                >
+                                    Aktifkan notifikasi
+                                </Btn>
+                            )}
+                        </div>
+                    )}
+                </Card>
+            )}
 
             {!standalone && (event || ios) && (
                 <Card className="m-mt16">

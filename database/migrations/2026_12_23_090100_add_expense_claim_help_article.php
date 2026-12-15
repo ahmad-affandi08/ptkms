@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $a = collect(require database_path('data/help_articles.php'))->firstWhere('slug', 'ajukan-klaim-biaya');
+        $a = (array_values(array_filter(require database_path('data/help_articles.php'), fn (array $row) => $row['slug'] === 'ajukan-klaim-biaya'))[0] ?? null);
         if (! $a || DB::table('help_articles')->where('slug', $a['slug'])->exists()) {
             return;
         }

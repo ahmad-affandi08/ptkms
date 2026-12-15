@@ -31,6 +31,7 @@ import {
     Tile,
     tglPendek,
     useServerClock,
+    usePush,
 } from '@/admin/mobile';
 import type { MobileProps } from '@/admin/mobile';
 import { usePage } from '@inertiajs/react';
@@ -180,6 +181,8 @@ export default function Home({
     jobs,
     jobs_url,
     waiting,
+    announcements,
+    announcements_url,
 }: {
     greeting: string;
     name: string;
@@ -189,8 +192,17 @@ export default function Home({
     jobs: Job[];
     jobs_url: string | null;
     waiting: { count: number; url: string | null };
+    announcements: {
+        id: number;
+        title: string;
+        body: string;
+        pinned: boolean;
+        at: string;
+    }[];
+    announcements_url: string | null;
 }) {
     const { mobile } = usePage<{ mobile: MobileProps }>().props;
+    const push = usePush();
 
     return (
         <>
@@ -220,6 +232,28 @@ export default function Home({
 
             {attendance && <ClockCard a={attendance} />}
 
+            {push.state === 'off' && (
+                <div className="m-mt12">
+                    <Card>
+                        <div className="m-row m-gap12">
+                            <Tile icon={IconBell} tone="red" />
+                            <div className="m-grow">
+                                <div className="m-h3">Aktifkan notifikasi</div>
+                                <div className="m-s m-mt4">
+                                    Dapat kabar persetujuan dan pengumuman di HP
+                                    walau aplikasi tertutup.
+                                </div>
+                            </div>
+                        </div>
+                        <div className="m-mt12">
+                            <Btn small onClick={push.enable}>
+                                Aktifkan
+                            </Btn>
+                        </div>
+                    </Card>
+                </div>
+            )}
+
             {waiting.count > 0 && waiting.url && (
                 <div className="m-mt12">
                     <Link href={waiting.url}>
@@ -227,6 +261,41 @@ export default function Home({
                             {waiting.count} pengajuan menunggu keputusan Anda
                         </Note>
                     </Link>
+                </div>
+            )}
+
+            {announcements.length > 0 && (
+                <div className="m-mt16">
+                    <Section
+                        title="Pengumuman"
+                        action={
+                            announcements_url ? (
+                                <Link href={announcements_url}>Semua</Link>
+                            ) : undefined
+                        }
+                    >
+                        <div className="m-list">
+                            {announcements.map((a) => (
+                                <Card
+                                    key={a.id}
+                                    href={announcements_url ?? undefined}
+                                >
+                                    <div className="m-h3">{a.title}</div>
+                                    <div
+                                        className="m-s m-mt4"
+                                        style={{
+                                            display: '-webkit-box',
+                                            WebkitLineClamp: 2,
+                                            WebkitBoxOrient: 'vertical',
+                                            overflow: 'hidden',
+                                        }}
+                                    >
+                                        {a.body}
+                                    </div>
+                                </Card>
+                            ))}
+                        </div>
+                    </Section>
                 </div>
             )}
 

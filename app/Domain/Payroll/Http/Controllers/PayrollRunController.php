@@ -4,6 +4,7 @@ namespace App\Domain\Payroll\Http\Controllers;
 
 use App\Admin\Table;
 use App\Domain\Accounting\Support\Ledger;
+use App\Domain\Hr\Models\EmployeeLoan;
 use App\Domain\Payroll\Http\Requests\PayrollRunRequest;
 use App\Domain\Payroll\Models\Compensation;
 use App\Domain\Payroll\Models\PayrollAdjustment;
@@ -116,7 +117,7 @@ class PayrollRunController extends Controller
             'adjustments' => $run->adjustments()->with('employee:id,full_name')->orderBy('id')->get()->map(fn (PayrollAdjustment $a) => [
                 'id' => $a->id, 'employee' => $a->employee->full_name, 'kind' => $a->kind, 'type' => PayrollAdjustment::TYPES[$a->type] ?? $a->type, 'label' => $a->label,
                 'amount' => $a->amount, 'taxable' => $a->kind === 'earning' ? $a->taxable : null,
-                'delete_url' => $manage ? route('admin.payroll.runs.adjustments.destroy', [$run, $a]) : null,
+                'delete_url' => $manage && ! $a->employee_loan_id ? route('admin.payroll.runs.adjustments.destroy', [$run, $a]) : null,
             ])->all(),
             'adjustmentOptions' => [
                 'employees' => $manage ? AdjustmentController::employeesFor($run)->map(fn ($e) => ['value' => (string) $e->id, 'label' => $e->full_name])->all() : [],
@@ -189,6 +190,7 @@ class PayrollRunController extends Controller
             ($stale = $this->staleReason($run)) && throw new DomainException($stale);
 
             Ledger::payroll($run);
+            EmployeeLoan::recordRepayments($run);
             $run->update(['status' => 'approved', 'approved_by' => $request->user()->id, 'approved_at' => now()]);
         });
 

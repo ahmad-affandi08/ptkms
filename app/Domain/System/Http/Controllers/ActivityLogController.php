@@ -23,7 +23,7 @@ class ActivityLogController extends Controller
 
     /** Alias morph (activity_log.subject_type) => nama yang dibaca orang. */
     public const SUBJECTS = [
-        'help_article' => 'Artikel panduan', 'expense_claim' => 'Klaim biaya',
+        'help_article' => 'Artikel panduan', 'expense_claim' => 'Klaim biaya', 'employee_loan' => 'Pinjaman karyawan', 'announcement' => 'Pengumuman',
         'user' => 'Pengguna', 'service_report' => 'Laporan servis', 'finance_voucher' => 'Voucher', 'finance_voucher_item' => 'Item voucher', 'fixed_asset' => 'Aset tetap', 'exchange_rate' => 'Kurs', 'fx_revaluation' => 'Revaluasi kurs', 'budget' => 'Anggaran', 'bank_reconciliation' => 'Rekonsiliasi bank',
         'partner_location' => 'Mitra RS', 'setting' => 'Pengaturan', 'role' => 'Peran', 'certificate' => 'Legalitas', 'faq' => 'FAQ',
         'gallery_item' => 'Galeri', 'partner' => 'Brand & klien', 'post' => 'Artikel', 'item' => 'Barang', 'product_category' => 'Kategori barang',

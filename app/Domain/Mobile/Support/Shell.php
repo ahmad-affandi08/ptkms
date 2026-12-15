@@ -5,13 +5,14 @@ namespace App\Domain\Mobile\Support;
 use App\Domain\Hr\Support\Staff;
 use App\Models\User;
 use App\Support\Access;
+use App\Support\WebPushKeys;
 use Illuminate\Support\Facades\Route;
 
 /** Kerangka aplikasi mobile bagi satu pengguna: tab navigasi bawah yang boleh dipakainya dan tautan umum. */
 final class Shell
 {
     /** Izin yang membuka kotak Persetujuan: atasan tim, penyetuju dinas/penawaran/pembelian/hutang, pemeriksa voucher, dan pengelola SDM. */
-    public const APPROVER_PERMISSIONS = ['cuti.setujui-tim', 'lembur.setujui-tim', 'perjalanan.setujui', 'penjualan.setujui-diskon', 'pembelian.setujui', 'hutang.setujui', 'voucher.periksa', 'cuti.kelola', 'lembur.kelola', 'absensi.kelola'];
+    public const APPROVER_PERMISSIONS = ['cuti.setujui-tim', 'lembur.setujui-tim', 'perjalanan.setujui', 'penjualan.setujui-diskon', 'pembelian.setujui', 'hutang.setujui', 'voucher.periksa', 'cuti.kelola', 'lembur.kelola', 'absensi.kelola', 'klaim.setujui-tim', 'klaim.kelola', 'pinjaman.setujui-tim', 'pinjaman.kelola'];
 
     public const WAREHOUSE_PERMISSIONS = ['stok.lihat', 'stok.kelola', 'pengiriman.kelola'];
 
@@ -86,6 +87,7 @@ final class Shell
         return [
             'tabs' => self::tabs($user),
             'unread' => $user->unreadNotifications()->count(),
+            'push' => ['key' => WebPushKeys::publicKey(), 'subscribe' => route('admin.mobile.push.store'), 'unsubscribe' => route('admin.mobile.push.destroy')],
             'urls' => [
                 'notifications' => route('admin.mobile.notifikasi'), 'help' => route('admin.mobile.panduan.index'), 'notifications_read' => route('admin.notifications.read'),
                 'desktop' => route('admin.dashboard'), 'logout' => route('admin.logout'), 'profile' => route('admin.profile.edit'),

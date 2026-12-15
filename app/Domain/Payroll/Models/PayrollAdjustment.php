@@ -14,7 +14,7 @@ class PayrollAdjustment extends Model
 
     public const TYPES = ['bonus' => 'Bonus', 'thr' => 'THR', 'kasbon' => 'Kasbon / cicilan pinjaman', 'potongan' => 'Potongan lain', 'other' => 'Lainnya'];
 
-    protected $fillable = ['payroll_run_id', 'employee_id', 'kind', 'type', 'label', 'amount', 'taxable', 'created_by'];
+    protected $fillable = ['payroll_run_id', 'employee_id', 'employee_loan_id', 'kind', 'type', 'label', 'amount', 'taxable', 'created_by'];
 
     protected function casts(): array
     {

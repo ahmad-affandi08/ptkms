@@ -20,6 +20,7 @@ use App\Domain\FieldService\Models\ServiceReport;
 use App\Domain\FieldService\Models\ServiceReportLog;
 use App\Domain\Help\Models\HelpArticle;
 use App\Domain\Hr\Console\HrReminders;
+use App\Domain\Hr\Models\Announcement;
 use App\Domain\Hr\Models\Attendance;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\BusinessTrip;
@@ -27,6 +28,7 @@ use App\Domain\Hr\Models\BusinessTripDay;
 use App\Domain\Hr\Models\Department;
 use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\EmployeeContract;
+use App\Domain\Hr\Models\EmployeeLoan;
 use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\Holiday;
 use App\Domain\Hr\Models\LeaveBalance;
@@ -199,6 +201,8 @@ class AppServiceProvider extends ServiceProvider
             'overtime_request' => OvertimeRequest::class,
             'business_trip' => BusinessTrip::class,
             'expense_claim' => ExpenseClaim::class,
+            'employee_loan' => EmployeeLoan::class,
+            'announcement' => Announcement::class,
             'business_trip_day' => BusinessTripDay::class,
             'work_location' => WorkLocation::class,
             'work_schedule' => WorkSchedule::class,

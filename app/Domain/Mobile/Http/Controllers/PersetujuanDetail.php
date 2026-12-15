@@ -8,6 +8,7 @@ use App\Domain\Accounting\Models\FinanceVoucherLog;
 use App\Domain\Hr\Models\AttendanceCorrection;
 use App\Domain\Hr\Models\BusinessTrip;
 use App\Domain\Hr\Models\BusinessTripDay;
+use App\Domain\Hr\Models\EmployeeLoan;
 use App\Domain\Hr\Models\ExpenseClaim;
 use App\Domain\Hr\Models\LeaveRequest;
 use App\Domain\Hr\Models\OvertimeRequest;
@@ -29,7 +30,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 final class PersetujuanDetail
 {
     /** Batas panjang catatan tolak/kembalikan sama dengan controller desktop tiap jenis. */
-    public const NOTE_MAX = ['leave' => 255, 'overtime' => 255, 'correction' => 255, 'claim' => 500, 'trip' => 500, 'settlement' => 500, 'quotation' => 255, 'order' => 255, 'payment' => 255, 'voucher' => 500];
+    public const NOTE_MAX = ['leave' => 255, 'overtime' => 255, 'correction' => 255, 'claim' => 500, 'loan' => 500, 'trip' => 500, 'settlement' => 500, 'quotation' => 255, 'order' => 255, 'payment' => 255, 'voucher' => 500];
 
     /** @return array<string, mixed> */
     public static function for(string $kind, Model $m, User $user): array
@@ -39,6 +40,7 @@ final class PersetujuanDetail
             $m instanceof OvertimeRequest => self::overtime($m),
             $m instanceof AttendanceCorrection => self::correction($m),
             $m instanceof ExpenseClaim => self::claim($m, $user),
+            $m instanceof EmployeeLoan => self::loan($m),
             $m instanceof BusinessTrip && $kind === 'settlement' => self::settlement($m, $user),
             $m instanceof BusinessTrip => self::trip($m),
             $m instanceof Quotation => self::quotation($m, $user),
@@ -133,6 +135,23 @@ final class PersetujuanDetail
             'attachments' => $c->canSeeReceiptsBy($user) ? $c->receiptList() : [],
             'history' => [['label' => 'Diajukan', 'at' => self::when($c->created_at), 'by' => null, 'note' => null]],
             'confirm' => null,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function loan(EmployeeLoan $l): array
+    {
+        $l->loadMissing('employee');
+
+        return [
+            'title' => 'Pinjaman karyawan', 'who' => $l->employee->full_name, ...self::pending(EmployeeLoan::STATUSES[$l->status] ?? $l->status), 'since' => self::when($l->created_at),
+            'hero' => ['label' => 'Jumlah pinjaman', 'value' => $l->amountLabel(), 'sub' => $l->number],
+            'rows' => self::rows([
+                ['Cicilan', $l->installments.'× '.Money::rp($l->monthly).' (terakhir menyesuaikan)'], ['Keperluan', $l->reason],
+                ['Mulai dipotong', 'Gaji bulan depan setelah disetujui dan dicairkan Keuangan'],
+            ]),
+            'history' => [['label' => 'Diajukan', 'at' => self::when($l->created_at), 'by' => null, 'note' => null]],
+            'confirm' => 'Pinjaman disetujui lalu dicairkan Keuangan; cicilan dipotong otomatis dari slip gaji.',
         ];
     }
 

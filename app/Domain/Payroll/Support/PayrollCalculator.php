@@ -3,6 +3,7 @@
 namespace App\Domain\Payroll\Support;
 
 use App\Domain\Hr\Models\Employee;
+use App\Domain\Hr\Models\EmployeeLoan;
 use App\Domain\Hr\Support\Recap;
 use App\Domain\Hr\Support\Workdays;
 use App\Domain\Payroll\Models\Opening;
@@ -47,12 +48,13 @@ final class PayrollCalculator
         foreach (Recap::month($from, $ids) as $row) {
             $recap[$row['employee']->id] = $row;
         }
-        $adjustments = $run->adjustments()->get()->groupBy('employee_id');
         $history = self::history($run, $ids);
 
-        DB::transaction(function () use ($run, $employees, $from, $to, $s, $recap, $adjustments, $history) {
+        DB::transaction(function () use ($run, $employees, $ids, $from, $to, $s, $recap, $history) {
             // Dikunci dan dicek ulang: persetujuan yang baru commit tidak boleh dibuka lagi oleh hitung ulang.
             $run = PayrollRun::lockEditable($run, 'Periode yang sudah disetujui tidak bisa dihitung ulang.');
+            EmployeeLoan::syncDeductions($run, $ids); // cicilan pinjaman jadi potongan "kasbon" otomatis
+            $adjustments = $run->adjustments()->get()->groupBy('employee_id');
             $run->payslips()->delete();
             $totals = ['gross' => 0, 'employer' => 0, 'pph' => 0, 'net' => 0];
 

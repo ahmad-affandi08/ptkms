@@ -103,7 +103,7 @@ class HrScreensTest extends TestCase
         $groups = fn () => collect($this->get(route('admin.dashboard'))->viewData('page')['props']['admin']['nav'])->mapWithKeys(fn ($g) => [$g['group'] => collect($g['items'])->pluck('label')->all()])->all();
 
         $this->actingAs($this->staff(Access::KARYAWAN)->user);
-        $this->assertSame(['SDM' => ['Absen Saya', 'Riwayat Absensi', 'Koreksi Absen', 'Cuti & Izin', 'Saldo Cuti', 'Lembur', 'Perjalanan Dinas', 'Klaim Biaya'], 'Penggajian' => ['Slip Gaji Saya'], 'Sistem' => ['Pusat Bantuan']], $groups());
+        $this->assertSame(['SDM' => ['Absen Saya', 'Riwayat Absensi', 'Koreksi Absen', 'Cuti & Izin', 'Saldo Cuti', 'Lembur', 'Perjalanan Dinas', 'Klaim Biaya', 'Pinjaman Karyawan'], 'Penggajian' => ['Slip Gaji Saya'], 'Sistem' => ['Pusat Bantuan']], $groups());
 
         $this->actingAs($this->staff(Access::KARYAWAN, ['attendance_mode' => 'exempt'])->user);
         $this->assertNotContains('Absen Saya', $groups()['SDM']);

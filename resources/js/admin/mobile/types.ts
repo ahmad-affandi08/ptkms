@@ -9,6 +9,7 @@ export type MobileTab = {
 export type MobileProps = {
     tabs: MobileTab[];
     unread: number;
+    push: { key: string; subscribe: string; unsubscribe: string };
     urls: {
         notifications: string;
         notifications_read: string;

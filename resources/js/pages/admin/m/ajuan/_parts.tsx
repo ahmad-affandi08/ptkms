@@ -1,5 +1,6 @@
 import {
     IconCalendar,
+    IconCash,
     IconMoon,
     IconPencil,
     IconPlane,
@@ -9,7 +10,13 @@ import type { ComponentType } from 'react';
 import { Btn, Sheet, hariTanggal, tglPendek } from '@/admin/mobile';
 
 export type Tone = 'red' | 'green' | 'amber' | 'blue' | 'gray';
-export type Kind = 'leave' | 'overtime' | 'correction' | 'trip' | 'claim';
+export type Kind =
+    | 'leave'
+    | 'overtime'
+    | 'correction'
+    | 'trip'
+    | 'claim'
+    | 'loan';
 
 type IconType = ComponentType<{ size?: number; stroke?: number }>;
 
@@ -23,6 +30,7 @@ export const KINDS: Record<
     correction: { icon: IconPencil, tone: 'gray', label: 'Koreksi' },
     trip: { icon: IconPlane, tone: 'amber', label: 'Dinas' },
     claim: { icon: IconReceipt, tone: 'green', label: 'Klaim' },
+    loan: { icon: IconCash, tone: 'blue', label: 'Pinjaman' },
 };
 
 /** Angka gaya Indonesia: 2,5. */
