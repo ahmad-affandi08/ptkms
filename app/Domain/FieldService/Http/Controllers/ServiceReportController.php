@@ -10,6 +10,7 @@ use App\Domain\FieldService\Support\ServiceReportPdf;
 use App\Domain\FieldService\Support\ShareLinks;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -107,7 +108,9 @@ class ServiceReportController extends Controller
 
     public function destroy(Request $request, int $serviceReport): RedirectResponse
     {
-        $this->find($request, $serviceReport)->delete();
+        $report = $this->find($request, $serviceReport);
+        $report->status !== 'done' || throw new DomainException('Laporan yang sudah selesai tidak bisa dihapus. Buka kembali dulu.');
+        $report->delete();
 
         return redirect()->route('admin.field-service.service-reports.index')->with('success', 'Laporan dihapus.');
     }
@@ -128,6 +131,7 @@ class ServiceReportController extends Controller
     public function progress(Request $request, int $serviceReport): RedirectResponse
     {
         $report = $this->editable($request, $serviceReport);
+        $request->input('status') === 'done' && $report->ensureSigned();
         $data = $request->validate([
             'status' => ['required', 'in:progress,done'],
             'job_summary' => ['required', 'string', 'max:2000'],
@@ -286,7 +290,7 @@ class ServiceReportController extends Controller
             'can' => [
                 'manage' => $user->canManageService(),
                 'edit' => $r->status !== 'done',
-                'delete' => $user->can('servis.hapus'),
+                'delete' => $r->status !== 'done' && $user->can('servis.hapus'),
                 'assign' => $r->status !== 'done' && $user->canManageService(),
                 'progress' => $r->status !== 'done',
                 'reopen' => $r->status === 'done' && $user->canManageService(),

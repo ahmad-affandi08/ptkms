@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import {
     Alert,
+    Autocomplete,
     Button,
     Group,
     SimpleGrid,
@@ -49,11 +50,13 @@ export default function StockReceiptForm({
     receipt,
     items,
     warehouses,
+    suppliers,
     urls,
 }: {
     receipt: Receipt;
     items: ItemOption[];
     warehouses: Option[];
+    suppliers: string[];
     urls: {
         index: string;
         save: string;
@@ -151,10 +154,14 @@ export default function StockReceiptForm({
                             label="Tanggal terima"
                             required
                         />
-                        <TextField
-                            form={form}
+                        <Autocomplete
                             name="supplier_name"
                             label="Pemasok"
+                            data={suppliers}
+                            value={form.data.supplier_name}
+                            onChange={(v) => form.setData('supplier_name', v)}
+                            error={form.errors.supplier_name}
+                            limit={20}
                         />
                         <TextField
                             form={form}

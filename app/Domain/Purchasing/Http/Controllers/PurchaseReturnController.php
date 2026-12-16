@@ -138,7 +138,7 @@ class PurchaseReturnController extends Controller
             'abilities' => ['void' => $manage && $r->isPosted() && $r->creditUntouched(), 'refund' => $manage && $r->isPosted() && $r->credit_remaining > 0],
             'accounts' => $manage ? Account::usable()->where('is_bank', true)->get()->map(fn (Account $a) => ['value' => (string) $a->id, 'label' => $a->label()])->all() : [],
             'copy' => [
-                'title' => 'Retur pembelian', 'document' => 'Tagihan', 'party' => 'Pemasok', 'applied' => 'Mengurangi sisa tagihan', 'balance' => 'Piutang ke pemasok', 'balance_left' => 'Piutang tersisa',
+                'group' => 'Pembelian', 'title' => 'Retur pembelian', 'document' => 'Tagihan', 'party' => 'Pemasok', 'applied' => 'Mengurangi sisa tagihan', 'balance' => 'Piutang ke pemasok', 'balance_left' => 'Piutang tersisa',
                 'restock' => 'Keluar dari gudang', 'refund' => 'Terima kembali dana', 'refund_account' => 'Diterima di akun kas/bank', 'uses' => 'Pemakaian piutang',
             ],
             'urls' => [

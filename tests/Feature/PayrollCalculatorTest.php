@@ -50,8 +50,8 @@ class PayrollCalculatorTest extends TestCase
 
         $this->assertSame('calculated', $run->status);
         $this->assertSame(12_500_000.0, (float) $slip->gross_cash);
-        // Upah BPJS 12 juta: Kesehatan 4%/1%, JHT 3,7%/2%, JP (batas 10.547.400) 2%/1%, JKK 0,24%, JKM 0,30%.
-        $this->assertSame([480_000.0, 120_000.0, 444_000.0, 240_000.0, 210_948.0, 105_474.0, 28_800.0, 36_000.0], [
+        // Upah BPJS 12 juta: Kesehatan 4%/1%, JHT 3,7%/2%, JP (batas 11.086.300) 2%/1%, JKK 0,24%, JKM 0,30%.
+        $this->assertSame([480_000.0, 120_000.0, 444_000.0, 240_000.0, 221_726.0, 110_863.0, 28_800.0, 36_000.0], [
             (float) $slip->kes_employer, (float) $slip->kes_employee, (float) $slip->jht_employer, (float) $slip->jht_employee,
             (float) $slip->jp_employer, (float) $slip->jp_employee, (float) $slip->jkk, (float) $slip->jkm,
         ]);
@@ -59,7 +59,7 @@ class PayrollCalculatorTest extends TestCase
         $this->assertSame(13_044_800.0, (float) $slip->taxable_gross);
         $this->assertSame(652_240.0, (float) $slip->pph21);
         $this->assertSame('ter', $slip->pph21_method);
-        $this->assertSame(12_500_000.0 - 120_000 - 240_000 - 105_474 - 652_240, (float) $slip->net_pay);
+        $this->assertSame(12_500_000.0 - 120_000 - 240_000 - 110_863 - 652_240, (float) $slip->net_pay);
         $this->assertSame((float) $run->fresh()->total_net, (float) $slip->net_pay);
         $this->assertTrue($slip->lines()->where('code', 'pph21')->exists());
         $this->assertSame(5, $slip->lines()->where('kind', 'employer')->count());

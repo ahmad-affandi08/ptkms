@@ -186,6 +186,7 @@ class FixedAssetTest extends TestCase
 
         // Jurnal penyusutan tidak dibalik manual dari layar jurnal.
         $journal = Journal::latest('id')->firstOrFail();
+        $this->get('/admin/journals?filters[kind]=auto')->assertInertia(fn (Assert $p) => $p->where('table.data.0.number', $journal->number)->where('table.data.0.source', 'Aset tetap')->where('table.data.0.manual', false));
         $this->post("/admin/journals/{$journal->id}/reverse", ['reason' => 'salah'])->assertSessionHas('error');
         $this->assertFalse($journal->isReversed());
 

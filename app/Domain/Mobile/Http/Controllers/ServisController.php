@@ -110,14 +110,11 @@ class ServisController extends Controller
         return back()->with('success', 'Servis dimulai.');
     }
 
-    /** Menyelesaikan (mengunci) laporan dari draf yang sudah tersimpan; ringkasan dan tindakan diambil dari draf lalu divalidasi oleh `progress` desktop. */
+    /** Menyelesaikan (mengunci) laporan dari draf yang sudah tersimpan (syarat tanda tangan dicek di `progress`); ringkasan dan tindakan diambil dari draf lalu divalidasi oleh `progress` desktop. */
     public function finish(Request $request, int $serviceReport): RedirectResponse
     {
         $report = $this->editable($request, $serviceReport);
         $d = $report->details ?? [];
-
-        filled($d['approved_signature'] ?? null) && filled($d['approved_by'] ?? null)
-            || throw new DomainException('Tanda tangan dan nama pelanggan wajib diisi sebelum laporan diselesaikan.');
 
         $request->merge([
             'status' => 'done',

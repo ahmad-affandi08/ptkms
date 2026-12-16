@@ -92,7 +92,8 @@ class JournalController extends Controller
 
     private function sourceLabel(Journal $journal): string
     {
-        $label = $journal->source_type ? (Journal::SOURCES[$journal->source_type] ?? 'Dokumen') : 'Manual';
+        // Jurnal otomatis tanpa dokumen sumber hanya penyusutan dan pelepasan aset tetap (satu jurnal mencakup banyak aset).
+        $label = $journal->source_type ? (Journal::SOURCES[$journal->source_type] ?? 'Dokumen') : ($journal->kind === 'manual' ? 'Manual' : Journal::SOURCES['fixed_asset']);
 
         return $label.($journal->reversal_of_id ? ' (pembalik)' : '');
     }

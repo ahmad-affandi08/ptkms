@@ -41,7 +41,7 @@ final class Shell
 
     /**
      * Tab menurut hak pengguna. Beranda, Absen (karyawan yang wajib absen), dan Saya selalu ada bila berhak; sisa tempat diisi menurut urutan
-     * prioritas: Servis, Persetujuan (atasan), Gudang, Prospek (sales), lalu Pengajuan.
+     * prioritas: Servis, Persetujuan (atasan), Gudang, Prospek (sales), lalu Pengajuan (sebelum Prospek bagi yang hanya memantau tim).
      *
      * @return list<array{key: string, label: string, url: string}>
      */
@@ -63,7 +63,9 @@ final class Shell
         $has = fn (string $key) => $allowed[$key] && Route::has($routes[$key]);
 
         $keep = array_values(array_filter(['home', 'absen', 'saya'], $has));
-        $optional = array_values(array_filter(['servis', 'persetujuan', 'gudang', 'prospek', 'ajuan'], $has));
+        // Yang hanya memantau prospek tim (Manajer) mendahulukan Pengajuan miliknya; Prospek tetap ada di jalan pintas Beranda.
+        $sales = $user->can('penjualan.kelola') ? ['prospek', 'ajuan'] : ['ajuan', 'prospek'];
+        $optional = array_values(array_filter(['servis', 'persetujuan', 'gudang', ...$sales], $has));
         $chosen = [...$keep, ...array_slice($optional, 0, self::MAX_TABS - count($keep))];
 
         // Absen (tombol bundar) selalu di tengah: tab kerja pertama di kirinya, yang kedua (atau satu-satunya) di kanannya, lalu Saya di ujung.

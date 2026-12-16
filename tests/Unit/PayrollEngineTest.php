@@ -135,8 +135,8 @@ class PayrollEngineTest extends TestCase
         $b = Bpjs::compute(20_000_000, $all, $s);
         $this->assertSame(480_000, $b['kes_employer']);               // batas upah Kesehatan Rp12 juta
         $this->assertSame(120_000, $b['kes_employee']);
-        $this->assertSame(210_948, $b['jp_employer']);                // batas upah JP
-        $this->assertSame(105_474, $b['jp_employee']);
+        $this->assertSame(221_726, $b['jp_employer']);                // batas upah JP
+        $this->assertSame(110_863, $b['jp_employee']);
         $this->assertSame(740_000, $b['jht_employer']);               // JHT tanpa batas upah
 
         $none = Bpjs::compute(10_000_000, ['kes' => true], $s);

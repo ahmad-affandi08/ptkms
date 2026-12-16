@@ -130,6 +130,14 @@ class ServiceReport extends Model implements HasMedia
         }
     }
 
+    /** Syarat Selesai yang sama di web dan mobile: nama dan tanda tangan pelanggan sudah tersimpan di laporan. */
+    public function ensureSigned(): void
+    {
+        $d = $this->details ?? [];
+        filled($d['approved_signature'] ?? null) && filled($d['approved_by'] ?? null)
+            || throw new DomainException('Tanda tangan dan nama pelanggan wajib diisi sebelum laporan diselesaikan.');
+    }
+
     /** Membuka kembali laporan Selesai; hanya admin/admin servis dan wajib ada alasan. */
     public function reopen(User $by, string $note): void
     {

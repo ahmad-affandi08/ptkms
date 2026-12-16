@@ -5,6 +5,7 @@ import {
     ExportButtons,
     Money,
     PageHeader,
+    ReportHeader,
     Section,
 } from '@/admin/components';
 
@@ -137,8 +138,9 @@ export default function VatIndex({
         <>
             <Head title="Rekap PPN" />
             <PageHeader
+                printable
                 title="Rekap PPN"
-                description="Bahan SPT Masa PPN: PPN keluaran dari faktur penjualan terbit dan PPN masukan dari tagihan pemasok yang sudah dibukukan. Pelaporan resmi tetap lewat e-Faktur/Coretax."
+                description="Bahan SPT Masa PPN: PPN keluaran dari faktur penjualan terbit dan PPN masukan dari tagihan pemasok yang sudah dibukukan, dikurangi retur pada masanya, dalam rupiah. Pelaporan resmi tetap lewat e-Faktur/Coretax."
                 actions={<ExportButtons url={urls.export} />}
             />
             <div className="mb-3 flex items-end gap-3 print:hidden">
@@ -159,6 +161,10 @@ export default function VatIndex({
                     />
                 </label>
             </div>
+            <ReportHeader
+                title="Rekap PPN"
+                label={`Masa pajak ${month.split('-').reverse().join('/')}`}
+            />
             <Section title="Ringkasan">
                 <SimpleGrid cols={{ base: 1, sm: 3 }}>
                     {[

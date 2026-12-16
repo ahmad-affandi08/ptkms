@@ -63,10 +63,7 @@ export default function Index({
             <PageHeader
                 title="Merek (Brand)"
                 description="Master merek untuk barang; logonya tampil di situs publik. Logo klien diatur di Pelanggan."
-                breadcrumbs={[
-                    { label: 'Perusahaan' },
-                    { label: 'Merek (Brand)' },
-                ]}
+                breadcrumbs={[{ label: 'Servis' }, { label: 'Merek (Brand)' }]}
                 actions={
                     <Button component={Link} href={urls.create}>
                         Tambah

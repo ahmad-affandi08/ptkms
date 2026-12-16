@@ -42,6 +42,8 @@ function activeTab(component: string): string {
                 ajuan: 'ajuan',
                 saya: 'saya',
                 panduan: 'saya',
+                penilaian: 'saya',
+                jadwal: 'saya',
             } as Record<string, string>
         )[area] ?? 'home'
     );

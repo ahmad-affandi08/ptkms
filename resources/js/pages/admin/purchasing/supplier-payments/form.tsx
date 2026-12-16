@@ -61,7 +61,7 @@ export default function SupplierPaymentForm({
             <PageHeader
                 title="Ajukan pembayaran"
                 breadcrumbs={[
-                    { label: 'Utang Usaha' },
+                    { label: 'Pembelian' },
                     { label: 'Pembayaran Pemasok', url: urls.index },
                 ]}
             />

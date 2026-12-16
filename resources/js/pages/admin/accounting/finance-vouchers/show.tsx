@@ -137,7 +137,7 @@ export default function FinanceVoucherShow({
                 title={voucher.voucher_no}
                 description={<StatusBadge value={voucher.status} map={map} />}
                 breadcrumbs={[
-                    { label: 'Keuangan' },
+                    { label: 'Keuangan & Akuntansi' },
                     { label: 'Voucher Pembayaran', url: urls.index },
                     { label: voucher.voucher_no },
                 ]}
@@ -157,7 +157,7 @@ export default function FinanceVoucherShow({
                                 label="Ajukan"
                                 url={urls.submit}
                                 icon="send"
-                                confirm="Setelah diajukan, voucher tidak bisa diubah sampai ditolak checker."
+                                confirm="Setelah diajukan, voucher tidak bisa diubah sampai ditolak pemeriksa."
                             />
                         )}
                         {can.review && (
@@ -207,9 +207,9 @@ export default function FinanceVoucherShow({
                         },
                         { label: 'Dibayarkan kepada', value: voucher.pay_to },
                         { label: 'Bank', value: voucher.bank_name },
-                        { label: 'Maker', value: voucher.maker },
-                        { label: 'Checker', value: voucher.checker },
-                        { label: 'Signer', value: voucher.signer },
+                        { label: 'Dibuat oleh', value: voucher.maker },
+                        { label: 'Diperiksa oleh', value: voucher.checker },
+                        { label: 'Ditandatangani oleh', value: voucher.signer },
                         {
                             label: 'Terbilang',
                             value: voucher.amount_in_words,
@@ -224,10 +224,10 @@ export default function FinanceVoucherShow({
                     <Table verticalSpacing={6} horizontalSpacing="sm">
                         <Table.Thead>
                             <Table.Tr>
-                                <Table.Th>Acc No</Table.Th>
-                                <Table.Th>Account Name</Table.Th>
-                                <Table.Th>Description</Table.Th>
-                                <Table.Th ta="right">Amount</Table.Th>
+                                <Table.Th>No. akun</Table.Th>
+                                <Table.Th>Nama akun</Table.Th>
+                                <Table.Th>Keterangan</Table.Th>
+                                <Table.Th ta="right">Jumlah</Table.Th>
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
@@ -310,7 +310,7 @@ export default function FinanceVoucherShow({
             {modal === 'approve' && (
                 <QrModal
                     title="Setujui"
-                    label="QR checker (opsional)"
+                    label="QR pemeriksa (opsional)"
                     url={urls.approve}
                     required={false}
                     onClose={() => setModal(null)}
@@ -319,7 +319,7 @@ export default function FinanceVoucherShow({
             {modal === 'sign' && (
                 <QrModal
                     title="Tandatangani"
-                    label="QR signer (bukti diterima)"
+                    label="QR penanda tangan (bukti diterima)"
                     url={urls.sign}
                     required
                     onClose={() => setModal(null)}

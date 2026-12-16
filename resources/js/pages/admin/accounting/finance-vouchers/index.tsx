@@ -57,7 +57,7 @@ export default function FinanceVouchers({
             hideOnMobile: true,
             render: (r) => <DateText value={r.voucher_date} />,
         },
-        { key: 'pay_to', label: 'Pay To' },
+        { key: 'pay_to', label: 'Dibayarkan kepada' },
         {
             key: 'total_amount',
             label: 'Jumlah',
@@ -66,7 +66,7 @@ export default function FinanceVouchers({
             render: (r) => <Money value={r.total_amount} />,
         },
         ...(sees_all
-            ? [{ key: 'maker', label: 'Maker', hideOnMobile: true }]
+            ? [{ key: 'maker', label: 'Dibuat oleh', hideOnMobile: true }]
             : []),
         {
             key: 'status',
@@ -80,7 +80,7 @@ export default function FinanceVouchers({
             <Head title="Voucher Pembayaran" />
             <PageHeader
                 title="Voucher Pembayaran"
-                description="Bank payment voucher: dibuat maker, diperiksa checker, ditandatangani signer."
+                description="Voucher pembayaran bank: dibuat, diperiksa, lalu ditandatangani oleh orang yang berbeda."
                 actions={
                     can('voucher.buat') && (
                         <Button component={Link} href={urls.create}>
@@ -133,7 +133,7 @@ export default function FinanceVouchers({
                                 url={r.submit_url}
                                 icon="send"
                                 iconOnly
-                                confirm="Setelah diajukan, voucher tidak bisa diubah sampai ditolak checker."
+                                confirm="Setelah diajukan, voucher tidak bisa diubah sampai ditolak pemeriksa."
                             />
                         )}
                         {r.approve_url && (
@@ -143,7 +143,7 @@ export default function FinanceVouchers({
                                 icon="check"
                                 color="green"
                                 iconOnly
-                                confirm="Setujui voucher ini? (QR checker bisa diunggah dari halaman voucher.)"
+                                confirm="Setujui voucher ini? (QR pemeriksa bisa diunggah dari halaman voucher.)"
                             />
                         )}
                         {r.reject_url && (

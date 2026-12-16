@@ -41,6 +41,19 @@ class HelpTest extends TestCase
         ]);
     }
 
+    public function test_the_warehouse_button_label_fix_rewrites_installed_articles_once(): void
+    {
+        $send = HelpArticle::where('slug', 'kirim-barang-di-hp')->firstOrFail();
+        $send->update(['steps' => ['Baca peringatannya, lalu ketuk **Ya, kirim**.']]);
+        $migration = require database_path('migrations/2026_12_31_091500_fix_gudang_help_button_labels.php');
+
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame(['Baca peringatannya, lalu ketuk **Ya, kirim [nomor surat jalan]**.'], $send->fresh()->steps);
+        $this->assertContains('Ketuk **Posting**, lalu **Ya, posting [nomor penerimaan]**.', HelpArticle::where('slug', 'terima-barang-di-hp')->firstOrFail()->steps);
+    }
+
     public function test_every_seeded_article_points_at_real_permissions_pages_and_categories(): void
     {
         $articles = HelpArticle::all();

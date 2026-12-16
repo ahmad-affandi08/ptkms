@@ -400,7 +400,7 @@ export default function DinasShow({
             <ConfirmSheet
                 open={cancelling}
                 title="Batalkan perjalanan?"
-                text="Pengajuan dinas yang dibatalkan tidak bisa dibuka kembali. Anda bisa mengajukan lagi di versi lengkap."
+                text="Pengajuan dinas yang dibatalkan tidak bisa dibuka kembali. Anda bisa mengajukan lagi dari Pengajuan."
                 action="Ya, batalkan"
                 busy={busy}
                 onClose={() => setCancelling(false)}

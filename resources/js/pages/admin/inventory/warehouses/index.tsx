@@ -21,7 +21,7 @@ const columns: Column<Row>[] = [
     { key: 'address', label: 'Alamat', hideOnMobile: true },
     {
         key: 'is_default',
-        label: 'Bawaan',
+        label: 'Gudang bawaan',
         render: (r) =>
             r.is_default ? <StatusBadge value="true" map={DEFAULT} /> : '-',
     },

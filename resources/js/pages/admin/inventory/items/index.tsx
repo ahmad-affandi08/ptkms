@@ -126,7 +126,7 @@ export default function ItemsIndex({
         },
         {
             key: 'is_published',
-            label: 'Website',
+            label: 'Di website',
             hideOnMobile: true,
             render: (r) => (
                 <StatusBadge value={String(r.is_published)} map={WEB} />

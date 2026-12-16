@@ -7,6 +7,8 @@ use App\Domain\Hr\Models\Candidate;
 use App\Domain\Hr\Models\Employee;
 use App\Domain\Hr\Models\JobOpening;
 use App\Domain\Hr\Models\OnboardingTask;
+use App\Domain\Hr\Models\WorkLocation;
+use App\Domain\Hr\Models\WorkSchedule;
 use App\Models\User;
 use App\Support\Access;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,6 +37,7 @@ class RecruitmentTest extends TestCase
 
     public function test_a_candidate_walks_the_pipeline_and_becomes_an_employee_with_a_checklist(): void
     {
+        $office = WorkLocation::create(['name' => 'Kantor Pusat', 'latitude' => -6.2, 'longitude' => 106.8]);
         $hr = $this->actingAs($this->hr());
         $hr->post(route('admin.hr.recruitment.store'), ['title' => 'Teknisi Alkes', 'headcount' => 2])->assertSessionHasNoErrors();
         $opening = JobOpening::sole();
@@ -55,6 +58,9 @@ class RecruitmentTest extends TestCase
         $employee = Employee::where('full_name', 'Budi Santoso')->sole();
         $this->assertSame(['Teknisi Alkes', 'probation', '2027-01-04'], [$employee->job_title, $employee->employment_status, $employee->join_date?->toDateString()]);
         $this->assertSame(count(OnboardingTask::TEMPLATE), $employee->onboardingTasks()->count());
+        // Jadwal bawaan dan satu-satunya lokasi aktif langsung terisi supaya bisa absen di hari pertama.
+        $this->assertSame([WorkSchedule::default()?->id, $office->id], [$employee->work_schedule_id, $employee->work_location_id]);
+        $this->assertTrue($employee->onboardingTasks()->where('title', 'like', 'Buat akun login%')->exists());
         $this->assertSame(['hired', $employee->id], [$candidate->fresh()->stage, $candidate->fresh()->employee_id]);
 
         // Diterima dua kali tidak membuat karyawan ganda.

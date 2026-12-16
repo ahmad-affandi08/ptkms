@@ -3,14 +3,18 @@
 namespace App\Domain\Hr\Support;
 
 /**
- * Lembur menurut PP 35/2021 dan Kepmenakertrans 102/2004: paling banyak 4 jam sehari dan 18 jam seminggu,
- * dengan pengali upah per jam (1/173 upah sebulan) yang naik per jam.
+ * Lembur menurut PP 35/2021 dan Kepmenakertrans 102/2004: di hari kerja paling banyak 4 jam sehari dan 18 jam seminggu;
+ * batas itu tidak termasuk lembur pada libur mingguan/hari libur resmi (PP 35/2021 Pasal 26 ayat 2).
+ * Pengali upah per jam (1/173 upah sebulan) naik per jam.
  */
 final class Overtime
 {
     public const MAX_DAILY_HOURS = 4;
 
     public const MAX_WEEKLY_HOURS = 18;
+
+    /** Libur mingguan/resmi: Kepmenakertrans 102/2004 Pasal 11 menghitung pengali sampai jam ke-11. */
+    public const MAX_REST_DAY_HOURS = 11;
 
     public const DAY_TYPES = ['workday' => 'Hari kerja', 'rest_day' => 'Libur mingguan', 'holiday' => 'Hari libur'];
 

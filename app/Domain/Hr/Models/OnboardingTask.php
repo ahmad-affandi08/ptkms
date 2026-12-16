@@ -19,8 +19,8 @@ class OnboardingTask extends Model
         'Tanda tangan kontrak kerja',
         'Lengkapi data pribadi, NPWP, dan rekening bank',
         'Daftarkan BPJS Kesehatan dan Ketenagakerjaan',
-        'Buat akun login aplikasi KMS',
-        'Atur lokasi kerja dan jadwal absen',
+        'Buat akun login aplikasi KMS (akun belum dibuat otomatis)',
+        'Periksa atasan, lokasi kerja, dan jadwal absen di data karyawan',
         'Serahkan kartu identitas, seragam, dan perlengkapan',
         'Orientasi perusahaan dan K3',
     ];

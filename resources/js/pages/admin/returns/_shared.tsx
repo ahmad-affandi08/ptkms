@@ -405,6 +405,7 @@ export function ReturnShow({
                 title={r.number}
                 description={copy.title}
                 breadcrumbs={[
+                    { label: copy.group },
                     { label: copy.title, url: urls.index },
                     { label: r.number },
                 ]}

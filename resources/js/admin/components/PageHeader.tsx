@@ -53,7 +53,8 @@ export function PageHeader({
                 gap="sm"
                 wrap="wrap"
             >
-                <div className="min-w-0">
+                {/* Deskripsi panjang menyempit dulu sebelum tombol aksi turun ke baris berikutnya. */}
+                <div className="min-w-0 flex-[1_1_20rem]">
                     <Title order={1}>{title}</Title>
                     {description && (
                         <Text size="sm" c="dimmed" mt={2}>

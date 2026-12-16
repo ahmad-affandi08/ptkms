@@ -6,6 +6,7 @@ use App\Admin\Registry;
 use App\Domain\FieldService\FieldServiceServiceProvider;
 use App\Domain\FieldService\Models\ServiceReport;
 use App\Domain\FieldService\Notifications\ReportAssigned;
+use App\Domain\Site\Models\Inquiry;
 use App\Domain\Site\Notifications\NewInquiry;
 use App\Domain\System\SystemServiceProvider;
 use App\Models\User;
@@ -117,6 +118,23 @@ class AuditLogTest extends TestCase
             $this->{$method}("/admin/activity-log/{$log->id}")->assertStatus(404);
         }
         $this->assertNotNull($log->fresh());
+    }
+
+    public function test_a_deleted_inquiry_stays_readable_in_the_log_in_indonesian(): void
+    {
+        $this->actingAs(User::factory()->withRole(Access::DIREKTUR)->create(['is_active' => true]));
+        $inquiry = Inquiry::create(['name' => 'Budi', 'email' => 'budi@example.test', 'topic' => 'service', 'message' => 'Monitor mati', 'status' => 'new']);
+        $inquiry->update(['status' => 'done']);
+        $inquiry->delete();
+
+        $deleted = Activity::where('subject_type', 'inquiry')->where('event', 'deleted')->sole();
+        $this->assertSame('budi@example.test', $deleted->properties['old']['email']);
+
+        $this->get('/admin/activity-log')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('table.data', fn ($rows) => collect($rows)->contains(fn ($r) => $r['id'] === $deleted->id
+                && $r['description'] === 'Dihapus' && $r['subject_name'] === 'Budi' && in_array('Pesan: Monitor mati', $r['changes'], true))
+                && collect($rows)->contains(fn ($r) => $r['event'] === 'updated' && in_array('Status: new → done', $r['changes'], true)))
+            ->where('filterOptions.event.password_reset', 'Sandi diatur ulang'));
     }
 
     public function test_mail_notifications_are_queued_not_sent_inside_the_request(): void

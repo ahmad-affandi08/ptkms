@@ -8,6 +8,7 @@ use App\Domain\Inventory\Models\Item;
 use App\Domain\Inventory\Models\StockReceipt;
 use App\Domain\Inventory\Models\StockReceiptLine;
 use App\Domain\Inventory\Models\Warehouse;
+use App\Domain\Purchasing\Models\Supplier;
 use App\Http\Controllers\Controller;
 use App\Support\Biz;
 use App\Support\DocumentNumber;
@@ -138,6 +139,8 @@ class StockReceiptController extends Controller
             ],
             'items' => Item::where('is_active', true)->whereNotIn('kind', Item::NON_STOCK)->orderBy('name')->get()->map(fn (Item $i) => ['value' => (string) $i->id, 'label' => $i->name, 'tracking' => $i->tracking, 'cost' => (float) $i->avg_cost])->all(),
             'warehouses' => $this->warehouses(),
+            // Saran untuk kolom pemasok; tetap boleh diketik bebas.
+            'suppliers' => Supplier::where('is_active', true)->orderBy('name')->pluck('name')->all(),
             'urls' => [
                 'index' => route('admin.inventory.stock-receipts.index'),
                 'save' => $receipt->exists ? route('admin.inventory.stock-receipts.update', $receipt) : route('admin.inventory.stock-receipts.store'),

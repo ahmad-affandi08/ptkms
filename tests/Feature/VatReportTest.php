@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Domain\Accounting\AccountingServiceProvider;
 use App\Domain\Accounting\Support\Chart;
 use App\Domain\Accounting\Support\Vat;
+use App\Domain\Purchasing\Models\PurchaseReturn;
 use App\Domain\Purchasing\Models\Supplier;
 use App\Domain\Purchasing\Models\SupplierBill;
 use App\Domain\Sales\Models\Customer;
 use App\Domain\Sales\Models\Invoice;
+use App\Domain\Sales\Models\SalesReturn;
 use App\Models\User;
 use App\Support\Access;
 use Carbon\CarbonImmutable;
@@ -70,6 +72,32 @@ class VatReportTest extends TestCase
         $this->assertSame(2, $result['missing_tax_invoice']); // INV-2 dan B-3 tanpa faktur pajak
         // Tanpa jurnal PPN, buku besar kosong: selisihnya sebesar rekap.
         $this->assertSame(-330000.0, $result['ledger']['output_diff']);
+    }
+
+    public function test_returns_reduce_the_vat_in_their_month_and_foreign_documents_count_in_rupiah(): void
+    {
+        $this->data();
+        $invoice = Invoice::where('number', 'INV-1')->firstOrFail();
+        $bill = SupplierBill::where('number', 'B-1')->firstOrFail();
+        $return = fn (string $class, array $attributes) => $class::unguarded(fn () => $class::create($attributes + [
+            'return_date' => '2026-11-28', 'reason' => 'Rusak', 'status' => 'posted', 'subtotal' => 200000, 'tax_total' => 22000, 'total' => 222000,
+        ]));
+        $return(SalesReturn::class, ['number' => 'RJ-1', 'invoice_id' => $invoice->id, 'customer_id' => $invoice->customer_id]);
+        $return(SalesReturn::class, ['number' => 'RJ-2', 'invoice_id' => $invoice->id, 'customer_id' => $invoice->customer_id, 'status' => 'void']);
+        $return(PurchaseReturn::class, ['number' => 'RB-1', 'supplier_bill_id' => $bill->id, 'supplier_id' => $bill->supplier_id, 'tax_total' => 5500, 'total' => 205500]);
+        Invoice::unguarded(fn () => Invoice::create([
+            'number' => 'INV-USD', 'customer_id' => $invoice->customer_id, 'invoice_date' => '2026-11-29', 'due_date' => '2026-11-29', 'status' => 'issued',
+            'currency' => 'USD', 'exchange_rate' => 16000, 'subtotal' => 100, 'tax_total' => 11, 'total' => 111, 'tax_invoice_no' => '010.000-26.00000002',
+        ]));
+
+        $result = Vat::month(CarbonImmutable::parse('2026-11-15'));
+
+        $this->assertSame(['INV-1', 'INV-2', 'RJ-1', 'INV-USD'], array_column($result['output'], 'number'));
+        $this->assertSame([-200000.0, -22000.0, '010.000-26.00000001'], [$result['output'][2]['base'], $result['output'][2]['vat'], $result['output'][2]['tax_invoice_no']]);
+        $this->assertSame([1600000.0, 176000.0], [$result['output'][3]['base'], $result['output'][3]['vat']]);
+        $this->assertSame(330000.0 - 22000 + 176000, $result['totals']['output_vat']);
+        $this->assertSame(66000.0 - 5500, $result['totals']['input_vat']);
+        $this->assertSame(2, $result['missing_tax_invoice']); // retur tidak punya faktur pajak sendiri
     }
 
     public function test_the_screen_and_export_need_the_accounting_view_permission(): void

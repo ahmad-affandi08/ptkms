@@ -234,15 +234,15 @@ class PayrollMasterScreensTest extends TestCase
     {
         $this->actingAs($this->staff(Access::DIREKTUR)->user);
         $url = route('admin.payroll.settings.update');
-        $new = [...PayrollSettings::DEFAULTS, 'jp_cap' => 11_086_300, 'kes_employer_pct' => 4.5, 'overtime_divisor' => 170, 'absence_deduction' => false, 'pay_day' => 28, 'net_round' => 1000, 'thr_round_days' => 15];
+        $new = [...PayrollSettings::DEFAULTS, 'jp_cap' => 11_500_000, 'kes_employer_pct' => 4.5, 'overtime_divisor' => 170, 'absence_deduction' => false, 'pay_day' => 28, 'net_round' => 1000, 'thr_round_days' => 15];
 
         $this->put($url, $new)->assertSessionHas('success');
         $all = PayrollSettings::all();
-        $this->assertSame(11_086_300, $all['jp_cap']);
+        $this->assertSame(11_500_000, $all['jp_cap']);
         $this->assertSame(4.5, $all['kes_employer_pct']);
         $this->assertFalse($all['absence_deduction']);
         $this->assertEqualsCanonicalizing(array_keys(PayrollSettings::DEFAULTS), array_keys(Setting::get('payroll')));
-        $this->get(route('admin.payroll.settings.edit'))->assertInertia(fn (Assert $p) => $p->where('values.jp_cap', 11_086_300)->where('values.pay_day', 28)->whereNot('updatedAt', null));
+        $this->get(route('admin.payroll.settings.edit'))->assertInertia(fn (Assert $p) => $p->where('values.jp_cap', 11_500_000)->where('values.pay_day', 28)->whereNot('updatedAt', null));
 
         foreach ([['kes_employee_pct', 101], ['jkm_pct', -1], ['jp_cap', 0], ['kes_cap', 'abc'], ['overtime_divisor', 0], ['overtime_divisor', 501], ['pay_day', 29], ['pay_day', 0], ['thr_round_days', 31], ['net_round', 0]] as [$key, $bad]) {
             $this->put($url, [...$new, $key => $bad])->assertSessionHasErrors($key);
@@ -250,7 +250,7 @@ class PayrollMasterScreensTest extends TestCase
         $missing = $new;
         unset($missing['jkk_rate']);
         $this->put($url, $missing)->assertSessionHasErrors('jkk_rate');
-        $this->assertSame(11_086_300, PayrollSettings::get('jp_cap'));
+        $this->assertSame(11_500_000, PayrollSettings::get('jp_cap'));
     }
 
     public function test_new_settings_apply_to_the_next_payslip_calculation(): void

@@ -36,7 +36,8 @@ const columns: Column<Row>[] = [
         label: 'Aksi',
         render: (r) =>
             r.event_label ? (
-                <Badge color="gray" radius="sm">
+                // Badge bisa menyusut di kolom sempit (overflow hidden), jadi lebarnya dikunci ke isi teks.
+                <Badge color="gray" radius="sm" miw="max-content">
                     {r.event_label}
                 </Badge>
             ) : (

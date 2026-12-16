@@ -42,7 +42,7 @@ export default function JournalShow({ journal, can_reverse, urls }: Props) {
             <PageHeader
                 title={journal.number}
                 breadcrumbs={[
-                    { label: 'Akuntansi' },
+                    { label: 'Keuangan & Akuntansi' },
                     { label: 'Jurnal', url: urls.index },
                     { label: journal.number },
                 ]}

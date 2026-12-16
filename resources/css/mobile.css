@@ -443,11 +443,10 @@ button.m-card:active {
     box-shadow: 0 16px 26px -10px rgba(184, 51, 54, 0.75);
 }
 
-/* kontrol segmen, jalan pintas */
+/* kontrol segmen, jalan pintas; pilihan yang tidak muat turun ke baris berikutnya supaya tidak ada label yang terpotong */
 .m-seg {
     display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
     background: #ece9e6;
     border-radius: 16px;
     padding: 4px;

@@ -283,6 +283,33 @@ class MobileAjuanTest extends TestCase
 
     // --- Perjalanan dinas -----------------------------------------------------------------------------------------
 
+    public function test_a_trip_is_filed_from_the_phone_with_the_desktop_rules(): void
+    {
+        [$me, $boss] = $this->cast();
+        $d = fn (int $n) => today()->addDays($n)->toDateString();
+        $payload = [
+            'action' => 'submit', 'depart_on' => $d(1), 'return_on' => $d(2), 'origin_city' => 'Sidoarjo', 'divisions' => ['service'], 'types' => [5], 'so_number' => '',
+            'hotel_nights' => 1, 'hotel_rate' => 300000, 'meal_days' => 2, 'meal_rate' => 100000, 'pay_method' => 'cash', 'approver1_id' => $boss->id,
+            'days' => [['date' => $d(1), 'city' => 'Makassar', 'cost_transit' => 300000], ['date' => $d(2), 'city' => 'Makassar', 'cost_local' => '']],
+        ];
+        $store = route('admin.mobile.dinas.store');
+
+        $this->actingAs($me->user)->get(route('admin.mobile.dinas.create'))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('admin/m/dinas/create')->where('urls.save', $store)->where("options.approvers.{$boss->id}", $boss->name));
+        $this->post($store, $payload)->assertSessionHasErrors('so_number');
+        $this->assertSame(0, BusinessTrip::count());
+
+        $response = $this->post($store, [...$payload, 'so_number' => 'SO-001'])->assertSessionHasNoErrors();
+        $trip = BusinessTrip::sole();
+        $response->assertRedirect(route('admin.mobile.dinas.show', $trip));
+        $this->assertSame([$me->id, 'pending_1', $boss->id], [$trip->employee_id, $trip->status, $trip->approver1_id]);
+        $this->assertSame(800000.0, $trip->total_advance);
+
+        $director = User::factory()->withRole(Access::DIREKTUR)->create(['is_active' => true]);
+        $this->actingAs($director)->get(route('admin.mobile.dinas.create'))->assertForbidden();
+        $this->post($store, $payload)->assertForbidden();
+    }
+
     public function test_a_trip_detail_is_mine_alone_and_shows_the_advance_stage_and_pdf_link(): void
     {
         [$me, $boss] = $this->cast();

@@ -224,7 +224,7 @@ export default function InvoiceShow({
             <PageHeader
                 title={i.number}
                 breadcrumbs={[
-                    { label: 'Piutang' },
+                    { label: 'Penjualan' },
                     { label: 'Faktur Penjualan', url: urls.index },
                     { label: i.number },
                 ]}

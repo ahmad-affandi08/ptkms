@@ -96,7 +96,7 @@ export default function SupplierBillShow({
                 title={b.number}
                 description={`Faktur ${b.supplier_invoice_no}`}
                 breadcrumbs={[
-                    { label: 'Utang Usaha' },
+                    { label: 'Pembelian' },
                     { label: 'Tagihan Pemasok', url: urls.index },
                 ]}
                 actions={

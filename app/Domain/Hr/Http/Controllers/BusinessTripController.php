@@ -257,8 +257,12 @@ class BusinessTripController extends Controller
         };
     }
 
-    /** @return array<string, mixed> */
-    private function formProps(Request $request, Employee $employee, ?BusinessTrip $trip): array
+    /**
+     * Dipakai juga oleh aplikasi mobile (Mobile\DinasController) supaya pilihan dan nilai awalnya sama dengan di desktop.
+     *
+     * @return array<string, mixed>
+     */
+    public function formProps(Request $request, Employee $employee, ?BusinessTrip $trip): array
     {
         $user = $this->user($request);
         [$first, $second] = BusinessTrip::defaultApprovers($employee);

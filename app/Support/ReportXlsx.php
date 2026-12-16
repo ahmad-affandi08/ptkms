@@ -123,7 +123,8 @@ final class ReportXlsx
             ->setFitToWidth(1)->setFitToHeight(0)->setRowsToRepeatAtTopByStartAndEnd($head, $head);
         $sheet->getPageSetup()->setFitToPage(true);
         $sheet->getPageMargins()->setLeft(0.4)->setRight(0.4)->setTop(0.5)->setBottom(0.6);
-        $sheet->getHeaderFooter()->setOddFooter('&L&9Dicetak &D&R&9Halaman &P dari &N');
+        // Tanggal ditulis langsung (bukan kode &D Excel yang mengikuti format lokal pembaca, mis. AS), sama dengan PDF.
+        $sheet->getHeaderFooter()->setOddFooter('&L&9Dicetak '.Biz::now()->translatedFormat('d F Y H:i').'&R&9Halaman &P dari &N');
 
         $path = tempnam(sys_get_temp_dir(), 'xlsx');
         (new Xlsx($book))->save($path);

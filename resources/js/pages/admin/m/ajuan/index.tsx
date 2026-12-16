@@ -15,7 +15,7 @@ import {
 } from '@/admin/mobile';
 import { RequestForm } from './_form';
 import type { FormKind, FormProps, FormUrls } from './_form';
-import { DesktopLink, KINDS, ProgressRing, num, rentang } from './_parts';
+import { KINDS, ProgressRing, num, rentang } from './_parts';
 import type { Kind, Tone } from './_parts';
 
 type Item = {
@@ -185,7 +185,7 @@ export default function AjuanIndex({
                             ? 'Belum ada pengajuan'
                             : `Belum ada pengajuan ${KINDS[kind].label.toLowerCase()}`
                     }
-                    text="Ketuk Buat pengajuan untuk mengajukan cuti, lembur, koreksi absensi, klaim biaya, atau pinjaman."
+                    text="Ketuk Buat pengajuan untuk mengajukan cuti, lembur, koreksi absensi, klaim biaya, pinjaman, atau perjalanan dinas."
                 />
             )}
             {feed.more && (
@@ -209,9 +209,9 @@ export default function AjuanIndex({
                     className="m-mt16 m-row"
                     style={{ justifyContent: 'center' }}
                 >
-                    <DesktopLink href={urls.trip_create}>
-                        Ajukan dinas di versi lengkap
-                    </DesktopLink>
+                    <Btn variant="line" small auto href={urls.trip_create}>
+                        Ajukan perjalanan dinas
+                    </Btn>
                 </div>
             )}
             {/* Ruang agar baris terakhir tidak tertutup tombol melayang */}
@@ -235,17 +235,10 @@ export default function AjuanIndex({
                     urls={urls}
                     onDone={() => setSheet(false)}
                 />
-                <div
-                    className="m-mt16 m-s m-center"
-                    style={{ textAlign: 'center' }}
-                >
-                    Perjalanan dinas diajukan di versi lengkap.{' '}
-                    <a
-                        href={urls.trip_create}
-                        style={{ color: 'var(--red)', fontWeight: 600 }}
-                    >
-                        Buka
-                    </a>
+                <div className="m-mt16">
+                    <Btn variant="line" href={urls.trip_create}>
+                        Ajukan perjalanan dinas
+                    </Btn>
                 </div>
             </Sheet>
         </>

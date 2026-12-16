@@ -41,7 +41,7 @@ export default function Form({
             <PageHeader
                 title={partner ? partner.name : 'Tambah merek'}
                 breadcrumbs={[
-                    { label: 'Perusahaan' },
+                    { label: 'Servis' },
                     { label: 'Merek (Brand)', url: urls.index },
                     { label: partner ? 'Ubah' : 'Baru' },
                 ]}

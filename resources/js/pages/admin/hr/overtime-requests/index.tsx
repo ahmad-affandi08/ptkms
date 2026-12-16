@@ -89,7 +89,7 @@ export default function OvertimeRequests({
             <Head title="Lembur" />
             <PageHeader
                 title="Lembur"
-                description="Pengajuan lembur (PP 35/2021: paling banyak 4 jam sehari, 18 jam seminggu)."
+                description="Pengajuan lembur (PP 35/2021: hari kerja paling banyak 4 jam sehari dan 18 jam seminggu; hari libur 11 jam sehari)."
                 breadcrumbs={[{ label: 'SDM' }, { label: 'Lembur' }]}
                 actions={
                     urls.create && (

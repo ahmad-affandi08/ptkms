@@ -201,6 +201,20 @@ class FieldServiceScreensTest extends TestCase
         $this->assertModelMissing($report);
     }
 
+    public function test_done_report_cannot_be_deleted_until_reopened(): void
+    {
+        $report = ServiceReport::factory()->create(['status' => 'done', 'completed_at' => now()]);
+        $admin = $this->user('admin');
+
+        $this->actingAs($admin)->get($this->url('service-reports.show', $report->id))->assertInertia(fn (Assert $p) => $p->where('report.can.delete', false));
+        $this->delete($this->url('service-reports.destroy', $report->id))->assertSessionHas('error');
+        $this->assertModelExists($report);
+
+        $report->reopen($admin, 'Salah input');
+        $this->delete($this->url('service-reports.destroy', $report->id))->assertRedirect($this->url('service-reports.index'));
+        $this->assertModelMissing($report);
+    }
+
     public function test_assigning_moves_open_report_to_progress_logs_it_and_emails_the_technician(): void
     {
         Notification::fake();
@@ -234,12 +248,17 @@ class FieldServiceScreensTest extends TestCase
     {
         $tech = $this->user('technician');
         $report = ServiceReport::factory()->create(['technician_id' => $tech->id, 'status' => 'progress']);
+        $finish = ['status' => 'done', 'job_summary' => 'Ganti PSU', 'action_taken' => 'PSU diganti, alat normal.'];
 
-        $this->actingAs($tech)->post($this->url('service-reports.progress', $report->id), ['status' => 'done', 'job_summary' => '', 'action_taken' => 'PSU diganti.'])
+        // Sama dengan aplikasi mobile: belum ada tanda tangan pelanggan, belum boleh Selesai.
+        $this->actingAs($tech)->post($this->url('service-reports.progress', $report->id), $finish)->assertSessionHas('error');
+        $this->assertSame('progress', $report->fresh()->status);
+        $report->update(['details' => ['approved_by' => 'Ns. Dewi', 'approved_signature' => 'data:image/png;base64,AAAA']]);
+
+        $this->post($this->url('service-reports.progress', $report->id), [...$finish, 'job_summary' => ''])
             ->assertSessionHasErrors('job_summary');
 
-        $this->post($this->url('service-reports.progress', $report->id), ['status' => 'done', 'job_summary' => 'Ganti PSU', 'action_taken' => 'PSU diganti, alat normal.'])
-            ->assertSessionHas('success');
+        $this->post($this->url('service-reports.progress', $report->id), $finish)->assertSessionHas('success');
 
         $report->refresh();
         $this->assertSame('done', $report->status);

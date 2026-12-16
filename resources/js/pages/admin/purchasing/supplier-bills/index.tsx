@@ -93,7 +93,7 @@ export default function SupplierBillsIndex({
                 actions={
                     urls.create && (
                         <Button component={Link} href={urls.create}>
-                            Catat tagihan langsung
+                            Catat tagihan tanpa pesanan
                         </Button>
                     )
                 }

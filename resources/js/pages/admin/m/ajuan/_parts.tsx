@@ -158,21 +158,6 @@ export function ProgressRing({
     );
 }
 
-/** Tautan ke form lengkap di versi desktop (muat ulang penuh supaya kerangka desktop bersih). */
-export function DesktopLink({
-    href,
-    children,
-}: {
-    href: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <a className="m-btn m-line m-sm" href={href}>
-            {children}
-        </a>
-    );
-}
-
 /** Lembar konfirmasi untuk aksi yang tidak bisa diulang (batalkan, hapus bukti). */
 export function ConfirmSheet({
     open,

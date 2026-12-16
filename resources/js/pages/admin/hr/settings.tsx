@@ -113,7 +113,7 @@ export default function HrSettings({
                             min={0}
                             max={31}
                             decimalScale={0}
-                            description="Batas jam lembur (4 jam sehari, 18 jam seminggu) mengikuti PP 35/2021 dan tidak bisa diubah."
+                            description="Batas jam lembur mengikuti PP 35/2021 dan tidak bisa diubah: hari kerja 4 jam sehari dan 18 jam seminggu; hari libur 11 jam sehari."
                         />
                     </Section>
                 </div>

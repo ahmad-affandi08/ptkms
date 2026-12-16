@@ -156,7 +156,7 @@ class SalesReturnController extends SalesController
             ],
             'accounts' => $manage ? Account::usable()->where('is_bank', true)->get()->map(fn (Account $a) => ['value' => (string) $a->id, 'label' => $a->label()])->all() : [],
             'copy' => [
-                'title' => 'Retur penjualan', 'document' => 'Faktur', 'party' => 'Pelanggan', 'applied' => 'Mengurangi sisa tagihan', 'balance' => 'Saldo kredit pelanggan', 'balance_left' => 'Saldo kredit tersisa',
+                'group' => 'Penjualan', 'title' => 'Retur penjualan', 'document' => 'Faktur', 'party' => 'Pelanggan', 'applied' => 'Mengurangi sisa tagihan', 'balance' => 'Saldo kredit pelanggan', 'balance_left' => 'Saldo kredit tersisa',
                 'restock' => 'Kembali ke gudang', 'refund' => 'Kembalikan dana', 'refund_account' => 'Dibayar dari akun kas/bank', 'uses' => 'Pemakaian saldo kredit',
             ],
             'urls' => [

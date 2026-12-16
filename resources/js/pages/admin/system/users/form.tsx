@@ -80,8 +80,8 @@ export default function UserForm({
                             autoComplete="new-password"
                             description={
                                 editing
-                                    ? 'Kosongkan bila tidak diganti. Minimal 10 karakter.'
-                                    : 'Minimal 10 karakter.'
+                                    ? 'Kosongkan bila tidak diganti. Minimal 8 karakter.'
+                                    : 'Minimal 8 karakter.'
                             }
                         />
                         <MultiSelectField

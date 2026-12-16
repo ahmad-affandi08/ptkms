@@ -182,7 +182,9 @@ class MobileCoreTest extends TestCase
 
         $manager = $this->user(Access::MANAJER);
         $this->employee($manager);
-        $this->assertSame(['home', 'persetujuan', 'absen', 'prospek', 'saya'], $keys($manager));
+        $this->assertSame(['home', 'persetujuan', 'absen', 'ajuan', 'saya'], $keys($manager), 'Manajer: Pengajuan sendiri di tab, Prospek tim lewat Beranda');
+        $this->actingAs($manager)->get(route('admin.mobile.home'))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('actions', fn ($a) => collect($a)->pluck('key')->contains('prospek')));
 
         $warehouse = $this->user(Access::GUDANG);
         $this->employee($warehouse);

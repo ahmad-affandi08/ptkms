@@ -280,7 +280,7 @@ class SystemScreensTest extends TestCase
             $found = collect($rows)->firstWhere('id', $log->id);
 
             return $found['causer'] === $actor->name && $found['event_label'] === 'Diubah' && $found['subject'] === "Pengguna #{$log->subject_id}"
-                && $found['subject_name'] === 'Nama Baru' && $found['changes'] === ['name: Nama Lama → Nama Baru'];
+                && $found['subject_name'] === 'Nama Baru' && $found['changes'] === ['Nama: Nama Lama → Nama Baru'];
         }));
 
         $this->get('/admin/activity-log?filters[event]=login')->assertInertia(fn (Assert $page) => $page->where('table.meta.total', 1)->where('table.data.0.id', $login->id));

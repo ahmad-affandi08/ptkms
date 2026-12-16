@@ -28,7 +28,7 @@ class FieldServiceServiceProvider extends DomainProvider
                 'badge' => fn (User $user) => ServiceReport::visibleTo($user)->where('status', $user->isTechnician() ? 'progress' : 'open')->count(),
             ],
             ['group' => 'Servis', 'label' => 'Mitra Rumah Sakit (Peta)', 'route' => 'admin.field-service.partner-locations.index', 'icon' => 'map-pin', 'can' => ['servis.kelola'], 'sort' => 20],
-            ['group' => 'Perusahaan', 'label' => 'Merek (Brand)', 'route' => 'admin.field-service.partners.index', 'icon' => 'building', 'can' => ['konten.kelola'], 'sort' => 40],
+            ['group' => 'Servis', 'label' => 'Merek (Brand)', 'route' => 'admin.field-service.partners.index', 'icon' => 'building', 'can' => ['konten.kelola'], 'sort' => 40],
         ];
     }
 

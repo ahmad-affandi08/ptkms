@@ -67,18 +67,16 @@ export default function PayrollSettings({
                 >
                     <List size="sm" spacing={4}>
                         <List.Item>
-                            Batas upah JP naik tiap Maret: ambil angka baru dari
-                            surat BPJS Ketenagakerjaan.
-                        </List.Item>
-                        <List.Item>
                             Tabel TER dan PTKP berasal dari peraturan pemerintah
                             dan ada di kode, jadi tidak bisa diubah di sini.
                         </List.Item>
                         <List.Item>
-                            Angka bawaan BPJS dan THR belum terverifikasi ke
-                            sumber resmi (lihat tabel bagian 1 di
-                            docs/PAYROLL.md). Mintalah konsultan pajak
-                            memeriksanya sebelum penggajian pertama.
+                            Angka bawaan mengikuti Perpres 82/2018 jo. 64/2020
+                            (BPJS Kesehatan), PP 44, 45, dan 46/2015 (BPJS
+                            Ketenagakerjaan), dan Permenaker 6/2016 (THR). Batas
+                            upah JP berubah tiap Maret (Rp11.086.300 sejak Maret
+                            2026): perbarui di sini dari surat BPJS
+                            Ketenagakerjaan.
                         </List.Item>
                         {updatedAt && (
                             <List.Item>

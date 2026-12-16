@@ -35,7 +35,7 @@ class FinanceVoucherRequest extends FormRequest
     {
         return [
             'voucher_no' => 'no. voucher', 'voucher_date' => 'tanggal', 'pay_to' => 'dibayarkan kepada', 'bank_name' => 'bank', 'amount_in_words' => 'terbilang', 'note' => 'catatan',
-            'items' => 'rincian', 'items.*.acc_no' => 'acc no', 'items.*.account_name' => 'account name', 'items.*.description' => 'description', 'items.*.amount' => 'amount', 'processed' => 'QR maker',
+            'items' => 'rincian', 'items.*.acc_no' => 'no. akun', 'items.*.account_name' => 'nama akun', 'items.*.description' => 'keterangan', 'items.*.amount' => 'jumlah', 'processed' => 'QR pembuat',
         ];
     }
 }

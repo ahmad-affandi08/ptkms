@@ -43,7 +43,7 @@ export default function JournalForm({
                 title="Jurnal manual"
                 description="Saldo awal, penyesuaian, atau koreksi. Total debit harus sama dengan total kredit."
                 breadcrumbs={[
-                    { label: 'Akuntansi' },
+                    { label: 'Keuangan & Akuntansi' },
                     { label: 'Jurnal', url: urls.index },
                     { label: 'Jurnal manual' },
                 ]}

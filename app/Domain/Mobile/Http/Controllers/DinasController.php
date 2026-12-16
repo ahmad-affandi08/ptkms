@@ -2,7 +2,9 @@
 
 namespace App\Domain\Mobile\Http\Controllers;
 
+use App\Domain\Hr\Http\Controllers\BusinessTripController;
 use App\Domain\Hr\Http\Controllers\BusinessTripSettlementController;
+use App\Domain\Hr\Http\Requests\BusinessTripRequest;
 use App\Domain\Hr\Http\Requests\SettlementRequest;
 use App\Domain\Hr\Models\BusinessTrip;
 use App\Domain\Hr\Models\BusinessTripDay;
@@ -14,11 +16,32 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Perjalanan dinas milik karyawan di ponsel: ringkasan, uang muka, bukti, dan pertanggungjawaban memakai ulang model dan FormRequest SDM. */
+/** Perjalanan dinas milik karyawan di ponsel: pengajuan, ringkasan, uang muka, bukti, dan pertanggungjawaban memakai ulang model dan FormRequest SDM. */
 class DinasController extends Controller
 {
     /** Tahap aktif pada `Stages` (Diajukan, Disetujui, Berjalan, Pertanggungjawaban); 4 = semua selesai. */
     private const STAGE = ['draft' => 0, 'pending' => 1, 'upcoming' => 2, 'running' => 2, 'report' => 3, 'review' => 3, 'done' => 4];
+
+    /** Pengajuan baru: pilihan, nilai awal (rekening, atasan), aturan, dan validasi sama dengan form desktop. */
+    public function create(Request $request): Response
+    {
+        $employee = Staff::of($request->user()) ?? abort(403);
+
+        return Inertia::render('admin/m/dinas/create', [
+            ...app(BusinessTripController::class)->formProps($request, $employee, null),
+            'urls' => ['index' => route('admin.mobile.ajuan.index', ['kind' => 'trip']), 'save' => route('admin.mobile.dinas.store')],
+        ]);
+    }
+
+    public function store(BusinessTripRequest $request): RedirectResponse
+    {
+        $user = $request->user() ?? abort(403);
+        $trip = BusinessTrip::store(Staff::of($user) ?? abort(403), $request->trip(), $request->tripDays());
+        $submit = $request->input('action') === 'submit';
+        $submit && $trip->submit($user);
+
+        return redirect()->route('admin.mobile.dinas.show', $trip)->with('success', $submit ? 'Pengajuan dikirim ke atasan.' : 'Draf tersimpan.');
+    }
 
     public function show(Request $request, BusinessTrip $businessTrip): Response
     {

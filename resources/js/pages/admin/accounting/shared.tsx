@@ -58,9 +58,15 @@ export function RangeBar({
 }
 
 /** Tabel laporan: kolom angka rata kanan, bergulir ke samping di layar sempit. */
-export function ReportTable({ children }: { children: ReactNode }) {
+export function ReportTable({
+    children,
+    minWidth = 560,
+}: {
+    children: ReactNode;
+    minWidth?: number;
+}) {
     return (
-        <Table.ScrollContainer minWidth={560}>
+        <Table.ScrollContainer minWidth={minWidth}>
             <Table verticalSpacing={6} horizontalSpacing="sm">
                 {children}
             </Table>

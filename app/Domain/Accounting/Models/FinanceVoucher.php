@@ -38,12 +38,12 @@ class FinanceVoucher extends Model implements HasMedia
 
     public const STATUSES = ['draft' => 'Draft', 'submitted' => 'Diajukan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'signed' => 'Selesai'];
 
-    public const COMPANY_NAME = 'PT. Kanda Medical Solution Indonesia';
+    public const COMPANY_NAME = 'PT Kanda Medical Solutions Indonesia';
 
     public const COMPANY_ADDRESS = 'Ruko Natura Cattleya Utama No 0578 Pengasinan, Gunung Sindur kab Bogor - Jawa Barat 16340';
 
     /** QR/tanda tangan tiap pihak: satu file per slot, disimpan privat. */
-    public const QR_COLLECTIONS = ['processed' => 'Diproses oleh (maker)', 'approved' => 'Disetujui oleh (checker)', 'received' => 'Diterima oleh (signer)'];
+    public const QR_COLLECTIONS = ['processed' => 'Diproses oleh', 'approved' => 'Disetujui oleh', 'received' => 'Diterima oleh'];
 
     protected $guarded = [];
 

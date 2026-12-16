@@ -65,7 +65,7 @@ export default function FinanceVoucherForm({
             <PageHeader
                 title={title}
                 breadcrumbs={[
-                    { label: 'Keuangan' },
+                    { label: 'Keuangan & Akuntansi' },
                     { label: 'Voucher Pembayaran', url: urls.index },
                     { label: title },
                 ]}
@@ -97,7 +97,7 @@ export default function FinanceVoucherForm({
                         <TextField
                             form={form}
                             name="pay_to"
-                            label="Dibayarkan kepada (Pay To)"
+                            label="Dibayarkan kepada"
                             required
                             maxLength={160}
                         />
@@ -131,50 +131,50 @@ export default function FinanceVoucherForm({
                         columns={[
                             {
                                 key: 'acc_no',
-                                label: 'Acc No',
+                                label: 'No. akun',
                                 width: 130,
                                 render: (c) => (
                                     <TextField
                                         form={form}
                                         name={c.path('acc_no')}
-                                        aria-label="Acc No"
+                                        aria-label="No. akun"
                                         maxLength={32}
                                     />
                                 ),
                             },
                             {
                                 key: 'account_name',
-                                label: 'Account Name',
+                                label: 'Nama akun',
                                 render: (c) => (
                                     <TextField
                                         form={form}
                                         name={c.path('account_name')}
-                                        aria-label="Account Name"
+                                        aria-label="Nama akun"
                                         maxLength={160}
                                     />
                                 ),
                             },
                             {
                                 key: 'description',
-                                label: 'Description',
+                                label: 'Keterangan',
                                 render: (c) => (
                                     <TextField
                                         form={form}
                                         name={c.path('description')}
-                                        aria-label="Description"
+                                        aria-label="Keterangan"
                                         maxLength={255}
                                     />
                                 ),
                             },
                             {
                                 key: 'amount',
-                                label: 'Amount (Rp)',
+                                label: 'Jumlah (Rp)',
                                 width: 170,
                                 render: (c) => (
                                     <MoneyField
                                         form={form}
                                         name={c.path('amount')}
-                                        aria-label="Amount"
+                                        aria-label="Jumlah"
                                     />
                                 ),
                             },
@@ -200,7 +200,7 @@ export default function FinanceVoucherForm({
                 </Section>
                 <Section
                     title="Tanda tangan / QR"
-                    description="File QR tiap pihak (JPG, PNG, WEBP atau PDF, maks. 4 MB). Checker dan signer mengunggahnya saat menyetujui/menandatangani."
+                    description="File QR tiap pihak (JPG, PNG, WEBP atau PDF, maks. 4 MB). Pemeriksa dan penanda tangan mengunggahnya saat menyetujui/menandatangani."
                 >
                     <FileField
                         form={form}

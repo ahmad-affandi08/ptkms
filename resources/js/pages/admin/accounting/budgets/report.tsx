@@ -1,7 +1,13 @@
 import { Head, router } from '@inertiajs/react';
 import { Alert, Button, Select, Table, Text } from '@mantine/core';
 import { useState } from 'react';
-import { ExportButtons, Money, PageHeader, Section } from '@/admin/components';
+import {
+    ExportButtons,
+    Money,
+    PageHeader,
+    ReportHeader,
+    Section,
+} from '@/admin/components';
 
 type Row = {
     account_id: number;
@@ -58,6 +64,7 @@ export default function BudgetReport({
         <>
             <Head title="Realisasi Anggaran" />
             <PageHeader
+                printable
                 title="Realisasi Anggaran"
                 description="Anggaran per akun dibandingkan dengan buku besar pada rentang bulan. Selisih positif berarti menguntungkan: pendapatan di atas anggaran atau biaya di bawah anggaran."
                 actions={
@@ -104,6 +111,10 @@ export default function BudgetReport({
                     Terapkan
                 </Button>
             </div>
+            <ReportHeader
+                title="Realisasi Anggaran"
+                label={`Tahun ${year ?? '-'} · ${months[from - 1]} s.d. ${months[to - 1]}`}
+            />
             {!report && (
                 <Alert color="blue">
                     Belum ada anggaran. Buat dulu di menu Anggaran.

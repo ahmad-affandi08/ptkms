@@ -74,7 +74,7 @@ class AjuanController extends Controller
                 'index' => route('admin.mobile.ajuan.index'),
                 'leave_store' => route('admin.mobile.ajuan.leave.store'), 'overtime_store' => route('admin.mobile.ajuan.overtime.store'), 'correction_store' => route('admin.mobile.ajuan.correction.store'), 'claim_store' => route('admin.mobile.ajuan.claim.store'), 'loan_store' => route('admin.mobile.ajuan.loan.store'),
                 'leave_preview' => route('admin.mobile.ajuan.leave.preview'), 'overtime_preview' => route('admin.mobile.ajuan.overtime.preview'),
-                'trip_create' => route('admin.hr.business-trips.create'),
+                'trip_create' => route('admin.mobile.dinas.create'),
             ],
         ]);
     }

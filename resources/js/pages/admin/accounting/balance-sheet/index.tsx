@@ -61,10 +61,11 @@ export default function BalanceSheet({
                 actions={<ExportButtons url={urls.export} />}
             />
             <RangeBar form={form} url={urls.index} asOf />
-            <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+            {/* Tabel dua kolom: lebar minimum kecil supaya dua kartu muat berdampingan di layar laptop (1360px) tanpa terpotong. */}
+            <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md">
                 <ReportHeader title="Neraca" to={range.to} />
                 <Section flush>
-                    <ReportTable>
+                    <ReportTable minWidth={360}>
                         <Table.Tbody>
                             <Table.Tr>
                                 <Table.Td colSpan={2} fw={700}>
@@ -82,7 +83,7 @@ export default function BalanceSheet({
                     </ReportTable>
                 </Section>
                 <Section flush>
-                    <ReportTable>
+                    <ReportTable minWidth={360}>
                         <Table.Tbody>
                             <Table.Tr>
                                 <Table.Td colSpan={2} fw={700}>

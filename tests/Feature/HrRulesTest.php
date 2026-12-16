@@ -172,7 +172,14 @@ class HrRulesTest extends TestCase
             OvertimeRequest::file($employee, Carbon::parse($other), '17:00', '21:00', 'Proyek');
         }
         OvertimeRequest::file($employee, Carbon::parse('2026-12-04'), '17:00', '21:00', 'Proyek');
-        $this->assertStringContainsString('18 jam seminggu', OvertimeRequest::problem($employee, Carbon::parse('2026-12-05'), '09:00', '10:00'));
+        $this->assertStringContainsString('18 jam seminggu', OvertimeRequest::problem($employee, $day, '19:00', '20:00'));
+        // Sabtu (libur mingguan): tidak terkena batas 4 jam/18 jam, sampai 11 jam sehari supaya pengali 3x dan 4x tercapai.
+        $saturday = Carbon::parse('2026-12-05');
+        $this->assertNull(OvertimeRequest::problem($employee, $saturday, '08:00', '19:00'));
+        $this->assertStringContainsString('11 jam sehari', OvertimeRequest::problem($employee, $saturday, '08:00', '19:30'));
+        $rest = OvertimeRequest::file($employee, $saturday, '08:00', '18:00', 'Instalasi');
+        $this->assertSame('rest_day', $rest->day_type);
+        $this->assertSame(23.0, $rest->weighted_hours); // 8 x 2 + 1 x 3 + 1 x 4
         $this->assertStringContainsString('setelah jam mulai', OvertimeRequest::problem($employee, $day, '19:00', '18:00'));
         Carbon::setTestNow();
     }

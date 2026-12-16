@@ -11,12 +11,13 @@ use App\Models\Setting;
 final class PayrollSettings
 {
     public const DEFAULTS = [
-        // BPJS Kesehatan: 5% dari upah, 4% pemberi kerja + 1% pekerja, batas upah Rp12.000.000.
+        // BPJS Kesehatan (Perpres 82/2018 jo. 64/2020 Pasal 30 dan 32): 5% dari upah, 4% pemberi kerja + 1% pekerja, batas upah Rp12.000.000.
         'kes_employer_pct' => 4.0, 'kes_employee_pct' => 1.0, 'kes_cap' => 12_000_000,
-        // BPJS Ketenagakerjaan: JHT 3,7% + 2%; JP 2% + 1% dengan batas upah (naik tiap Maret: perbarui dari surat BPJS Ketenagakerjaan);
-        // JKK 0,24% (kelompok risiko sangat rendah; kantor dagang), JKM 0,30%.
+        // BPJS Ketenagakerjaan: JHT 3,7% + 2% (PP 46/2015); JP 2% + 1% (PP 45/2015) dengan batas upah Rp11.086.300 sejak Maret 2026
+        // (naik tiap Maret: perbarui dari surat BPJS Ketenagakerjaan); JKK 0,24% (kelompok risiko sangat rendah; kantor dagang; rentang
+        // 0,24–1,74%), JKM 0,30% (PP 44/2015).
         'jht_employer_pct' => 3.7, 'jht_employee_pct' => 2.0,
-        'jp_employer_pct' => 2.0, 'jp_employee_pct' => 1.0, 'jp_cap' => 10_547_400,
+        'jp_employer_pct' => 2.0, 'jp_employee_pct' => 1.0, 'jp_cap' => 11_086_300,
         'jkk_rate' => 0.24, 'jkm_pct' => 0.30,
         // Lembur: upah sejam = 1/173 upah sebulan (PP 35/2021, Kepmenakertrans 102/2004).
         'overtime_divisor' => 173,

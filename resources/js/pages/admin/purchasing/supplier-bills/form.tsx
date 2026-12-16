@@ -88,7 +88,7 @@ export default function SupplierBillForm({
     const t = totalsOf(form.data.lines);
     const title = editing
         ? `Ubah tagihan ${bill.number}`
-        : 'Catat tagihan langsung';
+        : 'Catat tagihan tanpa pesanan';
 
     return (
         <>
@@ -96,7 +96,7 @@ export default function SupplierBillForm({
             <PageHeader
                 title={title}
                 breadcrumbs={[
-                    { label: 'Utang Usaha' },
+                    { label: 'Pembelian' },
                     { label: 'Tagihan Pemasok', url: urls.index },
                 ]}
                 actions={

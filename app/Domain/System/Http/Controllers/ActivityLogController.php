@@ -6,7 +6,6 @@ use App\Admin\Table;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -19,6 +18,18 @@ class ActivityLogController extends Controller
     public const EVENTS = [
         'created' => 'Dibuat', 'updated' => 'Diubah', 'deleted' => 'Dihapus', 'attached' => 'Hak diberikan',
         'detached' => 'Hak dicabut', 'login' => 'Masuk', 'login_failed' => 'Gagal masuk',
+        'password_reset' => 'Sandi diatur ulang', 'password_changed' => 'Sandi diganti',
+    ];
+
+    /** Nama kolom yang sering muncul di riwayat perubahan; kolom lain cukup tanpa garis bawah. */
+    public const COLUMNS = [
+        'name' => 'Nama', 'title' => 'Judul', 'status' => 'Status', 'notes' => 'Catatan', 'description' => 'Deskripsi', 'email' => 'Email',
+        'phone' => 'Telepon', 'address' => 'Alamat', 'institution' => 'Instansi', 'topic' => 'Keperluan', 'message' => 'Pesan', 'ip' => 'Alamat IP',
+        'is_active' => 'Aktif', 'is_published' => 'Terbit', 'published_at' => 'Tanggal terbit', 'sort' => 'Urutan', 'code' => 'Kode', 'type' => 'Jenis',
+        'date' => 'Tanggal', 'due_date' => 'Jatuh tempo', 'start_date' => 'Tanggal mulai', 'end_date' => 'Tanggal selesai', 'amount' => 'Nominal',
+        'total' => 'Total', 'price' => 'Harga', 'qty' => 'Jumlah', 'quantity' => 'Jumlah', 'reason' => 'Alasan', 'created_at' => 'Dibuat pada',
+        'customer_id' => 'Pelanggan', 'employee_id' => 'Karyawan', 'user_id' => 'Pengguna', 'item_id' => 'Barang', 'warehouse_id' => 'Gudang',
+        'created_by' => 'Dibuat oleh', 'approved_by' => 'Disetujui oleh', 'approved_at' => 'Disetujui pada', 'owner_id' => 'Pemilik',
     ];
 
     /** Alias morph (activity_log.subject_type) => nama yang dibaca orang. */
@@ -27,7 +38,7 @@ class ActivityLogController extends Controller
         'user' => 'Pengguna', 'service_report' => 'Laporan servis', 'finance_voucher' => 'Voucher', 'finance_voucher_item' => 'Item voucher', 'fixed_asset' => 'Aset tetap', 'exchange_rate' => 'Kurs', 'fx_revaluation' => 'Revaluasi kurs', 'budget' => 'Anggaran', 'bank_reconciliation' => 'Rekonsiliasi bank',
         'partner_location' => 'Mitra RS', 'setting' => 'Pengaturan', 'role' => 'Peran', 'certificate' => 'Legalitas', 'faq' => 'FAQ',
         'gallery_item' => 'Galeri', 'partner' => 'Brand & klien', 'post' => 'Artikel', 'item' => 'Barang', 'product_category' => 'Kategori barang',
-        'project' => 'Proyek', 'service' => 'Layanan', 'testimonial' => 'Testimoni',
+        'project' => 'Proyek', 'service' => 'Layanan', 'testimonial' => 'Testimoni', 'inquiry' => 'Pesan masuk',
     ];
 
     public function __invoke(Request $request): Response
@@ -58,8 +69,9 @@ class ActivityLogController extends Controller
                     'causer' => $a->causer?->getAttribute('name'),
                     'event' => $a->event, 'event_label' => self::EVENTS[$a->event] ?? $a->event,
                     'subject' => $a->subject_type ? (self::SUBJECTS[$a->subject_type] ?? Str::headline($a->subject_type)).' #'.$a->subject_id : null,
-                    'subject_name' => $this->subjectName($a->subject),
-                    'description' => $a->description,
+                    'subject_name' => $this->subjectName($a),
+                    // Log model otomatis berketerangan nama event ("updated"); tampilkan versi Indonesianya.
+                    'description' => self::EVENTS[$a->description ?? ''] ?? $a->description,
                     'changes' => $this->changes($a),
                 ])->get(),
             'filterOptions' => [
@@ -71,11 +83,12 @@ class ActivityLogController extends Controller
         ]);
     }
 
-    /** Nama yang mudah dikenali dari objeknya (judul konten disimpan per bahasa, ambil yang pertama). */
-    private function subjectName(?Model $subject): ?string
+    /** Nama yang mudah dikenali dari objeknya, atau dari salinan datanya bila objek sudah dihapus (judul konten disimpan per bahasa, ambil yang pertama). */
+    private function subjectName(Activity $activity): ?string
     {
+        $snapshot = (array) ($activity->properties?->get('attributes') ?? $activity->properties?->get('old') ?? []);
         foreach (['name', 'title', 'dispatch_no', 'voucher_no'] as $field) {
-            $value = $subject?->getAttribute($field);
+            $value = $activity->subject?->getAttribute($field) ?? $snapshot[$field] ?? null;
             $value = is_array($value) ? ($value['id'] ?? reset($value)) : $value;
             if (filled($value)) {
                 return (string) $value;
@@ -95,15 +108,19 @@ class ActivityLogController extends Controller
         $properties = $activity->properties ?? collect();
         $new = (array) $properties->get('attributes', []);
         $old = (array) $properties->get('old', []);
+        if ($new === [] && $old !== []) {
+            [$new, $old] = [$old, []]; // event hapus: spatie menyimpan salinan datanya hanya di "old"
+        }
+        $label = fn (string $key): string => self::COLUMNS[$key] ?? str_replace('_', ' ', $key);
         $show = fn (mixed $v): string => Str::limit(is_scalar($v) ? (string) $v : (string) json_encode($v, JSON_UNESCAPED_UNICODE), 80);
 
         if ($new) {
-            return array_map(fn ($key, $value) => array_key_exists($key, $old) ? "$key: {$show($old[$key])} → {$show($value)}" : "$key: {$show($value)}", array_keys($new), $new);
+            return array_map(fn ($key, $value) => array_key_exists($key, $old) ? "{$label($key)}: {$show($old[$key])} → {$show($value)}" : "{$label($key)}: {$show($value)}", array_keys($new), $new);
         }
 
         // Peran/izin sudah tertulis lengkap di keterangannya.
         $extra = $activity->log_name === 'akses' ? [] : $properties->except(['attributes', 'old'])->all();
 
-        return array_map(fn ($key, $value) => "$key: ".(is_array($value) ? implode(', ', $value) : $show($value)), array_keys($extra), $extra);
+        return array_map(fn ($key, $value) => $label((string) $key).': '.(is_array($value) ? implode(', ', $value) : $show($value)), array_keys($extra), $extra);
     }
 }

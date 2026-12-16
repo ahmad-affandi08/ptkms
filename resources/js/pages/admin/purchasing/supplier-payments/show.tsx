@@ -51,7 +51,7 @@ export default function SupplierPaymentShow({
             <PageHeader
                 title={p.number}
                 breadcrumbs={[
-                    { label: 'Utang Usaha' },
+                    { label: 'Pembelian' },
                     { label: 'Pembayaran Pemasok', url: urls.index },
                 ]}
                 actions={

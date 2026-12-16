@@ -68,10 +68,10 @@ class OvertimeRequest extends Model
         return $minutes > 0 ? round($minutes / 60, 2) : 0.0;
     }
 
-    /** Jam lembur yang sudah diajukan/disetujui pada minggu (Senin–Minggu) tanggal itu, selain pengajuan ini. */
+    /** Jam lembur hari kerja yang sudah diajukan/disetujui pada minggu (Senin–Minggu) tanggal itu, selain pengajuan ini; lembur hari libur tidak dihitung (PP 35/2021 Pasal 26 ayat 2). */
     private static function weekHours(Employee $employee, CarbonInterface $date, ?int $except = null): float
     {
-        return (float) static::where('employee_id', $employee->id)->whereIn('status', ['pending', 'approved'])
+        return (float) static::where('employee_id', $employee->id)->whereIn('status', ['pending', 'approved'])->where('day_type', 'workday')
             ->whereBetween('date', [$date->copy()->startOfWeek()->toDateString(), $date->copy()->endOfWeek()->toDateString()])
             ->when($except, fn ($q) => $q->whereKeyNot($except))->sum('hours');
     }
@@ -81,13 +81,15 @@ class OvertimeRequest extends Model
         $hours = self::hoursBetween($start, $end);
         $dayHours = (float) static::where('employee_id', $employee->id)->whereIn('status', ['pending', 'approved'])->whereDate('date', $date)->sum('hours');
         $back = (int) HrSettings::get('overtime_back_days');
+        $workday = Workdays::dayTypeFor($employee, $date) === 'workday';
+        $max = $workday ? Overtime::MAX_DAILY_HOURS : Overtime::MAX_REST_DAY_HOURS;
 
         return match (true) {
             $hours <= 0 => 'Jam selesai harus setelah jam mulai (lembur melewati tengah malam diajukan terpisah per hari).',
             $date->gt(Biz::today()->addDays(14)) => 'Lembur hanya bisa diajukan paling jauh 14 hari ke depan.',
             $date->lt(Biz::today()->subDays($back)) => "Lembur hanya bisa diajukan paling lama $back hari setelah kejadian.",
-            $dayHours + $hours > Overtime::MAX_DAILY_HOURS => 'Lembur paling banyak '.Overtime::MAX_DAILY_HOURS.' jam sehari (PP 35/2021 Pasal 26); sudah ada '.$dayHours.' jam pada tanggal itu.',
-            self::weekHours($employee, $date) + $hours > Overtime::MAX_WEEKLY_HOURS => 'Lembur paling banyak '.Overtime::MAX_WEEKLY_HOURS.' jam seminggu (PP 35/2021 Pasal 26).',
+            $dayHours + $hours > $max => 'Lembur paling banyak '.$max.' jam sehari '.($workday ? 'di hari kerja (PP 35/2021 Pasal 26)' : 'di hari libur (Kepmenakertrans 102/2004 Pasal 11)').'; sudah ada '.$dayHours.' jam pada tanggal itu.',
+            $workday && self::weekHours($employee, $date) + $hours > Overtime::MAX_WEEKLY_HOURS => 'Lembur di hari kerja paling banyak '.Overtime::MAX_WEEKLY_HOURS.' jam seminggu (PP 35/2021 Pasal 26).',
             default => null,
         };
     }
