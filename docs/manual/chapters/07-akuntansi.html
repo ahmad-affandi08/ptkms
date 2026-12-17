@@ -1,0 +1,376 @@
+<section class="bab" data-no="7">
+  <div class="bab-head">
+    <span class="no">Bab 7</span>
+    <h1>Keuangan &amp; Akuntansi</h1>
+    <p class="lead">Jurnal, buku besar, laporan keuangan, anggaran, aset tetap, kurs, rekonsiliasi bank, rekap PPN, dan voucher pembayaran. Hampir semua jurnal terbentuk sendiri dari dokumen yang sudah Anda buat di menu lain.</p>
+    <div class="in"><span>Voucher Pembayaran</span><span>Jurnal</span><span>Buku Besar</span><span>Neraca Saldo</span><span>Laba Rugi</span><span>Neraca</span><span>Anggaran</span><span>Aset Tetap</span><span>Bagan Akun</span><span>Mata Uang &amp; Kurs</span><span>Realisasi Anggaran</span><span>Rekonsiliasi Bank</span><span>Pemeriksaan Buku</span><span>Rekap PPN</span><span>Aturan Akuntansi</span></div>
+  </div>
+
+  <h2>Cara kerja akuntansi di aplikasi ini</h2>
+  <p>Anda tidak perlu mengetik jurnal untuk transaksi sehari-hari. Saat faktur terbit, barang dikirim, tagihan pemasok dicatat, atau gaji disetujui, aplikasi langsung membuat jurnalnya. Menu <span class="ui">Keuangan &amp; Akuntansi</span> dipakai untuk memeriksa hasilnya, membuat jurnal penyesuaian, dan menyusun laporan.</p>
+  <div class="flow">
+    <div>Dokumen<small>faktur, surat jalan, tagihan, gaji, aset, voucher</small></div>
+    <div>Jurnal otomatis<small>terbentuk saat dokumen disimpan atau disetujui</small></div>
+    <div>Buku besar<small>saldo tiap akun</small></div>
+    <div>Laporan<small>neraca saldo, laba rugi, neraca</small></div>
+  </div>
+  <p>Setiap jurnal berisi baris <b>debit</b> dan <b>kredit</b> dengan jumlah yang sama (pembukuan berpasangan). Jurnal yang sudah dicatat tidak bisa diubah atau dihapus. Kalau ada yang keliru, jurnal itu dibalik dengan jurnal pembalik, atau dokumen sumbernya dibatalkan.</p>
+
+  <h3>Dokumen apa membentuk jurnal apa</h3>
+  <table class="tbl">
+    <tr><th style="width:30%">Kejadian</th><th>Jurnal yang terbentuk</th></tr>
+    <tr><td>Faktur penjualan terbit</td><td>Piutang usaha bertambah (debit). Penjualan dan PPN keluaran dicatat (kredit).</td></tr>
+    <tr><td>Pembayaran dari pelanggan</td><td>Kas atau bank bertambah (debit). Piutang usaha berkurang (kredit).</td></tr>
+    <tr><td>Surat jalan dikirim</td><td>Harga pokok penjualan dicatat (debit). Persediaan berkurang (kredit).</td></tr>
+    <tr><td>Penerimaan barang</td><td>Persediaan bertambah (debit). <span class="ui">Barang diterima belum ditagih</span> bertambah (kredit).</td></tr>
+    <tr><td>Penyesuaian stok</td><td>Persediaan dan <span class="ui">Selisih persediaan</span> saling menyesuaikan.</td></tr>
+    <tr><td>Tagihan pemasok dicatat</td><td>Barang diterima belum ditagih, selisih harga, atau beban, ditambah PPN masukan (debit). Utang usaha bertambah (kredit).</td></tr>
+    <tr><td>Pembayaran ke pemasok</td><td>Utang usaha berkurang (debit). Bank atau kas berkurang (kredit).</td></tr>
+    <tr><td>Retur penjualan atau pembelian</td><td>Jurnal sebaliknya dari dokumen asalnya. Kelebihan jadi saldo kredit pelanggan atau piutang ke pemasok.</td></tr>
+    <tr><td>Voucher pembayaran <b>ditandatangani</b></td><td>Akun pada rincian voucher (debit). Bank (kredit).</td></tr>
+    <tr><td>Penggajian <b>disetujui</b></td><td>Beban gaji dicatat dan utang gaji bertambah, bertanggal akhir bulan penggajian. Saat gaji <b>dibayar</b>, utang gaji berkurang dan bank berkurang.</td></tr>
+  </table>
+  <div class="callout rule"><b>Aturan</b>Satu dokumen hanya dijurnalkan satu kali. Dokumen bertanggal sebelum <span class="ui">Mulai dicatat di sistem ini</span> tidak dijurnalkan, dan jurnal tidak bisa dibuat pada tanggal yang sudah ditutup (lihat bagian Aturan Akuntansi). Dokumen dalam mata uang asing ikut menghasilkan baris laba atau rugi selisih kurs terealisasi.</div>
+
+  <h2>Siapa boleh melakukan apa</h2>
+  <p>Menu di grup <span class="ui">Keuangan &amp; Akuntansi</span> muncul sesuai hak akses peran Anda. Tabel memakai pengaturan peran bawaan; perusahaan bisa mengubahnya di <span class="ui">Sistem › Peran</span>. Tidak ada peran bernama &quot;Akuntansi&quot;; pekerjaan akuntansi dilakukan oleh <b>Keuangan</b> dan <b>Direktur</b>.</p>
+  <table class="tbl">
+    <tr><th style="width:36%">Pekerjaan</th><th style="width:34%">Hak akses</th><th>Peran bawaan</th></tr>
+    <tr><td>Melihat jurnal, buku besar, neraca saldo, laba rugi, neraca, anggaran, realisasi, aset, kurs, rekonsiliasi, pemeriksaan buku, dan rekap PPN; mengunduh laporan</td><td>Melihat jurnal dan laporan</td><td>Keuangan, Manajer, Direktur</td></tr>
+    <tr><td>Membuat jurnal manual, membalik jurnal, dan mengubah rekonsiliasi bank</td><td>Membuat jurnal manual dan membalik jurnal</td><td>Keuangan, Direktur</td></tr>
+    <tr><td>Mengubah bagan akun, <span class="ui">Aturan Akuntansi</span>, tanggal tutup buku, dan menjurnalkan dokumen yang belum</td><td>Mengatur bagan akun, akun jurnal otomatis, dan tutup buku</td><td>Direktur</td></tr>
+    <tr><td>Mencatat aset, menjurnalkan penyusutan, melepas aset</td><td>Mengelola aset tetap</td><td>Keuangan, Direktur</td></tr>
+    <tr><td>Menyusun anggaran</td><td>Mengelola anggaran</td><td>Keuangan, Direktur</td></tr>
+    <tr><td>Mengisi kurs dan menjalankan revaluasi kurs</td><td>Mengelola kurs</td><td>Keuangan, Direktur</td></tr>
+    <tr><td>Membuat dan mengajukan voucher (<b>pembuat</b>)</td><td>Membuat dan mengajukan voucher</td><td>Keuangan, Direktur</td></tr>
+    <tr><td>Memeriksa voucher: menyetujui atau menolak (<b>pemeriksa</b>)</td><td>Memeriksa voucher</td><td>Manajer, Direktur</td></tr>
+    <tr><td>Menandatangani voucher (<b>penanda tangan</b>)</td><td>Menandatangani voucher</td><td>Direktur</td></tr>
+  </table>
+  <div class="callout"><b>Catatan</b>Pada voucher, pembuat, pemeriksa, dan penandatangan harus tiga orang yang berbeda. Pengguna yang hanya boleh membuat voucher hanya melihat voucher miliknya sendiri. Tombol yang tidak muncul di layar Anda biasanya berarti hak aksesnya belum diberikan atau statusnya belum sesuai.</div>
+
+  <h2>Bagan Akun</h2>
+  <p>Bagan akun adalah daftar akun yang dipakai semua jurnal, misalnya Kas, Piutang Usaha, Penjualan, dan Beban Sewa. Menu <span class="ui">Keuangan &amp; Akuntansi › Bagan Akun</span> sudah berisi daftar bawaan (kode 1000 sampai 6920). Anda dapat menambah akun sendiri.</p>
+  <p><b>Dapat dikerjakan oleh:</b> melihat daftar oleh Keuangan, Manajer, dan Direktur. Menambah, mengubah, dan menghapus akun hanya oleh Direktur.</p>
+  <figure class="fig narrow"><img src="../shots/akt-bagan.jpg"><figcaption>Daftar akun di Bagan Akun.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li>Kolom pencarian: ketik sebagian kode atau nama akun.</li>
+    <li>Saringan <span class="ui">Jenis</span>: Aset, Kewajiban, Ekuitas, Pendapatan, Harga pokok, atau Beban.</li>
+    <li><span class="ui">Tempel daftar</span>: menambah banyak akun sekaligus dari daftar yang Anda tempel.</li>
+    <li><span class="ui">Tambah akun</span>: menambah satu akun.</li>
+  </ol>
+  <h3>Menambah akun</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Bagan Akun</span>, lalu tekan <span class="ui">Tambah akun</span>.</li>
+    <li>Isi <span class="ui">Kode</span>, <span class="ui">Nama akun</span>, dan <span class="ui">Jenis</span>.</li>
+    <li>Nyalakan <span class="ui">Akun kas/bank</span> bila akun ini tempat uang masuk atau keluar. Akun seperti ini nanti bisa dipilih sebagai bank pada pembayaran dan rekonsiliasi.</li>
+    <li>Biarkan <span class="ui">Aktif</span> menyala, lalu tekan <span class="ui">Simpan</span>.</li>
+  </ol>
+  <p><b>Tempel daftar.</b> Tempel satu akun per baris dengan format <i>kode; nama; jenis; kas</i>. Jenis ditulis aset, kewajiban, ekuitas, pendapatan, hpp, atau beban. Kata <i>kas</i> di ujung baris menandai akun kas atau bank dan boleh dikosongkan. Contoh: <i>1-1100; Bank BCA; aset; kas</i>. Kode yang sudah ada dilewati.</p>
+  <div class="callout rule"><b>Aturan</b>Akun yang sudah dipakai jurnal tidak bisa dihapus dan jenisnya tidak bisa diubah; matikan saja lewat <span class="ui">Ubah</span> dengan mematikan <span class="ui">Aktif</span>. Akun yang tidak aktif tidak bisa dipilih untuk jurnal baru. Tombol hapus (ikon tempat sampah) hanya muncul pada akun yang belum pernah dipakai.</div>
+  <div class="callout tip"><b>Saldo normal</b>Akun Aset, Harga pokok, dan Beban bersaldo normal di sisi <b>debit</b>. Akun Kewajiban, Ekuitas, dan Pendapatan bersaldo normal di sisi <b>kredit</b>. Saldo yang berlawanan dengan sisi normalnya biasanya patut diperiksa.</div>
+
+  <h2>Jurnal</h2>
+  <p>Menu <span class="ui">Jurnal</span> berisi semua jurnal, baik yang terbentuk otomatis maupun yang Anda buat manual. Jurnal tidak bisa diubah atau dihapus. Nomornya berbentuk <i>001/JV/KMS/XII/2026</i> (urutan, bulan dengan angka Romawi, tahun).</p>
+  <p><b>Dapat dikerjakan oleh:</b> melihat oleh Keuangan, Manajer, dan Direktur. Membuat dan membalik jurnal manual oleh Keuangan dan Direktur.</p>
+  <figure class="fig half"><img src="../shots/akt-jurnal.jpg"><figcaption>Daftar jurnal.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li>Pencarian berdasarkan nomor atau keterangan.</li>
+    <li>Saringan <span class="ui">Jenis</span>: <span class="ui">Otomatis dari dokumen</span> (termasuk jurnal penyusutan dan pelepasan aset tetap, bersumber <span class="ui">Aset tetap</span>) atau <span class="ui">Manual</span>.</li>
+    <li>Saringan <span class="ui">Tanggal dari</span> dan <span class="ui">Tanggal sampai</span>.</li>
+    <li><span class="ui">Jurnal manual</span>: membuat jurnal baru.</li>
+    <li>Kolom <span class="ui">Sumber</span>: jenis dokumen asal jurnal, misalnya Faktur penjualan, Pembayaran pelanggan, Surat jalan, Tagihan pemasok, Voucher pembayaran, Penggajian, atau Aset tetap. Jurnal yang sudah dibalik ditandai <span class="ui">Dibalik</span> berwarna merah.</li>
+  </ol>
+  <p>Tekan satu baris untuk membuka detailnya. Di sana ada <span class="ui">Tanggal</span>, <span class="ui">Dokumen sumber</span>, <span class="ui">Dicatat oleh</span>, <span class="ui">Keterangan</span>, dan tabel <span class="ui">Baris jurnal</span> berisi akun, debit, kredit, dan catatan tiap baris.</p>
+
+  <h3>Membuat jurnal manual</h3>
+  <p>Jurnal manual dipakai untuk saldo awal, akrual, koreksi, dan biaya yang tidak punya dokumen, misalnya biaya administrasi bank.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">Jurnal</span>, tekan <span class="ui">Jurnal manual</span>.</li>
+    <li>Isi <span class="ui">Tanggal</span> dan <span class="ui">Keterangan</span>.</li>
+    <li>Pada <span class="ui">Baris jurnal</span>, pilih <span class="ui">Akun</span>, lalu isi <span class="ui">Debit (Rp)</span> atau <span class="ui">Kredit (Rp)</span>, dan <span class="ui">Catatan</span> bila perlu. Tekan <span class="ui">Tambah baris</span> untuk baris berikutnya.</li>
+    <li>Perhatikan tulisan di bawah tabel, misalnya &quot;Debit … · Kredit … · seimbang&quot;. Bila tertulis selisih, perbaiki angkanya.</li>
+    <li>Tekan <span class="ui">Catat jurnal</span>. Tekan <span class="ui">Batal</span> bila tidak jadi.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/akt-jurnal-baru.jpg"><figcaption>Formulir jurnal manual.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li><span class="ui">Tanggal</span> jurnal.</li>
+    <li><span class="ui">Keterangan</span>: jelaskan alasan jurnal.</li>
+    <li><span class="ui">Baris jurnal</span>: akun beserta debit atau kreditnya.</li>
+    <li><span class="ui">Tambah baris</span>.</li>
+    <li><span class="ui">Catat jurnal</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Jurnal manual harus punya minimal dua baris bernilai, total debit sama dengan total kredit, dan tiap baris hanya diisi di salah satu sisi. Akunnya harus aktif, dan tanggalnya harus setelah tanggal <span class="ui">Buku ditutup sampai</span>.</div>
+
+  <h3>Membalik jurnal yang keliru</h3>
+  <p>Buka jurnal manual yang salah, tekan <span class="ui">Balik jurnal</span>, isi <span class="ui">Alasan</span> (wajib), lalu konfirmasi. Aplikasi membuat jurnal pembalik bertanggal hari ini dan jurnal aslinya tidak diubah. Pada jurnal pembalik tertulis &quot;Pembalik &lt;nomor asli&gt;: &lt;alasan&gt;&quot;, dan di jurnal asli muncul <span class="ui">Dibalik oleh</span>.</p>
+  <div class="callout rule"><b>Aturan</b>Tombol <span class="ui">Balik jurnal</span> hanya ada pada jurnal manual yang belum dibalik, bukan pembalik, dan bukan jurnal aset tetap. Jurnal yang berasal dari dokumen dibalik dengan membatalkan dokumennya (misalnya membatalkan faktur). Jurnal penyusutan dibatalkan lewat <span class="ui">Aset Tetap › Penyusutan bulanan</span>.</div>
+
+  <h2>Laporan keuangan dan cara membacanya</h2>
+  <p>Empat laporan utama dibuat dari jurnal: <span class="ui">Buku Besar</span>, <span class="ui">Neraca Saldo</span>, <span class="ui">Laba Rugi</span>, dan <span class="ui">Neraca</span>. Semuanya bisa dilihat oleh Keuangan, Manajer, dan Direktur. Angka rupiah di layar ditulis dengan titik ribuan, dan angka negatif diberi tanda minus, misalnya <i>-Rp 1.250.000</i>.</p>
+
+  <h3>Buku Besar</h3>
+  <p>Buku besar menampilkan semua mutasi <b>satu akun</b> dalam satu periode, lengkap dengan saldo berjalan.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">Buku Besar</span>.</li>
+    <li>Pilih <span class="ui">Akun</span>, lalu isi <span class="ui">Dari</span> dan <span class="ui">Sampai</span>.</li>
+    <li>Tekan <span class="ui">Terapkan</span>.</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/akt-buku-besar.jpg"><figcaption>Buku besar untuk satu akun.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li><span class="ui">Akun</span> yang ingin dilihat.</li>
+    <li><span class="ui">Terapkan</span>: menampilkan laporan.</li>
+    <li><span class="ui">Excel</span>: mengunduh file Excel.</li>
+    <li><span class="ui">PDF</span>: mengunduh file PDF.</li>
+    <li><span class="ui">Cetak</span>: mencetak dari layar.</li>
+    <li>Baris <span class="ui">Saldo awal</span>: saldo sebelum tanggal <span class="ui">Dari</span>.</li>
+  </ol>
+  <p>Kolomnya: <span class="ui">Tanggal</span>, <span class="ui">Jurnal</span> (tekan nomornya untuk membuka jurnal), <span class="ui">Keterangan</span>, <span class="ui">Debit</span>, <span class="ui">Kredit</span>, dan <span class="ui">Saldo</span>. Baris terakhir <span class="ui">Saldo akhir</span> diberi keterangan debit normal atau kredit normal sesuai jenis akun.</p>
+  <div class="callout rule"><b>Aturan</b>Periode buku besar paling lama 12 bulan. Tombol <span class="ui">Excel</span> dan <span class="ui">PDF</span> baru muncul setelah akun dipilih.</div>
+
+  <h3>Neraca Saldo</h3>
+  <p>Neraca saldo mendaftar <b>semua akun</b> beserta saldo awal, mutasi, dan saldo akhirnya. Laporan ini dipakai untuk memastikan jumlah debit sama dengan jumlah kredit sebelum menyusun laporan lain. Pilih periode lewat <span class="ui">Dari</span> dan <span class="ui">Sampai</span>. Kolomnya: <span class="ui">Akun</span>, <span class="ui">Saldo awal</span> (diberi huruf <b>D</b> untuk debit atau <b>K</b> untuk kredit), <span class="ui">Debit</span>, <span class="ui">Kredit</span>, <span class="ui">Saldo akhir (debit)</span>, dan <span class="ui">Saldo akhir (kredit)</span>. Saldo tiap akun muncul di kolom sesuai sisinya, dan baris <span class="ui">Total</span> harus sama di kolom debit dan kredit.</p>
+  <div class="callout warn"><b>Perhatian</b>Bila total tidak sama, muncul peringatan merah &quot;Neraca saldo tidak seimbang. Hubungi administrator.&quot; Ini tidak seharusnya terjadi karena setiap jurnal berimbang; segera laporkan ke administrator.</div>
+
+  <h3>Laba Rugi</h3>
+  <p>Laba rugi menunjukkan hasil usaha pada satu periode, disusun dari akun pendapatan, harga pokok, dan beban.</p>
+  <figure class="fig half"><img src="../shots/akt-laba-rugi.jpg"><figcaption>Laporan laba rugi.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li><span class="ui">Pendapatan</span>: penjualan dan pendapatan lain.</li>
+    <li><span class="ui">Laba kotor</span>: pendapatan dikurangi harga pokok.</li>
+    <li><span class="ui">Laba (rugi) bersih</span>: laba kotor dikurangi beban. Bila rugi, angkanya merah dan bertanda minus.</li>
+  </ol>
+
+  <h3>Neraca (laporan posisi keuangan)</h3>
+  <p>Neraca menunjukkan posisi keuangan <b>pada satu tanggal</b>: aset di sisi kiri, kewajiban dan ekuitas di sisi kanan. Pilih tanggalnya pada <span class="ui">Per tanggal</span>.</p>
+  <figure class="fig narrow"><img src="../shots/akt-neraca.jpg"><figcaption>Neraca per tanggal.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li><span class="ui">Per tanggal</span>: tanggal posisi yang ingin dilihat.</li>
+    <li><span class="ui">Total aset</span>.</li>
+    <li><span class="ui">Total kewajiban + ekuitas</span>: harus sama dengan total aset.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Buku belum ditutup per tahun, sehingga seluruh laba atau rugi sampai tanggal itu ditampilkan sebagai satu baris ekuitas bernama <span class="ui">Laba berjalan (belum ditutup)</span>. Bila total tidak sama, muncul pesan merah &quot;Neraca tidak seimbang: selisih …&quot;.</div>
+
+  <h3>Cara membaca angka</h3>
+  <ul>
+    <li><b>Saldo normal.</b> Aset, harga pokok, dan beban bertambah di debit. Kewajiban, ekuitas, dan pendapatan bertambah di kredit.</li>
+    <li><b>Tanda negatif.</b> Di layar, angka negatif memakai tanda minus (<i>-Rp 1.250.000</i>). Di file Excel dan PDF, angka negatif ditulis dalam tanda kurung (<i>(1.250.000)</i>) dan nol ditulis &quot;–&quot;.</li>
+    <li><b>Debit dan kredit bukan &quot;baik&quot; atau &quot;buruk&quot;.</b> Keduanya hanya menunjukkan sisi pencatatan.</li>
+  </ul>
+
+  <h2>Mengunduh laporan sebagai Excel dan PDF</h2>
+  <p>Setiap laporan punya tombol <span class="ui">Excel</span> dan <span class="ui">PDF</span> di bagian atas halaman, di dekat judul. File yang diunduh sesuai dengan filter yang sedang tampil (periode, akun, dan sebagainya), jadi pilih filternya dulu.</p>
+  <table class="tbl">
+    <tr><th style="width:18%">Tombol</th><th>Isi dan kegunaan</th></tr>
+    <tr><td><span class="ui">Excel</span></td><td>File .xlsx dengan kepala berisi nama perusahaan, judul laporan, dan periode. Judul kolom tercetak tebal. Angkanya berupa <b>angka asli</b>, bukan teks, sehingga bisa dijumlahkan, diurutkan, dan dipakai dalam rumus. Negatif tampil dalam tanda kurung, nol tampil sebagai &quot;–&quot;.</td></tr>
+    <tr><td><span class="ui">PDF</span></td><td>Laporan siap cetak atau kirim, dengan kop surat perusahaan (logo, alamat, kontak), judul, periode, dan mata uang. Setiap halaman diberi &quot;Dicetak &lt;tanggal dan jam&gt;&quot; (tanggal ditulis dalam bahasa Indonesia, juga di berkas Excel) dan &quot;Halaman x dari y&quot;. Laporan yang lebar dicetak mendatar.</td></tr>
+    <tr><td><span class="ui">Cetak</span></td><td>Mencetak tampilan layar lewat printer atau &quot;simpan sebagai PDF&quot; dari browser, dengan kepala laporan hitam putih.</td></tr>
+  </table>
+  <figure class="fig half"><img src="../shots/akt-pdf-laba-rugi.jpg"><figcaption>Contoh PDF laporan laba rugi: kop surat di atas, angka negatif dalam tanda kurung.</figcaption></figure>
+  <h3>Laporan mana yang punya tombol apa</h3>
+  <table class="tbl">
+    <tr><th style="width:38%">Laporan</th><th style="width:20%">Excel dan PDF</th><th>Cetak</th></tr>
+    <tr><td>Buku Besar, Neraca Saldo, Laba Rugi, Neraca, Pemeriksaan Buku, Realisasi Anggaran, Rekap PPN</td><td>Ya</td><td>Ya</td></tr>
+    <tr><td>Laporan umur piutang dan umur utang, rekap servis per teknisi, rekap absensi (di bab masing-masing)</td><td>Ya</td><td>Sesuai halamannya</td></tr>
+    <tr><td>Daftar Jurnal, Bagan Akun, Aset Tetap, Penyusutan, Rekonsiliasi Bank, Voucher</td><td>Tidak ada</td><td>Tidak ada</td></tr>
+  </table>
+  <div class="callout tip"><b>Tips</b>Untuk laporan yang akan diolah lebih lanjut, pilih <span class="ui">Excel</span>. Untuk dibagikan ke direksi, bank, atau akuntan luar, pilih <span class="ui">PDF</span>. Format CSV tidak lagi dipakai untuk laporan; CSV hanya dipakai untuk mengimpor rekening koran bank dan untuk berkas mesin penggajian.</div>
+
+  <h2>Anggaran dan realisasinya</h2>
+  <p>Anggaran adalah rencana pendapatan dan biaya satu tahun per akun, per bulan. Setelah itu Anda dapat membandingkannya dengan angka sebenarnya di <span class="ui">Realisasi Anggaran</span>.</p>
+  <p><b>Dapat dikerjakan oleh:</b> menyusun anggaran oleh Keuangan dan Direktur. Melihat anggaran dan realisasi oleh Keuangan, Manajer, dan Direktur.</p>
+  <h3>Membuat anggaran</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Anggaran</span>. Di bagian <span class="ui">Buat anggaran baru</span> isi <span class="ui">Tahun</span> dan <span class="ui">Nama</span>. Isi <span class="ui">Salin angka dari (opsional)</span> bila ingin memakai angka anggaran tahun lain sebagai awal. Tekan <span class="ui">Buat anggaran</span>.</li>
+    <li>Buka anggaran yang baru dibuat. Pada <span class="ui">Anggaran per akun</span>, isi angka Januari sampai Desember untuk setiap akun pendapatan, harga pokok, dan beban.</li>
+    <li>Untuk akun lain, pilih dari <span class="ui">Tambah akun ke anggaran</span>.</li>
+    <li>Ringkasan di atas menunjukkan <span class="ui">Pendapatan</span>, <span class="ui">Biaya</span>, dan <span class="ui">Laba direncanakan</span>. Tekan <span class="ui">Simpan anggaran</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Hanya ada satu anggaran untuk satu tahun. Tombol <span class="ui">Hapus</span> menghapus anggaran beserta semua angkanya setelah Anda konfirmasi.</div>
+
+  <h3>Membaca Realisasi Anggaran</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Realisasi Anggaran</span>.</li>
+    <li>Pilih <span class="ui">Tahun</span>, <span class="ui">Dari bulan</span>, dan <span class="ui">Sampai bulan</span>, lalu tekan <span class="ui">Terapkan</span>.</li>
+    <li>Unduh dengan <span class="ui">Excel</span> atau <span class="ui">PDF</span> bila perlu.</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/akt-realisasi.jpg"><figcaption>Realisasi anggaran per akun.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li>Pilihan periode: <span class="ui">Dari bulan</span> dan <span class="ui">Sampai bulan</span>.</li>
+    <li><span class="ui">Excel</span>, <span class="ui">PDF</span>, dan <span class="ui">Cetak</span>.</li>
+    <li><span class="ui">Selisih</span>: hijau berarti menguntungkan, merah berarti merugikan.</li>
+    <li><span class="ui">% terpakai</span>: realisasi dibanding anggaran. Bila anggarannya nol tertulis &quot;tanpa anggaran&quot;.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Selisih positif (hijau) berarti menguntungkan: pendapatan lebih tinggi dari anggaran, atau biaya lebih rendah dari anggaran. Selisih merah berarti sebaliknya. Bagian <span class="ui">Laba (rugi) bersih</span> di bawah menunjukkan anggaran, realisasi, dan selisih laba.</div>
+
+  <h2>Aset Tetap dan penyusutan</h2>
+  <p>Aset tetap adalah barang yang dipakai bertahun-tahun, seperti kendaraan, komputer, dan perabot. Nilainya dibebankan sedikit demi sedikit tiap bulan (penyusutan). Aplikasi memakai cara garis lurus: (harga perolehan dikurangi nilai sisa) dibagi umur ekonomis dalam bulan.</p>
+  <p><b>Dapat dikerjakan oleh:</b> mencatat, mengubah, melepas aset, dan menjurnalkan penyusutan oleh Keuangan dan Direktur. Melihat oleh Keuangan, Manajer, dan Direktur.</p>
+  <p>Daftar <span class="ui">Aset Tetap</span> menampilkan ringkasan aset aktif (<span class="ui">Harga perolehan</span>, <span class="ui">Akumulasi penyusutan</span>, <span class="ui">Nilai buku</span>) dan kolom <span class="ui">Aset</span>, <span class="ui">Diperoleh</span>, <span class="ui">Harga perolehan</span>, <span class="ui">Akumulasi</span>, <span class="ui">Nilai buku</span>, dan <span class="ui">Status</span> (<span class="ui">Aktif</span> atau <span class="ui">Dilepas</span>). Saringan <span class="ui">Status</span> dan <span class="ui">Kategori</span> membantu mencari. Nilai buku adalah harga perolehan dikurangi akumulasi penyusutan. Tombol <span class="ui">Penyusutan bulanan</span> dan <span class="ui">Tambah aset</span> ada di kanan atas.</p>
+  <h3>Menambah aset</h3>
+  <ol class="steps">
+    <li>Tekan <span class="ui">Tambah aset</span>.</li>
+    <li>Di <span class="ui">Data aset</span> isi <span class="ui">Nama aset</span> dan <span class="ui">Kategori</span> (Kendaraan, Peralatan dan mesin, Komputer dan elektronik, Perabot kantor, Bangunan, atau Lainnya). Nomor seri atau plat, <span class="ui">Lokasi</span>, dan <span class="ui">Catatan</span> boleh diisi.</li>
+    <li>Di <span class="ui">Nilai dan penyusutan</span> isi <span class="ui">Tanggal perolehan</span>, <span class="ui">Mulai disusutkan</span>, <span class="ui">Harga perolehan</span>, <span class="ui">Nilai sisa</span>, dan <span class="ui">Umur ekonomis (bulan)</span>. Di bawah kolom umur tertulis saran sesuai kategori: 96 bulan untuk kendaraan dan peralatan, 48 untuk komputer, perabot, dan lainnya, 240 untuk bangunan. Isi <span class="ui">Akumulasi penyusutan awal</span> bila aset sudah dipakai sebelum dicatat di sini.</li>
+    <li>Di <span class="ui">Pencatatan perolehan</span>, pilih akun kas atau bank pada <span class="ui">Dibayar dari</span> bila pembeliannya belum tercatat di tempat lain. Aplikasi membuat jurnal aset di debit dan akun itu di kredit. Kosongkan bila pembeliannya sudah dicatat lewat tagihan, voucher, atau saldo awal.</li>
+    <li>Bagian <span class="ui">Akun (opsional)</span> mengganti akun aset, akumulasi, dan beban penyusutan bawaan.</li>
+    <li>Tekan <span class="ui">Simpan</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Penyusutan dimulai pada bulan <span class="ui">Mulai disusutkan</span> dan bulan itu disusutkan penuh. Bulan terakhir mengambil sisanya, sehingga nilai buku berakhir tepat di nilai sisa. Setelah penyusutan pernah dijurnalkan, harga perolehan, tanggal, umur, dan akun aset tidak bisa diubah lagi. Jurnal perolehan tidak dibuat bila tanggal perolehan lebih awal dari <span class="ui">Mulai dicatat di sistem ini</span>.</div>
+
+  <h3>Menjurnalkan penyusutan bulanan</h3>
+  <ol class="steps">
+    <li>Tekan <span class="ui">Penyusutan bulanan</span>.</li>
+    <li>Pilih <span class="ui">Bulan</span>. Tabel <span class="ui">Akan disusutkan pada &lt;bulan&gt;</span> menunjukkan aset yang ikut dan <span class="ui">Total</span>-nya.</li>
+    <li>Tekan tombol <span class="ui">Jurnalkan</span> berikut bulannya, lalu konfirmasi.</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/akt-penyusutan.jpg"><figcaption>Halaman penyusutan bulanan.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li>Tombol <span class="ui">Jurnalkan</span> untuk bulan yang dipilih.</li>
+    <li><span class="ui">Akan disusutkan pada</span> bulan itu: aset dan jumlahnya sebelum dijurnalkan.</li>
+    <li><span class="ui">Proses yang sudah dijalankan</span>: riwayat per bulan, dengan nomor jurnal dan ikon <span class="ui">Batalkan</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Penyusutan bulan depan belum bisa dijurnalkan. Satu proses membuat satu jurnal, bertanggal akhir bulan atau hari ini. <span class="ui">Batalkan</span> membalik jurnal dan mengurangi akumulasi tiap aset, tetapi tidak bisa dipakai bila ada aset yang sudah dilepas.</div>
+
+  <h3>Melepas atau menjual aset</h3>
+  <p>Buka aset, tekan <span class="ui">Lepas / jual</span>, isi <span class="ui">Tanggal pelepasan</span> dan <span class="ui">Hasil penjualan (Rp)</span>. Bila ada hasil penjualan, pilih <span class="ui">Diterima di akun kas/bank</span>. Selisih antara hasil dan nilai buku dicatat sebagai laba atau rugi pelepasan aset. Penyusutan bulan berjalan tidak ikut dihitung otomatis, jadi jurnalkan penyusutan bulan itu lebih dulu. Tanggal pelepasan tidak boleh sebelum tanggal perolehan atau di masa depan.</p>
+  <div class="callout warn"><b>Perhatian</b>Tombol <span class="ui">Hapus</span> hanya ada pada aset aktif yang belum pernah disusutkan; jurnal perolehannya ikut dibalik. Aset yang sudah disusutkan tidak dihapus, tetapi dilepas.</div>
+
+  <h2>Mata uang, kurs, dan revaluasi</h2>
+  <p>Aplikasi bisa membuat faktur dan tagihan dalam mata uang asing. Rupiah (IDR) adalah mata uang dasar: tidak punya kurs dan tidak bisa dinonaktifkan. Mata uang lain perlu kurs ke rupiah.</p>
+  <p><b>Dapat dikerjakan oleh:</b> mengelola mata uang, mengisi kurs, dan menjalankan revaluasi oleh Keuangan dan Direktur. Melihat oleh peran dengan hak lihat jurnal dan laporan.</p>
+  <h3>Mengisi kurs</h3>
+  <ol class="steps">
+    <li>Pada daftar, tekan kode mata uang (misalnya USD) untuk membuka halamannya.</li>
+    <li>Isi <span class="ui">Tanggal</span> dan <span class="ui">Kurs (Rp)</span> pada <span class="ui">Isi kurs</span>, lalu simpan.</li>
+    <li>Tabel di bawahnya mendaftar <span class="ui">Tanggal</span> dan <span class="ui">Kurs (Rp)</span>. Tekan <span class="ui">Hapus</span> untuk menghapus satu kurs.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Dokumen memakai kurs terbaru pada atau sebelum tanggal dokumen. Bila belum ada kurs, dokumen ditolak dengan pesan bahwa kurs belum diisi. Mengisi tanggal yang sama lagi mengganti kursnya. Tanggal tidak boleh di masa depan dan kurs harus lebih dari nol. Menghapus kurs tidak mengubah dokumen yang sudah dibuat, karena tiap dokumen menyimpan kursnya sendiri. Tombol <span class="ui">Ubah</span> pada baris mata uang mengatur nama, simbol, dan <span class="ui">Aktif (bisa dipakai di dokumen baru)</span>.</div>
+
+  <h3>Revaluasi kurs akhir periode</h3>
+  <p>Piutang dan utang dalam mata uang asing yang belum lunas dinilai ulang dengan kurs penutupan, supaya neraca mencerminkan nilai rupiah yang sebenarnya. Selisihnya dicatat sebagai laba atau rugi selisih kurs belum terealisasi.</p>
+  <ol class="steps">
+    <li>Tekan <span class="ui">Revaluasi kurs</span>.</li>
+    <li>Isi <span class="ui">Kurs penutupan per</span> (biasanya akhir bulan lalu). Tabel <span class="ui">Pratinjau per &lt;tanggal&gt;</span> menampilkan <span class="ui">Dokumen</span>, <span class="ui">Sisa</span>, <span class="ui">Kurs dokumen</span>, <span class="ui">Kurs penutupan</span>, dan <span class="ui">Penyesuaian (Rp)</span>, serta <span class="ui">Selisih bersih (laba +, rugi –)</span>.</li>
+    <li>Periksa pratinjau, lalu tekan <span class="ui">Jurnalkan revaluasi</span> dan konfirmasi.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Tanggal tidak boleh di masa depan dan harus setelah revaluasi terakhir. Harus ada piutang atau utang valas yang belum lunas, dan kurs penutupan harus berbeda dari kurs dokumen. Aplikasi membuat dua jurnal: jurnal revaluasi, dan jurnal pembalik yang bertanggal sehari sesudahnya. Selisih sebenarnya baru tercatat saat dokumen dilunasi. Di bagian <span class="ui">Revaluasi yang sudah dijalankan</span> hanya revaluasi terakhir yang bisa dibatalkan dengan <span class="ui">Batalkan</span>; kedua jurnalnya dibalik.</div>
+
+  <h2>Rekonsiliasi Bank</h2>
+  <p>Rekonsiliasi bank mencocokkan catatan bank di buku dengan rekening koran dari bank. Hasil akhirnya: selisih nol dan setiap transaksi yang sudah dicocokkan terkunci.</p>
+  <p><b>Dapat dikerjakan oleh:</b> mengubah (mulai, impor, cocokkan, selesaikan, hapus) oleh Keuangan dan Direktur. Melihat oleh Keuangan, Manajer, dan Direktur.</p>
+  <h3>Memulai rekonsiliasi</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Rekonsiliasi Bank</span>.</li>
+    <li>Di <span class="ui">Mulai rekonsiliasi</span> pilih <span class="ui">Akun bank</span> dan isi <span class="ui">Rekening koran per tanggal</span> serta <span class="ui">Saldo akhir menurut rekening koran</span>.</li>
+    <li>Pada rekonsiliasi pertama untuk satu akun, isi juga <span class="ui">Saldo awal rekening koran</span>. Rekonsiliasi berikutnya mengambil saldo awal dari rekonsiliasi terakhir yang selesai.</li>
+    <li>Tekan <span class="ui">Mulai</span>. Rekonsiliasi berstatus <span class="ui">Berjalan</span> sampai diselesaikan, lalu menjadi <span class="ui">Selesai</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Satu akun bank hanya boleh punya satu rekonsiliasi yang berjalan. Tanggal rekening koran harus setelah rekonsiliasi selesai terakhir dan tidak di masa depan.</div>
+  <h3>Mengerjakan rekonsiliasi</h3>
+  <ol class="steps">
+    <li>Pada halaman rekonsiliasi, buka <span class="ui">Impor mutasi rekening koran</span> dan pilih <span class="ui">Berkas CSV mutasi</span>. Mengimpor ulang mengganti impor sebelumnya.</li>
+    <li>Tekan <span class="ui">Cocokkan otomatis</span>. Aplikasi mencocokkan mutasi bank dengan baris di buku yang jumlahnya sama dan tanggalnya terdekat (dalam 7 hari).</li>
+    <li>Periksa <span class="ui">Mutasi rekening koran</span>: setiap baris berstatus <span class="ui">Cocok</span> atau <span class="ui">Belum cocok</span>. Mutasi yang belum cocok biasanya belum dicatat, misalnya biaya bank atau bunga. Catat lewat jurnal manual atau voucher, lalu cocokkan ulang.</li>
+    <li>Di <span class="ui">Baris di buku</span>, centang baris yang sudah muncul di rekening koran. Baris yang tidak dicentang, misalnya cek yang belum cair, tetap terbuka untuk rekonsiliasi berikutnya.</li>
+    <li>Bila <span class="ui">Selisih</span> sudah Rp 0, tekan <span class="ui">Selesaikan</span> dan konfirmasi.</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/akt-rekon-detail.jpg"><figcaption>Halaman rekonsiliasi bank yang sedang berjalan.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li><span class="ui">Cocokkan otomatis</span>.</li>
+    <li><span class="ui">Selesaikan</span>: baru aktif saat <span class="ui">Selisih</span> nol.</li>
+    <li><span class="ui">Selisih</span>: hijau bila nol. Ringkasan juga memuat <span class="ui">Saldo awal</span>, <span class="ui">Baris ditandai</span>, <span class="ui">Saldo terekonsiliasi</span>, dan <span class="ui">Saldo rekening koran</span>.</li>
+    <li><span class="ui">Impor mutasi rekening koran</span>.</li>
+    <li><span class="ui">Mutasi rekening koran</span>: hasil impor dan status pencocokannya.</li>
+  </ol>
+  <h3>Format berkas CSV</h3>
+  <p>Berkas CSV (maksimal 2 MB) berisi kolom <span class="ui">Tanggal</span>, <span class="ui">Keterangan</span>, dan <span class="ui">Jumlah</span> (positif untuk uang masuk, negatif untuk uang keluar). Sebagai gantinya, boleh ada kolom <span class="ui">Debit</span> (uang keluar) dan <span class="ui">Kredit</span> (uang masuk). Pemisah kolom boleh titik koma, koma, atau tab. Tanggal boleh ditulis 2026-11-30, 30/11/2026, 30-11-2026, atau 30.11.2026. Angka boleh bergaya Indonesia atau internasional; tanda minus, tanda kurung, atau akhiran DB dibaca sebagai uang keluar.</p>
+  <div class="callout warn"><b>Perhatian</b>Setelah <span class="ui">Selesaikan</span>, baris yang ditandai terkunci dan tidak ikut rekonsiliasi lain. Tombol <span class="ui">Hapus</span> hanya untuk rekonsiliasi yang masih berjalan, dan menghapus juga tanda dan mutasi yang diimpor.</div>
+
+  <h2>Pemeriksaan Buku</h2>
+  <p>Menu <span class="ui">Pemeriksaan Buku</span> membandingkan saldo buku besar dengan catatan rinci di modul lain, dan mencari dokumen yang belum punya jurnal. Jalankan sebelum menutup bulan.</p>
+  <p><b>Dapat dikerjakan oleh:</b> melihat oleh Keuangan, Manajer, dan Direktur. Tombol <span class="ui">Jurnalkan dokumen yang belum</span> hanya untuk Direktur.</p>
+  <p>Tabel <span class="ui">Pemeriksaan</span> membandingkan tiga hal: <span class="ui">Piutang usaha</span>, <span class="ui">Utang usaha</span>, dan <span class="ui">Persediaan</span>. Kolom <span class="ui">Buku besar</span> adalah saldo akun, <span class="ui">Buku pembantu</span> adalah total dari dokumen (faktur, tagihan, atau stok). Kolom <span class="ui">Selisih</span> bertanda <span class="ui">Cocok</span> (hijau) bila selisihnya kurang dari Rp 0,50. Selisih persediaan yang kecil masih wajar karena harga rata-rata bergeser. Bagian <span class="ui">Dokumen belum berjurnal</span> menghitung dokumen per jenis yang belum punya jurnal. Di bagian bawah tertulis <span class="ui">Tanggal mulai pencatatan</span> dan <span class="ui">Buku ditutup sampai</span>. Excel, PDF, dan Cetak tersedia di bagian atas.</p>
+  <div class="callout rule"><b>Aturan</b><span class="ui">Jurnalkan dokumen yang belum</span> membuat jurnal untuk dokumen aktif bertanggal pada atau setelah tanggal mulai yang belum punya jurnal. Aman diulang; dokumen yang sudah berjurnal tidak digandakan.</div>
+
+  <h2>Rekap PPN</h2>
+  <p>Rekap PPN merangkum PPN keluaran (dari faktur penjualan) dan PPN masukan (dari tagihan pemasok) untuk satu masa pajak. Laporan ini bahan bantu menyiapkan SPT Masa PPN; bukan pengganti aplikasi pajak resmi seperti e-Faktur atau Coretax.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Keuangan, Manajer, dan Direktur (melihat dan mengunduh).</p>
+  <figure class="fig half"><img src="../shots/akt-ppn.jpg"><figcaption>Rekap PPN satu masa pajak.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li><span class="ui">Masa pajak</span>: pilih bulan. Bawaannya bulan lalu.</li>
+    <li><span class="ui">Ringkasan</span>: <span class="ui">PPN keluaran</span>, <span class="ui">PPN masukan</span>, dan hasilnya <span class="ui">PPN kurang bayar</span> atau <span class="ui">PPN lebih bayar</span>.</li>
+    <li>Tabel <span class="ui">PPN keluaran (faktur penjualan)</span>: tanggal, dokumen, faktur pajak, pelanggan beserta NPWP, <span class="ui">DPP</span>, dan <span class="ui">PPN</span>. Retur penjualan muncul sebagai baris negatif bertanda <span class="ui">Retur</span>; faktur yang dibatalkan di bulan berikutnya tampil sebagai baris negatif bertanda <span class="ui">Pembatalan</span>.</li>
+    <li>Tabel <span class="ui">PPN masukan (tagihan pemasok)</span>: isinya sama untuk pemasok; retur pembelian juga baris negatif bertanda <span class="ui">Retur</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>PPN keluaran dihitung dari faktur terbit yang berpajak, dikurangi retur penjualan pada bulan returnya. PPN masukan dihitung dari tagihan pemasok berstatus Ditahan atau Terbuka, dikurangi retur pembelian. Semua angka dalam rupiah: dokumen bermata uang asing dikonversi dengan kursnya, dibulatkan seperti jurnalnya. Dokumen yang <b>dibatalkan</b> di bulan berikutnya tetap tampil sebagai baris aslinya di bulan terbitnya, dan pembatalannya muncul sebagai baris negatif bertanda <span class="ui">Pembatalan</span> (dengan nomor faktur pajak yang sama) di bulan pembatalan, sehingga rekap sama dengan buku besar tiap bulan. Peringatan oranye &quot;N dokumen belum memiliki nomor faktur pajak. Lengkapi sebelum melaporkan.&quot; berarti ada dokumen (selain retur) yang nomor faktur pajaknya masih kosong. Bila rekap tetap berbeda dari mutasi akun PPN di buku besar, tampil peringatan &quot;Rekap berbeda dari buku besar …&quot;; periksa jurnal manual yang menyentuh akun PPN. Rekap ini punya tombol <span class="ui">Excel</span>, <span class="ui">PDF</span>, dan <span class="ui">Cetak</span>.</div>
+
+  <h2>Voucher Pembayaran</h2>
+  <p>Voucher pembayaran (Bank Payment Voucher) dipakai untuk mengeluarkan uang dari bank yang perlu pemeriksaan dan tanda tangan, misalnya sewa kantor atau tagihan listrik. Tiga orang berbeda terlibat: <b>pembuat</b> (kolom <span class="ui">Dibuat oleh</span>), <b>pemeriksa</b> (<span class="ui">Diperiksa oleh</span>), dan <b>penanda tangan</b> (<span class="ui">Ditandatangani oleh</span>).</p>
+  <div class="flow">
+    <div>Draft<small>Pembuat membuat voucher</small></div>
+    <div>Diajukan<small>Pembuat menekan Ajukan</small></div>
+    <div>Disetujui<small>Pemeriksa menekan Setujui</small></div>
+    <div>Selesai<small>Penanda tangan menekan Tandatangani</small></div>
+  </div>
+  <p>Jurnalnya terbentuk saat voucher <b>ditandatangani</b>. Bila pemeriksa menekan <span class="ui">Tolak</span>, voucher berstatus <span class="ui">Ditolak</span> dan kembali ke pembuat untuk diperbaiki dan diajukan lagi.</p>
+  <table class="tbl">
+    <tr><th style="width:18%">Status</th><th style="width:38%">Artinya</th><th>Langkah berikutnya</th></tr>
+    <tr><td><span class="status">Draft</span></td><td>Baru dibuat, belum diajukan.</td><td>Pembuat mengubah atau menekan <span class="ui">Ajukan</span>.</td></tr>
+    <tr><td><span class="status">Diajukan</span></td><td>Menunggu pemeriksaan.</td><td>Pemeriksa menekan <span class="ui">Setujui</span> atau <span class="ui">Tolak</span>.</td></tr>
+    <tr><td><span class="status">Disetujui</span></td><td>Sudah diperiksa, menunggu tanda tangan.</td><td>Penanda tangan menekan <span class="ui">Tandatangani</span>.</td></tr>
+    <tr><td><span class="status">Ditolak</span></td><td>Dikembalikan oleh pemeriksa dengan alasan.</td><td>Pembuat memperbaiki (<span class="ui">Ubah</span>) lalu mengajukan lagi.</td></tr>
+    <tr><td><span class="status">Selesai</span></td><td>Sudah ditandatangani dan dijurnalkan.</td><td>Tidak ada. Voucher tidak bisa diubah.</td></tr>
+  </table>
+  <div class="callout"><b>Catatan</b>Di <span class="ui">Riwayat</span> pada halaman detail, tahapnya ditulis sebagai <span class="ui">Dibuat</span>, <span class="ui">Unggah QR</span>, <span class="ui">Diajukan</span>, <span class="ui">Disetujui</span>, <span class="ui">Ditolak</span>, dan <span class="ui">Ditandatangani</span>. Pada daftar, tahap terakhir tampil sebagai status <span class="ui">Selesai</span>.</div>
+
+  <p>Halaman <span class="ui">Voucher Pembayaran</span> menampilkan grafik <span class="ui">Pengajuan voucher per bulan</span> (enam bulan terakhir) dan tabel dengan kolom <span class="ui">No. voucher</span>, <span class="ui">Tanggal</span>, <span class="ui">Dibayarkan kepada</span>, <span class="ui">Jumlah</span>, <span class="ui">Dibuat oleh</span>, dan <span class="ui">Status</span>. Ikon di ujung baris adalah aksi yang boleh Anda lakukan, misalnya centang hijau untuk <span class="ui">Setujui</span> dan silang merah untuk <span class="ui">Tolak</span>.</p>
+  <p>Daftar dapat disaring dengan <span class="ui">Status</span> atau dicari lewat nomor voucher atau penerima. Kolom <span class="ui">Dibuat oleh</span> hanya tampil bagi pengguna yang boleh melihat semua voucher. Badge angka pada menu <span class="ui">Voucher Pembayaran</span> menunjukkan voucher yang menunggu tindakan Anda.</p>
+
+  <h3>Membuat dan mengajukan voucher (pembuat)</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Voucher Pembayaran</span>, tekan <span class="ui">Buat voucher</span>.</li>
+    <li>Isi <span class="ui">Tanggal</span>, <span class="ui">Dibayarkan kepada</span>, <span class="ui">Bank</span>, dan <span class="ui">Terbilang (In Words)</span>. Kosongkan <span class="ui">No. voucher</span> bila ingin diberi nomor otomatis.</li>
+    <li>Di <span class="ui">Rincian</span> isi <span class="ui">No. akun</span>, <span class="ui">Nama akun</span>, <span class="ui">Keterangan</span>, dan <span class="ui">Jumlah (Rp)</span> untuk tiap baris. Tekan <span class="ui">Tambah baris</span> bila perlu. Total tampil di bawah tabel.</li>
+    <li>Isi <span class="ui">Catatan</span>. Di <span class="ui">Tanda tangan / QR</span> Anda dapat mengunggah QR milik pembuat.</li>
+    <li>Tekan <span class="ui">Simpan</span>. Voucher berstatus <span class="ui">Draft</span>.</li>
+    <li>Buka voucher, tekan <span class="ui">Ajukan</span>, lalu konfirmasi.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Setelah <span class="ui">Diajukan</span>, voucher tidak bisa diubah sampai ditolak oleh pemeriksa. Voucher tidak bisa dihapus. Nomor otomatis berbentuk VCH-tanggal-jam-angka. Isi <span class="ui">No. akun</span> dengan kode akun yang ada di Bagan Akun; bila kosong atau tidak dikenal, jurnal memakai akun <span class="ui">Beban bawaan</span> dari Aturan Akuntansi. Kredit jurnal selalu ke akun <span class="ui">Bank bawaan</span>.</div>
+
+  <h3>Memeriksa voucher (pemeriksa)</h3>
+  <p>Buka voucher berstatus <span class="ui">Diajukan</span>. Tekan <span class="ui">Setujui</span> (unggah <span class="ui">QR pemeriksa (opsional)</span> bila ada), atau <span class="ui">Tolak</span> dan isi <span class="ui">Alasan penolakan</span> (wajib). Pemeriksa tidak boleh orang yang sama dengan pembuat.</p>
+  <h3>Menandatangani voucher (penanda tangan)</h3>
+  <ol class="steps">
+    <li>Buka voucher berstatus <span class="ui">Disetujui</span>, tekan <span class="ui">Tandatangani</span>.</li>
+    <li>Unggah <span class="ui">QR penanda tangan (bukti diterima)</span>. Berkas wajib diisi, berformat JPG, PNG, WEBP, atau PDF, maksimal 4 MB.</li>
+    <li>Tekan <span class="ui">Tandatangani</span>. Voucher berstatus <span class="ui">Selesai</span> dan muncul pesan &quot;Voucher ditandatangani dan dijurnalkan.&quot;</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/akt-voucher-disetujui.jpg"><figcaption>Detail voucher yang sudah disetujui.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li><span class="ui">Tandatangani</span>: hanya tampil untuk penandatangan.</li>
+    <li><span class="ui">Rincian</span>: akun, keterangan, jumlah, dan total.</li>
+    <li><span class="ui">Riwayat</span>: waktu, pelaku, aksi, status, dan catatan setiap tahap.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Penanda tangan harus orang lain dari pembuat dan pemeriksa. Pada pengaturan bawaan, Keuangan membuat, Manajer memeriksa, dan Direktur menandatangani.</div>
+
+  <h2>Aturan Akuntansi dan tutup buku</h2>
+  <p>Menu <span class="ui">Aturan Akuntansi</span> menentukan sejak kapan pembukuan berlaku, sampai kapan buku dikunci, dan akun mana yang dipakai jurnal otomatis. Menu ini hanya terlihat oleh pengguna dengan hak mengatur akuntansi (bawaannya Direktur).</p>
+  <figure class="fig half"><img src="../shots/akt-aturan.jpg"><figcaption>Aturan Akuntansi.</figcaption></figure>
+  <ol class="marks" style="columns:2;column-gap:6mm">
+    <li><span class="ui">Mulai dicatat di sistem ini</span>: dokumen bertanggal sebelumnya tidak dijurnalkan. Saldonya dimasukkan sebagai jurnal saldo awal. Kosong berarti semua dokumen dijurnalkan.</li>
+    <li><span class="ui">Buku ditutup sampai</span>: jurnal bertanggal sampai tanggal ini ditolak, termasuk jurnal dari dokumen. Isi dengan akhir bulan yang sudah dikunci.</li>
+    <li><span class="ui">Akun untuk jurnal otomatis</span>: akun yang dipakai tiap jenis jurnal, misalnya <span class="ui">Piutang usaha (faktur penjualan)</span>, <span class="ui">Penjualan</span>, <span class="ui">PPN keluaran</span>, dan <span class="ui">Bank bawaan (transfer, giro, voucher)</span>.</li>
+    <li>Tombol <span class="ui">Simpan</span> di ujung bawah halaman.</li>
+  </ol>
+  <div class="callout warn"><b>Perhatian</b>Ubah akun jurnal otomatis hanya bila bagan akun perusahaan memang berbeda dari bawaan. Perubahan berlaku untuk jurnal berikutnya, bukan yang sudah tercatat. Setelah menutup buku, dokumen atau jurnal bertanggal di dalam periode tertutup ditolak. Karena itu, tutup buku hanya setelah neraca saldo dan Pemeriksaan Buku terlihat benar.</div>
+
+  <h2>Pertanyaan yang sering muncul</h2>
+  <h4>Saya salah memasukkan jurnal manual. Bagaimana memperbaikinya?</h4>
+  <p>Jurnal tidak bisa diubah atau dihapus. Buka jurnalnya, tekan <span class="ui">Balik jurnal</span>, isi alasan, lalu buat jurnal manual yang benar. Bila jurnal berasal dari dokumen seperti faktur, batalkan dokumennya.</p>
+  <h4>Tombol <span class="ui">Balik jurnal</span> atau <span class="ui">Jurnal manual</span> tidak muncul.</h4>
+  <p>Anda perlu hak membuat jurnal manual dan membalik jurnal. <span class="ui">Balik jurnal</span> juga tidak ada pada jurnal dari dokumen, jurnal aset tetap, jurnal pembalik, dan jurnal yang sudah dibalik.</p>
+  <h4>Jurnal ditolak dengan pesan bahwa tanggalnya sudah ditutup.</h4>
+  <p>Tanggalnya jatuh pada atau sebelum <span class="ui">Buku ditutup sampai</span>. Gunakan tanggal sesudahnya, atau minta Direktur mengubah tanggal tutup buku.</p>
+  <h4>Neraca saldo atau neraca tidak seimbang, atau Pemeriksaan Buku menunjukkan selisih.</h4>
+  <p>Mulailah dari Pemeriksaan Buku. Bila ada <span class="ui">Dokumen belum berjurnal</span>, minta Direktur menekan <span class="ui">Jurnalkan dokumen yang belum</span>. Bila neraca saldo atau neraca tetap tidak seimbang, hubungi administrator.</p>
+</section>

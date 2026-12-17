@@ -1,0 +1,308 @@
+<section class="bab" data-no="6">
+  <div class="bab-head">
+    <span class="no">Bab 6</span>
+    <h1>Pembelian</h1>
+    <p class="lead">Mengelola pemasok, memesan barang, menerima kiriman, mencatat tagihan pemasok, membayarnya dengan persetujuan, serta mengurus retur dan umur utang.</p>
+    <div class="in"><span>Pemasok</span><span>Pesanan Pembelian</span><span>Tagihan Pemasok</span><span>Pembayaran Pemasok</span><span>Retur Pembelian</span><span>Umur Utang</span><span>Aturan Pembelian</span></div>
+  </div>
+
+  <h2>Gambaran dan hak akses</h2>
+  <p>Pembelian di KMS berjalan dalam empat langkah. Setiap langkah punya dokumen sendiri, dan sistem mencocokkan ketiganya (pesanan, barang yang diterima, dan tagihan) sebelum utang dicatat.</p>
+  <div class="flow">
+    <div>Pesanan Pembelian<small>PO, disetujui</small></div>
+    <div>Penerimaan Barang<small>stok bertambah</small></div>
+    <div>Tagihan Pemasok<small>utang tercatat</small></div>
+    <div>Pembayaran Pemasok<small>disetujui orang lain</small></div>
+  </div>
+  <p>Menu ada di grup <span class="ui">Pembelian</span>: <span class="ui">Pemasok</span>, <span class="ui">Pesanan Pembelian</span>, <span class="ui">Tagihan Pemasok</span>, <span class="ui">Pembayaran Pemasok</span>, <span class="ui">Retur Pembelian</span>, <span class="ui">Umur Utang</span>, dan <span class="ui">Aturan Pembelian</span>. Penerimaan barang berada di grup <span class="ui">Stok &amp; Pengiriman</span> dan dibahas di Bab 5.</p>
+
+  <table class="tbl">
+    <tr><th>Tugas</th><th>Dapat dikerjakan oleh</th></tr>
+    <tr><td>Melihat pemasok dan pesanan pembelian</td><td>Gudang &amp; Pembelian, Keuangan, Manajer, Direktur</td></tr>
+    <tr><td>Menambah atau mengubah pemasok</td><td>Gudang &amp; Pembelian, Direktur</td></tr>
+    <tr><td>Membuat pesanan pembelian dan menerima barang</td><td>Gudang &amp; Pembelian, Direktur</td></tr>
+    <tr><td>Menyetujui pesanan pembelian di atas batas</td><td>Manajer, Direktur</td></tr>
+    <tr><td>Mencatat tagihan pemasok, mengajukan pembayaran, membuat retur</td><td>Keuangan, Direktur</td></tr>
+    <tr><td>Melepas tagihan yang ditahan dan menyetujui pembayaran</td><td>Manajer, Direktur</td></tr>
+    <tr><td>Mengubah Aturan Pembelian</td><td>Peran yang diberi hak pengaturan pembelian, Direktur</td></tr>
+  </table>
+
+  <h3>Status pesanan pembelian</h3>
+  <table class="tbl">
+    <tr><th>Status</th><th>Artinya</th></tr>
+    <tr><td>Draf</td><td>Baru disusun, masih bisa diubah.</td></tr>
+    <tr><td>Menunggu persetujuan</td><td>Nilainya di atas batas dan menunggu persetujuan orang yang berwenang.</td></tr>
+    <tr><td>Disetujui</td><td>Siap dikirim ke pemasok dan siap diterima barangnya.</td></tr>
+    <tr><td>Diterima sebagian</td><td>Sebagian barang sudah datang.</td></tr>
+    <tr><td>Diterima lengkap</td><td>Seluruh barang sudah datang.</td></tr>
+    <tr><td>Ditutup</td><td>Ditutup walau sebagian barang tidak jadi dikirim pemasok.</td></tr>
+    <tr><td>Dibatalkan</td><td>Dibatalkan sebelum ada barang diterima atau ditagih.</td></tr>
+  </table>
+
+  <h2>Pemasok</h2>
+  <p>Semua pesanan, tagihan, dan pembayaran terhubung ke data pemasok. Isilah dengan lengkap sebelum membuat pesanan pertama.</p>
+  <figure class="fig half"><img src="../shots/s6-pemasok.jpg"><figcaption>Daftar pemasok.</figcaption></figure>
+  <ol class="marks">
+    <li>Tombol <span class="ui">Tambah pemasok</span>.</li>
+    <li>Kolom <span class="ui">Termin</span>: lama pembayaran yang disepakati dalam hari. Dipakai menentukan tanggal jatuh tempo tagihan.</li>
+    <li>Kolom <span class="ui">Utang</span>: total tagihan pemasok itu yang belum dibayar. Kolom ini hanya tampil bagi peran yang mengurus utang.</li>
+  </ol>
+  <p>Kode pemasok (mis. SUP-0001) dibuat otomatis. Secara bawaan daftar menampilkan pemasok yang <span class="ui">Aktif</span>.</p>
+
+  <ol class="steps">
+    <li>Buka <span class="ui">Pembelian › Pemasok</span>, klik <span class="ui">Tambah pemasok</span>.</li>
+    <li>Isi <span class="ui">Nama pemasok</span> dan <span class="ui">Termin pembayaran (hari)</span> (bawaannya 30).</li>
+    <li>Lengkapi <span class="ui">NPWP</span>, <span class="ui">Kontak</span>, <span class="ui">Telepon</span>, <span class="ui">Email</span>, <span class="ui">Kota</span>, dan <span class="ui">Alamat</span>.</li>
+    <li>Isi <span class="ui">Rekening bank</span> (<span class="ui">Bank</span>, <span class="ui">No. rekening</span>, <span class="ui">Atas nama</span>) bila akan dibayar lewat transfer.</li>
+    <li>Klik <span class="ui">Simpan</span>.</li>
+  </ol>
+  <figure class="fig"><img src="../shots/s6-pemasok-form.jpg"><figcaption>Formulir pemasok baru.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Nama pemasok</span>: wajib. Sistem tidak menerima dua pemasok bernama sama.</li>
+    <li><span class="ui">Termin pembayaran (hari)</span>: wajib.</li>
+    <li>Bagian <span class="ui">Rekening bank</span>: hanya tampil bagi pengelola pemasok, dan nomor rekening disimpan dalam bentuk terenkripsi.</li>
+    <li><span class="ui">Aktif</span>: matikan bila pemasok tidak dipakai lagi. Pemasok nonaktif tidak muncul di pilihan baru tetapi riwayatnya tetap ada.</li>
+  </ol>
+
+  <h2>Pesanan Pembelian</h2>
+  <p>Pesanan pembelian (PO) adalah permintaan resmi kepada pemasok. Pesanan hanya berisi barang yang punya stok; jasa dan software tidak bisa dimasukkan ke pesanan pembelian.</p>
+  <figure class="fig"><img src="../shots/s6-po-daftar.jpg"><figcaption>Daftar pesanan pembelian.</figcaption></figure>
+  <ol class="marks">
+    <li>Tombol <span class="ui">Buat pesanan</span>.</li>
+    <li>Saringan <span class="ui">Status</span> (di sebelahnya ada saringan <span class="ui">Pemasok</span>).</li>
+    <li>Kolom <span class="ui">Total</span>, sudah termasuk PPN. Kolom <span class="ui">Perkiraan tiba</span> ditandai bila pesanan sudah lewat tanggal tetapi barang belum datang.</li>
+  </ol>
+  <div class="callout tip"><b>Tips</b>Angka kecil di samping menu <span class="ui">Pesanan Pembelian</span> menunjukkan banyaknya pesanan yang butuh tindakan Anda, misalnya menunggu persetujuan.</div>
+
+  <h3>Membuat pesanan</h3>
+  <ol class="steps">
+    <li>Klik <span class="ui">Buat pesanan</span>.</li>
+    <li>Pilih <span class="ui">Pemasok</span> dan <span class="ui">Kirim ke gudang</span>.</li>
+    <li>Isi <span class="ui">Perihal</span> (ringkasan tujuan), <span class="ui">Tanggal pesanan</span>, dan <span class="ui">Perkiraan tiba</span> (tidak boleh sebelum tanggal pesanan).</li>
+    <li>Pada <span class="ui">Barang dipesan</span>, pilih <span class="ui">Barang</span>, isi <span class="ui">Jumlah</span>, <span class="ui">Harga beli</span>, serta <span class="ui">Diskon (%)</span> dan <span class="ui">PPN (%)</span> bila perlu. Klik <span class="ui">Tambah baris</span> untuk barang lain.</li>
+    <li>Periksa <span class="ui">Syarat pembelian</span> (terisi dari Aturan Pembelian) dan tambahkan <span class="ui">Catatan internal</span> bila perlu.</li>
+    <li>Klik <span class="ui">Simpan</span>. Pesanan tersimpan sebagai <span class="ui">Draf</span>.</li>
+  </ol>
+  <figure class="fig"><img src="../shots/s6-po-form.jpg"><figcaption>Formulir pesanan pembelian.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Pemasok</span>: wajib.</li>
+    <li><span class="ui">Kirim ke gudang</span>: gudang tempat barang akan diterima.</li>
+    <li><span class="ui">Perkiraan tiba</span>: dipakai untuk pengingat pesanan terlambat.</li>
+    <li><span class="ui">Harga beli</span> per satuan, sebelum PPN.</li>
+    <li><span class="ui">PPN (%)</span>: terisi sesuai tarif PPN yang berlaku di sistem.</li>
+    <li><span class="ui">Syarat pembelian</span>: ikut tercetak di PDF pesanan. <span class="ui">Catatan internal</span> tidak ikut tercetak.</li>
+  </ol>
+  <div class="callout"><b>Catatan</b>Bila pesanan dalam mata uang asing, pilih <span class="ui">Mata uang</span>. Angka dokumen tetap dalam mata uang itu, sedangkan jurnal selalu dalam rupiah.</div>
+
+  <h3>Mengajukan dan menyetujui</h3>
+  <ol class="steps">
+    <li>Buka pesanan draf. Periksa lagi, lalu klik <span class="ui">Ajukan</span>. Kotak konfirmasi memberi tahu apakah pesanan langsung disetujui atau menunggu persetujuan.</li>
+    <li>Bila nilai pesanan (termasuk PPN) di bawah atau sama dengan batas persetujuan, pesanan langsung berstatus <span class="ui">Disetujui</span>.</li>
+    <li>Bila di atas batas, status menjadi <span class="ui">Menunggu persetujuan</span>. Orang yang berwenang menerima notifikasi <span class="ui">Pesanan pembelian butuh persetujuan</span>.</li>
+    <li>Penyetuju membuka pesanan, memeriksa isinya, lalu klik <span class="ui">Setujui</span> (catatan boleh diisi) atau <span class="ui">Kembalikan</span> disertai <span class="ui">Alasan</span> agar pesanan kembali menjadi draf.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/s6-po-menunggu.jpg"><figcaption>Pesanan yang menunggu persetujuan, dilihat oleh manajer.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Setujui</span>: pesanan menjadi <span class="ui">Disetujui</span>.</li>
+    <li><span class="ui">Kembalikan</span>: mengembalikan pesanan ke pembuatnya untuk diperbaiki; alasan wajib diisi.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Pembuat pesanan tidak bisa menyetujui pesanannya sendiri, kecuali ia memang berwenang menyetujui dan mengajukan pesanan yang nilainya di atas batas lewat haknya itu. Batas persetujuan standar adalah Rp 10.000.000 (termasuk PPN) dan dapat diubah di Aturan Pembelian. Pesanan yang sudah disetujui dapat diunduh sebagai <span class="ui">PDF</span> untuk dikirim ke pemasok.</div>
+
+  <h3>Mengelola pesanan yang sudah berjalan</h3>
+  <figure class="fig"><img src="../shots/s6-po-detail.jpg"><figcaption>Pesanan yang baru diterima sebagian.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Terima barang</span>: membuat draf penerimaan barang berisi sisa pesanan (Bab 5).</li>
+    <li><span class="ui">Catat tagihan pemasok</span>: membuat tagihan dari barang yang sudah diterima.</li>
+    <li><span class="ui">Tutup pesanan</span>: tersedia saat pesanan diterima sebagian. Sisa barang dianggap tidak akan dikirim pemasok.</li>
+    <li>Kolom <span class="ui">Diterima</span> dan <span class="ui">Ditagih</span>: jumlah yang sudah datang dan sudah ditagihkan per baris.</li>
+    <li><span class="ui">Dokumen terkait</span>: penerimaan barang dan tagihan pemasok yang berasal dari pesanan ini.</li>
+  </ol>
+  <ul>
+    <li><span class="ui">Ubah</span> hanya tersedia selama pesanan masih draf.</li>
+    <li><span class="ui">Batalkan</span> hanya bisa untuk pesanan draf, menunggu persetujuan, atau disetujui, dan hanya bila belum ada barang yang diterima atau ditagih.</li>
+  </ul>
+
+  <h2>Menerima barang dari pesanan</h2>
+  <p>Saat kiriman datang, buka pesanan lalu klik <span class="ui">Terima barang</span> dan <span class="ui">Buat draf penerimaan</span>. Isi jumlah yang benar-benar tiba, lengkapi nomor seri atau batch, lalu posting. Langkah rinciannya ada di Bab 5, bagian Penerimaan Barang. Staf gudang juga bisa melakukannya lewat HP (menu Gudang, Bab 2).</p>
+  <p>Penerimaan boleh dilakukan beberapa kali. Selama sebagian barang belum datang, status pesanan <span class="ui">Diterima sebagian</span>; setelah semuanya datang menjadi <span class="ui">Diterima lengkap</span>. Pesanan hanya bisa diterima bila <span class="ui">Disetujui</span> atau <span class="ui">Diterima sebagian</span>, dan jumlah diterima tidak boleh melebihi sisa pesanan.</p>
+
+  <h2>Tagihan Pemasok</h2>
+  <p>Tagihan pemasok adalah faktur dari pemasok yang dicatat sebagai utang. Tagihan bisa dibuat dari pesanan pembelian, atau langsung untuk biaya yang tidak lewat pesanan.</p>
+  <figure class="fig"><img src="../shots/s6-tagihan-daftar.jpg"><figcaption>Daftar tagihan pemasok.</figcaption></figure>
+  <ol class="marks">
+    <li>Tombol <span class="ui">Catat tagihan tanpa pesanan</span>, untuk tagihan tanpa pesanan pembelian.</li>
+    <li>Pencarian nomor tagihan, nomor faktur, atau nama pemasok. Saringan <span class="ui">Belum lunas</span> (bawaan) bisa diganti menjadi <span class="ui">Lewat jatuh tempo</span>, <span class="ui">Ditahan</span>, atau <span class="ui">Semua</span>.</li>
+    <li>Kolom <span class="ui">Sisa</span>: bagian tagihan yang belum dibayar.</li>
+    <li>Kolom <span class="ui">Status</span>: <span class="ui">Draf</span>, <span class="ui">Ditahan</span>, <span class="ui">Belum dibayar</span>, <span class="ui">Dibayar sebagian</span>, <span class="ui">Lunas</span>, <span class="ui">Lewat jatuh tempo</span>, atau <span class="ui">Dibatalkan</span>.</li>
+  </ol>
+
+  <h3>Mencatat tagihan dari pesanan pembelian</h3>
+  <ol class="steps">
+    <li>Buka pesanan pembelian yang barangnya sudah diterima (sebagian atau lengkap).</li>
+    <li>Klik <span class="ui">Catat tagihan pemasok</span>, lalu isi <span class="ui">No. faktur pemasok</span>.</li>
+    <li>Pada draf tagihan, periksa tanggal, <span class="ui">Jatuh tempo</span>, dan <span class="ui">No. faktur pajak masukan</span>. Jumlah tiap baris terisi sebesar barang yang sudah diterima tetapi belum ditagih. Sesuaikan <span class="ui">Harga</span> bila faktur pemasok berbeda dari pesanan.</li>
+    <li>Klik <span class="ui">Posting</span> dan konfirmasi.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Nomor faktur pemasok tidak boleh sama untuk pemasok yang sama. Jumlah yang ditagih tidak boleh melebihi barang yang sudah diterima dan belum ditagih. Jatuh tempo yang dikosongkan mengikuti termin pemasok.</div>
+
+  <h3>Mencatat tagihan tanpa pesanan</h3>
+  <ol class="steps">
+    <li>Klik <span class="ui">Catat tagihan tanpa pesanan</span>.</li>
+    <li>Isi <span class="ui">Pemasok</span>, <span class="ui">No. faktur pemasok</span>, <span class="ui">Tanggal faktur</span>, dan bila ada <span class="ui">No. faktur pajak masukan</span> serta <span class="ui">Jatuh tempo</span>.</li>
+    <li>Pada <span class="ui">Rincian tagihan</span>, pilih <span class="ui">Akun biaya</span> (bila dibiarkan, dipakai akun biaya bawaan), isi <span class="ui">Deskripsi</span>, <span class="ui">Jumlah</span>, <span class="ui">Satuan</span>, <span class="ui">Harga</span>, <span class="ui">Diskon (%)</span>, dan <span class="ui">PPN (%)</span>.</li>
+    <li>Klik <span class="ui">Simpan</span>, lalu <span class="ui">Posting</span>.</li>
+  </ol>
+  <figure class="fig"><img src="../shots/s6-tagihan-form.jpg"><figcaption>Formulir tagihan tanpa pesanan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Pemasok</span>.</li>
+    <li><span class="ui">No. faktur pemasok</span>: wajib, sesuai faktur dari pemasok.</li>
+    <li><span class="ui">No. faktur pajak masukan</span>: nomor faktur pajak dari pemasok, bila ada.</li>
+    <li><span class="ui">Jatuh tempo</span>: kosongkan agar mengikuti termin pemasok.</li>
+    <li><span class="ui">Akun biaya</span>: akun yang dibebani. Tagihan tanpa pesanan tidak menambah stok.</li>
+  </ol>
+  <div class="callout warn"><b>Perhatian</b>Barang yang harus masuk stok jangan dicatat lewat tagihan tanpa pesanan. Buatlah pesanan pembelian dan penerimaan barang agar stok dan harga pokoknya benar.</div>
+
+  <h3>Pencocokan otomatis dan tagihan ditahan</h3>
+  <p>Saat tagihan dari pesanan diposting, sistem mencocokkan jumlah dengan barang yang diterima dan harga dengan pesanan. Bila selisih harga lebih besar dari toleransi (bawaannya 2%), tagihan tidak ditolak melainkan berstatus <span class="ui">Ditahan</span> dan alasannya dicatat. Orang yang berwenang menyetujui utang diberi tahu.</p>
+  <div class="callout rule"><b>Aturan</b>Tagihan yang ditahan tidak bisa dibayar. Hanya pihak berwenang yang boleh memakai <span class="ui">Lepas tahanan</span> (alasan wajib diisi), dan orang itu tidak boleh orang yang memposting tagihannya. Tagihan yang ditahan tetap dihitung sebagai utang di Umur Utang.</div>
+
+  <h3>Membaca halaman tagihan</h3>
+  <figure class="fig"><img src="../shots/s6-tagihan-detail.jpg"><figcaption>Tagihan yang sudah diposting dan dibayar sebagian.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Retur</span>: membuat retur pembelian dari tagihan ini (lihat bagian Retur Pembelian).</li>
+    <li><span class="ui">No. faktur pajak</span>: melengkapi nomor faktur pajak masukan setelah tagihan diposting.</li>
+    <li><span class="ui">Pesanan pembelian</span> asal tagihan (tautan).</li>
+    <li><span class="ui">Status</span>. Di sini <span class="ui">Lewat jatuh tempo</span> karena masih ada sisa setelah tanggal jatuh tempo.</li>
+    <li><span class="ui">Rincian tagihan</span>: barang, harga, serta ringkasan <span class="ui">Dibayar</span> dan <span class="ui">Sisa</span>. Di bawahnya ada daftar <span class="ui">Pembayaran</span> yang sudah dilakukan.</li>
+  </ol>
+  <p>Tombol lain yang muncul menurut keadaan tagihan: <span class="ui">Ubah</span>, <span class="ui">Posting</span>, dan <span class="ui">Hapus</span> untuk draf; <span class="ui">Pakai piutang pemasok</span> bila pemasok punya saldo kredit; dan <span class="ui">Batalkan tagihan</span> (alasan wajib) yang hanya bisa dipakai bila tagihan belum dibayar sama sekali dan tidak sedang diajukan pembayarannya. Membatalkan tagihan mengembalikan jumlah ditagih di pesanan dan membalik jurnalnya.</p>
+
+  <h2>Pembayaran Pemasok</h2>
+  <p>Pembayaran diajukan oleh satu orang dan disetujui oleh orang lain. Pemisahan tugas ini mencegah satu orang mengajukan dan mencairkan pembayaran sendirian.</p>
+  <figure class="fig half"><img src="../shots/s6-bayar-daftar.jpg"><figcaption>Daftar pembayaran pemasok.</figcaption></figure>
+  <ol class="marks"><li>Tombol <span class="ui">Ajukan pembayaran</span>. Kolom <span class="ui">Status</span>: <span class="ui">Menunggu persetujuan</span>, <span class="ui">Dibayar</span>, atau <span class="ui">Dibatalkan</span>.</li></ol>
+
+  <h3>Mengajukan pembayaran</h3>
+  <ol class="steps">
+    <li>Klik <span class="ui">Ajukan pembayaran</span>.</li>
+    <li>Pilih <span class="ui">Pemasok</span>; daftar tagihan hanya menampilkan tagihan pemasok itu yang masih punya sisa.</li>
+    <li>Isi <span class="ui">Tanggal bayar</span>, pilih <span class="ui">Cara bayar</span> (bawaan <span class="ui">Transfer bank</span>), dan bila perlu <span class="ui">Dibayar dari akun kas/bank</span> serta <span class="ui">Referensi (no. transfer / giro)</span>.</li>
+    <li>Di <span class="ui">Tagihan yang dibayar</span>, pilih <span class="ui">Tagihan</span> dan isi <span class="ui">Jumlah</span> (tidak boleh melebihi sisa). Klik <span class="ui">Tambah tagihan</span> untuk membayar beberapa tagihan sekaligus.</li>
+    <li>Klik <span class="ui">Ajukan</span>.</li>
+  </ol>
+  <figure class="fig"><img src="../shots/s6-bayar-form.jpg"><figcaption>Formulir pengajuan pembayaran.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Pemasok</span>: pilih dahulu, karena daftar tagihan bergantung padanya.</li>
+    <li><span class="ui">Cara bayar</span>: transfer bank, tunai, dan lainnya.</li>
+    <li><span class="ui">Dibayar dari akun kas/bank</span>: bila kosong, dipilih otomatis menurut cara bayar.</li>
+    <li><span class="ui">Tagihan yang dibayar</span>: satu pembayaran bisa melunasi beberapa tagihan, asal pemasok dan mata uangnya sama. Tagihan yang ditahan tidak bisa dipilih.</li>
+    <li>Pengingat bahwa pembayaran menunggu persetujuan orang lain yang berwenang.</li>
+  </ol>
+
+  <h3>Menyetujui atau membatalkan</h3>
+  <ol class="steps">
+    <li>Penyetuju membuka pembayaran berstatus <span class="ui">Menunggu persetujuan</span> (dari daftar, notifikasi, atau bagian Persetujuan di HP).</li>
+    <li>Siapkan dulu transfer atau giro sesuai rekening pemasok, lalu klik <span class="ui">Setujui dan bayar</span> dan konfirmasi.</li>
+    <li>Atau klik <span class="ui">Batalkan</span> dan isi alasan. Pembayaran yang belum disetujui bisa dibatalkan oleh pembuatnya atau oleh penyetuju.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Pembuat pembayaran tidak bisa menyetujui pembayarannya sendiri. Saat disetujui, sistem memeriksa ulang tagihannya, menandai tagihan terbayar sebesar jumlah yang dialokasikan, dan mencatat jurnal: utang usaha berkurang, kas atau bank berkurang.</div>
+  <figure class="fig half"><img src="../shots/s6-bayar-detail.jpg"><figcaption>Pembayaran yang sudah dibayar.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Diajukan oleh</span>: pembuat pengajuan.</li>
+    <li><span class="ui">Disetujui pada</span>: waktu persetujuan dan pembayaran.</li>
+    <li><span class="ui">Tagihan yang dibayar</span>: tagihan dan jumlah yang dilunasi. Klik nomor tagihan untuk membukanya.</li>
+  </ol>
+
+  <h2>Retur Pembelian</h2>
+  <p>Bila barang yang sudah ditagih ternyata rusak atau salah, kembalikan ke pemasok lewat retur pembelian. Retur selalu dibuat dari halaman tagihan, yaitu tombol <span class="ui">Retur</span> pada tagihan berstatus <span class="ui">Belum dibayar</span>, <span class="ui">Dibayar sebagian</span>, atau <span class="ui">Ditahan</span>.</p>
+  <ol class="steps">
+    <li>Buka tagihan, klik <span class="ui">Retur</span>.</li>
+    <li>Pada <span class="ui">Barang yang diretur</span>, isi <span class="ui">Jumlah retur</span> untuk tiap barang (tidak melebihi <span class="ui">Bisa diretur</span>). Untuk barang bernomor seri pilih nomor serinya lewat <span class="ui">Pilih nomor seri</span>; untuk barang berbatch pilih batchnya.</li>
+    <li>Pastikan <span class="ui">Barang keluar dari gudang</span> tercentang untuk barang yang fisiknya dikirim kembali, dan pilih <span class="ui">Gudang asal</span>.</li>
+    <li>Isi <span class="ui">Tanggal retur</span> dan <span class="ui">Alasan</span>, lalu klik <span class="ui">Catat retur</span>.</li>
+  </ol>
+  <figure class="fig"><img src="../shots/s6-retur-form.jpg"><figcaption>Formulir retur pembelian atas sebuah tagihan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Bisa diretur</span>: sisa jumlah yang masih boleh dikembalikan.</li>
+    <li><span class="ui">Jumlah retur</span>. Kolom terkunci pada barang bernomor seri, jumlahnya mengikuti nomor seri yang dipilih.</li>
+    <li><span class="ui">Tanggal retur</span>: tidak boleh sebelum tanggal tagihan dan tidak boleh di masa depan.</li>
+    <li><span class="ui">Alasan</span>: wajib. Kotak biru di bawahnya memperkirakan nilai retur dan sisa tagihan saat ini.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Barang yang punya stok wajib dikeluarkan dari gudang saat retur; sistem menolak bila tidak. Stok keluar pada harga pokok rata-rata. Barang bernomor seri yang diretur berstatus <span class="ui">Dikembalikan ke pemasok</span>. Baris jasa hanya mengurangi nilai tagihan.</div>
+  <p>Nilai retur pertama-tama mengurangi sisa tagihan. Bila retur lebih besar dari sisa tagihan (mis. tagihan sudah sebagian dibayar), kelebihannya menjadi <span class="ui">Piutang ke pemasok</span>, yaitu saldo kredit yang bisa dipakai pada tagihan lain pemasok yang sama lewat tombol <span class="ui">Pakai piutang pemasok</span>, atau diterima kembali dalam bentuk uang lewat <span class="ui">Terima kembali dana</span>.</p>
+  <figure class="fig"><img src="../shots/s6-retur-detail.jpg"><figcaption>Retur pembelian yang sudah dicatat.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Batalkan retur</span>: hanya bisa bila saldo kredit belum dipakai. Stok dikembalikan dan jurnal dibalik.</li>
+    <li><span class="ui">Piutang ke pemasok</span>: bagian retur yang melebihi sisa tagihan. Pada contoh ini nilainya Rp0 karena seluruh retur mengurangi sisa tagihan.</li>
+    <li><span class="ui">Lihat jurnal</span>: membuka jurnal otomatis retur ini.</li>
+  </ol>
+  <p>Bila retur menyisakan <span class="ui">Piutang ke pemasok</span>, tombol <span class="ui">Terima kembali dana</span> muncul di atas halaman: gunakan untuk mencatat pemasok mengembalikan uang. Akan diminta jumlah, akun kas atau bank, dan tanggal.</p>
+  <figure class="fig half"><img src="../shots/s6-retur-daftar.jpg"><figcaption>Daftar retur pembelian.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Dokumen asal</span>: tagihan yang diretur.</li>
+    <li><span class="ui">Piutang ke pemasok</span>: saldo kredit yang dihasilkan retur.</li>
+    <li><span class="ui">Status</span>: <span class="ui">Berlaku</span> atau <span class="ui">Dibatalkan</span>.</li>
+  </ol>
+
+  <h2>Umur Utang</h2>
+  <p><span class="ui">Umur Utang</span> menunjukkan utang yang belum lunas per pemasok, dikelompokkan menurut lamanya sejak jatuh tempo. Tagihan yang ditahan ikut dihitung.</p>
+  <figure class="fig half"><img src="../shots/s6-umur.jpg"><figcaption>Laporan umur utang.</figcaption></figure>
+  <ol class="marks">
+    <li>Tombol <span class="ui">Excel</span>: mengunduh laporan sebagai berkas Excel.</li>
+    <li>Tombol <span class="ui">PDF</span>: mengunduh laporan sebagai PDF. Tombol <span class="ui">Cetak</span> di sebelahnya mencetak halaman ini.</li>
+    <li>Kolom kelompok umur: <span class="ui">Belum jatuh tempo</span>, <span class="ui">1–30 hari</span>, <span class="ui">31–60 hari</span>, <span class="ui">61–90 hari</span>, dan <span class="ui">&gt; 90 hari</span>, dihitung dari tanggal jatuh tempo. Baris <span class="ui">Total</span> di bawah menjumlahkan seluruh pemasok.</li>
+  </ol>
+  <p>Berkas unduhan diberi nama <b>umur-utang</b> diikuti tanggal. Laporan ini juga muncul sebagai grafik <span class="ui">Umur utang usaha</span> di dasbor bagi peran keuangan.</p>
+
+  <h2>Aturan Pembelian</h2>
+  <p>Menu <span class="ui">Aturan Pembelian</span> mengatur batas dan teks bawaan. Hanya peran yang diberi hak pengaturan pembelian yang melihat menu ini.</p>
+  <figure class="fig half"><img src="../shots/s6-aturan.jpg"><figcaption>Aturan Pembelian.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Pesanan pembelian di atas (Rp) butuh persetujuan</span>: batas nilai (termasuk PPN). Di bawah angka ini pesanan langsung disetujui saat diajukan. Bawaannya Rp 10.000.000.</li>
+    <li><span class="ui">Toleransi selisih harga tagihan (%)</span>: tagihan yang harganya berbeda dari pesanan lebih dari angka ini ditahan sampai dilepas pihak berwenang. Bawaannya 2.</li>
+    <li><span class="ui">Syarat bawaan di pesanan pembelian</span>: teks yang otomatis terisi di setiap pesanan baru dan tercetak di PDF.</li>
+  </ol>
+  <div class="callout warn"><b>Perhatian</b>Perubahan batas hanya berlaku untuk pesanan yang diajukan sesudahnya. Pertimbangkan dengan manajemen sebelum mengubah angka ini, karena ia menentukan seberapa banyak pembelian yang butuh persetujuan.</div>
+
+  <h2>Kapan stok dan jurnal terbentuk</h2>
+  <p>Tabel berikut merangkum akibat setiap dokumen. Semua jurnal dibuat otomatis, sehingga Anda tidak perlu membuat jurnal manual untuk pembelian.</p>
+  <table class="tbl">
+    <tr><th>Peristiwa</th><th>Stok</th><th>Jurnal otomatis</th></tr>
+    <tr><td>Pesanan pembelian disetujui</td><td>Tidak berubah</td><td>Tidak ada</td></tr>
+    <tr><td>Penerimaan barang diposting</td><td>Bertambah</td><td>Debit Persediaan barang dagang, kredit Barang diterima belum ditagih</td></tr>
+    <tr><td>Tagihan dari pesanan diposting</td><td>Tidak berubah</td><td>Debit Barang diterima belum ditagih (dan Selisih harga pembelian bila harga berbeda), debit PPN masukan, kredit Utang usaha</td></tr>
+    <tr><td>Tagihan langsung diposting</td><td>Tidak berubah</td><td>Debit akun biaya yang dipilih, debit PPN masukan, kredit Utang usaha</td></tr>
+    <tr><td>Pembayaran disetujui</td><td>Tidak berubah</td><td>Debit Utang usaha, kredit Kas/Bank</td></tr>
+    <tr><td>Retur pembelian dicatat</td><td>Berkurang</td><td>Debit Utang usaha (dan Piutang ke pemasok bila ada kelebihan), kredit Persediaan dan PPN masukan</td></tr>
+    <tr><td>Tagihan atau retur dibatalkan</td><td>Retur dibatalkan: stok kembali</td><td>Jurnal pembalik</td></tr>
+  </table>
+  <div class="callout rule"><b>Aturan</b>Dokumen bertanggal sebelum tanggal mulai pembukuan tidak dijurnal. Setiap dokumen hanya dijurnal satu kali. Bagan akun dan cara membaca jurnal dibahas di Bab 7.</div>
+
+  <h2>Pengingat otomatis dan dasbor</h2>
+  <p>Setiap hari sistem mengirim notifikasi: <span class="ui">Tagihan pemasok jatuh tempo</span> (tagihan yang jatuh tempo dalam tiga hari atau sudah lewat) kepada pengurus utang, dan <span class="ui">Barang pesanan terlambat</span> kepada pembuat pesanan. Pada dasbor, bagian <span class="ui">Perlu tindakan Anda</span> memuat tugas yang relevan dengan peran Anda:</p>
+  <ul>
+    <li>Pesanan pembelian menunggu persetujuan Anda.</li>
+    <li>Pesanan lewat tanggal harapan tetapi barang belum datang.</li>
+    <li>Tagihan pemasok ditahan karena selisih harga.</li>
+    <li>Pembayaran pemasok menunggu persetujuan Anda.</li>
+    <li>Tagihan pemasok lewat jatuh tempo.</li>
+  </ul>
+  <figure class="fig half"><img src="../shots/s6-dasbor-keuangan.jpg"><figcaption>Dasbor staf keuangan.</figcaption></figure>
+  <ol class="marks">
+    <li>Angka <span class="ui">Utang usaha</span>: total utang yang belum lunas, beserta banyaknya tagihan dan yang sudah lewat jatuh tempo.</li>
+    <li><span class="ui">Tagihan pemasok lewat jatuh tempo</span>: klik untuk langsung membuka daftar tagihannya.</li>
+  </ol>
+  <p>Penyetuju juga bisa menyetujui pesanan pembelian dan pembayaran pemasok dari HP lewat bagian Persetujuan (Bab 2).</p>
+
+  <h2>Pertanyaan yang sering muncul</h2>
+  <h3>Tombol Setujui tidak muncul di pesanan saya.</h3>
+  <p>Pesanan harus berstatus <span class="ui">Menunggu persetujuan</span>, Anda harus berhak menyetujui pembelian, dan Anda tidak boleh pembuat pesanan itu. Minta atasan atau penyetuju lain yang membukanya.</p>
+  <h3>Mengapa tagihan saya berstatus Ditahan?</h3>
+  <p>Harga di faktur berbeda dari harga pesanan melebihi toleransi. Alasan lengkapnya tertulis di halaman tagihan. Periksa kembali faktur dan pesanan; bila memang benar, minta pihak berwenang memakai <span class="ui">Lepas tahanan</span>.</p>
+  <h3>Barang sudah diterima tetapi tagihan tidak bisa dibuat.</h3>
+  <p>Pastikan penerimaan barangnya sudah <span class="ui">Diposting</span>, bukan masih draf, dan nomor faktur pemasok belum pernah dicatat untuk pemasok yang sama.</p>
+  <h3>Pembayaran sudah diajukan tetapi belum terbayar.</h3>
+  <p>Pembayaran baru sah setelah disetujui orang lain yang berwenang. Pantau statusnya di <span class="ui">Pembayaran Pemasok</span>; bila perlu, batalkan dan ajukan ulang dengan data yang benar.</p>
+  <h3>Pesanan sudah diterima sebagian dan sisanya tidak akan dikirim.</h3>
+  <p>Klik <span class="ui">Tutup pesanan</span> pada pesanan itu agar tidak lagi muncul sebagai pesanan terlambat.</p>
+</section>

@@ -1,0 +1,394 @@
+<section class="bab" data-no="8">
+  <div class="bab-head">
+    <span class="no">Bab 8</span>
+    <h1>SDM</h1>
+    <p class="lead">Mengelola data karyawan, absensi, cuti, lembur, klaim biaya, perjalanan dinas, pinjaman, jadwal shift, penilaian kinerja, rekrutmen, dan pengumuman.</p>
+    <div class="in"><span>Karyawan</span><span>Absensi</span><span>Cuti &amp; Izin</span><span>Lembur</span><span>Klaim Biaya</span><span>Perjalanan Dinas</span><span>Pinjaman</span><span>Jadwal Shift</span><span>Penilaian Kinerja</span><span>Rekrutmen</span></div>
+  </div>
+
+  <h2>Gambaran SDM dan hak akses</h2>
+  <p>Menu <span class="ui">SDM</span> dipakai dua jenis orang. <b>Karyawan biasa</b> memakainya untuk urusan sendiri: absen, mengajukan cuti, lembur, klaim biaya, dan pinjaman. <b>Atasan dan tim SDM</b> memakainya untuk memeriksa dan memutuskan pengajuan orang lain. Pengaturan yang menjadi dasar semuanya (departemen, lokasi, jadwal kerja, hari libur, jenis cuti) ada di menu <span class="ui">Pengaturan SDM</span>.</p>
+
+  <p>Agar karyawan bisa absen dan mengajukan sesuatu, ia harus punya <b>data karyawan yang terhubung ke akun login</b> dan berstatus Aktif. Akun tanpa data karyawan (misalnya Admin Sistem) tidak punya menu <span class="ui">Absen Saya</span> dan tidak ikut penggajian.</p>
+
+  <h3>Apa yang terlihat: "tim" atau "semua"</h3>
+  <p>Setiap daftar di SDM hanya menampilkan baris yang boleh Anda lihat. Aturannya sama untuk absensi, cuti, lembur, koreksi absen, klaim, dan pinjaman:</p>
+  <table class="tbl">
+    <tr><th>Anda punya</th><th>Anda melihat</th></tr>
+    <tr><td>Hak "kelola" (tim SDM), misalnya <span class="ui">absensi.kelola</span>, <span class="ui">cuti.kelola</span></td><td>Semua karyawan</td></tr>
+    <tr><td>Hak "tim", misalnya <span class="ui">absensi.lihat-tim</span>, <span class="ui">cuti.setujui-tim</span> (atasan)</td><td>Diri sendiri dan seluruh bawahan, langsung maupun tidak langsung</td></tr>
+    <tr><td>Tidak ada hak khusus</td><td>Hanya data Anda sendiri</td></tr>
+  </table>
+  <div class="callout rule"><b>Aturan</b>Baris di luar cakupan Anda tidak muncul di daftar dan, bila alamatnya dibuka paksa, aplikasi menjawab "tidak ditemukan". Tak seorang pun dapat memutuskan pengajuannya sendiri. Atasan hanya dapat memutuskan pengajuan <b>bawahannya</b>.</div>
+
+  <h3>Peran bawaan</h3>
+  <table class="tbl">
+    <tr><th>Peran</th><th>Yang bisa dikerjakan di SDM</th></tr>
+    <tr><td>Direktur</td><td>Semua hak.</td></tr>
+    <tr><td>Manajer</td><td>Melihat absensi tim; menyetujui cuti, lembur, klaim, dan pinjaman bawahan; menyetujui perjalanan dinas.</td></tr>
+    <tr><td>SDM</td><td>Mengelola karyawan (termasuk data sensitif), absensi, cuti, lembur, klaim, pinjaman, pengumuman, penilaian kinerja, rekrutmen, dan Pengaturan SDM; melihat semua perjalanan dinas.</td></tr>
+    <tr><td>Keuangan</td><td>Mencairkan perjalanan dinas, klaim biaya, dan pinjaman lewat voucher.</td></tr>
+    <tr><td>Karyawan</td><td>Hanya urusan sendiri (absen, ajuan, slip gaji).</td></tr>
+  </table>
+  <p>Hak tiap peran dapat diubah Direktur di menu Pengguna dan Peran (lihat bab Pengaturan Sistem). Tabel di atas adalah pengaturan awal.</p>
+
+  <h3>Alur persetujuan sekilas</h3>
+  <table class="tbl">
+    <tr><th>Pengajuan</th><th>Tahap</th><th>Siapa yang memutuskan</th></tr>
+    <tr><td>Cuti &amp; Izin</td><td>2 tahap</td><td>Atasan, lalu SDM. SDM boleh memutuskan di tahap mana pun.</td></tr>
+    <tr><td>Lembur, Koreksi Absen, Klaim Biaya, Pinjaman</td><td>1 tahap</td><td>Atasan (bawahan saja) atau SDM.</td></tr>
+    <tr><td>Perjalanan Dinas</td><td>1 atau 2 tahap</td><td>Atasan yang Anda pilih di formulir; bila ada atasan akhir, ia memutuskan tahap kedua.</td></tr>
+  </table>
+  <p>Pengajuan yang ditolak selalu wajib disertai alasan; alasan itu terlihat oleh pemohon.</p>
+
+  <!-- ===================== KARYAWAN ===================== -->
+  <h2>Karyawan</h2>
+  <p>Menu <span class="ui">SDM › Karyawan</span> adalah data induk: data pribadi, data kepegawaian, data sensitif, riwayat kontrak, dan dokumen setiap karyawan.</p>
+  <p><b>Dapat dikerjakan oleh:</b> SDM dan Direktur (mengubah). Melihat daftar dan detail membutuhkan hak <span class="ui">karyawan.lihat</span>; tanpa hak itu Anda hanya melihat data diri sendiri. Tab <span class="ui">Data sensitif</span> hanya bagi pemegang hak <span class="ui">karyawan.data-sensitif</span> (SDM dan Direktur).</p>
+
+  <figure class="fig half"><img src="../shots/sdm-karyawan.jpg"><figcaption>Daftar karyawan.</figcaption></figure>
+  <ol class="marks">
+    <li>Pencarian berdasarkan NIK karyawan (nomor induk) atau nama.</li>
+    <li>Filter status. Bawaannya <span class="ui">Aktif</span>; hapus filter ini untuk melihat karyawan yang sudah berhenti.</li>
+    <li>Tombol <span class="ui">Tambah</span> untuk karyawan baru.</li>
+    <li>Kolom <span class="ui">Atasan</span>: atasan langsung yang menyetujui cuti, lembur, dan koreksi absen karyawan itu.</li>
+  </ol>
+
+  <h3>Menambah karyawan</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">SDM › Karyawan</span>, klik <span class="ui">Tambah</span>.</li>
+    <li>Isi tab <span class="ui">Data pribadi</span> (nama, jenis kelamin, tanggal lahir, status perkawinan, tanggungan, kontak, kontak darurat, foto).</li>
+    <li>Pindah ke tab <span class="ui">Kepegawaian</span> dan isi departemen, jabatan, atasan langsung, status kepegawaian, tanggal masuk, jadwal kerja, lokasi kerja, dan tipe absen.</li>
+    <li>Isi tab <span class="ui">Data sensitif</span> (NIK KTP, NPWP, BPJS, rekening bank). Data ini dipakai penggajian.</li>
+    <li>Klik <span class="ui">Simpan</span>. Nomor induk (<span class="ui">NIK Karyawan</span>) terisi otomatis dengan pola KMS-0001 bila Anda mengosongkannya.</li>
+  </ol>
+
+  <figure class="fig half"><img src="../shots/sdm-karyawan-kepegawaian.jpg"><figcaption>Tab Kepegawaian pada formulir karyawan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Akun login</span>: akun yang dipakai karyawan masuk ke aplikasi. Bisa juga dibuat kemudian dari halaman karyawan.</li>
+    <li><span class="ui">Atasan langsung</span>: penyetuju tahap pertama. Bila kosong atau atasan tidak punya akun, pengajuan cuti langsung menunggu SDM.</li>
+    <li><span class="ui">Status kepegawaian</span>: Masa percobaan, PKWT (kontrak), PKWTT (tetap), Magang, atau Harian lepas.</li>
+    <li><span class="ui">Lokasi kerja</span>: wajib untuk tipe absen Kantor.</li>
+    <li><span class="ui">Tipe absen</span>: <span class="ui">Kantor (dibatasi radius lokasi)</span>, <span class="ui">Lapangan (bebas lokasi, lokasi dicatat)</span>, atau <span class="ui">Tidak wajib absen</span> (karyawan itu tidak punya menu absen dan tidak dihitung alfa).</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Data sensitif disimpan terenkripsi dan tidak dicatat di log audit. NIK (KTP) harus 16 angka, NPWP 15 atau 16 angka, nomor BPJS 10 sampai 13 angka, dan nomor rekening 6 sampai 20 angka. Tanggal lahir minimal 15 tahun lalu, jumlah tanggungan 0 sampai 3, ukuran foto paling besar 4 MB. Tanpa NIK atau NPWP yang sah, PPh 21 karyawan dikenai tarif 120% (lihat Bab 9).</div>
+
+  <h3>Halaman detail karyawan</h3>
+  <figure class="fig narrow"><img src="../shots/sdm-karyawan-detail.jpg"><figcaption>Detail karyawan (contoh: karyawan yang belum punya akun login).</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Ubah</span>: kembali ke formulir.</li>
+    <li><span class="ui">Buat akun</span>: membuatkan akun login (tampil bila karyawan belum punya akun).</li>
+    <li><span class="ui">Berhenti</span>: mencatat karyawan keluar.</li>
+    <li>Bagian <span class="ui">Data sensitif</span> (hanya tampil bagi yang berhak).</li>
+    <li>Bagian <span class="ui">Riwayat kontrak</span> dengan tombol <span class="ui">Tambah kontrak</span>, dan bagian <span class="ui">Dokumen</span> di bawahnya.</li>
+  </ol>
+
+  <h3>Membuat akun login</h3>
+  <ol class="steps">
+    <li>Buka detail karyawan, klik <span class="ui">Buat akun</span>.</li>
+    <li>Isi <span class="ui">Email kerja</span>. Peran otomatis <span class="ui">Karyawan</span>.</li>
+    <li>Simpan. Aplikasi mengirim surel agar karyawan menyetel kata sandinya sendiri.</li>
+  </ol>
+  <h3>Mencatat karyawan berhenti</h3>
+  <ol class="steps">
+    <li>Buka detail karyawan, klik <span class="ui">Berhenti</span>.</li>
+    <li>Pilih <span class="ui">Jenis</span> (Mengundurkan diri atau Diberhentikan), isi <span class="ui">Tanggal berhenti</span> dan <span class="ui">Alasan</span>.</li>
+    <li>Simpan. Status karyawan berubah dan akun loginnya dinonaktifkan.</li>
+  </ol>
+  <div class="callout warn"><b>Perhatian</b>Akun admin tingkat atas tidak bisa diberhentikan lewat fitur ini. Bila karyawan masih punya pinjaman, sisanya dilunasi otomatis pada gaji terakhir (lihat bagian Pinjaman Karyawan dan Bab 9).</div>
+
+  <h3>Kontrak dan dokumen</h3>
+  <ol class="steps">
+    <li>Di bagian <span class="ui">Riwayat kontrak</span>, klik <span class="ui">Tambah kontrak</span>.</li>
+    <li>Pilih jenis, isi <span class="ui">Nomor perjanjian</span> dan tanggal <span class="ui">Mulai</span>. <span class="ui">Berakhir</span> wajib untuk PKWT, magang, dan masa percobaan.</li>
+    <li>Simpan. Kontrak paling baru otomatis memperbarui status kepegawaian dan tanggal kontrak berakhir pada data karyawan.</li>
+  </ol>
+  <p>Di bagian <span class="ui">Dokumen</span> Anda dapat mengunggah berkas karyawan (KTP, ijazah, surat kontrak, dan sebagainya): format PDF, JPG, PNG, WEBP, DOC, atau DOCX, paling besar 8 MB per berkas, hingga 20 berkas per karyawan.</p>
+
+  <!-- ===================== PENGATURAN SDM ===================== -->
+  <h2>Pengaturan SDM</h2>
+  <p>Menu <span class="ui">Pengaturan SDM</span> berisi data dasar yang dipakai semua fitur SDM. <b>Dapat dikerjakan oleh:</b> SDM dan Direktur (hak <span class="ui">sdm.pengaturan</span>). Siapkan bagian ini lebih dulu sebelum karyawan mulai absen.</p>
+
+  <h3>Departemen</h3>
+  <p>Buka <span class="ui">Pengaturan SDM › Departemen</span>, klik <span class="ui">Tambah</span>, isi nama dan kode, lalu simpan. Departemen yang sudah dipakai karyawan tidak bisa dihapus.</p>
+
+  <h3>Lokasi Kerja</h3>
+  <p>Lokasi kerja adalah titik kantor beserta radius absen untuk karyawan bertipe Kantor.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">Pengaturan SDM › Lokasi Kerja</span>, klik <span class="ui">Tambah</span>.</li>
+    <li>Isi nama lokasi dan alamat. Untuk koordinat, klik kanan titik kantor di Google Maps lalu salin dua angka: yang pertama untuk <span class="ui">Lintang (latitude)</span>, yang kedua untuk <span class="ui">Bujur (longitude)</span>.</li>
+    <li>Atur <span class="ui">Radius absen (meter)</span> dan <span class="ui">Zona waktu</span>, biarkan <span class="ui">Aktif</span> menyala, lalu <span class="ui">Simpan</span>.</li>
+  </ol>
+  <p>Lokasi yang masih dipakai karyawan tidak bisa dihapus. Tombol <span class="ui">Tambah dari lokasi saya</span> mengisi koordinat dari posisi perangkat yang Anda pakai.</p>
+
+  <h3>Jadwal Kerja</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Pengaturan SDM › Jadwal Kerja</span>, klik <span class="ui">Tambah</span>.</li>
+    <li>Isi <span class="ui">Nama jadwal</span>, pilih <span class="ui">Hari kerja</span>, <span class="ui">Jam masuk</span>, <span class="ui">Jam pulang</span>, <span class="ui">Istirahat (menit)</span> (0 sampai 240), dan <span class="ui">Toleransi terlambat (menit)</span> (0 sampai 120).</li>
+    <li>Nyalakan <span class="ui">Jadwal bawaan karyawan baru</span> bila jadwal ini dipakai otomatis untuk karyawan yang baru ditambahkan, lalu simpan.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Karyawan dianggap terlambat bila absen masuk melewati jam masuk ditambah toleransi. Jadwal yang masih dipakai karyawan tidak bisa dihapus.</div>
+
+  <h3>Hari Libur</h3>
+  <p>Hari libur tidak dihitung sebagai hari kerja di rekap absensi dan penggajian. Jenisnya: <span class="ui">Libur nasional</span>, <span class="ui">Cuti bersama</span>, dan <span class="ui">Libur perusahaan</span>.</p>
+  <figure class="fig half"><img src="../shots/sdm-hari-libur.jpg"><figcaption>Daftar hari libur.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Tempel daftar</span>: menempelkan daftar libur dari kalender resmi sekaligus.</li>
+    <li><span class="ui">Isi libur tetap</span>: mengisi libur nasional yang tanggalnya tetap (1 Januari, 1 Mei, 1 Juni, 17 Agustus, 25 Desember).</li>
+    <li>Tombol panah pada baris <span class="ui">Cuti bersama</span> (<span class="ui">Potong cuti</span>): memotong 1 hari saldo cuti tahunan semua karyawan aktif yang punya saldo.</li>
+  </ol>
+  <div class="callout warn"><b>Perhatian</b>Libur nasional yang tanggalnya berubah tiap tahun (misalnya Idulfitri) tidak diisi otomatis; masukkan sendiri dari SKB resmi pemerintah. <span class="ui">Potong cuti</span> aman dijalankan ulang: karyawan yang sudah terpotong untuk tanggal itu tidak dipotong dua kali.</div>
+
+  <h3>Aturan Cuti &amp; Absensi</h3>
+  <figure class="fig narrow"><img src="../shots/sdm-aturan.jpg"><figcaption>Aturan Cuti &amp; Absensi.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Hak cuti per tahun (hari kerja)</span>: bawaan 12, dan tidak boleh di bawah 12 hari kerja menurut UU 13/2003. <span class="ui">Hak hangus setelah (bulan)</span> bawaan 12; 0 berarti tidak hangus.</li>
+    <li><span class="ui">Wajib foto selfie saat absen</span>. Di sebelahnya: <span class="ui">Akurasi GPS terburuk yang diterima (meter)</span> (bawaan 200) dan <span class="ui">Mulai wajib absen sejak</span> (hari sebelum tanggal ini tidak dihitung alfa di rekap).</li>
+    <li><span class="ui">Koreksi absen paling lama (hari setelah kejadian)</span>: bawaan 14.</li>
+    <li><span class="ui">Lembur boleh diajukan paling lama (hari setelah kejadian)</span>: bawaan 7. Batas jam lembur mengikuti PP 35/2021 dan tidak bisa diubah: di hari kerja 4 jam sehari dan 18 jam seminggu, di hari libur 11 jam sehari.</li>
+  </ol>
+
+  <!-- ===================== ABSENSI ===================== -->
+  <h2>Absensi</h2>
+  <h3>Absen Saya (karyawan)</h3>
+  <p><b>Dapat dikerjakan oleh:</b> semua karyawan yang punya data karyawan dan tidak berstatus "Tidak wajib absen". Absen bisa lewat komputer atau, lebih lazim, lewat aplikasi di HP (menu <span class="ui">Absen</span> di tengah bilah bawah).</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">SDM › Absen Saya</span>.</li>
+    <li>Izinkan browser membaca lokasi Anda saat diminta.</li>
+    <li>Bila aplikasi meminta foto, ambil foto selfie di kolom <span class="ui">Foto selfie</span>.</li>
+    <li>Klik <span class="ui">Absen Masuk</span> saat tiba. Saat pulang, klik <span class="ui">Absen Pulang</span> (tombol yang sama berganti nama).</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/sdm-absen-saya.jpg"><figcaption>Absen Saya. Contoh ini diambil sesudah absen masuk, sehingga tombolnya Absen Pulang.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Foto selfie</span>: tampil bila aturan selfie menyala.</li>
+    <li>Tombol absen. Di bawahnya tertulis batas radius dari lokasi kerja.</li>
+    <li><span class="ui">Ajukan koreksi absen</span>, bersama <span class="ui">Ajukan cuti / izin</span> dan <span class="ui">Ajukan lembur</span>.</li>
+    <li><span class="ui">14 hari terakhir</span>: jam masuk dan pulang Anda; keterlambatan ditandai merah.</li>
+  </ol>
+  <div class="phones cap-num">
+    <figure><img src="../shots/m-absen.jpg"><figcaption>Layar Absen di aplikasi HP: peta radius kantor, tombol Pulang, lokasi, dan selfie</figcaption></figure>
+  </div>
+  <div class="callout rule"><b>Aturan</b>Jam yang tercatat adalah jam server, bukan jam HP. Tipe <b>Kantor</b>: absen hanya diterima bila Anda berada dalam radius lokasi kerja (toleransi akurasi GPS sampai 50 meter). Tipe <b>Lapangan</b>: bebas lokasi, tetapi lokasi Anda dicatat dan Anda diminta menulis catatan. Absen ditolak bila akurasi GPS lebih buruk dari batas di Aturan Cuti &amp; Absensi, atau bila Anda sedang dalam cuti yang sudah disetujui. Absen masuk yang belum ditutup berlaku sampai 20 jam.</div>
+  <div class="callout tip"><b>Tips</b>Bila lokasi ditolak, periksa izin lokasi browser dan nyalakan GPS. Bila tetap bermasalah atau Anda lupa absen pulang, ajukan koreksi absen (bagian Koreksi Absen).</div>
+
+  <h3>Riwayat Absensi</h3>
+  <p><b>Dapat dikerjakan oleh:</b> SDM dan Direktur (semua karyawan); Manajer (tim sendiri); karyawan (hanya data sendiri). Halaman ini hanya untuk dibaca.</p>
+  <figure class="fig half"><img src="../shots/sdm-riwayat.jpg"><figcaption>Riwayat Absensi, dilihat oleh atasan (hanya tim sendiri).</figcaption></figure>
+  <ol class="marks">
+    <li>Filter <span class="ui">Periode</span>. Filter lain: <span class="ui">Karyawan</span>, <span class="ui">Belum absen pulang</span>, <span class="ui">Terlambat</span>.</li>
+    <li>Kotak pencarian.</li>
+    <li>Klik sebuah baris untuk membuka detail absensi: bagian <span class="ui">Ringkasan</span> memuat jam masuk, jam pulang, jam kerja, jarak dari lokasi kerja, dan sumber catatan, disertai foto selfie dan peta bila ada.</li>
+  </ol>
+
+  <h3>Rekap Absensi Bulanan</h3>
+  <p>Rekap ini adalah angka yang dipakai penggajian untuk potongan alfa dan lembur. <b>Dapat dikerjakan oleh:</b> SDM, Direktur, dan Manajer (tim sendiri).</p>
+  <figure class="fig narrow"><img src="../shots/sdm-rekap.jpg"><figcaption>Rekap Absensi Bulanan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Excel</span>: mengunduh rekap sebagai berkas Excel.</li>
+    <li><span class="ui">PDF</span>: mengunduh rekap sebagai PDF.</li>
+    <li><span class="ui">Cetak</span>: mencetak halaman.</li>
+    <li>Pilih bulan; filter departemen ada di sebelahnya.</li>
+    <li>Kolom <span class="ui">Alfa</span>: hari kerja tanpa absen, tanpa cuti, dan tanpa izin. Angka alfa tampil merah.</li>
+  </ol>
+  <table class="tbl">
+    <tr><th>Kolom</th><th>Arti</th></tr>
+    <tr><td>Hari kerja</td><td>Hari kerja dalam bulan itu menurut jadwal kerja, tanpa hari libur.</td></tr>
+    <tr><td>Hadir</td><td>Hari ada absen.</td></tr>
+    <tr><td>Terlambat (kali), Terlambat (menit)</td><td>Berapa kali dan berapa menit total terlambat, setelah toleransi.</td></tr>
+    <tr><td>Pulang cepat (kali), Lupa absen pulang</td><td>Pulang sebelum jam pulang; hari ada absen masuk tetapi tidak ada absen pulang.</td></tr>
+    <tr><td>Sakit, Cuti, Izin</td><td>Hari cuti/izin yang sudah disetujui, menurut jenisnya.</td></tr>
+    <tr><td>Alfa</td><td>Tidak hadir tanpa keterangan.</td></tr>
+    <tr><td>Jam kerja, Lembur (jam), Lembur (jam setara)</td><td>Total jam kerja; jam lembur disetujui; dan jam lembur setelah dikalikan faktor pengali.</td></tr>
+  </table>
+  <div class="callout rule"><b>Aturan</b>Alfa dihitung dari tanggal "Mulai wajib absen sejak" (atau absen pertama karyawan) sampai kemarin. Hari ini belum dihitung karena karyawan masih bisa absen.</div>
+
+  <h3>Koreksi Absen</h3>
+  <p>Dipakai bila karyawan lupa absen atau absen gagal. <b>Dapat dikerjakan oleh:</b> karyawan (mengajukan), Manajer dan SDM (memutuskan). SDM juga boleh mengajukan atas nama karyawan.</p>
+  <ol class="steps">
+    <li>Di <span class="ui">Absen Saya</span> klik <span class="ui">Ajukan koreksi absen</span> (atau buka <span class="ui">SDM › Koreksi Absen</span>).</li>
+    <li>Pilih tanggal, isi jam masuk dan/atau jam pulang yang benar, dan tulis <span class="ui">Alasan</span>.</li>
+    <li>Kirim. Atasan (atau SDM) menerima pemberitahuan.</li>
+  </ol>
+  <p>Penyetuju membuka <span class="ui">SDM › Koreksi Absen</span>. Filter bawaan <span class="ui">Menunggu</span> menampilkan yang perlu diputuskan.</p>
+  <p>Pada setiap baris yang menunggu ada ikon centang hijau (setujui), silang merah (tolak, wajib mengisi <span class="ui">Alasan penolakan</span>), dan batalkan.</p>
+  <div class="callout rule"><b>Aturan</b>Karyawan hanya dapat mengoreksi absen sampai batas hari di Aturan Cuti &amp; Absensi (bawaan 14 hari); SDM tidak dibatasi. Harus ada jam masuk atau jam pulang. Setelah disetujui, catatan absen ditimpa dan sumbernya tertulis "Koreksi disetujui". Pemohon atau SDM dapat membatalkan selama masih menunggu.</div>
+
+  <!-- ===================== CUTI ===================== -->
+  <h2>Cuti &amp; Izin</h2>
+  <p><b>Dapat dikerjakan oleh:</b> semua karyawan (mengajukan); Manajer dan SDM (memutuskan).</p>
+
+  <h3>Mengajukan cuti atau izin</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">SDM › Cuti &amp; Izin</span>, klik <span class="ui">Ajukan cuti / izin</span>.</li>
+    <li>Pilih jenis cuti dan tanggal mulai serta selesai. Untuk setengah hari, pilih <span class="ui">Pagi (kerja siang)</span> atau <span class="ui">Siang (kerja pagi)</span>.</li>
+    <li>Perhatikan kotak <span class="ui">Perhitungan</span> yang menunjukkan jumlah hari dan saldo setelah cuti.</li>
+    <li>Tulis alasan. Bila jenisnya mewajibkan lampiran (misalnya surat dokter), unggah berkasnya (paling banyak 3 berkas, masing-masing 5 MB).</li>
+    <li>Kirim.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/sdm-cuti-baru.jpg"><figcaption>Formulir pengajuan cuti.</figcaption></figure>
+  <ol class="marks">
+    <li>Jenis cuti.</li>
+    <li>Tanggal mulai (selesai di sebelahnya).</li>
+    <li>Kotak perhitungan hari dan saldo, terhitung langsung.</li>
+    <li>Lampiran pendukung.</li>
+  </ol>
+
+  <h3>Alur persetujuan cuti</h3>
+  <div class="flow"><div>Menunggu atasan<small>pending</small></div><div>Menunggu SDM<small>disetujui atasan</small></div><div>Disetujui<small>saldo dipotong</small></div></div>
+  <figure class="fig half"><img src="../shots/sdm-cuti-daftar.jpg"><figcaption>Daftar cuti, dilihat atasan.</figcaption></figure>
+  <ol class="marks"><li>Kolom <span class="ui">Status</span>: <span class="ui">Menunggu atasan</span>, <span class="ui">Menunggu SDM</span>, <span class="ui">Disetujui</span>, <span class="ui">Ditolak</span>, atau <span class="ui">Dibatalkan</span>. Ikon centang dan silang di ujung kanan baris untuk memutuskan.</li></ol>
+  <div class="callout rule"><b>Aturan</b>Atasan memutuskan lebih dulu, lalu SDM. Bila karyawan tidak punya atasan yang berakun, pengajuan langsung menunggu SDM. SDM boleh memutuskan di tahap mana pun. Penolakan wajib beralasan. <b>Saldo cuti baru berkurang saat SDM menyetujui</b>, dan hanya untuk jenis yang memotong saldo. Pemohon dapat membatalkan selama masih menunggu atau selama cuti yang disetujui belum mulai; SDM dapat membatalkan sampai tanggal selesai.</div>
+
+  <h3>Jenis Cuti</h3>
+  <p>Buka <span class="ui">Pengaturan SDM › Jenis Cuti</span> (hak <span class="ui">sdm.pengaturan</span>). Aplikasi sudah memuat jenis umum: Cuti Tahunan, Sakit, Izin Tidak Berbayar, cuti menikah, melahirkan, keguguran, dan cuti duka menurut UU 13/2003 Pasal 93.</p>
+  <p>Pilihan pada dialog <span class="ui">Tambah jenis cuti</span>: <span class="ui">Batas hari per pengajuan</span> (kosong berarti tanpa batas); <span class="ui">Lampiran wajib bila lebih dari (hari)</span>, misalnya surat dokter untuk sakit lebih dari 1 hari; <span class="ui">Khusus</span> (semua, laki-laki, atau perempuan); <span class="ui">Upah tetap dibayar</span>; <span class="ui">Memotong saldo cuti tahunan</span> (hanya Cuti Tahunan yang punya saldo); <span class="ui">Dihitung hari kalender (termasuk akhir pekan)</span>; dan <span class="ui">Aktif</span>.</p>
+  <div class="callout warn"><b>Perhatian</b>Kode jenis Cuti Tahunan terkunci. Jenis yang sudah dipakai pengajuan tidak bisa dihapus; nonaktifkan saja.</div>
+
+  <h3>Saldo Cuti</h3>
+  <p><b>Dapat dikerjakan oleh:</b> karyawan melihat saldonya; SDM dan Direktur melihat semua dan dapat menyesuaikan.</p>
+  <p>Tombol <span class="ui">Sesuaikan saldo</span> menambah atau mengurangi hari: isi jumlah hari (negatif untuk mengurangi), <span class="ui">Berlaku sejak</span>, <span class="ui">Hangus pada</span>, dan <span class="ui">Alasan</span>. Setiap penambahan dan pemakaian tercatat di riwayat saldo.</p>
+  <div class="callout rule"><b>Aturan</b>Hak cuti tahunan (bawaan 12 hari) muncul pada setiap hari jadi masuk kerja, setelah karyawan bekerja minimal 12 bulan. Hak hangus bila tidak dipakai sampai batas bulan di Aturan Cuti &amp; Absensi.</div>
+
+  <!-- ===================== LEMBUR ===================== -->
+  <h2>Lembur</h2>
+  <p><b>Dapat dikerjakan oleh:</b> karyawan (mengajukan); Manajer dan SDM (memutuskan).</p>
+  <ol class="steps">
+    <li>Di <span class="ui">Absen Saya</span> klik <span class="ui">Ajukan lembur</span>, atau buka <span class="ui">SDM › Lembur</span>.</li>
+    <li>Isi <span class="ui">Tanggal lembur</span>, <span class="ui">Pekerjaan yang dilakukan</span>, <span class="ui">Mulai</span>, dan <span class="ui">Selesai</span>.</li>
+    <li>Kirim. Atasan atau SDM memutuskan: centang hijau untuk setuju, silang merah untuk tolak (wajib beralasan).</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Batas maksimal di hari kerja 4 jam sehari dan 18 jam seminggu (PP 35/2021). Batas itu tidak berlaku pada libur mingguan dan hari libur resmi: di sana boleh sampai 11 jam sehari, sehingga pengali 3 kali dan 4 kali memang bisa tercapai, dan jam lembur hari libur tidak dihitung dalam batas 18 jam seminggu. Lembur boleh diajukan sampai 14 hari ke depan dan mundur sesuai Aturan Cuti &amp; Absensi (bawaan 7 hari). Lembur yang melewati tengah malam harus dipecah per hari. Hanya lembur yang disetujui masuk ke penggajian, dengan jam setara: hari kerja 1,5 kali untuk jam pertama lalu 2 kali; hari libur 2 kali, lalu 3 dan 4 kali (rincian di Bab 9).</div>
+
+  <!-- ===================== KLAIM ===================== -->
+  <h2>Klaim Biaya</h2>
+  <p>Klaim biaya untuk pengeluaran karyawan di luar perjalanan dinas. Karyawan mengajukannya dari <b>aplikasi HP</b> (menu <span class="ui">Pengajuan</span>) dengan foto nota. <b>Dapat dikerjakan oleh:</b> karyawan (mengajukan); Manajer atau SDM (menyetujui); Keuangan (mencairkan).</p>
+  <ol class="steps">
+    <li>Di HP buka <span class="ui">Pengajuan</span>, ketuk <span class="ui">Buat pengajuan</span>, pilih klaim biaya.</li>
+    <li>Pilih kategori, isi jumlah dan keterangan, lampirkan 1 sampai 5 foto nota.</li>
+    <li>Kirim. Atasan atau SDM memutuskan di <span class="ui">SDM › Klaim Biaya</span> (atau menu <span class="ui">Persetujuan</span> di HP).</li>
+    <li>Setelah disetujui, Keuangan membuat voucher pembayaran lewat tombol <span class="ui">Buat voucher pembayaran</span>. Jurnal terbentuk saat voucher ditandatangani.</li>
+  </ol>
+  <div class="phones cap-num">
+    <figure><img src="../shots/m-ajuan.jpg"><figcaption>Menu Pengajuan di HP: sisa cuti dan daftar ajuan</figcaption></figure>
+    <figure><img src="../shots/m-persetujuan.jpg"><figcaption>Menu Persetujuan untuk atasan</figcaption></figure>
+  </div>
+  <figure class="fig half"><img src="../shots/sdm-klaim.jpg"><figcaption>Daftar klaim biaya.</figcaption></figure>
+  <ol class="marks">
+    <li>Kolom <span class="ui">Status</span>: <span class="ui">Menunggu</span>, <span class="ui">Disetujui</span> (disertai "Menunggu pembayaran Keuangan" atau "Sudah dibayar"), atau <span class="ui">Ditolak</span>.</li>
+    <li>Tombol aksi: setujui, tolak, batalkan.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Kategori: Transportasi, BBM, parkir, tol; Makan dan jamuan; Pulsa dan internet; Perlengkapan dan bahan kerja; Lain-lain. Nilai klaim Rp1.000 sampai Rp50.000.000 dengan kejadian paling lama 90 hari lalu. Daftar ini terlihat penuh oleh SDM dan Keuangan; atasan melihat tim sendiri.</div>
+
+  <!-- ===================== DINAS ===================== -->
+  <h2>Perjalanan Dinas</h2>
+  <p>Mengatur permohonan perjalanan dinas, uang muka, dan pertanggungjawabannya. <b>Dapat dikerjakan oleh:</b> karyawan (mengajukan); atasan yang ditunjuk di formulir dengan hak <span class="ui">perjalanan.setujui</span> (memutuskan); Keuangan (mencairkan); SDM dan Direktur (melihat semua).</p>
+
+  <h3>Membuat permohonan</h3>
+  <p>Permohonan juga bisa diajukan dari aplikasi HP: di tab <span class="ui">Pengajuan</span> ketuk <span class="ui">Ajukan perjalanan dinas</span>, isi bagian yang sama, lalu ketuk <span class="ui">Kirim ke atasan</span> (Bab 2). Langkah di bawah memakai layar komputer.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">SDM › Perjalanan Dinas</span> dan klik <span class="ui">Ajukan perjalanan</span>.</li>
+    <li>Isi bagian <span class="ui">Perjalanan</span> (kota asal, tanggal berangkat dan pulang), lalu <span class="ui">Divisi dan jenis perjalanan</span> (Product, Sales, Service, atau Lain-lain). Jenis instalasi atau training wajib mengisi nomor SO.</li>
+    <li>Isi <span class="ui">Rincian per hari</span>: kota, customer, tujuan, dan biaya tiap hari (bus/travel/kereta, ojek/taksi, sewa kendaraan, BBM, parkir/tol, lain-lain).</li>
+    <li>Isi <span class="ui">Transportasi</span> dan <span class="ui">Hotel dan uang makan</span>.</li>
+    <li>Pilih cara <span class="ui">Pembayaran uang muka</span> (<span class="ui">Transfer bank</span> atau <span class="ui">Tunai</span>) dan atasan di bagian <span class="ui">Persetujuan atasan</span> (atasan akhir bersifat opsional).</li>
+    <li>Cek <span class="ui">Ringkasan uang muka</span>, lalu klik <span class="ui">Simpan draf</span> atau <span class="ui">Ajukan ke atasan</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Total uang muka dihitung ulang oleh server dari rincian: biaya harian + hotel + uang makan. Nomor dokumen berpola <code>001/PD/KMS/...</code>. Lama perjalanan paling banyak 31 hari dan pengajuan susulan paling lama 14 hari (dapat diubah di Aturan Perjalanan Dinas).</div>
+
+  <h3>Menyetujui dan mencairkan</h3>
+  <figure class="fig narrow"><img src="../shots/sdm-dinas-detail.jpg"><figcaption>Detail perjalanan dinas yang menunggu atasan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Setujui</span>.</li>
+    <li><span class="ui">Tolak</span> (wajib alasan).</li>
+    <li><span class="ui">Cetak PDF</span> untuk arsip atau tanda tangan.</li>
+    <li>Rincian biaya per hari beserta subtotal.</li>
+    <li>Total uang muka dan rinciannya (biaya harian, hotel, uang makan).</li>
+  </ol>
+  <div class="flow"><div>Draft</div><div>Menunggu atasan</div><div>Menunggu persetujuan akhir<small>bila ada</small></div><div>Disetujui<small>Keuangan buat voucher</small></div></div>
+  <ol class="steps">
+    <li>Atasan membuka dokumen dan klik <span class="ui">Setujui</span> atau <span class="ui">Tolak</span>. Bila ada atasan akhir, statusnya menjadi <span class="ui">Menunggu persetujuan akhir</span>.</li>
+    <li>Setelah <span class="ui">Disetujui</span>, Keuangan klik <span class="ui">Buat voucher uang muka</span>.</li>
+    <li>Sesudah pulang, karyawan klik <span class="ui">Isi pertanggungjawaban</span>, memasukkan biaya sebenarnya serta bukti (JPG, PNG, atau PDF, maksimal 5 MB, hingga 20 berkas), lalu <span class="ui">Kirim ke Keuangan</span>.</li>
+    <li>Keuangan memeriksa, lalu klik <span class="ui">Setujui pertanggungjawaban</span> atau <span class="ui">Kembalikan</span> bila ada yang kurang. Bila ada kekurangan bayar, klik <span class="ui">Buat voucher kekurangan</span>.</li>
+  </ol>
+  <p>Status pertanggungjawaban: <span class="ui">Draf</span>, <span class="ui">Menunggu verifikasi Keuangan</span>, dan <span class="ui">Selesai</span>. Pemohon atau pemegang hak lihat-semua dapat <span class="ui">Batalkan</span> selama voucher belum dibuat.</p>
+
+  <h3>Aturan Perjalanan Dinas</h3>
+  <p>Di <span class="ui">Pengaturan SDM › Aturan Perjalanan Dinas</span> SDM mengatur nilai bawaan: <span class="ui">Uang makan per hari</span> (bawaan Rp100.000), batas wajar tarif hotel per malam (bawaan Rp600.000), <span class="ui">Atasan akhir bawaan</span> (terisi otomatis di formulir sebagai penyetuju kedua), <span class="ui">Pengajuan susulan paling lama</span> (bawaan 14 hari), dan lama perjalanan paling banyak (bawaan 31 hari).</p>
+
+  <!-- ===================== PINJAMAN ===================== -->
+  <h2>Pinjaman Karyawan</h2>
+  <p>Pinjaman karyawan dicicil otomatis lewat potongan gaji. Karyawan mengajukannya dari aplikasi HP (menu <span class="ui">Pengajuan</span>). <b>Dapat dikerjakan oleh:</b> karyawan (mengajukan); Manajer atau SDM (menyetujui); Keuangan (mencairkan); SDM (menunda cicilan).</p>
+  <figure class="fig half"><img src="../shots/sdm-pinjaman.jpg"><figcaption>Daftar pinjaman karyawan.</figcaption></figure>
+  <ol class="marks"><li>Kolom <span class="ui">Status</span>: <span class="ui">Menunggu</span>, <span class="ui">Menunggu pencairan</span>, <span class="ui">Dicicil</span>, lunas, atau <span class="ui">Ditolak</span>. Kolom <span class="ui">Cicilan</span> menunjukkan "x dari y", sisa pinjaman, dan bulan potongan pertama. Ikon jam di baris yang sedang dicicil untuk menunda cicilan.</li></ol>
+  <ol class="steps">
+    <li>Karyawan mengajukan: jumlah, jumlah cicilan (1 sampai 12 bulan), dan keperluan.</li>
+    <li>Atasan atau SDM menyetujui. Potongan dimulai dari bulan berikutnya. Statusnya menjadi <span class="ui">Menunggu pencairan</span>.</li>
+    <li>Keuangan klik <span class="ui">Buat voucher pencairan</span>. Dana dicatat sebagai Piutang Karyawan.</li>
+    <li>Tiap bulan cicilan terpotong otomatis di slip gaji dan status menjadi <span class="ui">Dicicil</span> sampai lunas.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Pinjaman minimal Rp100.000, maksimal Rp50.000.000 dan tidak lebih dari 3 kali upah tetap. Satu karyawan hanya boleh punya satu pinjaman yang belum lunas. <b>Tunda cicilan</b> (hak <span class="ui">pinjaman.kelola</span>) paling banyak 2 kali per pinjaman dan tidak bisa untuk karyawan yang sudah punya tanggal berhenti. Bila karyawan keluar, sisa pinjaman dilunasi di gaji terakhirnya ("Pelunasan pinjaman ... (karyawan keluar)"). Potongan cicilan dikurangi otomatis bila gaji bersih akan menjadi negatif.</div>
+
+  <!-- ===================== SHIFT ===================== -->
+  <h2>Jadwal Shift</h2>
+  <p>Untuk karyawan yang masuknya tidak mengikuti jadwal tetap. <b>Dapat dikerjakan oleh:</b> SDM dan Direktur (hak <span class="ui">absensi.kelola</span>). Karyawan melihat jadwalnya di aplikasi HP, lewat tab <span class="ui">Saya</span> › <span class="ui">Jadwal kerja</span>.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">SDM › Jadwal Shift</span>; gunakan <span class="ui">Pekan lalu</span>, <span class="ui">Pekan ini</span>, dan <span class="ui">Pekan depan</span> untuk berpindah pekan.</li>
+    <li>Pada kotak tiap karyawan dan hari pilih <span class="ui">Jadwal tetap</span> (kosong, memakai jadwal kerja karyawan), <span class="ui">Libur</span>, atau salah satu jadwal kerja.</li>
+    <li>Klik <span class="ui">Simpan jadwal</span>. Karyawan yang jadwalnya berubah menerima pemberitahuan.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/sdm-shift.jpg"><figcaption>Jadwal shift mingguan.</figcaption></figure>
+  <ol class="marks"><li>Tombol <span class="ui">Simpan jadwal</span>.</li><li>Tombol pindah pekan.</li></ol>
+  <p>Karyawan bertipe "Tidak wajib absen" tidak muncul di tabel ini.</p>
+
+  <!-- ===================== KINERJA ===================== -->
+  <h2>Penilaian Kinerja</h2>
+  <p><b>Dapat dikerjakan oleh:</b> SDM dan Direktur (hak <span class="ui">kinerja.kelola</span>) membuka dan menutup siklus; atasan langsung menilai; karyawan membaca hasilnya.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">SDM › Penilaian Kinerja</span>, klik <span class="ui">Buka siklus</span>.</li>
+    <li>Isi <span class="ui">Nama siklus</span> serta awal dan akhir periode yang dinilai, lalu simpan. Sistem membuat lembar penilaian untuk setiap karyawan aktif.</li>
+    <li>Atasan menilai lewat aplikasi HP (tab <span class="ui">Saya</span> › <span class="ui">Penilaian kinerja</span>): lima kriteria, yaitu Kualitas kerja, Ketepatan waktu, Kerja sama, Inisiatif, dan Disiplin dan kehadiran, dengan skala 1 sampai 5, disertai catatan.</li>
+    <li>Karyawan membuka hasil di HP dan menandainya sudah dibaca. Di halaman siklus, status tiap karyawan berjalan dari <span class="ui">Belum dinilai</span> ke <span class="ui">Sudah dinilai</span> lalu <span class="ui">Sudah dibaca</span>.</li>
+    <li>Setelah selesai, SDM klik <span class="ui">Tutup siklus</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Penilai adalah atasan langsung. Karyawan tanpa atasan dinilai oleh pemegang hak <span class="ui">kinerja.kelola</span>. Penilaian yang sudah dikirim tidak dapat diubah.</div>
+
+  <!-- ===================== REKRUTMEN ===================== -->
+  <h2>Rekrutmen dan Onboarding</h2>
+  <p><b>Dapat dikerjakan oleh:</b> SDM dan Direktur (hak <span class="ui">rekrutmen.kelola</span>).</p>
+  <h3>Lowongan dan kandidat</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">SDM › Rekrutmen</span>, klik <span class="ui">Buka lowongan</span>, isi <span class="ui">Nama posisi</span>, <span class="ui">Departemen</span>, <span class="ui">Atasan langsung</span> (karyawan yang kelak menjadi atasan orang yang diterima; boleh dikosongkan), <span class="ui">Jumlah dibutuhkan</span>, dan <span class="ui">Deskripsi dan syarat</span>.</li>
+    <li>Buka lowongan, klik <span class="ui">Tambah kandidat</span>, isi nama, telepon, email, sumber, gaji yang diharapkan, dan catatan.</li>
+    <li>Geser kandidat melalui tahap Melamar, Seleksi berkas, Wawancara, Penawaran, lalu Diterima atau Ditolak (alasan penolakan wajib).</li>
+    <li>Lowongan yang sudah penuh dapat <span class="ui">Tutup</span>; <span class="ui">Buka lagi</span> bila perlu.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/sdm-rekrutmen.jpg"><figcaption>Daftar lowongan.</figcaption></figure>
+  <ol class="marks"><li>Tombol <span class="ui">Buka lowongan</span>.</li></ol>
+  <p>Nama atasan langsung ditulis di bawah nama posisi pada tiap lowongan (mis. "atasan Agus Setiawan"); isinya dipilih lewat kolom <span class="ui">Atasan langsung</span> di formulir lowongan.</p>
+
+  <h3>Menerima kandidat dan onboarding</h3>
+  <p>Tombol <span class="ui">Terima</span> hanya tersedia pada tahap Penawaran. Isi <span class="ui">Tanggal bergabung</span> dan <span class="ui">Status kepegawaian</span>; aplikasi membuat data karyawan baru dan daftar tugas onboarding. Data baru itu langsung terisi <span class="ui">Atasan</span> dari kolom <span class="ui">Atasan langsung</span> lowongan, jadwal kerja bawaan, dan lokasi kerja bila hanya ada satu lokasi aktif.</p>
+  <p>Daftar tugas berisi tujuh butir: tanda tangan kontrak, lengkapi data (NPWP, rekening), daftar BPJS, buat akun login KMS, atur lokasi dan jadwal kerja, serah terima kartu pengenal dan seragam, dan orientasi serta K3. Lencana "x dari y" menunjukkan kemajuan.</p>
+  <div class="callout warn"><b>Perhatian</b>Akun login karyawan hasil rekrutmen <b>tidak</b> dibuat otomatis; buatlah lewat tugas onboarding (lihat Bab 11). Atasan terisi hanya bila lowongannya punya <span class="ui">Atasan langsung</span>, dan lokasi kerja hanya bila ada satu lokasi aktif. Periksa atasan, jadwal kerja, dan lokasi lewat <span class="ui">Karyawan</span> sebelum yang bersangkutan mulai absen.</div>
+
+  <!-- ===================== PENGUMUMAN ===================== -->
+  <h2>Pengumuman</h2>
+  <p>Pengumuman tampil di aplikasi HP karyawan. <b>Dapat dikerjakan oleh:</b> SDM dan Direktur (hak <span class="ui">pengumuman.kelola</span>).</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">SDM › Pengumuman</span>, klik <span class="ui">Tulis pengumuman</span>.</li>
+    <li>Isi <span class="ui">Judul</span> dan <span class="ui">Isi pengumuman</span>.</li>
+    <li>Nyalakan <span class="ui">Sematkan di paling atas</span> bila perlu, dan atur <span class="ui">Tampil sampai</span>.</li>
+    <li>Nyalakan <span class="ui">Beri tahu semua pengguna sekarang</span> bila ingin mengirim notifikasi dorong; simpan.</li>
+  </ol>
+
+  <h2>Pertanyaan yang sering muncul</h2>
+  <h3>Karyawan tidak bisa absen. Apa yang diperiksa?</h3>
+  <p>Pastikan karyawan punya akun login yang terhubung, statusnya Aktif, lokasi kerja terisi (untuk tipe Kantor), izin lokasi browser menyala, dan ia tidak sedang dalam cuti yang disetujui.</p>
+  <h3>Mengapa saya tidak melihat tombol setujui?</h3>
+  <p>Tombol hanya muncul untuk atasan yang memegang hak tim dan hanya pada bawahannya, atau untuk pemegang hak kelola. Pengajuan Anda sendiri tidak dapat Anda putuskan.</p>
+  <h3>Saldo cuti belum berkurang padahal cuti sudah disetujui atasan.</h3>
+  <p>Saldo hanya berkurang bila SDM yang menyetujui (tahap akhir).</p>
+  <h3>Alfa di Rekap Absensi salah.</h3>
+  <p>Periksa jadwal kerja, hari libur, dan cuti/izin karyawan. Bila lupa absen, ajukan koreksi absen; setelah disetujui, ubah menjadi hadir. Rekap lalu berubah, dan penggajian perlu dihitung ulang.</p>
+</section>

@@ -1,0 +1,59 @@
+<section class="bab lampiran" data-kind="lampiran" data-no="C">
+  <div class="bab-head">
+    <span class="no">Lampiran C</span>
+    <h1>Pemecahan Masalah</h1>
+    <p class="lead">Gejala yang sering ditemui, kemungkinan penyebabnya, dan cara mengatasinya. Cari gejalanya di tabel, lalu ikuti kolom Solusi.</p>
+  </div>
+
+  <h2>Masuk dan akun</h2>
+  <table class="tbl">
+    <tr><th style="width:24%">Gejala</th><th style="width:32%">Kemungkinan penyebab</th><th>Solusi</th></tr>
+    <tr><td>Tertulis &ldquo;Email atau kata sandi salah.&rdquo;</td><td>Email atau kata sandi keliru, atau akun dinonaktifkan. Pesannya sengaja sama untuk ketiga kasus.</td><td>Periksa huruf besar-kecil dan Caps Lock. Coba <span class="ui">Lupa kata sandi?</span>. Bila masih gagal, tanyakan ke admin apakah akun Anda masih <b>Aktif</b>.</td></tr>
+    <tr><td>&ldquo;Terlalu banyak percobaan. Coba lagi dalam N detik.&rdquo;</td><td>Lebih dari lima kali mencoba masuk dalam satu menit.</td><td>Tunggu sebanyak detik yang tertulis, lalu coba sekali lagi dengan data yang benar.</td></tr>
+    <tr><td>Email tautan kata sandi tidak datang</td><td>Email masuk folder spam, salah alamat, atau tautan sudah kedaluwarsa.</td><td>Periksa spam. Pastikan email yang diisi sama dengan email akun. Minta tautan baru. Pesan &ldquo;sudah dikirim&rdquo; tampil walau email tidak terdaftar, jadi pastikan lagi dengan admin.</td></tr>
+    <tr><td>Tiba-tiba diminta masuk lagi</td><td>Sesi habis setelah sekitar 120 menit tanpa aktivitas, atau kata sandi baru saja diganti di perangkat lain.</td><td>Masuk lagi. Pekerjaan yang belum disimpan perlu diisi ulang.</td></tr>
+    <tr><td>&ldquo;Akun tidak aktif.&rdquo;</td><td>Akun dinonaktifkan oleh admin atau karena karyawan berhenti.</td><td>Hubungi Admin Sistem atau SDM bila Anda merasa seharusnya masih aktif.</td></tr>
+  </table>
+
+  <h2>Menu atau tombol tidak tampil</h2>
+  <table class="tbl">
+    <tr><th style="width:24%">Gejala</th><th style="width:32%">Kemungkinan penyebab</th><th>Solusi</th></tr>
+    <tr><td>Menu yang dibutuhkan tidak ada di sebelah kiri</td><td>Peran Anda tidak memegang hak akses menu itu.</td><td>Cek Lampiran A, lalu minta admin menambah peran atau hak aksesnya di <span class="ui">Sistem › Peran &amp; hak akses</span>. Setelah diubah, muat ulang halaman.</td></tr>
+    <tr><td>Menu Absen, cuti, atau slip gaji tidak muncul</td><td>Akun belum terhubung ke data karyawan aktif. Karyawan yang tidak wajib absen memang tidak melihat menu Absen.</td><td>Minta SDM membuka <span class="ui">SDM › Karyawan</span>, <span class="ui">Ubah</span>, tab <span class="ui">Kepegawaian</span>, lalu memilih akun Anda di <span class="ui">Akun login</span> dan menyimpan. Keluar, lalu masuk lagi.</td></tr>
+    <tr><td>Tombol <span class="ui">Setujui</span> tidak ada</td><td>(1) Anda yang membuat dokumennya; pembuat tidak boleh menyetujui miliknya sendiri. (2) Anda tidak memegang hak akses menyetujui jenis dokumen itu. (3) Anda bukan atasan langsung pemohon (untuk cuti, lembur, klaim, pinjaman). (4) Status dokumen bukan lagi menunggu persetujuan. (5) Untuk penawaran, besar diskon di atas batas wewenang Anda.</td><td>Periksa tiap kemungkinan. Untuk (1) dan (3), minta orang lain yang berwenang. Untuk (2) dan (5), minta admin memeriksa peran Anda atau teruskan ke Manajer atau Direktur. Untuk (4), muat ulang untuk melihat status terbaru.</td></tr>
+    <tr><td>Tombol <span class="ui">Buat laporan servis</span> tidak ada di Pesan Masuk</td><td>Keperluan pesan bukan Servis / perbaikan, laporannya sudah dibuat, atau Anda tidak memegang <code>servis.kelola</code>.</td><td>Bila sudah dibuat, tombolnya berganti menjadi <span class="ui">Buka laporan servis</span>. Bila keperluannya salah, buat laporan servis langsung dari menu <span class="ui">Servis › Laporan Servis</span>.</td></tr>
+    <tr><td>Bagian <span class="ui">Tampil di website</span> tidak ada di barang</td><td>Barang belum tersimpan (sedang dibuat), atau Anda tidak memegang <code>konten.kelola</code>.</td><td>Simpan barang lebih dulu lalu buka lagi. Bila tetap tidak ada, hubungi admin.</td></tr>
+  </table>
+
+  <h2>Absen dan HP</h2>
+  <table class="tbl">
+    <tr><th style="width:24%">Gejala</th><th style="width:32%">Kemungkinan penyebab</th><th>Solusi</th></tr>
+    <tr><td>Tertulis &ldquo;Di luar radius&rdquo;</td><td>Sinyal GPS lemah atau Anda berada di luar jarak lokasi kerja.</td><td>Nyalakan GPS dan pindah ke tempat terbuka. Di tab <span class="ui">Absen</span> tunggu angka GPS membaik sampai kotak <span class="ui">Lokasi</span> tertulis &ldquo;Dalam radius&rdquo;, lalu ketuk <span class="ui">Masuk</span> atau <span class="ui">Pulang</span> lagi. Bila tetap gagal padahal Anda di tempat kerja, hubungi SDM dan ajukan <span class="ui">Koreksi</span>.</td></tr>
+    <tr><td>&ldquo;Lokasi kerja Anda belum diatur&rdquo;</td><td>Karyawan belum punya lokasi kerja di data SDM.</td><td>Hubungi SDM agar lokasi kerja Anda diisi.</td></tr>
+    <tr><td>&ldquo;Izin lokasi ditolak&rdquo;; kamera tidak menyala</td><td>Izin lokasi atau kamera pernah ditolak di HP.</td><td>Nyalakan lokasi HP, izinkan lokasi dan kamera untuk situs kantor di pengaturan peramban, tutup lalu buka aplikasi lagi.</td></tr>
+    <tr><td>Layar &ldquo;Tidak ada sinyal&rdquo;</td><td>HP tidak tersambung ke internet.</td><td>Nyalakan data seluler atau Wi-Fi, pindah ke tempat bersinyal lebih baik, lalu ketuk <span class="ui">Coba lagi</span>. Cek apakah absen sudah tercatat sebelum mengulang.</td></tr>
+    <tr><td>Di laporan servis muncul &ldquo;Gagal, ketuk ulang&rdquo;</td><td>Isian belum tersimpan karena sinyal terputus.</td><td>Ketuk tanda itu setelah sinyal pulih.</td></tr>
+    <tr><td>Lupa absen masuk atau pulang</td><td>Absen tidak tercatat.</td><td>Di Beranda ketuk <span class="ui">Koreksi</span>, isi tanggal, jam, dan alasan, lalu <span class="ui">Kirim pengajuan</span>. Koreksi hanya bisa untuk beberapa hari ke belakang, jangan ditunda.</td></tr>
+    <tr><td>Notifikasi tidak masuk</td><td>Notifikasi belum diaktifkan atau izinnya ditolak. Di iPhone, aplikasi belum dipasang ke layar utama.</td><td>Ketuk <span class="ui">Aktifkan</span> pada kartu notifikasi atau lewat halaman <span class="ui">Saya</span>. Di iPhone, pasang dulu lewat Bagikan, Tambahkan ke Layar Utama. Bila pernah menolak, izinkan lagi di pengaturan situs pada peramban.</td></tr>
+  </table>
+
+  <h2>Dokumen dan angka</h2>
+  <table class="tbl">
+    <tr><th style="width:24%">Gejala</th><th style="width:32%">Kemungkinan penyebab</th><th>Solusi</th></tr>
+    <tr><td>Laporan servis terkunci, tidak bisa diubah atau dihapus</td><td>Laporan sudah berstatus Selesai. Laporan Selesai juga tidak bisa dihapus sebelum dibuka kembali.</td><td>Hubungi admin servis (pemegang <code>servis.kelola</code>). Mereka membuka laporan, menekan <span class="ui">Buka kembali</span>, dan menulis alasan. Alasan tercatat di riwayat laporan. Setelah itu perbaiki isiannya dan selesaikan lagi (nama dan tanda tangan pelanggan wajib sudah terisi).</td></tr>
+    <tr><td>Angka laporan keuangan tidak seimbang</td><td>Ada dokumen yang belum berjurnal, jurnal ditolak karena tanggalnya sudah terkunci, atau selisih antara buku besar dan buku pembantu.</td><td>Buka <span class="ui">Keuangan &amp; Akuntansi › Pemeriksaan Buku</span>: kolom <span class="ui">Selisih</span> menunjukkan <b>Cocok</b> atau jumlah selisihnya, dan daftar <span class="ui">Dokumen belum berjurnal</span> menunjukkan yang tertinggal. Pemegang <code>akuntansi.pengaturan</code> bisa menekan <span class="ui">Jurnalkan dokumen yang belum</span>. Periksa juga <span class="ui">Tanggal mulai pencatatan</span> dan <span class="ui">Buku ditutup sampai</span> di <span class="ui">Aturan Akuntansi</span>.</td></tr>
+    <tr><td>Jurnal atau dokumen ditolak karena tanggal</td><td>Tanggalnya jatuh pada atau sebelum &ldquo;Buku ditutup sampai&rdquo;. Berlaku juga untuk jurnal otomatis.</td><td>Pakai tanggal sesudah tanggal kunci, atau minta pemegang <code>akuntansi.pengaturan</code> membuka kunci bila memang perlu.</td></tr>
+    <tr><td>Rekonsiliasi bank tidak cocok</td><td>Ada transaksi bank yang belum dicatat, atau nilainya berbeda.</td><td>Periksa baris yang belum cocok di <span class="ui">Rekonsiliasi Bank</span>, catat transaksi yang kurang, lalu cocokkan lagi.</td></tr>
+    <tr><td>Konten sudah disimpan tetapi tidak muncul di situs</td><td>Saklar <span class="ui">Tampil</span> mati, tanggal terbit artikel kosong atau di masa depan, atau barang tidak aktif atau berjenis Jasa.</td><td>Periksa tiga hal itu (Bab 10), simpan, lalu muat ulang situs.</td></tr>
+    <tr><td>Pesan dari situs tidak sampai</td><td>Pengiriman email notifikasi gagal.</td><td>Pesan tetap tersimpan di <span class="ui">Konten › Pesan Masuk</span>. Periksa <span class="ui">Email</span> di Pengaturan Situs.</td></tr>
+  </table>
+
+  <h2>Menghubungi admin</h2>
+  <ol class="steps">
+    <li>Buka <span class="ui">Pusat Bantuan</span> dan cari gejalanya di kolom pencarian atau di <span class="ui">Masalah yang sering</span>. Tombol <b>?</b> di bilah atas menunjukkan artikel yang cocok dengan halaman yang sedang Anda buka.</li>
+    <li>Bila belum ketemu, tekan <span class="ui">Tanya admin</span>. WhatsApp terbuka ke nomor admin kantor.</li>
+    <li>Sebutkan nama Anda, menu atau layar yang dibuka, apa yang Anda tekan, tulisan pesan galat apa adanya, dan jam kejadiannya. Foto layar sangat membantu.</li>
+    <li>Jangan pernah menyebut kata sandi Anda. Admin tidak membutuhkannya.</li>
+  </ol>
+  <div class="callout tip"><b>Siapa dihubungi untuk apa</b>Akun, kata sandi, dan menu hilang: Admin Sistem. Absen, cuti, slip, dan akun yang belum terhubung ke karyawan: SDM. Laporan servis terkunci: admin servis (Admin Operasional). Angka pembukuan dan kunci periode: Keuangan atau Direktur.</div>
+</section>

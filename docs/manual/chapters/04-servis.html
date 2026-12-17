@@ -1,0 +1,255 @@
+<section class="bab" data-no="4">
+  <div class="bab-head">
+    <span class="no">Bab 4</span>
+    <h1>Servis</h1>
+    <p class="lead">Dari permintaan servis alat sampai laporan selesai: menugaskan teknisi, mengisi hasil pekerjaan, mengunci laporan, dan menindaklanjutinya menjadi penawaran.</p>
+    <div class="in"><span>Laporan Servis</span><span>Penugasan</span><span>Status &amp; kunci</span><span>PDF &amp; survei</span><span>Rekap per teknisi</span><span>Mitra Rumah Sakit</span><span>Merek</span><span>Barang jasa</span></div>
+  </div>
+
+  <h2>Gambaran umum</h2>
+  <p>Satu permintaan servis dicatat sebagai satu <b>laporan servis</b>. Laporan itu dibuat oleh admin, ditugaskan ke seorang teknisi, dikerjakan di lapangan, lalu diselesaikan dan dikunci. Isinya menjadi bukti pekerjaan untuk pelanggan dan dasar penagihan atau penawaran lanjutan.</p>
+  <div class="flow">
+    <div>Permintaan<small>admin / Pesan Masuk</small></div>
+    <div>Ditugaskan<small>ke teknisi</small></div>
+    <div>Dikerjakan<small>teknisi mengisi hasil</small></div>
+    <div>Selesai<small>terkunci</small></div>
+    <div>Penawaran<small>bila perlu</small></div>
+  </div>
+  <table class="tbl">
+    <tr><th style="width:22%">Status</th><th>Artinya</th></tr>
+    <tr><td><span class="status">Baru</span></td><td>Laporan sudah dibuat tetapi belum ada teknisi yang ditugaskan.</td></tr>
+    <tr><td><span class="status">Dikerjakan</span></td><td>Sudah ada teknisi. Laporan bisa diisi dan diubah. Status ini muncul otomatis begitu teknisi ditugaskan.</td></tr>
+    <tr><td><span class="status">Selesai</span></td><td>Pekerjaan tuntas. Laporan terkunci dan tidak bisa diubah, kecuali dibuka kembali oleh admin.</td></tr>
+  </table>
+  <h3>Siapa boleh melakukan apa</h3>
+  <table class="tbl">
+    <tr><th style="width:44%">Pekerjaan</th><th style="width:28%">Hak akses</th><th>Peran bawaan</th></tr>
+    <tr><td>Membuat laporan, menugaskan teknisi, melihat semua laporan, membuka kembali, rekap, mitra rumah sakit</td><td>Kelola servis</td><td>Admin Operasional, Direktur</td></tr>
+    <tr><td>Mengerjakan laporan yang ditugaskan kepadanya</td><td>Kerjakan servis</td><td>Teknisi</td></tr>
+    <tr><td>Menghapus laporan</td><td>Hapus servis</td><td>Direktur</td></tr>
+    <tr><td>Mengelola daftar merek dan pesan masuk dari situs</td><td>Kelola konten</td><td>Admin Operasional, Direktur</td></tr>
+    <tr><td>Membuat penawaran dari laporan selesai</td><td>Kelola penjualan</td><td>Sales, Manajer, Admin Operasional, Direktur</td></tr>
+  </table>
+  <div class="callout"><b>Catatan</b>Teknisi hanya melihat laporan yang ditugaskan kepadanya. Laporan milik teknisi lain tidak bisa dibuka. Pengisian laporan dari HP, termasuk tanda tangan di layar sentuh dan foto, dijelaskan di Bab 2; bab ini membahas sisi web.</div>
+
+  <h2>Laporan Servis</h2>
+  <p>Menu <span class="ui">Servis › Laporan Servis</span> menampilkan semua dispatch servis. Angka merah di samping menu menunjukkan pekerjaan yang menunggu: bagi admin, laporan <span class="status">Baru</span> yang belum ditugaskan; bagi teknisi, laporan yang sedang <span class="status">Dikerjakan</span> miliknya.</p>
+  <figure class="fig narrow"><img src="../shots/servis-daftar-bertanda.jpg"><figcaption>Daftar laporan servis (tampilan admin).</figcaption></figure>
+  <ol class="marks">
+    <li>Pencarian menurut nomor dispatch, pelanggan, atau alat.</li>
+    <li>Penyaring <span class="ui">Status</span>. Admin juga punya penyaring <span class="ui">Tanggal dispatch</span> dan <span class="ui">Teknisi</span>.</li>
+    <li><span class="ui">Rekap per teknisi</span>.</li>
+    <li><span class="ui">Tambah laporan</span>.</li>
+    <li>Menu aksi baris: <span class="ui">Tugaskan</span>, <span class="ui">Update status</span>, <span class="ui">Buka kembali</span> (untuk laporan Selesai), dan <span class="ui">Cetak PDF</span>.</li>
+  </ol>
+
+  <h3>Membuat laporan baru</h3>
+  <p><b>Dapat dikerjakan oleh:</b> Admin Operasional, Direktur.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">Servis › Laporan Servis</span>, lalu tekan <span class="ui">Tambah laporan</span>.</li>
+    <li>Pada bagian <span class="ui">Permintaan servis</span>, pilih <span class="ui">Tugaskan ke teknisi</span> bila teknisinya sudah diketahui. Boleh dikosongkan dan ditugaskan nanti.</li>
+    <li>Isi <span class="ui">Pelanggan / RS</span>, nama kontak, departemen atau unit, telepon, email, dan alamat.</li>
+    <li>Isi data alat: <span class="ui">Alat</span>, <span class="ui">Serial number</span>, <span class="ui">Lokasi alat</span>, dan <span class="ui">Status alat</span> (<span class="ui">Warranty</span>, <span class="ui">Contract service</span>, atau <span class="ui">Non Contract</span>).</li>
+    <li>Centang <span class="ui">Jenis pekerjaan</span>: Inspection, PPM/Maintenance, Repair, Sales Support, Test &amp; Comm., Training, Installation, atau Others.</li>
+    <li>Tulis <span class="ui">Keluhan</span> dengan jelas, lalu tekan <span class="ui">Buat laporan</span>.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/servis-baru-bertanda.jpg"><figcaption>Formulir laporan servis baru.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Tugaskan ke teknisi</span> (opsional).</li>
+    <li><span class="ui">Pelanggan / RS</span> (wajib). Bila namanya sama dengan pelanggan di menu Penjualan, laporan otomatis tertaut ke pelanggan itu.</li>
+    <li><span class="ui">Alat</span> (wajib).</li>
+    <li><span class="ui">Jenis pekerjaan</span>: boleh lebih dari satu.</li>
+    <li><span class="ui">Keluhan</span> (wajib).</li>
+    <li><span class="ui">Buat laporan</span>.</li>
+  </ol>
+  <div class="callout"><b>Catatan</b><span class="ui">No. dispatch</span> dibuat otomatis (tahun, bulan, tanggal, jam, dan nomor urut), jadi tidak perlu diisi. <span class="ui">FSE Name</span> terisi sendiri dari nama teknisi yang ditugaskan.</div>
+
+  <h3>Menugaskan teknisi</h3>
+  <p><b>Dapat dikerjakan oleh:</b> Admin Operasional, Direktur.</p>
+  <ol class="steps">
+    <li>Buka laporan, lalu tekan <span class="ui">Tugaskan</span>. Dari daftar, ikon menu baris juga memuat <span class="ui">Tugaskan</span>.</li>
+    <li>Pilih <span class="ui">Teknisi</span>. Hanya teknisi yang aktif muncul.</li>
+    <li>Tekan <span class="ui">Tugaskan</span>.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/servis-tugaskan-bertanda.jpg"><figcaption>Jendela penugasan teknisi.</figcaption></figure>
+  <ol class="marks">
+    <li>Kolom <span class="ui">Teknisi</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Laporan <span class="status">Baru</span> langsung menjadi <span class="status">Dikerjakan</span> saat ditugaskan, dan riwayatnya mencatat "Ditugaskan ke &lt;nama&gt;". Teknisi menerima notifikasi (ikon lonceng) berjudul "Penugasan baru" dan juga email.</div>
+
+  <h2>Mengerjakan laporan (sisi teknisi di web)</h2>
+  <p>Teknisi yang masuk ke versi web langsung diarahkan ke daftar laporan miliknya. Menu yang tampil sedikit: <span class="ui">Laporan Servis</span>, ditambah menu pribadi seperti slip gaji dan Pusat Bantuan.</p>
+  <figure class="fig narrow"><img src="../shots/servis-teknisi-daftar.jpg"><figcaption>Daftar laporan tampilan teknisi. Hanya laporan yang ditugaskan kepadanya yang tampil.</figcaption></figure>
+  <p><b>Dapat dikerjakan oleh:</b> Teknisi (laporan yang ditugaskan kepadanya), dan admin servis.</p>
+  <ol class="steps">
+    <li>Buka laporan dari daftar. Laporan yang belum selesai langsung membuka formulir pengisian.</li>
+    <li>Baca bagian <span class="ui">Permintaan servis</span> (bisa dibuka-tutup). Bagian ini hanya bisa dibaca teknisi, tidak bisa diubah.</li>
+    <li>Isi <span class="ui">Hasil pekerjaan</span>: <span class="ui">Alat yang dikerjakan</span>, <span class="ui">Alat bantu</span>, <span class="ui">Sparepart</span>, <span class="ui">Uraian servis</span>, <span class="ui">Tindakan</span>, <span class="ui">Kesimpulan</span>, <span class="ui">Rekomendasi</span>, dan <span class="ui">Catatan perubahan</span>.</li>
+    <li>Isi bagian <span class="ui">Waktu</span>: berangkat, tiba, mulai dan selesai menunggu, mulai pulang, dan tiba kembali.</li>
+    <li>Unggah foto di <span class="ui">Foto &amp; lampiran</span> (foto sebelum, sesudah, masalah, dan lampiran lain).</li>
+    <li>Isi bagian <span class="ui">Pengesahan</span>: nama engineer, nama dan tanda tangan pelanggan, serta tanda tangan engineer.</li>
+    <li>Tekan <span class="ui">Simpan</span>. Laporan masih berstatus <span class="status">Dikerjakan</span> sampai Anda menyelesaikannya.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/servis-teknisi-isi-bertanda.jpg"><figcaption>Formulir pengisian laporan.</figcaption></figure>
+  <ol class="marks">
+    <li>Bagian <span class="ui">Hasil pekerjaan</span>.</li>
+    <li><span class="ui">Sparepart</span>: tiap baris memuat jumlah, nomor part, deskripsi, dan status <span class="ui">Implemented</span> atau <span class="ui">Recommendation</span> (sudah dipasang atau hanya disarankan).</li>
+    <li><span class="ui">Tindakan</span>: apa yang dilakukan pada alat.</li>
+  </ol>
+  <div class="callout tip"><b>Tips</b>Foto disimpan di penyimpanan privat, hanya pengguna yang berhak yang bisa membukanya. Foto dan tanda tangan lebih mudah diambil dari HP di lokasi; lihat Bab 2.</div>
+
+  <h3>Mengubah status dan menyelesaikan laporan</h3>
+  <p>Tekan <span class="ui">Update status</span> di halaman laporan (atau di menu aksi baris pada daftar). Pilih <span class="ui">Status</span>, isi <span class="ui">Ringkasan pekerjaan</span> dan <span class="ui">Tindakan</span> (keduanya wajib), lalu simpan.</p>
+  <figure class="fig half"><img src="../shots/servis-status-bertanda.jpg"><figcaption>Jendela Update status.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Status</span>: <span class="ui">Dikerjakan</span> atau <span class="ui">Selesai</span>.</li>
+    <li><span class="ui">Ringkasan pekerjaan</span>: tersimpan sebagai catatan di riwayat status.</li>
+    <li><span class="ui">Tindakan</span>: tindakan akhir yang dilakukan.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan: laporan selesai terkunci</b>
+    <ul>
+      <li>Memilih <span class="ui">Selesai</span> mencatat waktu selesai dan <b>mengunci laporan untuk semua orang</b>: isi laporan, foto, dan tanda tangan tidak bisa diubah lagi. Percobaan mengubahnya ditolak dengan pesan "Laporan sudah selesai dan terkunci."</li>
+      <li>Pembuat laporan menerima notifikasi "Laporan selesai".</li>
+      <li>Seperti di HP, laporan hanya bisa diselesaikan bila nama dan tanda tangan pelanggan di bagian <span class="ui">Pengesahan</span> sudah tersimpan. Bila belum, sistem menolak dengan pesan "Tanda tangan dan nama pelanggan wajib diisi sebelum laporan diselesaikan."</li>
+      <li>Teknisi tidak dapat membuka kembali laporan yang sudah selesai.</li>
+    </ul>
+  </div>
+
+  <h3>Riwayat status dan pengesahan</h3>
+  <figure class="fig narrow"><img src="../shots/servis-pengesahan.jpg"><figcaption>Bagian bawah laporan: Waktu, Foto &amp; lampiran, Pengesahan, dan Riwayat status.</figcaption></figure>
+  <p>Di bagian <b>Pengesahan</b> tampil nama engineer dan nama pelanggan yang menyetujui, tanggal masing-masing, serta gambar tanda tangan keduanya bila sudah diambil. Di bagian <b>Riwayat status</b> tampil setiap perubahan lengkap dengan waktu, nama pengubah, status, dan catatannya. Riwayat ini tidak bisa diubah dan menjadi jejak kerja yang berguna bila ada pertanyaan di kemudian hari.</p>
+  <div class="callout"><b>Catatan</b>Pada laporan contoh di atas kolom tanda tangan masih kosong ("-") karena data demo tidak memuat gambar tanda tangan. Pada laporan sungguhan, gambar tanda tangan tampil di dalam kotak itu.</div>
+
+  <h2>Laporan selesai: PDF, berbagi, survei, dan buka kembali</h2>
+  <figure class="fig narrow"><img src="../shots/servis-selesai-bertanda.jpg"><figcaption>Halaman laporan yang sudah selesai.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Buat penawaran</span>: membuat penawaran penjualan dari laporan ini (lihat bagian berikut). Hanya bagi yang boleh mengelola penjualan.</li>
+    <li><span class="ui">Cetak PDF</span>: membuka laporan dalam bentuk PDF untuk dicetak.</li>
+    <li><span class="ui">Unduh PDF</span>: menyimpan berkas PDF.</li>
+    <li><span class="ui">Bagikan</span>: mengirim laporan atau survei ke pelanggan.</li>
+    <li><span class="ui">Buka kembali</span>: hanya admin servis.</li>
+    <li><span class="ui">Hapus</span>: hanya yang berhak menghapus laporan (bawaannya Direktur), dan hanya pada laporan yang belum selesai; laporan <span class="status">Selesai</span> harus dibuka kembali dulu ("Laporan yang sudah selesai tidak bisa dihapus. Buka kembali dulu."). Foto dan lampirannya ikut terhapus.</li>
+  </ol>
+
+  <h3>Membagikan laporan dan survei kepuasan</h3>
+  <figure class="fig half"><img src="../shots/servis-bagikan-bertanda.jpg"><figcaption>Menu Bagikan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Laporan via WhatsApp</span> (di bawahnya ada <span class="ui">Laporan via Email</span>): mengirim tautan laporan ke pelanggan.</li>
+    <li><span class="ui">Survei via WhatsApp</span> (di bawahnya ada <span class="ui">Survei via Email</span>): mengirim tautan survei kepuasan pelanggan.</li>
+    <li><span class="ui">Tampilkan QR survei</span>: menampilkan kode QR yang bisa dipindai pelanggan langsung di lokasi.</li>
+  </ol>
+  <p>Jendela QR berjudul "QR survei kepuasan pelanggan" dan berisi petunjuk "Minta pelanggan memindai kode ini untuk mengisi survei." Alamat survei juga tertulis di jendela itu.</p>
+
+  <h3>Membuka kembali laporan</h3>
+  <p><b>Dapat dikerjakan oleh:</b> Admin Operasional, Direktur.</p>
+  <ol class="steps">
+    <li>Buka laporan yang berstatus <span class="status">Selesai</span>, lalu tekan <span class="ui">Buka kembali</span>.</li>
+    <li>Tulis <span class="ui">Alasan membuka kembali</span> (wajib), lalu konfirmasi.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/servis-buka-kembali-bertanda.jpg"><figcaption>Jendela buka kembali laporan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Alasan membuka kembali</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Laporan kembali ke status <span class="status">Dikerjakan</span> dan bisa diubah lagi. Alasannya tercatat di riwayat, dan teknisinya menerima notifikasi "Laporan dibuka kembali". Setelah perbaikan, laporan perlu diselesaikan lagi lewat <span class="ui">Update status</span>.</div>
+
+  <h2>Membuat laporan dari pesan masuk situs</h2>
+  <p>Pengunjung situs yang meminta servis lewat formulir kontak muncul di <span class="ui">Konten › Pesan Masuk</span>. Untuk pesan berkeperluan <span class="ui">Servis / perbaikan</span>, Anda bisa langsung membuat laporan servis tanpa mengetik ulang.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Admin Operasional, Direktur.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">Konten › Pesan Masuk</span>, lalu buka pesan servisnya.</li>
+    <li>Tekan <span class="ui">Buat laporan servis</span> dan konfirmasi.</li>
+    <li>Sistem membuat laporan baru dan Anda langsung dibawa ke halamannya. Tekan <span class="ui">Tugaskan</span> untuk memilih teknisi.</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/pesan-masuk-servis-bertanda.jpg"><figcaption>Pesan masuk dengan keperluan servis. Pesan ini sudah punya laporan, jadi tombol yang tampil adalah <span class="ui">Buka laporan servis</span>.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Jadikan prospek</span>: membuat pelanggan dan prospek penjualan dari pesan ini (lihat Bab 3).</li>
+    <li><span class="ui">Buka laporan servis</span>. Bila pesan belum punya laporan, tombol ini berganti menjadi <span class="ui">Buat laporan servis</span>.</li>
+    <li><span class="ui">Tandai selesai</span> untuk pesan yang sudah ditangani.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Laporan yang dibuat dari pesan sudah berisi nama pelanggan (institusi, atau nama pengirim bila institusi kosong), telepon, alat, dan keluhan dari isi pesan. Bila pesan tidak menyebut produk, alat diisi "Perlu dipastikan teknisi". Status pesan <span class="status">Baru</span> berubah menjadi <span class="status">Diproses</span>. Satu pesan hanya punya satu laporan; setelah dibuat, tombolnya berganti menjadi <span class="ui">Buka laporan servis</span>.</div>
+
+  <h2>Penawaran dari laporan selesai</h2>
+  <p>Hasil servis sering berujung pada penawaran, misalnya suku cadang atau kontrak pemeliharaan. Dari laporan yang sudah selesai, tekan <span class="ui">Buat penawaran</span> (tombol nomor 1 pada gambar halaman laporan selesai di atas).</p>
+  <ol class="steps">
+    <li>Buka laporan servis yang berstatus <span class="status">Selesai</span>.</li>
+    <li>Tekan <span class="ui">Buat penawaran</span>.</li>
+    <li>Formulir penawaran terbuka dengan <span class="ui">Pelanggan</span> dan <span class="ui">Perihal</span> sudah terisi ("Servis &lt;alat&gt; (&lt;no. dispatch&gt;)").</li>
+    <li>Pilih barang jasa atau suku cadang di kolom <span class="ui">Barang (opsional)</span>, isi jumlah dan harga, lalu simpan.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/penawaran-dari-servis-bertanda.jpg"><figcaption>Formulir penawaran yang dibuka dari laporan servis.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Perihal</span> terisi otomatis dari alat dan nomor dispatch.</li>
+    <li><span class="ui">Barang (opsional)</span>: isi sendiri, misalnya barang jasa kalibrasi.</li>
+  </ol>
+  <div class="callout"><b>Catatan</b>Barang jasa dan suku cadang tidak otomatis masuk dari laporan; Anda yang memilihnya. Persetujuan diskon dan langkah penawaran selanjutnya sama seperti di Bab 3. Tombol <span class="ui">Buat penawaran</span> hanya muncul bagi yang boleh mengelola penjualan.</div>
+
+  <h2>Rekap per teknisi</h2>
+  <p>Menu <span class="ui">Rekap per teknisi</span> (tombol di daftar laporan) menghitung jumlah laporan setiap teknisi dalam satu bulan menurut tanggal dispatch. Cocok untuk melihat beban kerja dan kecepatan penyelesaian.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Admin Operasional, Direktur.</p>
+  <figure class="fig narrow"><img src="../shots/rekap-servis-bertanda.jpg"><figcaption>Rekap laporan servis per teknisi.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Bulan</span>: pilih salah satu dari 12 bulan terakhir.</li>
+    <li><span class="ui">Excel</span>: mengunduh rekap sebagai berkas .xlsx.</li>
+    <li><span class="ui">PDF</span>: mengunduh rekap sebagai PDF.</li>
+    <li>Kolom <span class="ui">Baru</span>, <span class="ui">Dikerjakan</span>, <span class="ui">Selesai</span>, dan <span class="ui">Total</span>. Kolom terakhir, <span class="ui">Rata-rata selesai (hari)</span>, menghitung hari dari dispatch sampai selesai.</li>
+  </ol>
+  <div class="callout"><b>Catatan</b>Baris <span class="ui">Belum ditugaskan</span> menghitung laporan yang belum punya teknisi. Baris <span class="ui">Total</span> ada di bagian bawah. Rata-rata hari selesai hanya terisi bila bulan itu ada laporan yang selesai; bila tidak, tampil tanda "-". Isi file Excel dan PDF sama dengan layar.</div>
+
+  <h2>Mitra Rumah Sakit dan peta</h2>
+  <p>Menu <span class="ui">Servis › Mitra Rumah Sakit (Peta)</span> menampilkan peta Indonesia berisi sebaran rumah sakit mitra servis. Warna provinsi menunjukkan jumlah mitranya: belum ada mitra, 1 sampai 3 rumah sakit, atau 4 rumah sakit atau lebih.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Admin Operasional, Direktur.</p>
+  <figure class="fig narrow"><img src="../shots/mitra-peta-bertanda.jpg"><figcaption>Peta mitra rumah sakit dan tabel jumlah servis.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Tambah</span>: menambah rumah sakit mitra.</li>
+    <li>Kolom <span class="ui">Sebelum sistem</span>: jumlah servis yang dikerjakan sebelum aplikasi ini dipakai, diisi manual.</li>
+    <li>Kolom <span class="ui">Total servis</span>: servis sebelum sistem ditambah laporan <span class="status">Selesai</span> pelanggan yang tertaut.</li>
+  </ol>
+  <h3>Menambah rumah sakit mitra</h3>
+  <ol class="steps">
+    <li>Tekan <span class="ui">Tambah</span>.</li>
+    <li>Pilih <span class="ui">Provinsi</span> dan isi <span class="ui">Nama rumah sakit</span> serta alamat.</li>
+    <li>Pilih <span class="ui">Pelanggan</span> bila rumah sakit itu sudah ada di menu Pelanggan, supaya laporan servisnya ikut terhitung otomatis di kolom <span class="ui">Tercatat di sistem</span>.</li>
+    <li>Isi <span class="ui">Servis sebelum sistem</span>, lalu simpan.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/mitra-form-bertanda.jpg"><figcaption>Formulir mitra rumah sakit.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Provinsi</span>.</li>
+    <li><span class="ui">Pelanggan</span>: tautan ke data pelanggan.</li>
+    <li><span class="ui">Servis sebelum sistem</span>.</li>
+  </ol>
+  <p>Ikon tempat sampah pada baris mitra menghapus mitra itu setelah konfirmasi "Hapus &lt;nama&gt;?". Pelanggan dan laporan servisnya tidak ikut terhapus.</p>
+
+  <h2>Merek (partner)</h2>
+  <p>Merek adalah daftar produsen yang produknya dijual atau diservis perusahaan. Daftar ini tampil sebagai logo di situs web dan sekaligus menjadi pilihan di kolom <span class="ui">Merek</span> pada data barang. Menunya ada di kelompok <span class="ui">Servis › Merek (Brand)</span>.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Admin Operasional, Direktur.</p>
+  <figure class="fig narrow"><img src="../shots/merek-bertanda.jpg"><figcaption>Daftar merek.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Tambah</span>.</li>
+    <li>Kolom <span class="ui">Tampil</span>: <span class="ui">Tampil</span> atau <span class="ui">Disembunyikan</span>. Tombol <span class="ui">Sembunyikan</span> atau <span class="ui">Tampilkan</span> di baris mengubahnya.</li>
+    <li>Kolom <span class="ui">Urutan</span>: angka kecil tampil lebih dulu.</li>
+  </ol>
+  <p>Formulir merek berisi <span class="ui">Nama</span>, <span class="ui">Website</span>, <span class="ui">Urutan</span>, saklar <span class="ui">Tampilkan</span>, dan <span class="ui">Logo</span> (maksimal 2 MB). Untuk mengganti logo, unggah logo baru; untuk membuangnya, centang <span class="ui">Hapus logo saat ini</span>.</p>
+  <div class="callout tip"><b>Tips</b>Logo pelanggan (klien) di situs dikelola terpisah, di data Pelanggan. Menu Merek hanya untuk produsen alat.</div>
+
+  <h2>Barang jasa</h2>
+  <p>Jasa, seperti pemeliharaan berkala dan kalibrasi, dicatat sebagai <b>barang</b> berjenis jasa supaya bisa dimasukkan ke penawaran dan faktur seperti barang biasa, tetapi tanpa stok.</p>
+  <figure class="fig half"><img src="../shots/barang-jasa-bertanda.jpg"><figcaption>Data barang berjenis jasa.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Jenis</span>: <span class="ui">Jasa / layanan (tanpa stok)</span>. Pilihan lain: Alat kesehatan, Suku cadang, Habis pakai, dan <span class="ui">Software (tanpa stok)</span>.</li>
+    <li><span class="ui">Pelacakan stok</span>: otomatis <span class="ui">Tanpa pelacakan</span> untuk jasa.</li>
+    <li><span class="ui">Harga jual</span>: harga dasar per satuan; bisa diubah di baris penawaran.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Barang jasa tidak punya stok, sehingga bisa dijual tanpa surat jalan yang mengurangi stok dan tidak bisa dikembalikan ke gudang saat retur. Barang jasa tidak ditampilkan di daftar produk situs web. Barang dikelola oleh bagian gudang (lihat Bab 5); bila Anda tidak melihat menunya, minta rekan yang berwenang menambahkan jasa baru.</div>
+
+  <h2>Pertanyaan yang sering muncul</h2>
+  <h4>Laporan servis tidak bisa saya ubah.</h4>
+  <p>Kemungkinan laporannya sudah <span class="status">Selesai</span> dan terkunci. Minta admin servis membukanya kembali lewat <span class="ui">Buka kembali</span> dengan menyebut alasannya. Kemungkinan lain, laporan itu bukan ditugaskan kepada Anda.</p>
+  <h4>Tombol <span class="ui">Tugaskan</span> atau <span class="ui">Tambah laporan</span> tidak muncul.</h4>
+  <p>Tombol itu hanya untuk peran dengan hak kelola servis (bawaannya Admin Operasional dan Direktur). Teknisi hanya mengerjakan laporan yang sudah ditugaskan.</p>
+  <h4>Teknisi tidak ada di daftar pilihan.</h4>
+  <p>Daftar hanya memuat teknisi yang aktif. Minta admin pengguna memeriksa peran dan status akun teknisi itu.</p>
+  <h4>Bagaimana mengirim hasil servis ke pelanggan?</h4>
+  <p>Buka laporan, tekan <span class="ui">Unduh PDF</span> untuk berkasnya, atau <span class="ui">Bagikan</span> untuk mengirim tautannya lewat WhatsApp atau email. Untuk survei kepuasan, pilih <span class="ui">Survei via WhatsApp</span> atau tampilkan QR-nya.</p>
+  <h4>Laporan selesai tetapi belum ada tanda tangan pelanggan.</h4>
+  <p>Laporan baru bisa diselesaikan bila nama dan tanda tangan pelanggan sudah terisi, baik di web maupun di HP. Laporan lama yang sudah selesai tanpa tanda tangan hanya bisa dilengkapi bila admin membukanya kembali; tanda tangan paling mudah diambil dari HP di lokasi (Bab 2).</p>
+</section>

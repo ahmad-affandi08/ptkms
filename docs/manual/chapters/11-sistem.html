@@ -1,0 +1,226 @@
+<section class="bab" data-no="11">
+  <div class="bab-head">
+    <span class="no">Bab 11</span>
+    <h1>Sistem &amp; Keamanan</h1>
+    <p class="lead">Mengatur siapa yang boleh masuk dan apa yang boleh mereka lakukan: akun pengguna, peran dan hak akses, log audit, serta cara menjaga akun tetap aman.</p>
+    <div class="in"><span>Pengguna</span><span>Peran &amp; hak akses</span><span>Log audit</span><span>Profil &amp; kata sandi</span><span>Keamanan</span><span>Pengaturan perusahaan</span></div>
+  </div>
+
+  <p>Menu <span class="ui">Sistem</span> berisi empat hal: <span class="ui">Pengguna</span>, <span class="ui">Peran &amp; hak akses</span>, <span class="ui">Log audit</span>, dan <span class="ui">Pusat Bantuan</span> (dibahas di Bab 10). Bab ini ditujukan terutama bagi Admin Sistem dan Direktur. Halaman <span class="ui">Profil</span> dan cara masuk dapat dipakai semua orang.</p>
+  <p><b>Dapat dikerjakan oleh:</b></p>
+  <table class="tbl">
+    <tr><th style="width:34%">Pekerjaan</th><th>Hak akses yang dibutuhkan</th><th style="width:26%">Peran bawaan</th></tr>
+    <tr><td>Mengelola pengguna</td><td><code>pengguna.kelola</code></td><td>Admin Sistem, Direktur</td></tr>
+    <tr><td>Mengelola akun Teknisi saja</td><td><code>pengguna.kelola-teknisi</code></td><td>Admin Operasional</td></tr>
+    <tr><td>Mengelola peran dan hak akses</td><td><code>peran.kelola</code></td><td>Direktur</td></tr>
+    <tr><td>Membaca log audit</td><td><code>audit.lihat</code></td><td>Direktur</td></tr>
+    <tr><td>Mengubah data perusahaan dan situs</td><td><code>pengaturan.kelola</code></td><td>Admin Sistem, Direktur</td></tr>
+    <tr><td>Profil sendiri dan ganti kata sandi</td><td>Tidak perlu hak akses</td><td>Semua pengguna</td></tr>
+  </table>
+  <div class="callout"><b>Peran bawaan bisa berbeda di kantor Anda</b>Tabel di atas adalah pengaturan awal. Peran bisa diubah, jadi bila ada yang tidak cocok, lihat hak akses peran Anda di <span class="ui">Peran &amp; hak akses</span>.</div>
+
+  <h2>Pengguna</h2>
+  <p>Pengguna adalah akun yang bisa masuk ke aplikasi. Setiap akun punya satu atau beberapa <b>peran</b>, dan peran itulah yang menentukan menu yang tampil. Bila seseorang memegang lebih dari satu peran, hak aksesnya digabungkan.</p>
+
+  <div class="nobreak">
+  <figure class="fig narrow"><img src="../shots/b11-pengguna.jpg"><figcaption>Daftar Pengguna.</figcaption></figure>
+  <ol class="marks">
+    <li>Kolom pencarian nama atau email.</li>
+    <li>Saring menurut <span class="ui">Status</span> (Aktif / Nonaktif).</li>
+    <li>Saring menurut <span class="ui">Peran</span>.</li>
+    <li><span class="ui">Tambah pengguna</span>.</li>
+    <li>Kolom <span class="ui">Peran</span>: satu akun bisa punya beberapa peran.</li>
+    <li>Kolom <span class="ui">Aktif</span>: lencana Aktif atau Nonaktif.</li>
+    <li>Ikon di ujung baris: pensil untuk mengubah, gembok untuk menonaktifkan atau mengaktifkan, tempat sampah untuk menghapus.</li>
+  </ol>
+  </div>
+
+  <h3>Menambah pengguna</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Sistem › Pengguna</span>, lalu tekan <span class="ui">Tambah pengguna</span>.</li>
+    <li>Isi <span class="ui">Nama</span> dan <span class="ui">Email</span> (tidak boleh sama dengan akun lain).</li>
+    <li>Isi <span class="ui">Kata sandi</span> awal.</li>
+    <li>Pilih satu atau beberapa <span class="ui">Peran</span>.</li>
+    <li>Pastikan <span class="ui">Aktif</span> menyala, lalu tekan <span class="ui">Simpan</span>.</li>
+  </ol>
+  <div class="nobreak">
+  <figure class="fig half"><img src="../shots/b11-pengguna-form.jpg"><figcaption>Form ubah pengguna (contoh: akun Teknisi).</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Nama</span>.</li>
+    <li><span class="ui">Email</span>: dipakai untuk masuk dan menerima tautan kata sandi.</li>
+    <li><span class="ui">Kata sandi</span>: saat mengubah akun, kosong berarti tidak diubah.</li>
+    <li><span class="ui">Peran</span>: pilihan ganda. Hanya peran yang hak aksesnya tidak melebihi hak akses Anda yang muncul.</li>
+    <li><span class="ui">Aktif</span>: akun nonaktif tidak bisa masuk.</li>
+    <li><span class="ui">Simpan</span>.</li>
+  </ol>
+  </div>
+
+  <div class="callout rule"><b>Batas wewenang</b>
+    <ul>
+      <li>Anda hanya bisa mengelola akun yang hak aksesnya seluruhnya juga Anda pegang, dan hanya bisa memberikan peran yang tidak melebihi hak akses Anda.</li>
+      <li>Pemegang <code>pengguna.kelola-teknisi</code> (Admin Operasional) hanya melihat dan membuat akun yang perannya <b>hanya</b> Teknisi.</li>
+      <li>Anda tidak bisa menonaktifkan akun sendiri.</li>
+      <li>Harus selalu ada minimal satu Direktur yang aktif.</li>
+    </ul>
+  </div>
+  <div class="callout warn"><b>Kata sandi awal</b>Kata sandi minimal 8 karakter (lihat 11.5). Berikan kata sandi awal lewat jalur yang aman, lalu minta pemiliknya menggantinya sendiri di <span class="ui">Profil</span>.</div>
+
+  <h3>Menonaktifkan, mengaktifkan, dan menghapus</h3>
+  <ol class="steps">
+    <li>Klik ikon gembok di baris pengguna. Akun aktif menjadi <b>Nonaktif</b>, dan sebaliknya.</li>
+    <li>Akun nonaktif langsung keluar dari aplikasi di semua perangkat dan tidak bisa masuk lagi sampai diaktifkan.</li>
+    <li>Ikon tempat sampah menghapus akun. Ikon ini tidak ada untuk akun Anda sendiri dan untuk akun yang pernah terlibat dalam voucher pembayaran. Akun seperti itu cukup dinonaktifkan.</li>
+  </ol>
+  <div class="callout tip"><b>Lebih baik nonaktifkan daripada hapus</b>Menonaktifkan menutup akses tanpa menghilangkan nama pelaku di riwayat dokumen. Karyawan yang berhenti otomatis dinonaktifkan akunnya lewat tombol <span class="ui">Berhenti</span> di data karyawan (Bab 7).</div>
+
+  <h3>Menghubungkan akun ke karyawan</h3>
+  <p>Fitur pribadi seperti Absen Saya, cuti, lembur, dan slip gaji hanya muncul bagi akun yang terhubung ke data karyawan yang masih aktif. Menghubungkannya dilakukan di <span class="ui">SDM › Karyawan</span>, bukan di menu Pengguna.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">SDM › Karyawan</span> dan klik karyawannya, lalu tekan <span class="ui">Ubah</span>.</li>
+    <li>Di tab <span class="ui">Kepegawaian</span>, pilih akun di kolom <span class="ui">Akun login</span>. Kosongkan kolom itu untuk memutus hubungan.</li>
+    <li>Tekan <span class="ui">Simpan</span>.</li>
+  </ol>
+  <p>Bila karyawan belum punya akun sama sekali, di halaman karyawan ada tombol <span class="ui">Buat akun</span>: isi <span class="ui">Email kerja</span>, lalu aplikasi membuat akun dengan peran Karyawan dan mengirim tautan agar karyawan membuat kata sandinya sendiri. Tombol ini hanya ada untuk karyawan aktif yang belum punya akun, dan hanya bagi pemegang <code>karyawan.kelola</code>.</p>
+
+  <h3>Mengatur ulang kata sandi orang lain</h3>
+  <p>Admin tidak bisa melihat kata sandi siapa pun. Bila seseorang lupa dan tidak bisa memakai tautan <span class="ui">Lupa kata sandi?</span>, buka akunnya lewat ikon pensil, ketik kata sandi baru di kolom <span class="ui">Kata sandi</span>, lalu tekan <span class="ui">Simpan</span>. Tindakan ini tercatat di Log audit dengan aksi <span class="ui">Sandi diatur ulang</span> dan keterangan &ldquo;Kata sandi (email) diatur ulang oleh admin&rdquo;. Sampaikan kata sandi baru secara langsung dan minta pemiliknya menggantinya.</p>
+
+  <h2>Peran &amp; hak akses</h2>
+  <p>Hak akses adalah izin kecil untuk satu kemampuan, misalnya <code>voucher.periksa</code> (memeriksa voucher). Peran adalah kumpulan hak akses yang diberi nama. Ada 10 peran bawaan: Direktur, Admin Sistem, Manajer, Sales, Admin Operasional, Teknisi, Gudang &amp; Pembelian, Keuangan, SDM, dan Karyawan. Lampiran A merinci tiap peran.</p>
+
+  <div class="nobreak">
+  <figure class="fig half"><img src="../shots/b11-peran.jpg"><figcaption>Daftar Peran &amp; hak akses.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Tambah peran</span>: peran baru buatan sendiri.</li>
+    <li>Kolom pencarian peran.</li>
+    <li>Lencana <span class="ui">Bawaan</span>: peran bawaan tidak bisa dihapus atau diganti namanya.</li>
+    <li>Kolom <span class="ui">Pengguna</span>: jumlah akun yang memegang peran.</li>
+    <li>Kolom <span class="ui">Hak akses</span>: jumlah izin di dalam peran.</li>
+    <li>Ikon pensil untuk mengubah hak akses. Peran Direktur tidak punya ikon ini.</li>
+  </ol>
+  </div>
+
+  <h3>Mengubah hak akses sebuah peran</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Sistem › Peran &amp; hak akses</span>, lalu klik ikon pensil di peran yang dimaksud.</li>
+    <li>Telusuri bagian-bagiannya (Konten situs, Servis, Keuangan, Penjualan, Stok &amp; Pengiriman, Pembelian, Akuntansi, Piutang, SDM, Penggajian, Sistem).</li>
+    <li>Centang izin yang diinginkan dan hilangkan centang yang tidak.</li>
+    <li>Tekan <span class="ui">Simpan</span>. Pengguna peran itu merasakan perubahannya pada layar berikutnya.</li>
+  </ol>
+  <div class="nobreak">
+  <figure class="fig narrow"><img src="../shots/b11-peran-form.jpg"><figcaption>Form ubah peran (contoh: Manajer). Gulir ke bawah untuk bagian lainnya.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Nama peran</span>: terkunci untuk peran bawaan.</li>
+    <li>Judul bagian: izin dikelompokkan menurut bidang kerja.</li>
+    <li>Kotak centang: satu kotak = satu kemampuan, dengan keterangan dalam bahasa sehari-hari.</li>
+    <li>Kode izin di bawah keterangan (misalnya <code>konten.kelola</code>), dipakai di bab-bab buku ini.</li>
+  </ol>
+  </div>
+
+  <h3>Membuat peran baru</h3>
+  <ol class="steps">
+    <li>Tekan <span class="ui">Tambah peran</span>.</li>
+    <li>Isi <span class="ui">Nama peran</span> (misalnya &ldquo;Admin Pameran&rdquo;).</li>
+    <li>Centang izin yang diperlukan, lalu tekan <span class="ui">Simpan</span>.</li>
+    <li>Berikan peran itu ke pengguna lewat <span class="ui">Sistem › Pengguna</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan peran</b>
+    <ul>
+      <li>Peran <b>Direktur</b> selalu memegang semua hak akses dan tidak bisa diubah.</li>
+      <li>Anda hanya bisa memberikan izin yang Anda pegang sendiri. Bila mencoba lebih, muncul pesan &ldquo;Anda tidak memegang hak akses ini.&rdquo;</li>
+      <li>Peran hanya bisa dihapus bila bukan peran bawaan dan tidak dipakai siapa pun. Bila masih dipakai, muncul pesan &ldquo;Peran masih dipakai pengguna; lepaskan dulu dari penggunanya.&rdquo;</li>
+      <li>Peran <b>Karyawan</b> sengaja tanpa hak akses. Akun berperan ini tetap bisa memakai fitur pribadi (absen, cuti, lembur, slip) karena syaratnya hanya terhubung ke data karyawan aktif.</li>
+    </ul>
+  </div>
+  <div class="callout warn"><b>Hati-hati dengan izin yang menyetujui</b>Mencentang izin seperti <code>voucher.tandatangan</code>, <code>pembelian.setujui</code>, atau <code>gaji.setujui</code> memberi orang itu wewenang menyetujui uang. Pembuat dokumen tetap tidak bisa menyetujui dokumennya sendiri, tetapi pastikan pemegang izin itu memang pihak yang berwenang. Setiap hak yang diberikan atau dicabut tercatat di Log audit.</div>
+
+  <h2>Log audit</h2>
+  <p>Log audit adalah buku catatan aplikasi: <b>siapa mengubah apa dan kapan</b>. Halamannya hanya bisa dibaca; tidak ada tombol untuk mengubah atau menghapus catatan, sehingga bisa dipercaya sebagai bukti. Catatan lebih lama dari 10 tahun dibersihkan otomatis.</p>
+  <div class="nobreak">
+  <figure class="fig narrow"><img src="../shots/b11-log.jpg"><figcaption>Log audit. Halaman ini hanya untuk dibaca.</figcaption></figure>
+  <ol class="marks">
+    <li>Pencarian di keterangan atau nama pelaku.</li>
+    <li>Saring menurut <span class="ui">Aksi</span>: Dibuat, Diubah, Dihapus, Hak diberikan, Hak dicabut, Masuk, Gagal masuk, Sandi diatur ulang, Sandi diganti.</li>
+    <li>Saring menurut <span class="ui">Objek</span>: jenis data (Pengguna, Laporan servis, Voucher, dan seterusnya).</li>
+    <li>Saring menurut <span class="ui">Oleh</span>: siapa pelakunya.</li>
+    <li><span class="ui">Periode: dari</span> dan <span class="ui">sampai</span>.</li>
+    <li>Kolom <span class="ui">Waktu</span>: tanggal dan jam kejadian, yang terbaru di atas.</li>
+    <li>Kolom <span class="ui">Keterangan</span>: rincian kejadian dalam bahasa Indonesia (Dibuat, Diubah, Dihapus), dengan nama kolom yang mudah dibaca, mis. &ldquo;Status: Baru → Diproses&rdquo;. Pada data yang dihapus, nilai lamanya ikut ditampilkan.</li>
+  </ol>
+  </div>
+
+  <h3>Apa yang dicatat</h3>
+  <ul>
+    <li>Penambahan, perubahan, dan penghapusan sebagian besar data penting: pengguna, peran, laporan servis, voucher, jurnal, faktur, pesanan, karyawan, gaji, pengaturan, konten situs, dan lainnya.</li>
+    <li>Hak akses yang diberikan atau dicabut dari sebuah peran.</li>
+    <li>Setiap <b>Masuk</b> berhasil (dengan alamat IP) dan setiap <b>Gagal masuk</b> (email yang dicoba dan IP).</li>
+    <li>Pengaturan ulang kata sandi oleh admin (aksi <span class="ui">Sandi diatur ulang</span>), dan penggantian kata sandi oleh pemiliknya sendiri (<span class="ui">Sandi diganti</span>).</li>
+    <li>Pesan masuk dari situs web (objek <span class="ui">Pesan masuk</span>), tetapi hanya nama, instansi, keperluan, status, dan catatan staf. Lihat Bab 10.</li>
+  </ul>
+  <p>Kata sandi, token, dan kolom teknis seperti waktu pembaruan tidak pernah dicatat. Pada pesan masuk dari situs web, isi pesan, email, nomor HP, dan alamat IP pengirim juga tidak dicatat.</p>
+
+  <h3>Cara membaca sebuah catatan</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Sistem › Log audit</span>.</li>
+    <li>Pilih <span class="ui">Objek</span> (misalnya Voucher) dan <span class="ui">Periode</span> yang dicurigai.</li>
+    <li>Bila perlu, tambahkan <span class="ui">Oleh</span> atau kata kunci di pencarian.</li>
+    <li>Baca urutan kejadian dari bawah ke atas (dari yang terlama).</li>
+  </ol>
+  <div class="callout tip"><b>Kasus yang sering ditelusuri</b>Cari <span class="ui">Gagal masuk</span> bila ada dugaan orang mencoba menebak kata sandi. Cari <span class="ui">Hak diberikan</span> atau <span class="ui">Hak dicabut</span> bila ada menu yang tiba-tiba hilang atau muncul. Cari objek <span class="ui">Pengguna</span> bila ada akun yang berubah.</div>
+
+  <h2>Profil dan kata sandi sendiri</h2>
+  <p>Klik nama Anda di pojok kanan atas, lalu pilih <span class="ui">Profil</span>. Halaman ini bisa dibuka semua pengguna.</p>
+  <div class="nobreak">
+  <figure class="fig half"><img src="../shots/b11-profil.jpg"><figcaption>Halaman Profil milik pengguna yang boleh mengubah nama dan email.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Nama</span>.</li>
+    <li><span class="ui">Email</span>.</li>
+    <li><span class="ui">Kata sandi saat ini</span>: wajib diisi bila Anda mengganti kata sandi.</li>
+    <li><span class="ui">Kata sandi baru</span>.</li>
+    <li><span class="ui">Ulangi kata sandi baru</span>.</li>
+    <li><span class="ui">Simpan</span>.</li>
+  </ol>
+  </div>
+  <ol class="steps">
+    <li>Buka <span class="ui">Profil</span>.</li>
+    <li>Isi <span class="ui">Kata sandi saat ini</span>, <span class="ui">Kata sandi baru</span>, dan <span class="ui">Ulangi kata sandi baru</span>.</li>
+    <li>Tekan <span class="ui">Simpan</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Nama dan email</b>Nama dan email hanya bisa diubah oleh pemegang <code>pengguna.kelola</code>. Pengguna lain melihat kolom itu terkunci dengan petunjuk &ldquo;Untuk mengganti nama atau email, hubungi admin.&rdquo; Mengganti email juga meminta kata sandi saat ini.</div>
+  <div class="callout"><b>Setelah mengganti kata sandi</b>Perangkat lain tempat akun Anda masih masuk akan keluar otomatis, sehingga orang yang sempat memakai akun Anda di perangkat lain terkunci keluar. Penggantian dicatat di Log audit.</div>
+
+  <h2>Keamanan akun</h2>
+  <h3>Kebijakan masuk</h3>
+  <table class="tbl">
+    <tr><th style="width:30%">Hal</th><th>Ketentuan</th></tr>
+    <tr><td>Percobaan masuk</td><td>Lima kali per menit untuk satu email dan perangkat. Setelahnya muncul pesan &ldquo;Terlalu banyak percobaan. Coba lagi dalam N detik.&rdquo;</td></tr>
+    <tr><td>Pesan salah</td><td>Email salah, kata sandi salah, atau akun nonaktif memberi pesan yang sama: &ldquo;Email atau kata sandi salah.&rdquo; Tujuannya agar orang luar tidak tahu email mana yang terdaftar. Bila akun Anda nonaktif, tanyakan ke admin.</td></tr>
+    <tr><td>Sesi</td><td>Setelah masuk, sesi bertahan hingga 120 menit tanpa aktivitas, lalu Anda diminta masuk lagi. Centang <span class="ui">Ingat saya</span> hanya di perangkat pribadi.</td></tr>
+    <tr><td>Lupa kata sandi</td><td>Pilih <span class="ui">Lupa kata sandi?</span>, isi email, lalu buka tautan di email. Aplikasi selalu menjawab &ldquo;Bila alamat itu terdaftar, tautan pengaturan ulang kata sandi sudah dikirim.&rdquo;, terdaftar atau tidak.</td></tr>
+    <tr><td>Kekuatan kata sandi</td><td>Minimal 8 karakter. Pakai gabungan huruf, angka, dan simbol yang tidak mudah ditebak, dan jangan sama dengan kata sandi akun lain.</td></tr>
+  </table>
+
+  <h3>Praktik aman</h3>
+  <ul>
+    <li>Satu akun untuk satu orang. Jangan berbagi kata sandi.</li>
+    <li>Keluar (<span class="ui">Keluar</span> di menu nama Anda) setelah memakai komputer bersama.</li>
+    <li>Nonaktifkan akun orang yang berhenti atau pindah tugas pada hari itu juga.</li>
+    <li>Berikan hak akses secukupnya. Mulailah dari peran yang pas, lalu tambahkan hanya bila diminta.</li>
+    <li>Tinjau Log audit secara berkala, terutama <span class="ui">Gagal masuk</span> dan <span class="ui">Hak diberikan</span>.</li>
+  </ul>
+
+  <h2>Pengaturan perusahaan dan merek</h2>
+  <p>Identitas perusahaan (nama, logo, NPWP, tata letak kop dokumen) diatur di <span class="ui">Perusahaan › Pengaturan Situs</span> dan dijelaskan di Bab 10 pasal &ldquo;Pengaturan Situs&rdquo;. Perubahan di sana langsung dipakai pada semua dokumen cetak. Logo prinsipal diatur di <span class="ui">Servis › Merek (Brand)</span>. Mata uang dan kurs dikelola di <span class="ui">Keuangan &amp; Akuntansi › Mata Uang &amp; Kurs</span> oleh pemegang <code>kurs.kelola</code> (Bab 8), bukan di menu Sistem.</p>
+
+  <h2>Pertanyaan yang sering muncul</h2>
+  <h4>Menu yang seharusnya saya lihat tidak ada.</h4>
+  <p>Menu mengikuti hak akses peran Anda. Minta admin memeriksa <span class="ui">Peran &amp; hak akses</span>, atau lihat Lampiran A. Bila yang hilang adalah menu Absen, cuti, atau slip, periksa dulu apakah akun Anda terhubung ke data karyawan aktif.</p>
+  <h4>Saya tidak bisa menonaktifkan akun seseorang.</h4>
+  <p>Kemungkinan akun itu milik Anda sendiri, Direktur aktif satu-satunya, atau akun yang hak aksesnya melebihi hak akses Anda. Minta Direktur melakukannya.</p>
+  <h4>Peran saya tidak bisa dihapus.</h4>
+  <p>Peran bawaan memang tidak bisa dihapus, dan peran buatan sendiri baru bisa dihapus bila tidak dipakai siapa pun.</p>
+  <h4>Apakah Log audit bisa dihapus untuk merapikan?</h4>
+  <p>Tidak. Tidak ada tombol hapus; catatan hanya dibersihkan otomatis setelah 10 tahun.</p>
+  <h4>Karyawan berhenti, akunnya perlu dihapus?</h4>
+  <p>Cukup dinonaktifkan. Tombol <span class="ui">Berhenti</span> di data karyawan melakukannya otomatis, kecuali untuk akun tingkat tinggi (Direktur atau pemegang <code>pengguna.kelola</code>), yang hanya boleh ditangani Admin Sistem atau Direktur.</p>
+</section>

@@ -1,0 +1,479 @@
+<section class="bab" data-no="3">
+  <div class="bab-head">
+    <span class="no">Bab 3</span>
+    <h1>Penjualan</h1>
+    <p class="lead">Dari mencatat pelanggan dan prospek, membuat penawaran, sampai mengirim barang, menagih, dan mencatat pembayaran.</p>
+    <div class="in"><span>Pelanggan</span><span>Prospek &amp; Pipeline</span><span>Aktivitas</span><span>Penawaran</span><span>Pesanan</span><span>Surat Jalan</span><span>Faktur</span><span>Pembayaran</span><span>Retur</span><span>Umur Piutang</span><span>Aturan Penjualan</span></div>
+  </div>
+
+  <h2>Gambaran umum dan hak akses</h2>
+  <p>Menu <span class="ui">Penjualan</span> dipakai tim sales, admin operasional, bagian gudang, dan bagian keuangan. Setiap orang hanya melihat menu dan tombol yang sesuai dengan perannya, jadi layar Anda bisa berbeda dari gambar di bab ini.</p>
+
+  <h3>Alur dokumen penjualan</h3>
+  <p>Satu penjualan berjalan melalui lima dokumen. Setiap dokumen dibuat dari dokumen sebelumnya, sehingga harga, diskon, dan pajak selalu sama dari awal sampai akhir. Bila pelanggan memesan langsung tanpa penawaran (lewat telepon atau PO), pesanan boleh dibuat langsung; lihat bagian Pesanan Penjualan.</p>
+  <div class="flow">
+    <div>Penawaran<small>Sales</small></div>
+    <div>Pesanan Penjualan<small>dari penawaran, atau langsung</small></div>
+    <div>Surat Jalan<small>Gudang / admin</small></div>
+    <div>Faktur Penjualan<small>Keuangan</small></div>
+    <div>Pembayaran<small>Keuangan</small></div>
+  </div>
+
+  <h3>Kapan stok dan jurnal akuntansi terbentuk</h3>
+  <table class="tbl">
+    <tr><th style="width:28%">Langkah</th><th style="width:32%">Stok</th><th>Jurnal akuntansi</th></tr>
+    <tr><td>Penawaran dan pesanan</td><td>Tidak berubah. Stok belum dipesan atau ditahan.</td><td>Tidak ada.</td></tr>
+    <tr><td>Surat jalan disimpan sebagai draf</td><td>Tidak berubah.</td><td>Tidak ada.</td></tr>
+    <tr><td>Surat jalan <b>dikirim</b> (tombol <span class="ui">Kirim</span>)</td><td>Stok keluar dari gudang asal. Nomor seri tercatat terjual dan garansi mulai dihitung.</td><td>Terbentuk otomatis: harga pokok barang yang dikirim dicatat sebagai beban dan mengurangi persediaan.</td></tr>
+    <tr><td>Faktur terbit</td><td>Tidak berubah.</td><td>Terbentuk otomatis: piutang usaha bertambah, pendapatan penjualan dan PPN keluaran dicatat.</td></tr>
+    <tr><td>Pembayaran dicatat</td><td>Tidak berubah.</td><td>Terbentuk otomatis: kas atau bank bertambah, piutang berkurang.</td></tr>
+    <tr><td>Faktur dibatalkan</td><td>Barang bisa difakturkan ulang.</td><td>Jurnal faktur dibalik.</td></tr>
+    <tr><td>Retur penjualan</td><td>Bertambah bila barang dikembalikan ke gudang.</td><td>Pendapatan dan PPN dibalik; piutang atau saldo kredit pelanggan disesuaikan.</td></tr>
+  </table>
+  <div class="callout rule"><b>Aturan</b>Jurnal dibuat bersamaan dengan dokumennya dan tidak perlu diinput ulang di menu Akuntansi. Dokumen yang tanggalnya lebih awal dari tanggal mulai pencatatan akuntansi tidak dijurnalkan. Barang jasa dan software tidak punya stok, jadi pengiriman atau penagihannya tidak mengurangi stok.</div>
+
+  <h3>Siapa boleh melakukan apa</h3>
+  <p>Hak akses diberikan lewat peran (lihat Bab 11). Tabel berikut memakai pengaturan peran bawaan; perusahaan dapat mengubahnya, sehingga tanyakan ke admin bila tombol yang Anda butuhkan tidak muncul.</p>
+  <table class="tbl">
+    <tr><th style="width:30%">Pekerjaan</th><th style="width:34%">Hak akses yang dibutuhkan</th><th>Peran bawaan</th></tr>
+    <tr><td>Menambah dan mengubah pelanggan, mencatat aktivitas</td><td>Kelola pelanggan</td><td>Sales, Admin Operasional, Direktur</td></tr>
+    <tr><td>Membuat prospek, penawaran, dan pesanan</td><td>Kelola penjualan</td><td>Sales, Manajer, Admin Operasional, Direktur</td></tr>
+    <tr><td>Melihat data milik bawahan</td><td>Lihat tim</td><td>Manajer</td></tr>
+    <tr><td>Melihat semua pelanggan, prospek, dan penawaran</td><td>Lihat semua</td><td>Admin Operasional, Keuangan, Direktur</td></tr>
+    <tr><td>Menyetujui diskon di atas batas sales</td><td>Setujui diskon</td><td>Manajer, Direktur</td></tr>
+    <tr><td>Menyetujui diskon di atas batas manajer atau harga di bawah harga pokok</td><td>Diskon bebas</td><td>Direktur</td></tr>
+    <tr><td>Membuat surat jalan dan mengirim barang</td><td>Kelola pengiriman</td><td>Gudang &amp; Pembelian, Admin Operasional, Direktur</td></tr>
+    <tr><td>Membuat faktur, mencatat pembayaran, retur, dan umur piutang</td><td>Kelola faktur</td><td>Keuangan, Direktur</td></tr>
+    <tr><td>Mengubah Aturan Penjualan</td><td>Pengaturan penjualan</td><td>Direktur</td></tr>
+  </table>
+  <div class="callout"><b>Catatan</b>Sales hanya melihat pelanggan, prospek, dan penawaran miliknya sendiri. Manajer juga melihat milik bawahannya dan dapat membuat penawaran serta pesanan sendiri untuk pelanggan yang dapat dilihatnya (tetapi tidak dapat menambah pelanggan baru). Bagian gudang dan keuangan melihat semua pesanan, karena mereka yang mengirim dan menagih. Beberapa fungsi penjualan, seperti prospek, juga tersedia di aplikasi HP; lihat Bab 2.</div>
+
+  <h2>Pelanggan</h2>
+  <p>Menu <span class="ui">Penjualan › Pelanggan</span> berisi rumah sakit, klinik, puskesmas, laboratorium, distributor, dan instansi yang dilayani. Satu pelanggan punya satu sales penanggung jawab, daftar kontak, dan riwayat aktivitas. Pelanggan tidak bisa dihapus; bila sudah tidak aktif, ubah statusnya menjadi <span class="ui">Tidak aktif</span>.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Sales, Admin Operasional, Direktur (menambah dan mengubah). Peran lain dengan hak lihat hanya dapat membuka daftar dan detailnya.</p>
+
+  <figure class="fig narrow"><img src="../shots/pelanggan-bertanda.jpg"><figcaption>Daftar pelanggan.</figcaption></figure>
+  <ol class="marks">
+    <li>Kolom pencarian. Ketik kode, nama, atau kota.</li>
+    <li>Penyaring <span class="ui">Status</span>. Di sebelahnya ada penyaring <span class="ui">Jenis</span> dan, bagi yang boleh melihat semua pelanggan, <span class="ui">Sales</span>.</li>
+    <li>Tombol <span class="ui">Tambah pelanggan</span>.</li>
+    <li>Kolom <span class="ui">Piutang</span>: tagihan yang belum dibayar. Kolom ini hanya tampil bagi peran keuangan dan peran yang melihat semua penjualan.</li>
+    <li>Klik nama pelanggan untuk membuka halaman detailnya. Ikon pensil di ujung kanan baris membuka formulir ubah.</li>
+  </ol>
+
+  <h3>Menambah pelanggan</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Penjualan › Pelanggan</span>, lalu tekan <span class="ui">Tambah pelanggan</span>.</li>
+    <li>Isi <span class="ui">Nama pelanggan</span>, <span class="ui">Jenis</span>, dan <span class="ui">Status</span>. Pelanggan baru yang belum pernah dibeli biasanya berstatus <span class="ui">Prospek</span>.</li>
+    <li>Isi alamat, kota, provinsi, telepon, email, dan <span class="ui">NPWP</span> (dipakai untuk faktur pajak).</li>
+    <li>Atur <span class="ui">Termin pembayaran (hari)</span>. Angka ini menentukan tanggal jatuh tempo faktur.</li>
+    <li>Isi <span class="ui">Batas kredit (Rp)</span> bila ada. Kosong berarti tanpa batas.</li>
+    <li>Tekan <span class="ui">Simpan</span>.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/pelanggan-form-bertanda.jpg"><figcaption>Formulir pelanggan baru.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Nama pelanggan</span>. Sistem menolak nama yang sudah terdaftar, termasuk yang ejaannya mirip (misalnya "RS Abdi" dan "rs. abdi"), supaya satu rumah sakit tidak didata dua kali. Pesan penolakan menyebut sales pemiliknya agar Anda bisa berkoordinasi.</li>
+    <li><span class="ui">Termin pembayaran (hari)</span>: isi 0 sampai 365. Bawaan 30 hari.</li>
+    <li><span class="ui">Batas kredit (Rp)</span>. Kolom ini hanya tampil bagi peran keuangan, direktur, dan pengelola aturan penjualan.</li>
+    <li><span class="ui">Sales penanggung jawab</span>. Hanya peran yang melihat semua pelanggan dapat memilih sales lain; selain itu pelanggan otomatis menjadi milik Anda.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Batas kredit bersifat peringatan, bukan penghalang. Bila piutang berjalan ditambah pesanan baru melebihi batas, sistem menampilkan peringatan pada saat penawaran diterima dan di halaman pesanan, tetapi pesanan tetap bisa diproses.</div>
+
+  <h3>Halaman detail pelanggan</h3>
+  <figure class="fig half"><img src="../shots/pelanggan-detail-bertanda.jpg"><figcaption>Detail pelanggan dengan kontak dan aktivitas.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Buat penawaran</span>: membuka formulir penawaran dengan pelanggan ini sudah terpilih.</li>
+    <li>Ringkasan data pelanggan, termasuk <span class="ui">Piutang berjalan</span> dan <span class="ui">Batas kredit</span> bagi yang berhak melihatnya.</li>
+    <li><span class="ui">Tambah kontak</span>: nama, jabatan, telepon atau WhatsApp, dan email. Aktifkan <span class="ui">Kontak utama</span> untuk orang yang paling sering dihubungi. Ikon pensil dan tempat sampah mengubah atau menghapus kontak.</li>
+    <li><span class="ui">Catat aktivitas</span>: mencatat telepon, kunjungan, WhatsApp, email, atau demo alat langsung dari halaman pelanggan (lihat bagian Aktivitas &amp; Tindak Lanjut).</li>
+  </ol>
+
+  <h2>Prospek &amp; Pipeline</h2>
+  <p>Prospek adalah peluang penjualan yang sedang dikejar. Menu <span class="ui">Penjualan › Prospek &amp; Pipeline</span> menampilkan setiap prospek lengkap dengan tahap, nilai perkiraan, dan tanggal closing. Prospek bisa dibuat dari pesan yang masuk lewat situs web: di halaman pesan, tombol <span class="ui">Jadikan prospek</span> membuat pelanggan (bila belum terdaftar) dan prospek atas nama Anda.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Sales, Manajer, Admin Operasional, Direktur (membuat dan mengubah); Manajer juga melihat prospek bawahan.</p>
+
+  <h3>Tahap prospek</h3>
+  <div class="flow">
+    <div>Prospek baru</div><div>Dikualifikasi</div><div>Penawaran</div><div>Negosiasi</div><div>Menang<small>atau Kalah</small></div>
+  </div>
+
+  <figure class="fig narrow"><img src="../shots/prospek-bertanda.jpg"><figcaption>Daftar prospek. Secara bawaan hanya prospek yang masih berjalan ditampilkan.</figcaption></figure>
+  <ol class="marks">
+    <li>Pencarian menurut judul prospek atau nama pelanggan.</li>
+    <li>Penyaring <span class="ui">Tahap</span>. Penyaring di sebelahnya memilih <span class="ui">Masih berjalan</span>, <span class="ui">Selesai (menang/kalah)</span>, atau <span class="ui">Semua</span>.</li>
+    <li><span class="ui">Tambah prospek</span>.</li>
+    <li>Ikon dokumen: <span class="ui">Buat penawaran</span> untuk prospek ini.</li>
+    <li>Ikon panah: <span class="ui">Pindah tahap</span>. Ikon pensil di sebelahnya mengubah data prospek.</li>
+  </ol>
+
+  <h3>Menambah prospek dan memindah tahap</h3>
+  <ol class="steps">
+    <li>Pastikan pelanggannya sudah ada di menu <span class="ui">Pelanggan</span>. Bila belum, tambahkan dulu dengan status <span class="ui">Prospek</span>.</li>
+    <li>Tekan <span class="ui">Tambah prospek</span>, pilih <span class="ui">Pelanggan</span>, isi <span class="ui">Judul / kebutuhan</span>, <span class="ui">Perkiraan nilai (Rp)</span>, <span class="ui">Perkiraan closing</span>, <span class="ui">Tahap</span>, dan <span class="ui">Sumber</span> (situs web, rekomendasi, tender / e-Katalog, pameran, telepon / kunjungan, pelanggan lama, atau lainnya).</li>
+    <li>Saat kondisi berubah, tekan <span class="ui">Pindah tahap</span>, pilih <span class="ui">Tahap baru</span>. Bila tahapnya <span class="ui">Kalah</span>, isi <span class="ui">Alasan kalah</span>.</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/prospek-detail-bertanda.jpg"><figcaption>Detail prospek.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Pindah tahap</span>.</li>
+    <li><span class="ui">Buat penawaran</span>: formulir penawaran terbuka dengan pelanggan dan prospek sudah terisi.</li>
+    <li><span class="ui">Penawaran terkait</span>: semua penawaran yang dibuat untuk prospek ini beserta statusnya.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Tahap prospek ikut bergerak otomatis. Saat penawaran ditandai terkirim, prospek pindah ke <span class="ui">Penawaran</span>. Saat penawaran diterima pelanggan, prospek menjadi <span class="ui">Menang</span> dan pelanggan yang tadinya berstatus <span class="ui">Prospek</span> menjadi <span class="ui">Aktif</span>. Prospek yang sudah Menang atau Kalah tidak bisa dipindah tahap lagi.</div>
+
+  <h2>Aktivitas &amp; Tindak Lanjut</h2>
+  <p>Menu <span class="ui">Penjualan › Aktivitas &amp; Tindak Lanjut</span> adalah buku harian kontak dengan pelanggan: telepon, kunjungan, WhatsApp, email, demo alat, atau lainnya. Setiap catatan boleh diberi tanggal <span class="ui">Tindak lanjut berikutnya</span>. Pada tanggal itu Anda diingatkan lewat notifikasi, dan angka merah muncul di samping nama menu bila ada tindak lanjut yang jatuh tempo atau terlewat.</p>
+  <figure class="fig narrow"><img src="../shots/aktivitas-bertanda.jpg"><figcaption>Daftar aktivitas dan tindak lanjut.</figcaption></figure>
+  <ol class="marks">
+    <li>Pencarian menurut ringkasan atau nama pelanggan.</li>
+    <li>Penyaring <span class="ui">Perlu tindak lanjut</span>: hanya yang belum selesai dan jatuh tempo dalam 7 hari ke depan.</li>
+    <li><span class="ui">Catat aktivitas</span>.</li>
+    <li>Kolom <span class="ui">Tindak lanjut</span>. Tanggal yang sudah lewat tampil merah.</li>
+  </ol>
+  <h3>Mencatat aktivitas dan menyelesaikan tindak lanjut</h3>
+  <ol class="steps">
+    <li>Tekan <span class="ui">Catat aktivitas</span> (atau buka halaman pelanggan, lalu tekan tombol yang sama).</li>
+    <li>Pilih <span class="ui">Pelanggan</span>, <span class="ui">Jenis</span>, dan <span class="ui">Waktu</span>. Tulis <span class="ui">Ringkasan</span> singkat.</li>
+    <li>Isi <span class="ui">Tindak lanjut berikutnya</span> bila ada janji yang perlu diingat. Tanggalnya tidak boleh sebelum hari ini.</li>
+    <li>Bila tindak lanjutnya sudah dikerjakan, tekan ikon <span class="ui">Selesai</span> di baris itu, lalu konfirmasi.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/aktivitas-form-bertanda.jpg"><figcaption>Formulir catat aktivitas.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Pelanggan</span> yang dihubungi.</li>
+    <li><span class="ui">Jenis</span> kontak.</li>
+    <li><span class="ui">Ringkasan</span>: apa yang dibicarakan atau disepakati.</li>
+    <li><span class="ui">Tindak lanjut berikutnya</span>: tanggal pengingat.</li>
+  </ol>
+  <div class="callout tip"><b>Tips</b>Hanya pembuat catatan, atau peran yang melihat semua penjualan, yang bisa menandai tindak lanjut selesai. Catatan aktivitas tidak dapat diubah setelah disimpan, jadi tulis ringkasannya dengan jelas.</div>
+
+  <h2>Penawaran</h2>
+  <p>Penawaran adalah surat harga resmi ke pelanggan. Di menu <span class="ui">Penjualan › Penawaran</span> Anda membuat draf, mengajukannya, mengirim PDF, lalu mencatat jawaban pelanggan. Diskon yang besar harus disetujui atasan sebelum penawaran boleh dikirim.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Sales, Manajer, Admin Operasional, Direktur (membuat dan mengelola). Manajer dan Direktur menyetujui diskon.</p>
+
+  <h3>Status penawaran</h3>
+  <table class="tbl">
+    <tr><th style="width:24%">Status</th><th>Artinya</th></tr>
+    <tr><td><span class="status">Draf</span></td><td>Masih disusun. Hanya pemilik yang dapat mengubahnya.</td></tr>
+    <tr><td><span class="status">Menunggu persetujuan</span></td><td>Diskonnya melewati batas pembuat. Menunggu Manajer atau Direktur.</td></tr>
+    <tr><td><span class="status">Disetujui</span></td><td>Boleh dikirim ke pelanggan.</td></tr>
+    <tr><td><span class="status">Terkirim</span></td><td>Sudah ditandai terkirim, menunggu jawaban pelanggan.</td></tr>
+    <tr><td><span class="status">Diterima pelanggan</span></td><td>Pelanggan setuju. Dapat dibuatkan pesanan penjualan.</td></tr>
+    <tr><td><span class="status">Ditolak pelanggan</span></td><td>Pelanggan menolak. Alasan dicatat.</td></tr>
+    <tr><td><span class="status">Kedaluwarsa</span></td><td>Lewat tanggal <span class="ui">Berlaku sampai</span> tanpa dijawab. Diubah otomatis oleh sistem setiap hari.</td></tr>
+    <tr><td><span class="status">Dibatalkan</span></td><td>Dibatalkan oleh pembuatnya.</td></tr>
+  </table>
+
+  <figure class="fig narrow"><img src="../shots/penawaran-bertanda.jpg"><figcaption>Daftar penawaran.</figcaption></figure>
+  <ol class="marks">
+    <li>Pencarian menurut nomor, perihal, atau pelanggan.</li>
+    <li>Penyaring <span class="ui">Status</span>.</li>
+    <li><span class="ui">Buat penawaran</span>.</li>
+    <li>Ikon <span class="ui">PDF</span>: membuka penawaran dalam bentuk PDF siap kirim.</li>
+  </ol>
+
+  <h3>Membuat penawaran</h3>
+  <ol class="steps">
+    <li>Tekan <span class="ui">Buat penawaran</span> di menu Penawaran, atau dari halaman pelanggan atau prospek agar datanya terisi sendiri.</li>
+    <li>Pilih <span class="ui">Pelanggan</span>. Isi <span class="ui">Kontak (Up.)</span>, <span class="ui">Perihal</span>, dan <span class="ui">Prospek terkait</span> bila ada.</li>
+    <li>Periksa <span class="ui">Tanggal</span> dan <span class="ui">Berlaku sampai</span>. Masa berlaku bawaan mengikuti Aturan Penjualan (30 hari). Tanggal berlaku tidak boleh sebelum tanggal penawaran.</li>
+    <li>Pilih <span class="ui">Mata uang</span> bila pelanggan memakai valuta asing (lihat bagian Faktur dalam mata uang asing).</li>
+    <li>Di bagian <span class="ui">Barang &amp; jasa</span>, pilih barang dari kolom <span class="ui">Barang (opsional)</span>. Deskripsi, satuan, harga, dan PPN terisi otomatis; Anda dapat menimpanya. Untuk jasa atau barang yang belum ada di katalog, ketik langsung di kolom <span class="ui">Deskripsi</span>. Tekan <span class="ui">Tambah baris</span> untuk baris berikutnya.</li>
+    <li>Isi <span class="ui">Jumlah</span>, <span class="ui">Harga satuan</span>, dan <span class="ui">Diskon (%)</span> per baris. Total tampil di bawah tabel.</li>
+    <li>Periksa <span class="ui">Syarat &amp; ketentuan</span> (terisi dari Aturan Penjualan, tampil di PDF) dan <span class="ui">Catatan internal</span> (tidak tampil di PDF).</li>
+    <li>Tekan <span class="ui">Simpan</span>. Penawaran tersimpan sebagai <span class="status">Draf</span> dengan nomor otomatis.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/penawaran-form-bertanda.jpg"><figcaption>Formulir penawaran baru.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Pelanggan</span>. Hanya pelanggan yang boleh Anda lihat yang muncul.</li>
+    <li><span class="ui">Berlaku sampai</span>. Setelah tanggal ini penawaran tidak bisa diterima.</li>
+    <li>Bagian <span class="ui">Barang &amp; jasa</span>. Barang jasa (kalibrasi, pemeliharaan berkala, dan sejenisnya) dipilih dari kolom yang sama; lihat Bab 4.</li>
+    <li><span class="ui">Diskon (%)</span> per baris. Angka ini menentukan perlu tidaknya persetujuan.</li>
+    <li><span class="ui">Syarat &amp; ketentuan</span> yang akan tercetak di PDF.</li>
+  </ol>
+
+  <h3>Persetujuan diskon</h3>
+  <p>Saat menekan <span class="ui">Ajukan</span>, sistem memeriksa diskon tertinggi di antara semua baris, serta harga jual terhadap harga pokok barang.</p>
+  <table class="tbl">
+    <tr><th style="width:42%">Kondisi penawaran</th><th style="width:22%">Perlu persetujuan</th><th>Hak akses penyetuju</th></tr>
+    <tr><td>Diskon tertinggi sampai batas sales (bawaan 5%)</td><td>Tidak perlu</td><td>-</td></tr>
+    <tr><td>Di atas batas sales, sampai batas manajer (bawaan 10%)</td><td>Manajer</td><td>Setujui diskon (atau Diskon bebas)</td></tr>
+    <tr><td>Di atas batas manajer, atau ada baris yang dijual di bawah harga pokok</td><td>Direktur</td><td>Diskon bebas</td></tr>
+  </table>
+  <div class="callout rule"><b>Aturan</b>
+    <ul>
+      <li>Bila tidak ada yang perlu disetujui (diskon sampai batas sales), atau Anda memegang hak <span class="ui">Diskon bebas</span> (bawaannya Direktur), penawaran langsung berstatus <span class="status">Disetujui</span>.</li>
+      <li>Selain itu statusnya <span class="status">Menunggu persetujuan</span> dan semua orang yang berhak menerima notifikasi. Ini berlaku juga bagi Manajer: penawaran berdiskon di atas batas sales yang ia buat sendiri harus disetujui orang lain.</li>
+      <li>Pemilik penawaran tidak dapat menyetujui penawarannya sendiri ("Penawaran buatan sendiri harus disetujui orang lain."), dan penawaran buatan sendiri tidak muncul di daftar persetujuannya.</li>
+      <li>Penyetuju melihat penawaran yang menunggu keputusannya walaupun milik sales lain. Jumlahnya tampil sebagai angka merah di menu <span class="ui">Penawaran</span>.</li>
+      <li>Penyetuju punya dua pilihan: <span class="ui">Setujui</span>, atau <span class="ui">Kembalikan</span> dengan alasan. Penawaran yang dikembalikan menjadi draf lagi, dan pembuatnya diberi tahu beserta alasannya.</li>
+      <li>Batas 5% dan 10% dapat diubah di <span class="ui">Aturan Penjualan</span>.</li>
+    </ul>
+  </div>
+
+  <h3>Mengajukan, menyetujui, dan mengirim</h3>
+  <figure class="fig narrow"><img src="../shots/penawaran-draf-bertanda.jpg"><figcaption>Penawaran berstatus Draf.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Ajukan</span>: memeriksa diskon (lihat tabel di atas).</li>
+    <li><span class="ui">Salin</span>: membuat draf baru dari penawaran ini. Dipakai untuk revisi, karena penawaran yang sudah diajukan tidak bisa diubah lagi.</li>
+    <li><span class="ui">Batalkan</span>.</li>
+    <li><span class="ui">Ubah</span>: hanya tersedia selama masih draf dan hanya untuk pemiliknya.</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/penawaran-menunggu-bertanda.jpg"><figcaption>Tampilan penyetuju untuk penawaran yang menunggu persetujuan Direktur.</figcaption></figure>
+  <ol class="marks">
+    <li>Pita keterangan: siapa yang harus menyetujui dan diskon tertinggi yang diminta.</li>
+    <li><span class="ui">Setujui</span>, dengan catatan opsional.</li>
+    <li><span class="ui">Kembalikan</span>, dengan alasan wajib.</li>
+  </ol>
+  <p>Setelah disetujui, tekan <span class="ui">PDF</span> untuk mengunduh penawaran dan kirim ke pelanggan lewat email atau WhatsApp, lalu tekan <span class="ui">Tandai terkirim</span> supaya status dan prospek ikut diperbarui. Penawaran hanya bisa ditandai terkirim bila sudah <span class="status">Disetujui</span>.</p>
+
+  <h3>Mencatat jawaban pelanggan dan membuat pesanan</h3>
+  <figure class="fig narrow"><img src="../shots/penawaran-terkirim-bertanda.jpg"><figcaption>Penawaran yang sudah terkirim.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Diterima pelanggan</span>.</li>
+    <li><span class="ui">Ditolak pelanggan</span>, dengan alasan opsional.</li>
+    <li><span class="ui">Salin</span>: membuat revisi sebagai draf baru.</li>
+  </ol>
+  <ol class="steps">
+    <li>Bila pelanggan setuju, tekan <span class="ui">Diterima pelanggan</span>.</li>
+    <li>Biarkan <span class="ui">Buat pesanan penjualan sekarang</span> menyala (bawaan), lalu isi <span class="ui">No. PO pelanggan</span> dan <span class="ui">Tanggal PO</span> bila ada.</li>
+    <li>Tekan <span class="ui">Diterima pelanggan</span> di jendela itu. Anda langsung diarahkan ke pesanan penjualan yang baru dibuat.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/penawaran-terima-bertanda.jpg"><figcaption>Jendela konfirmasi penawaran diterima.</figcaption></figure>
+  <ol class="marks">
+    <li>Saklar <span class="ui">Buat pesanan penjualan sekarang</span>. Matikan bila pesanan ingin dibuat nanti.</li>
+    <li><span class="ui">No. PO pelanggan</span>.</li>
+    <li><span class="ui">Tanggal PO</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Penawaran yang sudah lewat tanggal <span class="ui">Berlaku sampai</span> tidak dapat diterima; buat penawaran baru lewat <span class="ui">Salin</span>. Satu penawaran hanya bisa dibuatkan satu pesanan (kecuali pesanan sebelumnya dibatalkan). Pesanan dari penawaran selalu melewati persetujuan diskon lebih dulu; pesanan langsung tanpa penawaran dijelaskan di bagian berikut.</div>
+
+  <h2>Pesanan Penjualan</h2>
+  <p>Pesanan Penjualan adalah komitmen pelanggan yang harus dipenuhi. Menu <span class="ui">Penjualan › Pesanan Penjualan</span> menampilkan pesanan, sedangkan pembuatannya lewat tombol <span class="ui">Diterima pelanggan</span> di penawaran (pesanan menyalin barang, harga, diskon, pajak, dan mata uang dari penawaran), atau langsung lewat tombol <span class="ui">Buat pesanan</span>.</p>
+  <figure class="fig narrow"><img src="../shots/pesanan-daftar-bertanda.jpg"><figcaption>Daftar pesanan penjualan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Buat pesanan</span>: membuat pesanan langsung tanpa penawaran.</li>
+    <li>Saringan <span class="ui">Status</span>.</li>
+    <li>Nomor PO pelanggan tampil di bawah nomor pesanan.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/pesanan-jual-detail-bertanda.jpg"><figcaption>Detail pesanan penjualan yang sudah selesai.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Dari penawaran</span>: tautan ke penawaran asal.</li>
+    <li>Kolom <span class="ui">Dipesan</span>: jumlah yang dipesan pelanggan.</li>
+    <li>Kolom <span class="ui">Difakturkan</span>. Di sebelah kirinya ada kolom <span class="ui">Terkirim</span>. Selisih antar kolom menunjukkan apa yang masih harus dikirim atau ditagih.</li>
+    <li>Bagian <span class="ui">Surat jalan</span>: semua pengiriman untuk pesanan ini.</li>
+    <li>Bagian <span class="ui">Faktur</span>: semua faktur dan status pembayarannya.</li>
+  </ol>
+  <h3>Membuat pesanan langsung</h3>
+  <p>Untuk pelanggan yang memesan lewat telepon atau PO tanpa penawaran. <b>Dapat dikerjakan oleh:</b> peran dengan hak <span class="ui">Kelola penjualan</span> (Sales, Manajer, Admin Operasional, Direktur).</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">Penjualan › Pesanan Penjualan</span>, lalu tekan <span class="ui">Buat pesanan</span>.</li>
+    <li>Di bagian <span class="ui">Pesanan</span>, pilih <span class="ui">Pelanggan</span> dan isi <span class="ui">Tanggal pesanan</span>, <span class="ui">Nomor PO pelanggan</span>, dan <span class="ui">Tanggal PO</span>. Pilih mata uang dan kurs bila bukan rupiah.</li>
+    <li>Isi barang dan jasa dengan editor yang sama seperti penawaran (harga, PPN, dan diskon terisi dengan cara yang sama).</li>
+    <li>Di bagian <span class="ui">Pengiriman &amp; catatan</span>, isi <span class="ui">Alamat kirim</span> (kosongkan untuk memakai alamat pelanggan) dan <span class="ui">Catatan</span>, lalu tekan <span class="ui">Simpan</span>.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/pesanan-baru-bertanda.jpg"><figcaption>Formulir pesanan langsung.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Pelanggan</span>.</li>
+    <li><span class="ui">Nomor PO pelanggan</span>.</li>
+    <li>Tabel <span class="ui">Barang &amp; jasa</span>: barang boleh dikosongkan untuk jasa bebas.</li>
+    <li><span class="ui">Tambah baris</span>. Tombol <span class="ui">Simpan</span> ada di bagian bawah formulir.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Pesanan langsung langsung berstatus <span class="status">Dikonfirmasi</span> dan tidak punya penawaran asal. Karena tidak ada langkah persetujuan, diskon di atas batas sales atau harga di bawah harga pokok hanya bisa disimpan oleh pemegang hak <span class="ui">Diskon bebas</span> (bawaannya Direktur). Yang lain ditolak dengan pesan "Buat lewat penawaran supaya disetujui orang lain."; buat penawarannya, lalu minta persetujuan.</div>
+
+  <h3>Status pesanan</h3>
+  <table class="tbl">
+    <tr><th style="width:28%">Status</th><th>Artinya</th></tr>
+    <tr><td><span class="status">Dikonfirmasi</span></td><td>Belum ada barang yang dikirim.</td></tr>
+    <tr><td><span class="status">Terkirim sebagian</span></td><td>Sebagian barang sudah dikirim, sisanya belum.</td></tr>
+    <tr><td><span class="status">Terkirim semua</span></td><td>Semua barang terkirim, tetapi belum semuanya difakturkan.</td></tr>
+    <tr><td><span class="status">Selesai</span></td><td>Semua barang terkirim dan terfaktur.</td></tr>
+    <tr><td><span class="status">Dibatalkan</span></td><td>Dibatalkan sebelum ada pengiriman.</td></tr>
+  </table>
+  <p>Status berubah sendiri mengikuti surat jalan dan faktur. Tombol di bagian atas halaman pesanan:</p>
+  <ul>
+    <li><span class="ui">Buat surat jalan</span> (hijau): membuka formulir surat jalan untuk pesanan ini. Muncul bila pesanan masih punya sisa kirim dan Anda berwenang mengirim barang.</li>
+    <li><span class="ui">Ubah PO / alamat</span>: mengubah nomor dan tanggal PO, alamat pengiriman, dan catatan. Harga dan barang tidak bisa diubah di sini.</li>
+    <li><span class="ui">Batalkan</span>: hanya untuk pesanan <span class="status">Dikonfirmasi</span> yang belum punya surat jalan.</li>
+  </ul>
+  <div class="callout warn"><b>Perhatian</b>Bila piutang pelanggan ditambah nilai pesanan melebihi batas kredit, halaman pesanan menampilkan kotak <span class="ui">Peringatan batas kredit</span> selama pesanan masih berstatus Dikonfirmasi. Pertimbangkan menghubungi bagian keuangan sebelum barang dikirim.</div>
+
+  <h2>Surat Jalan</h2>
+  <p>Surat jalan adalah dokumen pengiriman barang ke pelanggan. Menunya ada di kelompok <span class="ui">Stok &amp; Pengiriman › Surat Jalan</span>. Pada saat surat jalan dikirim, stok berkurang dan jurnal harga pokok terbentuk.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Gudang &amp; Pembelian, Admin Operasional, Direktur (membuat dan mengirim). Keuangan membuat faktur dari surat jalan yang sudah terkirim.</p>
+  <figure class="fig narrow"><img src="../shots/surat-jalan-bertanda.jpg"><figcaption>Daftar surat jalan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Buat surat jalan</span>.</li>
+    <li>Penyaring <span class="ui">Status</span>: <span class="status">Draf</span> atau <span class="status">Terkirim</span>.</li>
+    <li>Ikon <span class="ui">Buat faktur</span>, untuk surat jalan yang sudah terkirim (khusus peran keuangan). Surat jalan draf memakai ikon <span class="ui">Kirim</span> dan <span class="ui">Ubah</span>.</li>
+    <li>Ikon <span class="ui">Surat jalan PDF</span>.</li>
+  </ol>
+  <h3>Membuat dan mengirim surat jalan</h3>
+  <ol class="steps">
+    <li>Buka pesanan penjualan, lalu tekan <span class="ui">Buat surat jalan</span>. Atau buka <span class="ui">Stok &amp; Pengiriman › Surat Jalan</span> lalu tekan <span class="ui">Buat surat jalan</span> dan pilih <span class="ui">Pesanan</span>.</li>
+    <li>Pilih <span class="ui">Gudang asal</span> dan <span class="ui">Tanggal kirim</span>. Isi <span class="ui">Ekspedisi / pengirim</span>, <span class="ui">No. kendaraan</span>, dan <span class="ui">Pengemudi</span> bila ada.</li>
+    <li>Di bagian <span class="ui">Barang dikirim</span>, jumlah terisi sebesar sisa pesanan. Kurangi bila barang dikirim bertahap.</li>
+    <li>Untuk barang bernomor seri, ketik nomor seri tiap unit lalu Enter. Untuk barang ber-batch, pilih batch, atau biarkan kosong agar sistem memakai batch yang kedaluwarsanya paling dekat lebih dulu.</li>
+    <li>Tekan <span class="ui">Simpan</span>. Surat jalan tersimpan sebagai <span class="status">Draf</span>; stok belum berubah dan Anda masih bisa mengubah atau menghapusnya.</li>
+    <li>Saat barang berangkat, tekan <span class="ui">Kirim</span> lalu konfirmasi.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/surat-jalan-baru-bertanda.jpg"><figcaption>Formulir surat jalan baru. Daftar pesanan hanya memuat pesanan yang masih punya sisa kirim.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Pesanan</span>: hanya pesanan berstatus Dikonfirmasi atau Terkirim sebagian. Pesanan tidak bisa diganti setelah surat jalan dibuat.</li>
+    <li><span class="ui">Gudang asal</span>: gudang tempat stok akan keluar.</li>
+    <li><span class="ui">Tanggal kirim</span>.</li>
+    <li>Bagian <span class="ui">Barang dikirim</span>: muncul setelah pesanan dipilih.</li>
+  </ol>
+  <div class="callout warn"><b>Perhatian</b>Tombol <span class="ui">Kirim</span> tidak bisa dibatalkan. Sistem menolak pengiriman bila stok di gudang tidak cukup, bila nomor seri tidak tersedia, atau bila jumlah melebihi sisa pesanan. Pengiriman berlaku semua atau tidak sama sekali: bila satu baris gagal, tidak ada stok yang berkurang. Barang jasa tidak membutuhkan stok.</div>
+  <figure class="fig narrow"><img src="../shots/surat-jalan-detail-bertanda.jpg"><figcaption>Detail surat jalan yang sudah terkirim.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Buat faktur</span>: hanya untuk peran keuangan.</li>
+    <li><span class="ui">Surat jalan PDF</span>.</li>
+    <li><span class="ui">Cetak BAST</span>: Berita Acara Serah Terima untuk ditandatangani penerima.</li>
+  </ol>
+  <div class="callout tip"><b>Tips</b>Isi kolom <span class="ui">Diterima oleh (nama penerima)</span> setelah barang sampai, supaya tercetak di dokumen.</div>
+
+  <h2>Faktur Penjualan</h2>
+  <p>Faktur adalah tagihan ke pelanggan. Faktur dibuat dari surat jalan yang sudah terkirim, jadi Anda hanya menagih barang yang benar-benar sudah dikirim. Menunya <span class="ui">Penjualan › Faktur Penjualan</span>. Angka merah di samping nama menu menunjukkan jumlah faktur yang lewat jatuh tempo.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Keuangan, Direktur (membuat, mencatat pembayaran, membatalkan). Sales melihat faktur dari pesanannya sendiri untuk keperluan menagih.</p>
+  <figure class="fig narrow"><img src="../shots/faktur-bertanda.jpg"><figcaption>Daftar faktur penjualan.</figcaption></figure>
+  <ol class="marks">
+    <li>Pencarian menurut nomor faktur atau pelanggan.</li>
+    <li>Penyaring <span class="ui">Tampilan</span>: <span class="ui">Belum lunas</span> (bawaan), <span class="ui">Lewat jatuh tempo</span>, atau <span class="ui">Semua</span>.</li>
+    <li>Penyaring <span class="ui">Pelanggan</span>.</li>
+    <li>Kolom <span class="ui">Sisa</span>: tagihan yang belum dibayar.</li>
+    <li>Ikon <span class="ui">PDF</span> faktur.</li>
+  </ol>
+  <table class="tbl">
+    <tr><th style="width:28%">Status pembayaran</th><th>Artinya</th></tr>
+    <tr><td><span class="status">Belum dibayar</span></td><td>Belum ada pembayaran dan belum jatuh tempo.</td></tr>
+    <tr><td><span class="status">Dibayar sebagian</span></td><td>Sudah ada pembayaran, masih ada sisa.</td></tr>
+    <tr><td><span class="status">Lunas</span></td><td>Sisa tagihan nol.</td></tr>
+    <tr><td><span class="status">Lewat jatuh tempo</span></td><td>Masih ada sisa dan tanggal jatuh tempo sudah lewat.</td></tr>
+    <tr><td><span class="status">Dibatalkan</span></td><td>Faktur dibatalkan.</td></tr>
+  </table>
+  <h3>Membuat faktur</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Stok &amp; Pengiriman › Surat Jalan</span>, lalu buka surat jalan yang berstatus <span class="status">Terkirim</span>.</li>
+    <li>Tekan <span class="ui">Buat faktur</span>. Faktur langsung terbit dan Anda dibawa ke halamannya.</li>
+    <li>Periksa isinya, lalu tekan <span class="ui">PDF</span> untuk dikirim ke pelanggan.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Tanggal faktur adalah tanggal hari pembuatan. Tanggal jatuh tempo = tanggal faktur + <span class="ui">Termin pembayaran</span> pelanggan. Harga, diskon, dan PPN mengikuti pesanan. Satu barang tidak bisa ditagih dua kali: bila semua barang pada surat jalan sudah difakturkan, sistem menolak membuat faktur lagi.</div>
+  <figure class="fig narrow"><img src="../shots/faktur-detail-bertanda.jpg"><figcaption>Detail faktur ber-PPN yang sudah dibayar sebagian dan belum punya nomor faktur pajak.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Catat pembayaran</span>.</li>
+    <li><span class="ui">Retur</span>: mencatat barang yang dikembalikan.</li>
+    <li><span class="ui">Ambil nomor faktur pajak</span>: mengambil nomor berikutnya dari rentang nomor seri (muncul hanya pada faktur ber-PPN yang belum bernomor).</li>
+    <li><span class="ui">No. faktur pajak</span>: mengisi nomor faktur pajak dan catatan faktur secara manual.</li>
+  </ol>
+  <p>Tombol <span class="ui">Batalkan faktur</span> ada di barisan tombol yang sama selama faktur belum punya pembayaran; pada faktur ini tombol itu tidak tampil karena sudah ada pembayaran.</p>
+
+  <h3>Nomor faktur pajak</h3>
+  <p>PPN dihitung otomatis per baris dari persentase di penawaran. Nomor faktur pajak bisa diambil dari rentang nomor seri (NSFP) yang Anda isi di <span class="ui">Aturan Penjualan</span> (lihat bagian terakhir bab ini), atau diketik sendiri. Nomor ini ikut tercetak di PDF faktur.</p>
+  <ul>
+    <li><b>Ambil otomatis.</b> Pada faktur yang sudah terbit, punya PPN, belum bernomor, dan Anda berhak mengelola faktur, tombol <span class="ui">Ambil nomor faktur pajak</span> muncul (hanya bila rentang sudah diatur). Konfirmasi dengan <span class="ui">Ambil nomor</span>; nomor seri berikutnya dipakai untuk faktur ini.</li>
+    <li><b>Ketik manual.</b> Tekan <span class="ui">No. faktur pajak</span> dan salin nomor dari e-Faktur atau Coretax ke kolom <span class="ui">No. faktur pajak</span>. Nomor yang sudah dipakai faktur lain ditolak. Di jendela yang sama Anda dapat mengisi <span class="ui">Catatan di faktur</span>.</li>
+  </ul>
+  <div class="callout rule"><b>Aturan</b>Nomor yang sudah diambil tidak bisa dikembalikan. Faktur yang dibatalkan tetap memegang nomornya dan nomor itu tidak dipakai ulang, karena nomor seri tidak boleh dipakai dua kali. Nomor yang pernah diketik manual dilewati saat mengambil nomor berikutnya. Bila rentang habis, muncul pesan "Nomor seri faktur pajak habis."; minta rentang baru ke KPP lalu isi di Aturan Penjualan.</div>
+
+  <h3>Membatalkan faktur</h3>
+  <p>Tekan <span class="ui">Batalkan faktur</span>, isi <span class="ui">Alasan</span>, lalu konfirmasi. Barang pada faktur itu bisa difakturkan ulang dan jurnal fakturnya dibalik. Faktur yang sudah ada pembayarannya tidak dapat dibatalkan.</p>
+
+  <h2>Pembayaran dari pelanggan</h2>
+  <p>Setiap uang yang diterima dicatat pada fakturnya agar sisa tagihan berkurang. Satu faktur boleh dibayar beberapa kali (dicicil).</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">Penjualan › Faktur Penjualan</span>, lalu buka faktur yang dibayar.</li>
+    <li>Tekan <span class="ui">Catat pembayaran</span>.</li>
+    <li>Isi <span class="ui">Jumlah</span>. Angka bawaan adalah seluruh sisa tagihan; ubah bila pelanggan membayar sebagian.</li>
+    <li>Isi <span class="ui">Tanggal bayar</span> dan pilih <span class="ui">Cara</span>: <span class="ui">Transfer bank</span>, <span class="ui">Tunai</span>, <span class="ui">Giro / cek</span>, atau <span class="ui">Lainnya</span>.</li>
+    <li>Pilih <span class="ui">Masuk ke akun kas/bank</span>, atau biarkan "Otomatis menurut cara bayar". Isi <span class="ui">Referensi (no. transfer / giro)</span>.</li>
+    <li>Tekan <span class="ui">Catat pembayaran</span>, lalu periksa <span class="ui">Sisa tagihan</span> di halaman faktur.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/faktur-bayar-bertanda.jpg"><figcaption>Jendela catat pembayaran.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Jumlah</span> dalam mata uang faktur, dengan keterangan sisa tagihan di bawahnya.</li>
+    <li><span class="ui">Tanggal bayar</span>. Tidak boleh tanggal di masa depan.</li>
+    <li><span class="ui">Cara</span> pembayaran.</li>
+    <li><span class="ui">Masuk ke akun kas/bank</span>: rekening tempat uang diterima.</li>
+    <li><span class="ui">Referensi (no. transfer / giro)</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Jumlah harus lebih dari nol dan tidak boleh melebihi sisa tagihan. Setiap pembayaran menghasilkan jurnal (kas atau bank bertambah, piutang berkurang) dan kwitansi bernomor yang bisa dibuka lewat tautan <span class="ui">Kwitansi</span> di baris pembayaran. Pembayaran lewat nota kredit retur tidak menghasilkan kwitansi.</div>
+
+  <h3>Faktur dalam mata uang asing dan kurs</h3>
+  <p>Mata uang dipilih sejak penawaran lewat kolom <span class="ui">Mata uang</span> dan terbawa ke pesanan dan faktur. Angka di dokumen memakai mata uang asing, sedangkan jurnal tetap dalam rupiah. Kurs harian diisi bagian Keuangan di menu <span class="ui">Mata Uang &amp; Kurs</span> (lihat Bab 7). Bila kurs penawaran dikosongkan, sistem memakai kurs pada tanggal dokumen.</p>
+  <figure class="fig half"><img src="../shots/faktur-bayar-valas-bertanda.jpg"><figcaption>Pembayaran faktur dalam dolar AS.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Jumlah (USD)</span>: dalam mata uang faktur.</li>
+    <li><span class="ui">Kurs terima (Rp per 1 USD)</span>: kurs saat uang benar-benar diterima di bank. Bila kosong, sistem memakai kurs tanggal bayar.</li>
+  </ol>
+  <p>Selisih antara kurs faktur dan kurs terima dicatat otomatis sebagai selisih kurs terealisasi (laba atau rugi kurs) di jurnal pembayaran.</p>
+
+  <h2>Retur penjualan</h2>
+  <p>Retur dicatat dari faktur asalnya untuk barang yang dikembalikan pelanggan. Menu <span class="ui">Penjualan › Retur Penjualan</span> hanya menampilkan daftar retur; retur baru dimulai dari tombol <span class="ui">Retur</span> di halaman faktur. Hasilnya adalah nota kredit.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Keuangan, Direktur.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">Faktur Penjualan</span>, lalu buka faktur asalnya.</li>
+    <li>Tekan <span class="ui">Retur</span>.</li>
+    <li>Isi <span class="ui">Jumlah retur</span> untuk tiap barang yang dikembalikan. Kolom <span class="ui">Bisa diretur</span> menunjukkan batas tertingginya.</li>
+    <li>Centang <span class="ui">Barang kembali ke gudang</span> bila barang masuk lagi ke stok. Pilih <span class="ui">Gudang tujuan</span>, lalu isi nomor seri atau batch yang diminta.</li>
+    <li>Isi <span class="ui">Tanggal retur</span> dan <span class="ui">Alasan</span>.</li>
+    <li>Tekan <span class="ui">Catat retur</span>.</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/retur-jual-baru-bertanda.jpg"><figcaption>Formulir retur penjualan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Jumlah retur</span> per barang.</li>
+    <li><span class="ui">Barang kembali ke gudang</span>. Barang jasa tidak bisa dikembalikan ke stok, jadi kotaknya nonaktif.</li>
+    <li><span class="ui">Tanggal retur</span>. Tidak boleh sebelum tanggal faktur atau di masa depan.</li>
+    <li><span class="ui">Alasan</span> (wajib).</li>
+  </ol>
+  <h3>Nota kredit dan saldo kredit pelanggan</h3>
+  <p>Nilai retur dihitung dari harga, diskon, dan PPN faktur. Nilai itu lebih dulu mengurangi sisa tagihan faktur. Bila nilai retur melebihi sisa tagihan, kelebihannya menjadi <b>saldo kredit pelanggan</b>.</p>
+  <figure class="fig half"><img src="../shots/retur-jual-detail-bertanda.jpg"><figcaption>Detail retur penjualan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Batalkan retur</span>: hanya bila saldo kreditnya belum dipakai atau dikembalikan.</li>
+    <li>Kolom saldo kredit pelanggan, beserta sisanya.</li>
+    <li><span class="ui">Lihat jurnal</span>: membuka jurnal retur di Akuntansi.</li>
+  </ol>
+  <p>Saldo kredit dapat dipakai dengan dua cara:</p>
+  <ul>
+    <li>Membayar faktur lain milik pelanggan yang sama: buka faktur itu, tekan <span class="ui">Pakai saldo kredit</span>, lalu isi jumlah dan tanggal. Tombol ini hanya muncul bila pelanggan punya saldo kredit.</li>
+    <li>Dikembalikan sebagai uang: buka detail retur, tekan <span class="ui">Kembalikan dana</span>, lalu pilih akun kas/bank, tanggal, dan jumlah.</li>
+  </ul>
+  <div class="callout rule"><b>Aturan</b>Retur tidak bisa dilakukan pada faktur yang dibatalkan. Retur bisa dibatalkan (tombol <span class="ui">Batalkan retur</span>, dengan alasan) selama saldo kreditnya belum dipakai. Bila barang sudah keluar dari gudang lagi sehingga stoknya tidak cukup, pembatalan ditolak.</div>
+
+  <h2>Umur Piutang</h2>
+  <p>Menu <span class="ui">Penjualan › Umur Piutang</span> menunjukkan piutang setiap pelanggan menurut keterlambatannya dari tanggal jatuh tempo. Berguna untuk menentukan siapa yang perlu ditagih lebih dulu.</p>
+  <p><b>Dapat dikerjakan oleh:</b> Keuangan, Direktur, dan peran yang melihat semua penjualan.</p>
+  <figure class="fig narrow"><img src="../shots/umur-piutang-bertanda.jpg"><figcaption>Laporan umur piutang per pelanggan, dalam rupiah.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Excel</span>: mengunduh laporan sebagai berkas .xlsx. Di sebelahnya, <span class="ui">PDF</span> mengunduh laporan berkop, dan <span class="ui">Cetak</span> mencetak layar ini.</li>
+    <li>Tombol <span class="ui">PDF</span>.</li>
+    <li>Kolom <span class="ui">Belum jatuh tempo</span>, lalu <span class="ui">1–30 hari</span>, <span class="ui">31–60 hari</span>, dan <span class="ui">61–90 hari</span>.</li>
+    <li>Kolom <span class="ui">&gt; 90 hari</span>: piutang paling tua dan paling berisiko.</li>
+  </ol>
+  <div class="callout"><b>Catatan</b>Hanya faktur yang masih punya sisa tagihan yang dihitung. Angka valuta asing dikonversi ke rupiah menurut kurs fakturnya. Pelanggan diurutkan dari piutang terbesar, dan baris <span class="ui">Total</span> ada di bagian bawah. File Excel dan PDF memuat isi yang sama dengan layar.</div>
+
+  <h2>Aturan Penjualan</h2>
+  <p>Menu <span class="ui">Penjualan › Aturan Penjualan</span> berisi batas diskon, tarif PPN, dan teks bawaan yang dipakai di penawaran dan faktur. Menu ini hanya tampil bagi peran dengan hak pengaturan penjualan (bawaannya Direktur).</p>
+  <figure class="fig half"><img src="../shots/aturan-penjualan-bertanda.jpg"><figcaption>Halaman Aturan Penjualan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Diskon tertinggi tanpa persetujuan (%)</span>: batas yang boleh dijanjikan sales sendiri. Bawaan 5.</li>
+    <li><span class="ui">Diskon tertinggi yang bisa disetujui manajer (%)</span>: di atasnya perlu Direktur. Bawaan 10; tidak boleh lebih kecil dari batas sales.</li>
+    <li><span class="ui">PPN bawaan (%)</span>: tarif yang terisi di baris penawaran. Barang bebas PPN diatur per barang. Periksa ketentuan pajak terbaru atau tanya konsultan pajak sebelum mengubahnya.</li>
+    <li><span class="ui">Masa berlaku penawaran (hari)</span>: bawaan 30.</li>
+    <li><span class="ui">Informasi pembayaran di faktur</span>: misalnya nama bank dan nomor rekening. Teks ini tercetak di PDF faktur. Di atasnya ada <span class="ui">Syarat &amp; ketentuan bawaan di penawaran</span>, dan <span class="ui">Peringatan kedaluwarsa barang dan izin edar (hari)</span> yang dipakai untuk peringatan di bagian stok.</li>
+    <li><span class="ui">Nomor seri faktur pajak</span>: <span class="ui">Awalan</span>, <span class="ui">Nomor awal</span>, dan <span class="ui">Nomor akhir</span> (dijelaskan di bagian terakhir bab ini).</li>
+  </ol>
+  <h3>Nomor seri faktur pajak</h3>
+  <p>Bagian <span class="ui">Nomor seri faktur pajak</span> di halaman yang sama berisi tiga kolom: <span class="ui">Awalan</span> (kode transaksi, kode cabang, dan tahun dari DJP, contoh <b>010.000-26.</b>), <span class="ui">Nomor awal</span>, dan <span class="ui">Nomor akhir</span>. Di bawahnya tertulis nomor berikutnya beserta sisanya ("Nomor berikutnya: 010.000-26.00000001 (sisa N)."); bila sisanya kurang dari 10, muncul peringatan agar Anda meminta rentang baru ke KPP. Kosongkan semuanya bila nomor selalu diketik manual. Mengganti awalan atau nomor awal memulai ulang dari nomor awal; menambah nomor akhir saja tidak menggeser nomor berikutnya.</p>
+  <div class="callout warn"><b>Perhatian</b>Perubahan hanya berlaku untuk dokumen yang dibuat sesudahnya. Penawaran yang sudah ada tidak diubah, dan batas diskon dihitung saat penawaran diajukan.</div>
+
+  <h2>Pertanyaan yang sering muncul</h2>
+  <h4>Tombol <span class="ui">Buat penawaran</span> atau <span class="ui">Kirim</span> tidak muncul di layar saya.</h4>
+  <p>Tombol hanya tampil bila peran Anda berhak dan dokumennya berada pada status yang tepat. Contohnya <span class="ui">Kirim</span> hanya ada pada surat jalan berstatus Draf, dan hanya untuk peran dengan hak kelola pengiriman. Periksa status dokumen, lalu tanyakan ke admin bila hak akses Anda belum sesuai.</p>
+  <h4>Penawaran saya tidak bisa diterima.</h4>
+  <p>Kemungkinan penawaran belum disetujui atau terkirim, atau sudah lewat tanggal <span class="ui">Berlaku sampai</span>. Bila sudah kedaluwarsa, tekan <span class="ui">Salin</span> untuk membuat draf baru dan ajukan ulang.</p>
+  <h4>Faktur tidak bisa dibatalkan.</h4>
+  <p>Faktur yang sudah ada pembayarannya tidak bisa dibatalkan. Untuk barang yang dikembalikan pelanggan, gunakan <span class="ui">Retur</span>, bukan pembatalan.</p>
+  <h4>Barang sudah dikirim tetapi stok tidak berkurang di gudang yang saya harapkan.</h4>
+  <p>Stok keluar dari <span class="ui">Gudang asal</span> yang dipilih di surat jalan. Surat jalan juga baru memengaruhi stok setelah dikirim, bukan saat disimpan sebagai draf.</p>
+  <h4>Faktur sudah terbit, tetapi pelanggan meminta tanggal jatuh tempo yang berbeda.</h4>
+  <p>Jatuh tempo mengikuti <span class="ui">Termin pembayaran</span> pada data pelanggan saat faktur dibuat. Ubah terminnya di data pelanggan sebelum membuat faktur berikutnya; faktur yang sudah terbit tidak berubah.</p>
+</section>

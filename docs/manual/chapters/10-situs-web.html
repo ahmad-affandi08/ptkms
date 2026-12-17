@@ -1,0 +1,252 @@
+<section class="bab" data-no="10">
+  <div class="bab-head">
+    <span class="no">Bab 10</span>
+    <h1>Situs Web &amp; Konten</h1>
+    <p class="lead">Mengelola isi situs publik kantor (dua bahasa), menindaklanjuti pesan dari pengunjung, dan menulis Pusat Bantuan untuk sesama pengguna.</p>
+    <div class="in"><span>Pesan Masuk</span><span>Produk di situs</span><span>Layanan</span><span>Proyek &amp; klien</span><span>Testimoni</span><span>Sertifikat</span><span>Galeri</span><span>FAQ</span><span>Artikel</span><span>Pengaturan Situs</span><span>Pusat Bantuan</span></div>
+  </div>
+
+  <p>Situs publik adalah wajah kantor di internet. Isinya tidak diketik di tempat terpisah: sebagian besar diambil dari data yang sudah ada di aplikasi ini (barang, pelanggan, merek), sebagian lagi ditulis di menu <span class="ui">Konten</span> dan <span class="ui">Perusahaan</span>. Pengunjung yang mengisi formulir <span class="ui">Hubungi kami</span> di situs akan muncul sebagai pesan di <span class="ui">Pesan Masuk</span>.</p>
+  <p><b>Dapat dikerjakan oleh:</b> pemegang hak akses <code>konten.kelola</code> (bawaan: Admin Operasional dan Direktur) untuk semua bagian bab ini kecuali <span class="ui">Pengaturan Situs</span> (hak akses <code>pengaturan.kelola</code>: Admin Sistem, Direktur) dan <span class="ui">Kelola artikel</span> Pusat Bantuan (hak akses <code>bantuan.kelola</code>: Admin Sistem, SDM, Direktur). Tombol di dalam Pesan Masuk yang menyentuh bagian lain punya syarat sendiri, dijelaskan di tempatnya.</p>
+
+  <h2>Cara kerja situs publik</h2>
+
+  <p>Contoh di Beranda: judul besar (hero) dan sub judul diisi di <span class="ui">Pengaturan Situs › Hero beranda</span>; angka pencapaian (misalnya &ldquo;18+ Tahun pengalaman&rdquo;) di <span class="ui">Tentang perusahaan</span>; jam operasional, telepon, dan email di <span class="ui">Kontak</span>. Pilihan bahasa <span class="ui">ID</span> / <span class="ui">EN</span> di bagian atas memindahkan pengunjung antara versi Indonesia (alamat biasa) dan English (alamat diawali <code>/en</code>); alamat halamannya sama di kedua bahasa. Tombol <span class="ui">Minta penawaran</span> membuka formulir kontak.</p>
+
+  <table class="tbl">
+    <tr><th style="width:30%">Halaman situs</th><th>Isinya berasal dari</th></tr>
+    <tr><td>Beranda</td><td>Pengaturan Situs (hero, angka, kontak), Layanan, Produk unggulan (maksimal 8, hanya yang punya foto), Merek, Klien, Proyek terbaru, Testimoni, Artikel terbaru, Galeri</td></tr>
+    <tr><td>Tentang</td><td>Pengaturan Situs (profil lengkap), Legalitas &amp; Sertifikat, FAQ, Testimoni, Klien</td></tr>
+    <tr><td>Layanan</td><td>Konten › Layanan</td></tr>
+    <tr><td>Produk</td><td>Barang yang ditandai tampil (lihat 10.3). Pengunjung bisa menyaring menurut kategori dan jenis (alat / software) dan mencari nama, tipe, atau merek</td></tr>
+    <tr><td>Proyek</td><td>Konten › Proyek</td></tr>
+    <tr><td>Galeri</td><td>Konten › Galeri</td></tr>
+    <tr><td>Artikel</td><td>Konten › Artikel yang tanggal terbitnya sudah lewat</td></tr>
+    <tr><td>Kontak</td><td>Formulir pesan, serta alamat, jam kerja, peta, dan kantor lain dari Pengaturan Situs</td></tr>
+  </table>
+
+  <div class="callout rule"><b>Dua bahasa</b>Hampir semua kolom teks konten punya dua tab: <span class="ui">Indonesia</span> dan <span class="ui">English</span>. Bahasa Indonesia wajib untuk judul; English boleh dikosongkan, dan bagian yang kosong otomatis memakai teks Indonesia. Tab yang berisi kesalahan isian diberi tanda <b>!</b> merah.</div>
+
+  <h2>Pesan Masuk</h2>
+  <p>Setiap pesan dari formulir kontak di situs tersimpan di sini. Pengunjung mengisi <b>Nama</b>, <b>Instansi / rumah sakit</b>, <b>Email</b>, <b>Nomor HP / WhatsApp</b>, <b>Keperluan</b> (Permintaan penawaran, Servis / perbaikan, Konsultasi, atau Lainnya), dan <b>Pesan</b> (minimal 10 huruf). Bila pesan dikirim dari halaman sebuah produk, nama produknya ikut tercatat. Email pemberitahuan juga dikirim ke alamat email perusahaan di Pengaturan Situs; bila pengiriman email gagal, pesannya tetap tersimpan di sini.</p>
+  <p>Menu <span class="ui">Konten › Pesan Masuk</span> menampilkan angka merah berisi jumlah pesan berstatus <b>Baru</b>. Angka yang sama muncul di Dasbor sebagai kartu <span class="ui">Pesan masuk baru</span>.</p>
+
+  <div class="nobreak">
+  <figure class="fig half"><img src="../shots/b10-pesan-daftar.jpg"><figcaption>Daftar Pesan Masuk, yang terbaru di atas.</figcaption></figure>
+  <ol class="marks">
+    <li>Kolom pencarian: mencari di nama, instansi, email, telepon, dan isi pesan.</li>
+    <li>Saring menurut <span class="ui">Status</span>.</li>
+    <li>Urutkan menurut waktu <span class="ui">Masuk</span>.</li>
+    <li>Nomor telepon berupa tautan WhatsApp: mengetuknya membuka percakapan dengan pengirim (angka 0 di depan diganti 62).</li>
+    <li>Status pesan: <span class="status" style="background:#f8d7d7">Baru</span> belum disentuh, <span class="status" style="background:#fde5c8">Diproses</span> sedang ditangani, <span class="status" style="background:#d4efdc">Selesai</span> tuntas.</li>
+    <li>Ikon tempat sampah menghapus pesan.</li>
+  </ol>
+  </div>
+
+  <h3>Menindaklanjuti sebuah pesan</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Konten › Pesan Masuk</span>, lalu klik baris pesannya.</li>
+    <li>Baca bagian <span class="ui">Pesan</span>. Klik email atau nomor telepon untuk membalas lewat program email atau WhatsApp Anda.</li>
+    <li>Bila pesan perlu dikerjakan tim lain, pakai salah satu tombol di kanan atas (lihat di bawah).</li>
+    <li>Di bagian <span class="ui">Tindak lanjut</span>, ubah <span class="ui">Status</span> dan tulis <span class="ui">Catatan internal</span> (tidak terlihat pengunjung), lalu tekan <span class="ui">Simpan</span>.</li>
+    <li>Bila urusan sudah tuntas, tekan <span class="ui">Tandai selesai</span>.</li>
+  </ol>
+
+  <div class="nobreak">
+  <figure class="fig narrow"><img src="../shots/b10-pesan-detail.jpg"><figcaption>Rincian satu pesan (Permintaan penawaran).</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Jadikan prospek</span>: membuat prospek penjualan dari pesan ini.</li>
+    <li><span class="ui">Tandai selesai</span>: langsung mengubah status menjadi Selesai (hilang bila sudah Selesai).</li>
+    <li><span class="ui">Hapus</span>: menghapus pesan setelah konfirmasi.</li>
+    <li>Telepon / WA: tautan WhatsApp ke pengirim. Email di sebelahnya membuka program email.</li>
+    <li><span class="ui">Status</span> pesan, bisa diubah bebas.</li>
+    <li><span class="ui">Catatan internal</span>: untuk rekan kerja, misalnya &ldquo;sudah ditelepon, minta penawaran 2 unit&rdquo;.</li>
+    <li><span class="ui">Simpan</span> menyimpan status dan catatan. Tombol di atas bekerja sendiri-sendiri dan tidak perlu menekan Simpan.</li>
+  </ol>
+  </div>
+
+  <table class="tbl">
+    <tr><th style="width:24%">Tombol</th><th>Yang terjadi</th><th style="width:26%">Siapa yang melihat</th></tr>
+    <tr><td><span class="ui">Jadikan prospek</span></td><td>Aplikasi mencari pelanggan dengan nama instansi pengirim (bila instansi kosong, nama pengirim). Bila belum ada, pelanggan baru berstatus <b>Prospek</b> dibuat dengan telepon dan email pengirim, lalu dibuatkan prospek di Pipeline dengan sumber <b>website</b> atas nama Anda. Status pesan Baru berubah menjadi Diproses. Bila prospeknya sudah pernah dibuat, tombol berganti menjadi <span class="ui">Buka prospek</span>.</td><td>Pemegang <code>penjualan.kelola</code></td></tr>
+    <tr><td><span class="ui">Buat laporan servis</span></td><td>Hanya muncul untuk pesan berkeperluan <b>Servis / perbaikan</b> yang belum punya laporan. Aplikasi membuat laporan servis baru berstatus Baru (belum ditugaskan) dengan nama instansi/pengirim, telepon, nama alat (dari produk yang dipilih, atau &ldquo;Perlu dipastikan teknisi&rdquo;), dan isi pesan sebagai keluhan. Status pesan menjadi Diproses. Setelah itu Anda tinggal menugaskannya ke teknisi (lihat Bab 5). Setelah laporan ada, tombol berganti menjadi <span class="ui">Buka laporan servis</span>.</td><td>Pemegang <code>servis.kelola</code></td></tr>
+  </table>
+  <div class="callout"><b>Tidak ada tombol Balas</b>Aplikasi tidak mengirim balasan sendiri. Membalas dilakukan lewat email atau WhatsApp di luar aplikasi, dan status tidak berubah otomatis sesudahnya. Ubahlah status secara manual supaya rekan kerja tahu pesan itu sudah ditangani.</div>
+  <div class="callout warn"><b>Hapus tidak bisa dibatalkan</b>Pesan yang dihapus hilang dari daftar dan tidak ada tempat sampah. Namun penghapusan tercatat di Log audit (objek <span class="ui">Pesan masuk</span>) bersama nama, instansi, keperluan, dan status pesan; isi pesan, email, nomor HP, dan alamat IP pengirim sengaja tidak dicatat. Bila ragu, cukup ubah statusnya menjadi Selesai.</div>
+  <div class="callout tip"><b>Kebiasaan yang disarankan</b>Buka Pesan Masuk setiap pagi, tangani yang berstatus <b>Baru</b> lebih dulu, dan jangan biarkan satu pun Baru lewat dari hari kerja berikutnya: situs menjanjikan &ldquo;dibalas pada jam kerja&rdquo;.</div>
+
+  <h2>Produk di situs web</h2>
+  <p>Katalog Produk di situs tidak punya daftar sendiri. Ia membaca <b>barang</b> yang ditandai tampil. Nama, merek, tipe, kategori, dan nomor izin edar diambil dari data barang; Anda hanya menambahkan hal yang khusus untuk situs.</p>
+  <h3>Menampilkan barang di situs</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Stok &amp; Pengiriman › Barang &amp; Stok</span>, lalu klik barangnya (buka halaman <span class="ui">Ubah</span>). Bagian <span class="ui">Tampil di website</span> hanya ada di barang yang sudah tersimpan, dan hanya terlihat oleh pemegang <code>konten.kelola</code>.</li>
+    <li>Nyalakan <span class="ui">Tampilkan di website</span>. Nyalakan <span class="ui">Unggulan di beranda</span> bila barang itu ingin dipajang di Beranda.</li>
+    <li>Isi <span class="ui">Ringkasan</span> dan <span class="ui">Deskripsi</span> di tab Indonesia dan English.</li>
+    <li>Tambahkan <span class="ui">Spesifikasi</span> lewat <span class="ui">Tambah parameter</span>: kolom <span class="ui">Parameter</span> (misalnya Daya) dan <span class="ui">Nilai</span> (misalnya 220V / 50Hz).</li>
+    <li>Unggah foto. Untuk barang berjenis software, isi <span class="ui">Link demo</span> (menjadi tombol &ldquo;Coba demo&rdquo;); untuk barang lain, isi <span class="ui">Link Tokopedia</span> dan <span class="ui">Link Shopee</span> bila ada.</li>
+    <li>Tekan <span class="ui">Simpan tampilan website</span> di bawah bagian itu.</li>
+  </ol>
+  <div class="nobreak">
+  <figure class="fig narrow"><img src="../shots/b10-barang-web.jpg"><figcaption>Bagian &ldquo;Tampil di website&rdquo; pada halaman ubah barang.</figcaption></figure>
+  <ol class="marks">
+    <li>Alamat barang di situs, dibuat otomatis dari nama barang.</li>
+    <li><span class="ui">Tampilkan di website</span>: saklar utama.</li>
+    <li><span class="ui">Unggulan di beranda</span>: barang unggulan didahulukan di Beranda.</li>
+    <li><span class="ui">Urutan tampil</span>: angka kecil tampil lebih dulu.</li>
+    <li><span class="ui">Ringkasan</span> (dengan tab bahasa di atasnya).</li>
+    <li><span class="ui">Spesifikasi</span>: tabel parameter dan nilai.</li>
+  </ol>
+  </div>
+  <div class="callout rule"><b>Kapan barang benar-benar tampil</b>Barang muncul di Produk bila <span class="ui">Tampilkan di website</span> menyala, barangnya berstatus aktif, dan jenisnya bukan <b>Jasa</b>. Jasa dijual lewat halaman Layanan, bukan katalog produk. Beranda hanya memajang barang yang punya foto.</div>
+  <div class="callout warn"><b>Dua tombol Simpan</b>Bagian <span class="ui">Tampil di website</span> dan data barang (nama, harga, stok) disimpan terpisah. Menekan <span class="ui">Simpan</span> di atas tidak menyimpan isian website, dan sebaliknya. Simpan keduanya bila Anda mengubah keduanya.</div>
+  <div class="callout tip"><b>Mencari barang yang sudah tampil</b>Di daftar Barang &amp; Stok ada penyaring <span class="ui">Tampil di website</span> dengan pilihan Tampil / Tidak tampil.</div>
+
+  <h3>Kategori Barang</h3>
+  <p>Kategori mengelompokkan barang dan dipakai sebagai penyaring di katalog situs. Menunya bernama <span class="ui">Stok &amp; Pengiriman › Kategori Barang</span>; dapat dibuka oleh pemegang <code>konten.kelola</code> maupun <code>stok.kelola</code> (Gudang &amp; Pembelian). Isi <span class="ui">Nama</span> dalam dua bahasa; kolom <span class="ui">Jumlah barang</span> menunjukkan berapa barang di dalamnya. Tombol panah naik/turun mengatur urutan kategori di situs. Hanya kategori yang punya barang tampil yang muncul sebagai penyaring di situs.</p>
+
+  <h2>Layanan, proyek, galeri, dan konten lain</h2>
+  <p>Layanan, Proyek, Galeri, FAQ, Testimoni, dan Legalitas &amp; Sertifikat memakai pola yang sama: daftar dengan saklar <span class="ui">Tampil</span>, tombol panah untuk mengatur urutan, ikon tempat sampah untuk menghapus, dan form dengan tab Indonesia/English. Dua yang paling sering diubah, Layanan dan Artikel, dijelaskan lebih lengkap di bawah.</p>
+
+
+  <p>Pada daftar, <span class="ui">Tambah</span> membuat data baru di urutan paling bawah; saklar <span class="ui">Tampil</span> berlaku seketika tanpa Simpan; panah naik dan turun mengatur urutan, dan urutan di daftar sama dengan urutan di situs.</p>
+
+  <h3>Mengubah atau menambah layanan</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Konten › Layanan</span>, klik layanannya, atau tekan <span class="ui">Tambah</span>.</li>
+    <li>Isi <span class="ui">Judul</span> di tab Indonesia (wajib). Isi <span class="ui">Ringkasan</span> bila perlu.</li>
+    <li>Tulis <span class="ui">Isi</span> dengan editor teks: tebal, miring, garis bawah, judul bagian (H2, H3), daftar, kutipan, dan tautan.</li>
+    <li>Pindah ke tab <span class="ui">English</span> dan terjemahkan, atau biarkan kosong.</li>
+    <li>Di kolom kanan, nyalakan <span class="ui">Tampilkan</span> dan unggah foto (sampai 20 foto, JPG/PNG/WebP, maksimal 6 MB per foto).</li>
+    <li>Tekan <span class="ui">Simpan</span>.</li>
+  </ol>
+  <div class="nobreak">
+  <figure class="fig half"><img src="../shots/b10-layanan-form.jpg"><figcaption>Form ubah layanan. Form Proyek, Testimoni, dan lainnya mirip.</figcaption></figure>
+  <ol class="marks">
+    <li>Tab <span class="ui">Indonesia</span>.</li>
+    <li>Tab <span class="ui">English</span>: boleh kosong.</li>
+    <li><span class="ui">Judul</span>, wajib.</li>
+    <li><span class="ui">Ringkasan</span>: tampil di kartu daftar dan hasil pencarian.</li>
+    <li><span class="ui">Isi</span>: editor teks. Isinya dibersihkan otomatis saat disimpan, jadi tempelan dari Word atau web tidak membawa tampilan aneh.</li>
+    <li><span class="ui">Tampilkan</span>: layanan hanya terlihat pengunjung bila menyala.</li>
+    <li>Area unggah foto. Foto yang diunggah akan tampil di halaman layanan.</li>
+    <li><span class="ui">Alamat di situs</span>: dibuat otomatis dari judul, dan baru bisa dibuka bila <span class="ui">Tampilkan</span> menyala.</li>
+  </ol>
+  </div>
+  <p>Di bawah form ada bagian <span class="ui">Tampilan di Google (opsional)</span>: judul (maksimal 70 huruf) dan deskripsi (maksimal 160 huruf) untuk hasil pencarian. Sudah terisi otomatis dari judul dan ringkasan; isi hanya bila ingin teks lain.</p>
+
+  <h3>Isian per jenis konten</h3>
+  <table class="tbl">
+    <tr><th style="width:22%">Menu</th><th>Isian</th><th style="width:30%">Tampil di</th></tr>
+    <tr><td><span class="ui">Proyek</span></td><td>Judul, Ringkasan, Cerita proyek, <b>Pelanggan</b> (pilih dari data pelanggan bila ada), <b>Klien / RS</b> (kosong = pakai nama pelanggan), Lokasi, Tahun, Tampilkan, Foto</td><td>Beranda (3 terbaru) dan Proyek</td></tr>
+    <tr><td><span class="ui">Galeri</span></td><td>Satu foto (wajib), Keterangan, Tampilkan. Ukuran foto sama seperti Layanan.</td><td>Galeri; 4 foto pertama di Beranda</td></tr>
+    <tr><td><span class="ui">Perusahaan › Testimoni</span></td><td>Nama, Jabatan, Pelanggan (opsional), Instansi / RS, Testimoni (maksimal 2.000 huruf), Tampilkan</td><td>Beranda (3) dan Tentang</td></tr>
+    <tr><td><span class="ui">Perusahaan › Legalitas &amp; Sertifikat</span></td><td>Nama dokumen, Nomor, Penerbit, Berlaku sampai, File (PDF atau gambar, maksimal 10 MB), Tampilkan. Untuk mengganti berkas, nyalakan <span class="ui">Hapus berkas tersimpan</span> atau unggah yang baru.</td><td>Tentang</td></tr>
+    <tr><td><span class="ui">Perusahaan › FAQ</span></td><td>Pertanyaan (maksimal 300 huruf), Jawaban (maksimal 5.000 huruf), Tampilkan</td><td>Tentang</td></tr>
+  </table>
+  <div class="callout"><b>Menyembunyikan tanpa menghapus</b>Untuk menarik sebuah layanan, proyek, atau testimoni sementara, matikan saklar <span class="ui">Tampil</span>. Datanya tetap ada dan bisa dinyalakan lagi. Hapus hanya untuk data yang benar-benar tidak dipakai lagi.</div>
+
+  <h3>Klien dan Merek</h3>
+  <p>Daftar klien dan logo merek di situs tidak dibuat dari menu Konten.</p>
+  <ul>
+    <li><b>Klien</b> diatur di data pelanggan: buka <span class="ui">Penjualan › Pelanggan</span>, ubah pelanggannya, lalu pakai bagian <span class="ui">Tampil di website sebagai klien</span> di bawah form. Bagian ini hanya terlihat oleh pemegang <code>konten.kelola</code>. Isinya: <span class="ui">Tampilkan sebagai klien</span>, <span class="ui">Urutan tampil</span> (angka kecil lebih dulu), <span class="ui">Website klien</span> (diawali https://), dan <span class="ui">Logo</span> (JPG, PNG, atau WebP, maksimal 2 MB). Simpan dengan <span class="ui">Simpan tampilan klien</span>, tombol yang terpisah dari <span class="ui">Simpan</span> data pelanggan.</li>
+    <li><b>Merek</b> (prinsipal) diatur di <span class="ui">Servis › Merek (Brand)</span>. Isinya Nama, Website, Urutan, Tampilkan, dan Logo (maksimal 2 MB). Merek yang <span class="ui">Tampil</span> memajang logonya di situs sebagai prinsipal; merek dipilih saat mengisi data barang.</li>
+  </ul>
+
+  <h2>Artikel</h2>
+  <p>Artikel dipakai untuk berita dan tulisan edukasi. Berbeda dari konten lain, artikel tidak punya saklar Tampilkan: yang menentukan adalah <b>Tanggal terbit</b>.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">Konten › Artikel</span>, lalu tekan <span class="ui">Tambah</span> atau klik artikel yang ada.</li>
+    <li>Isi <span class="ui">Judul</span>, <span class="ui">Ringkasan</span> (boleh kosong), dan <span class="ui">Isi artikel</span> (wajib) di tab Indonesia. Terjemahkan di tab English bila ada.</li>
+    <li>Atur <span class="ui">Tanggal terbit</span> di kolom kanan, lalu unggah <span class="ui">Foto sampul</span> (satu foto; foto baru menggantikan yang lama).</li>
+    <li>Tekan <span class="ui">Simpan</span>.</li>
+  </ol>
+  <div class="nobreak">
+  <figure class="fig half"><img src="../shots/b10-artikel-form.jpg"><figcaption>Form ubah artikel dengan editor isi.</figcaption></figure>
+  <ol class="marks">
+    <li>Tab bahasa <span class="ui">Indonesia</span> dan <span class="ui">English</span>.</li>
+    <li><span class="ui">Judul</span>.</li>
+    <li><span class="ui">Ringkasan</span> artikel.</li>
+    <li>Editor <span class="ui">Isi artikel</span> dengan tombol tebal, miring, garis bawah, coret, judul H2 dan H3, daftar, kutipan, dan tautan.</li>
+    <li><span class="ui">Tanggal terbit</span>: terisi hari ini untuk artikel baru.</li>
+    <li><span class="ui">Foto sampul</span>.</li>
+  </ol>
+  </div>
+  <table class="tbl">
+    <tr><th style="width:36%">Tanggal terbit</th><th>Hasilnya</th></tr>
+    <tr><td>Hari ini atau tanggal yang sudah lewat</td><td>Artikel tampil di situs</td></tr>
+    <tr><td>Tanggal di masa depan</td><td>Terjadwal: di daftar diberi tanda <b>Terjadwal</b> dan baru tampil pada hari dan jamnya</td></tr>
+    <tr><td>Dikosongkan</td><td><b>Draf</b>: tidak tampil di situs</td></tr>
+  </table>
+
+  <h2>Pengaturan Situs</h2>
+  <p>Menu <span class="ui">Perusahaan › Pengaturan Situs</span> berisi data perusahaan dan teks umum yang dibaca situs publik. Dapat dibuka oleh pemegang <code>pengaturan.kelola</code> (Admin Sistem dan Direktur). Seluruh halaman disimpan sekaligus lewat tombol <span class="ui">Simpan</span> di pojok kanan bawah (tombol itu tetap terlihat saat halaman digulir).</p>
+  <div class="nobreak">
+  <figure class="fig narrow"><img src="../shots/b10-setelan-identitas.jpg"><figcaption>Bagian atas Pengaturan Situs: identitas perusahaan dan dokumen cetak.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Nama perusahaan</span> (wajib) dan <span class="ui">Nama singkat</span>.</li>
+    <li><span class="ui">NPWP perusahaan</span>: 15 atau 16 angka, boleh dengan titik dan strip. Dicetak di bukti potong PPh 21 (lihat Bab 8).</li>
+    <li><span class="ui">Logo</span>, maksimal 2 MB.</li>
+    <li><span class="ui">Gambar share</span>: gambar yang muncul saat tautan situs dibagikan di WhatsApp atau Facebook, ukuran ideal 1200×630, maksimal 4 MB.</li>
+    <li><span class="ui">Tata letak kop dokumen</span>: pilihan Klasik, Surat resmi, Formulir berbingkai, atau Minimal. Kop yang sama dipakai di penawaran, faktur, surat jalan, pesanan pembelian, laporan servis, dan slip gaji; isinya nama perusahaan, alamat, telepon, dan email dari halaman ini.</li>
+  </ol>
+  </div>
+  <h3>Hero, tentang, dan kontak</h3>
+  <ul>
+    <li><span class="ui">Hero beranda</span>: <span class="ui">Foto hero</span> (maksimal 6 MB; tanpa unggahan dipakai foto lapangan bawaan), <span class="ui">Judul</span> (wajib bahasa Indonesia), dan <span class="ui">Sub judul</span>.</li>
+    <li><span class="ui">Tentang perusahaan</span>: <span class="ui">Ringkasan (beranda &amp; footer)</span>, <span class="ui">Profil lengkap (halaman Tentang)</span>, dan <span class="ui">Angka pencapaian</span> (sampai 4 baris angka dan keterangan; tambah lewat <span class="ui">Tambah angka</span>).</li>
+    <li><span class="ui">Kontak</span>: <span class="ui">Email</span> (wajib; tampil di situs dan menerima pemberitahuan pesan masuk), <span class="ui">Telepon</span>, <span class="ui">WhatsApp</span>, <span class="ui">Jam operasional</span>, <span class="ui">Alamat</span>, <span class="ui">Nama tempat di Google Maps</span> dan <span class="ui">Link Google Maps</span> (peta di halaman Kontak; kosongkan nama tempat untuk menyembunyikan peta).</li>
+    <li><span class="ui">Kantor lain (workshop, cabang)</span>: tiap kantor punya nama, jam, alamat, dan peta sendiri; tambah lewat <span class="ui">Tambah kantor</span>.</li>
+  </ul>
+  <div class="callout rule"><b>Format nomor WhatsApp</b>Tulis dengan awalan 62, diikuti 8 sampai 13 angka, tanpa spasi atau tanda +. Contoh: 6281234567890.</div>
+  <p>Di bawahnya ada <span class="ui">Media sosial &amp; marketplace</span> (Instagram, Facebook, YouTube, LinkedIn, Tokopedia, Shopee; alamat harus diawali http:// atau https://) dan <span class="ui">SEO halaman</span>: judul dan deskripsi Google untuk delapan halaman (Beranda, Tentang, Layanan, Produk, Proyek, Galeri, Artikel, Kontak) dalam dua bahasa. Kosongkan untuk memakai bawaan.</p>
+  <div class="callout warn"><b>Periksa nomor WhatsApp dan email</b>Salah ketik di sini langsung terlihat pengunjung, dan email perusahaan juga menerima pemberitahuan pesan masuk. Setelah menyimpan, buka situs dan coba tombol WhatsApp-nya.</div>
+
+  <h2>Pusat Bantuan dan Kelola artikel bantuan</h2>
+  <p>Pusat Bantuan (menu <span class="ui">Sistem › Pusat Bantuan</span>) adalah kumpulan panduan singkat di dalam aplikasi, dipakai di komputer maupun di HP (halaman <span class="ui">Panduan</span> di aplikasi HP). Semua pengguna yang masuk bisa membacanya, tetapi tiap orang hanya melihat artikel yang cocok dengan hak aksesnya, dan artikel tentang absen, cuti, atau slip hanya untuk akun yang terhubung ke data karyawan.</p>
+  <div class="nobreak">
+  <figure class="fig half"><img src="../shots/b10-bantuan-pusat.jpg"><figcaption>Pusat Bantuan di komputer.</figcaption></figure>
+  <ol class="marks">
+    <li>Kolom pencarian: mencari di judul, langkah, dan catatan.</li>
+    <li>Penyaring kategori (Mulai, Slip dan gaji, Servis, dan seterusnya; hanya kategori yang punya artikel bagi Anda).</li>
+    <li><span class="ui">Mulai dari sini</span>: artikel pembuka.</li>
+    <li><span class="ui">Masalah yang sering</span>: jawaban untuk kendala umum.</li>
+    <li><span class="ui">Yang baru</span>: kabar fitur baru (sampai 5 artikel, selama 90 hari sejak tanggal pengumuman).</li>
+    <li><span class="ui">Tanya admin</span>: membuka WhatsApp ke admin.</li>
+    <li><span class="ui">Kelola artikel</span>: hanya tampil bagi pemegang <code>bantuan.kelola</code>.</li>
+  </ol>
+  </div>
+  <p>Tombol <b>?</b> di bilah atas membuka maksimal tiga artikel yang cocok dengan halaman yang sedang Anda buka. Di bawah setiap artikel ada pertanyaan <i>Apakah artikel ini membantu?</i>; jawaban Ya/Tidak dihitung per orang dan dilihat pengelola.</p>
+
+  <h3>Menulis atau mengubah artikel bantuan</h3>
+  <p>Halaman <span class="ui">Kelola artikel</span> berisi kolom <span class="ui">Nomor WhatsApp admin</span> untuk tombol Tanya admin (tekan <span class="ui">Simpan nomor</span>; bila kosong dipakai nomor WhatsApp perusahaan), tabel artikel dengan kolom <span class="ui">Membantu / tidak</span> (jumlah jawaban Ya dan Tidak; angka Tidak yang tinggi berarti artikel perlu ditulis ulang), serta tombol <span class="ui">Tambah artikel</span>.</p>
+  <ol class="steps">
+    <li>Buka <span class="ui">Pusat Bantuan</span>, tekan <span class="ui">Kelola artikel</span>, lalu <span class="ui">Tambah artikel</span> atau klik artikel yang ada.</li>
+    <li>Di bagian <span class="ui">Isi</span>, tulis <span class="ui">Judul</span>, <span class="ui">Ringkasan satu kalimat</span>, dan <span class="ui">Langkah, satu per baris</span> (maksimal 20 langkah). Nomor ditambahkan otomatis; bungkus nama tombol atau menu dengan dua tanda bintang, misalnya <code>**Simpan**</code>, agar tampil tebal.</li>
+    <li>Isi <span class="ui">Catatan atau hal yang sering salah</span> bila ada.</li>
+    <li>Di <span class="ui">Siapa melihat dan di mana</span>, pilih <span class="ui">Kategori</span> dan <span class="ui">Tampil di</span> (Aplikasi HP, Back office, atau Keduanya).</li>
+    <li>Atur <span class="ui">Penempatan</span> dan tekan <span class="ui">Simpan</span>. Perubahan langsung terlihat oleh pengguna.</li>
+  </ol>
+  <div class="nobreak">
+  <figure class="fig half"><img src="../shots/b10-bantuan-form.jpg"><figcaption>Form artikel bantuan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Judul</span> (maksimal 150 huruf).</li>
+    <li><span class="ui">Langkah, satu per baris</span>: satu baris = satu langkah.</li>
+    <li><span class="ui">Catatan atau hal yang sering salah</span>: tampil sebagai kotak tips.</li>
+    <li><span class="ui">Hanya untuk pemegang izin</span>: kosong berarti semua pengguna; salah satu izin yang dipilih sudah cukup agar artikel tampil.</li>
+    <li><span class="ui">Hanya untuk akun yang terhubung data karyawan</span>: untuk artikel absen, cuti, dan slip.</li>
+    <li><span class="ui">Tampil di &ldquo;Masalah yang sering&rdquo;</span>; sejenisnya <span class="ui">Mulai dari sini</span> dan <span class="ui">Paling sering dicari</span>.</li>
+    <li><span class="ui">Terbit (bisa dibaca pengguna)</span>: matikan untuk menyembunyikan artikel tanpa menghapusnya.</li>
+  </ol>
+  </div>
+  <p>Kolom <span class="ui">Halaman untuk tombol &ldquo;?&rdquo;</span> berisi awalan nama halaman (misalnya <code>admin/sales/invoices</code>) yang membuat artikel muncul saat tombol ? ditekan di halaman itu. <span class="ui">Umumkan di &ldquo;Yang baru&rdquo; sejak</span> mengisi tanggal agar artikel masuk daftar kabar baru. <span class="ui">Urutan</span>: angka kecil lebih dulu.</p>
+  <div class="callout rule"><b>Alamat artikel tidak berubah</b>Alamat (slug) artikel dibuat sekali dari judul awal dan tidak ikut berubah saat judul diganti, supaya tautan lama tetap hidup. Isi artikel bantuan disimpan di database dan bisa diubah kapan saja dari sini; perubahan Anda tidak ditimpa saat aplikasi diperbarui. Setiap perubahan artikel tercatat di Log audit.</div>
+
+  <h2>Pertanyaan yang sering muncul</h2>
+  <h4>Saya sudah mengisi konten, tetapi tidak muncul di situs.</h4>
+  <p>Periksa tiga hal: saklar <span class="ui">Tampil</span> / <span class="ui">Tampilkan</span> menyala; untuk artikel, tanggal terbitnya tidak kosong dan tidak di masa depan; untuk produk, barangnya aktif dan bukan Jasa. Lalu muat ulang halaman situs.</p>
+  <h4>Teks English saya kosong, apakah aman?</h4>
+  <p>Aman. Teks yang kosong otomatis memakai bahasa Indonesia, jadi tidak ada halaman kosong di versi English.</p>
+  <h4>Menu Konten tidak ada di layar saya.</h4>
+  <p>Akun Anda tidak memegang hak akses <code>konten.kelola</code>. Minta Admin Sistem atau Direktur menambahkannya lewat Peran &amp; hak akses (Bab 11).</p>
+  <h4>Siapa yang membalas pesan dari situs?</h4>
+  <p>Tidak ditentukan otomatis. Siapa pun pemegang <code>konten.kelola</code> bisa membalas; agar tidak dobel, tulis di <span class="ui">Catatan internal</span> dan ubah status menjadi Diproses begitu Anda mulai menangani.</p>
+</section>

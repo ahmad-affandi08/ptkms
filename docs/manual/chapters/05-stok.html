@@ -1,0 +1,293 @@
+<section class="bab" data-no="5">
+  <div class="bab-head">
+    <span class="no">Bab 5</span>
+    <h1>Stok &amp; Pengiriman</h1>
+    <p class="lead">Mengelola daftar barang dan gudang, mencatat barang masuk, mengoreksi stok lewat opname, membaca kartu stok, dan mengirim barang ke pelanggan dengan surat jalan.</p>
+    <div class="in"><span>Barang &amp; Stok</span><span>Gudang</span><span>Penerimaan Barang</span><span>Penyesuaian Stok</span><span>Pergerakan Stok</span><span>Surat Jalan</span><span>Nilai persediaan</span><span>Peringatan stok</span></div>
+  </div>
+
+  <h2>Gambaran dan hak akses</h2>
+  <p>Bab ini mengikuti perjalanan barang di perusahaan: barang didaftarkan lebih dulu, lalu masuk ke gudang lewat <span class="ui">Penerimaan Barang</span>, dan keluar lewat <span class="ui">Surat Jalan</span> saat dikirim ke pelanggan. Setiap perubahan jumlah stok tercatat otomatis, sehingga Anda selalu bisa menelusuri dari mana angka stok berasal.</p>
+
+  <div class="flow">
+    <div>Barang masuk<small>Penerimaan Barang</small></div>
+    <div>Stok di gudang<small>Barang &amp; Stok</small></div>
+    <div>Dikirim<small>Surat Jalan</small></div>
+    <div>Ditagih<small>Faktur (Bab 3)</small></div>
+  </div>
+
+  <p>Semua menu ada di grup <span class="ui">Stok &amp; Pengiriman</span> pada menu kiri: <span class="ui">Barang &amp; Stok</span>, <span class="ui">Penerimaan Barang</span>, <span class="ui">Penyesuaian Stok (Opname)</span>, <span class="ui">Kategori Barang</span>, <span class="ui">Surat Jalan</span>, <span class="ui">Pergerakan Stok</span>, dan <span class="ui">Gudang</span>. Menu <span class="ui">Kategori Barang</span> dan daftar merek dibahas di Bab 10 karena menyangkut tampilan di situs web.</p>
+
+  <table class="tbl">
+    <tr><th>Tugas</th><th>Dapat dikerjakan oleh</th></tr>
+    <tr><td>Melihat daftar barang, stok, penerimaan, dan pergerakan stok</td><td>Gudang &amp; Pembelian, Admin Operasional, Direktur, dan peran lain yang diberi hak lihat stok</td></tr>
+    <tr><td>Menambah atau mengubah barang, mengelola gudang, mencatat penerimaan, membuat penyesuaian stok</td><td>Gudang &amp; Pembelian, Direktur</td></tr>
+    <tr><td>Membuat dan mengirim surat jalan</td><td>Gudang &amp; Pembelian, Admin Operasional, Direktur</td></tr>
+    <tr><td>Melihat harga pokok barang dan nilai persediaan</td><td>Keuangan, Manajer, Direktur</td></tr>
+    <tr><td>Mengatur tampilan barang di situs web</td><td>Peran yang mengelola konten situs, Direktur</td></tr>
+  </table>
+  <div class="callout"><b>Catatan</b>Bila sebuah menu atau tombol tidak muncul di layar Anda, berarti peran Anda belum diberi hak itu. Minta admin sistem menyesuaikannya (lihat Bab 11).</div>
+
+  <h2>Barang &amp; Stok</h2>
+  <p>Menu <span class="ui">Barang &amp; Stok</span> adalah daftar induk semua barang dan jasa yang dijual atau disimpan. Dari sini Anda melihat jumlah stok, harga jual, dan barang yang hampir habis.</p>
+
+  <figure class="fig"><img src="../shots/s5-barang-daftar.jpg"><figcaption>Daftar barang. Nomor merah dijelaskan di bawah.</figcaption></figure>
+  <ol class="marks">
+    <li>Kolom pencarian: ketik kode, nama, merek, atau tipe barang.</li>
+    <li>Saringan <span class="ui">Di bawah stok minimum</span>: hanya menampilkan barang yang stoknya sudah kurang dari batas yang Anda tetapkan.</li>
+    <li>Tombol <span class="ui">Tambah barang</span>.</li>
+    <li>Kolom <span class="ui">Stok</span>: jumlah barang di semua gudang.</li>
+    <li>Tulisan merah <span class="ui">di bawah minimum</span> muncul bila stok sudah di bawah batas minimum barang itu.</li>
+    <li>Kolom <span class="ui">Harga pokok</span>: harga beli rata-rata. Kolom ini hanya tampil bagi peran yang berhak melihat harga beli.</li>
+    <li>Kolom <span class="ui">Di website</span>: menunjukkan barang itu <span class="ui">Tampil</span> atau tidak di situs web perusahaan.</li>
+  </ol>
+  <div class="callout tip"><b>Tips</b>Secara bawaan daftar hanya menampilkan barang yang <span class="ui">Aktif</span>. Untuk melihat barang yang sudah dinonaktifkan, ubah saringan <span class="ui">Aktif</span> menjadi <span class="ui">Nonaktif</span> atau <span class="ui">Semua</span>. Saringan <span class="ui">Jenis</span> membantu memisahkan alat kesehatan, suku cadang, dan jasa.</div>
+
+  <h3>Jenis barang dan pelacakan stok</h3>
+  <p>Dua pilihan di formulir paling menentukan cara barang diperlakukan: <span class="ui">Jenis</span> dan <span class="ui">Pelacakan stok</span>.</p>
+  <table class="tbl">
+    <tr><th>Jenis</th><th>Artinya</th><th>Punya stok?</th></tr>
+    <tr><td>Alat kesehatan</td><td>Alat utama yang dijual, misalnya monitor pasien atau ventilator</td><td>Ya</td></tr>
+    <tr><td>Suku cadang</td><td>Komponen untuk servis dan penggantian</td><td>Ya</td></tr>
+    <tr><td>Habis pakai</td><td>Barang sekali pakai atau yang cepat habis</td><td>Ya</td></tr>
+    <tr><td>Jasa / layanan (tanpa stok)</td><td>Layanan seperti kalibrasi atau instalasi</td><td>Tidak</td></tr>
+    <tr><td>Software (tanpa stok)</td><td>Perangkat lunak atau lisensi</td><td>Tidak</td></tr>
+  </table>
+  <table class="tbl">
+    <tr><th>Pelacakan stok</th><th>Dipakai untuk</th><th>Yang dicatat</th></tr>
+    <tr><td>Tanpa pelacakan</td><td>Barang biasa, mis. baterai atau sensor</td><td>Hanya jumlah</td></tr>
+    <tr><td>Nomor seri</td><td>Alat yang perlu garansi dan riwayat servis per unit</td><td>Nomor seri tiap unit, kapan dikirim, ke siapa, dan garansi sampai kapan</td></tr>
+    <tr><td>Nomor batch + kedaluwarsa</td><td>Barang habis pakai yang punya tanggal kedaluwarsa</td><td>Nomor batch, tanggal kedaluwarsa, dan sisa stok tiap batch</td></tr>
+  </table>
+  <div class="callout rule"><b>Aturan</b>Pelacakan stok <u>tidak bisa diubah</u> setelah barang itu punya pergerakan stok. Pilih dengan teliti sejak awal. Barang berjenis jasa dan software tidak punya stok, sehingga tidak muncul di penerimaan barang maupun penyesuaian stok.</div>
+
+  <h3>Menambah barang</h3>
+  <ol class="steps">
+    <li>Buka menu <span class="ui">Stok &amp; Pengiriman › Barang &amp; Stok</span>, lalu klik <span class="ui">Tambah barang</span>.</li>
+    <li>Isi <span class="ui">Nama barang</span>, <span class="ui">Kode (SKU)</span>, dan pilih <span class="ui">Jenis</span>.</li>
+    <li>Pilih <span class="ui">Merek</span> dan <span class="ui">Kategori</span> bila ada, dan isi <span class="ui">Tipe / model</span> serta <span class="ui">Satuan</span> (bawaannya <i>unit</i>).</li>
+    <li>Pilih <span class="ui">Pelacakan stok</span> dan isi <span class="ui">Harga jual</span>.</li>
+    <li>Isi <span class="ui">Stok minimum</span> bila Anda ingin diperingatkan saat stok menipis.</li>
+    <li>Untuk alat kesehatan, isi <span class="ui">Garansi (bulan)</span>, <span class="ui">Nomor izin edar (AKL/AKD/PKD)</span>, dan <span class="ui">Izin edar berlaku sampai</span>.</li>
+    <li>Klik <span class="ui">Simpan</span>.</li>
+  </ol>
+
+  <figure class="fig"><img src="../shots/s5-barang-form.jpg"><figcaption>Formulir barang baru.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Nama barang</span>: nama yang akan tercetak di penawaran, surat jalan, dan faktur.</li>
+    <li><span class="ui">Kode (SKU)</span>: kode unik. Sistem menolak kode yang sudah dipakai barang lain.</li>
+    <li><span class="ui">Jenis</span>: lihat tabel jenis di atas.</li>
+    <li><span class="ui">Pelacakan stok</span>: tanpa pelacakan, nomor seri, atau batch. Tidak bisa diubah setelah ada pergerakan stok.</li>
+    <li><span class="ui">Harga pokok rata-rata</span>: kolom abu-abu yang tidak bisa Anda isi. Nilainya dihitung otomatis dari penerimaan barang (lihat bagian nilai persediaan).</li>
+    <li><span class="ui">Stok minimum</span>: peringatan muncul bila stok di bawah angka ini.</li>
+    <li><span class="ui">Nomor izin edar (AKL/AKD/PKD)</span>: wajib bagi alat kesehatan. Sistem mengingatkan saat izin hampir berakhir.</li>
+    <li><span class="ui">Bebas PPN</span>: nyalakan hanya untuk alat tertentu yang dibebaskan dari PPN. Periksa ketentuan terbaru sebelum memakainya.</li>
+  </ol>
+  <div class="callout"><b>Catatan</b><span class="ui">Garansi (bulan)</span> dihitung sejak tanggal barang dikirim ke pelanggan. Barang tidak bisa dihapus dari daftar; bila sudah tidak dijual, matikan pilihan <span class="ui">Aktif</span> agar tidak muncul di pilihan baru, tanpa menghilangkan riwayatnya.</div>
+
+  <h3>Melihat nomor seri, batch, dan riwayat satu barang</h3>
+  <p>Buka salah satu barang dari daftar. Di bagian bawah halamannya ada rincian stok sesuai jenis pelacakan.</p>
+  <figure class="fig"><img src="../shots/s5-barang-seri.jpg"><figcaption>Barang bernomor seri: status tiap unit dan riwayat stoknya.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Status</span> tiap nomor seri: <span class="ui">Di gudang</span>, <span class="ui">Terjual</span>, <span class="ui">Dihapus (rusak)</span>, atau <span class="ui">Dikembalikan ke pemasok</span>.</li>
+    <li><span class="ui">Garansi s/d</span>: batas garansi unit yang sudah terjual, dihitung sejak tanggal kirim. Kolom <span class="ui">Pelanggan</span> dan <span class="ui">Dikirim</span> di sebelahnya menunjukkan ke siapa dan kapan unit dikirim.</li>
+    <li><span class="ui">Riwayat stok</span>: 50 pergerakan terakhir barang ini beserta pelakunya.</li>
+  </ol>
+
+  <figure class="fig half"><img src="../shots/s5-barang-batch.jpg"><figcaption>Barang habis pakai: sisa stok per batch dan tanggal kedaluwarsanya.</figcaption></figure>
+  <ol class="marks">
+    <li>Tabel <span class="ui">Batch &amp; kedaluwarsa</span> dengan kolom <span class="ui">Kedaluwarsa</span>. Batch yang sudah lewat atau akan kedaluwarsa dalam 90 hari diberi tanda khusus.</li>
+    <li><span class="ui">Riwayat stok</span> barang ini, lengkap dengan nomor batch yang bergerak.</li>
+  </ol>
+
+  <h3>Tampil di website</h3>
+  <p>Halaman ubah barang juga punya bagian <span class="ui">Tampil di website</span> bagi yang berhak mengelola konten. Di sana Anda memilih <span class="ui">Tampilkan di website</span> dan <span class="ui">Unggulan di beranda</span>, mengisi ringkasan, deskripsi, spesifikasi, foto, serta tautan Tokopedia dan Shopee, lalu menekan <span class="ui">Simpan tampilan website</span>. Barang yang tampil di situs hanya yang aktif dan bukan jasa; jasa tampil di halaman Layanan. Pembahasan lengkapnya ada di Bab 10.</p>
+
+  <h2>Gudang</h2>
+  <p>Setiap stok selalu berada di satu gudang. Daftar gudang diatur di menu <span class="ui">Gudang</span>.</p>
+  <figure class="fig half"><img src="../shots/s5-gudang-daftar.jpg"><figcaption>Daftar gudang.</figcaption></figure>
+  <ol class="marks">
+    <li>Tombol <span class="ui">Tambah gudang</span>.</li>
+    <li>Kolom <span class="ui">Gudang bawaan</span>: gudang yang otomatis terpilih saat Anda membuat penerimaan atau surat jalan.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/s5-gudang-form.jpg"><figcaption>Formulir gudang baru.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Nama gudang</span>.</li>
+    <li><span class="ui">Kode</span>: kode unik, mis. kode singkat lokasi.</li>
+    <li><span class="ui">Gudang bawaan</span>: hanya boleh ada satu. Bila Anda menyalakannya, gudang bawaan sebelumnya otomatis dilepas.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Gudang tidak bisa dihapus karena riwayat stok memakainya. Bila sebuah gudang tidak dipakai lagi, cukup berhenti memakainya.</div>
+
+  <h2>Penerimaan Barang</h2>
+  <p>Stok bertambah lewat <span class="ui">Penerimaan Barang</span>. Dokumen ini mencatat barang apa, berapa banyak, dengan harga beli berapa, dan masuk ke gudang mana. Penerimaan bisa dibuat dari awal atau dari pesanan pembelian (lihat Bab 6).</p>
+
+  <figure class="fig half"><img src="../shots/s5-terima-daftar.jpg"><figcaption>Daftar penerimaan barang.</figcaption></figure>
+  <ol class="marks">
+    <li>Tombol <span class="ui">Terima barang</span> untuk membuat penerimaan baru.</li>
+    <li>Kolom <span class="ui">Status</span>: <span class="ui">Draf</span> (belum memengaruhi stok) atau <span class="ui">Diposting</span> (stok sudah bertambah). Anda juga bisa menyaring daftar menurut status dan gudang.</li>
+  </ol>
+
+  <h3>Mencatat penerimaan</h3>
+  <ol class="steps">
+    <li>Klik <span class="ui">Terima barang</span>.</li>
+    <li>Pilih <span class="ui">Gudang</span> dan periksa <span class="ui">Tanggal terima</span>.</li>
+    <li>Isi <span class="ui">Pemasok</span> (ketik bebas; nama pemasok yang sudah terdaftar muncul sebagai saran) dan <span class="ui">No. surat jalan / faktur pemasok</span> sesuai dokumen yang dibawa kurir.</li>
+    <li>Pada bagian <span class="ui">Barang diterima</span>, pilih <span class="ui">Barang</span>, isi <span class="ui">Jumlah</span> dan <span class="ui">Harga beli / unit</span>.</li>
+    <li>Untuk barang bernomor seri atau berbatch, lengkapi kolom <span class="ui">Batch / nomor seri</span> (lihat di bawah).</li>
+    <li>Klik <span class="ui">Tambah barang</span> bila ada barang lain, lalu <span class="ui">Simpan draf</span>.</li>
+    <li>Periksa sekali lagi di halaman draf, lalu klik <span class="ui">Posting</span> dan konfirmasi.</li>
+  </ol>
+
+  <figure class="fig half"><img src="../shots/s5-terima-form.jpg"><figcaption>Formulir penerimaan barang. Daftar pilihan barang terbuka pada baris kedua.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Gudang</span> tujuan barang.</li>
+    <li><span class="ui">Tanggal terima</span>.</li>
+    <li><span class="ui">No. surat jalan / faktur pemasok</span>: memudahkan pencocokan dengan dokumen pemasok.</li>
+    <li><span class="ui">Jumlah</span> yang benar-benar diterima, bukan yang dipesan.</li>
+    <li><span class="ui">Harga beli / unit</span>: harga sebelum PPN. Harga ini dipakai menghitung harga pokok barang.</li>
+    <li><span class="ui">Batch / nomor seri</span>: untuk barang bernomor seri, ketik satu nomor seri per unit lalu tekan Enter; untuk barang berbatch, isi <span class="ui">No. batch</span> dan <span class="ui">Kedaluwarsa</span>.</li>
+    <li><span class="ui">Simpan draf</span>: menyimpan tanpa mengubah stok.</li>
+  </ol>
+
+  <div class="callout rule"><b>Aturan</b>Untuk barang bernomor seri, jumlah nomor seri harus sama dengan <span class="ui">Jumlah</span> dan setiap nomor seri harus unik untuk barang itu. Untuk barang berbatch, nomor batch dan tanggal kedaluwarsa wajib diisi. Hanya barang aktif yang punya stok yang bisa dipilih.</div>
+  <div class="callout warn"><b>Perhatian</b>Setelah <span class="ui">Diposting</span>, penerimaan terkunci dan tidak bisa diubah. Draf masih bisa diubah atau dihapus lewat tombol <span class="ui">Hapus</span>. Bila ada salah input setelah posting, koreksilah lewat <span class="ui">Penyesuaian Stok</span> (bagian berikutnya).</div>
+
+  <figure class="fig narrow"><img src="../shots/s5-terima-detail.jpg"><figcaption>Penerimaan yang sudah diposting, berasal dari sebuah pesanan pembelian.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Status</span> <span class="ui">Diposting</span>: stok sudah bertambah.</li>
+    <li><span class="ui">Pesanan pembelian</span> asal. Terisi bila penerimaan dibuat dari pesanan pembelian.</li>
+    <li><span class="ui">Harga beli / unit</span> yang dipakai untuk menghitung harga pokok.</li>
+  </ol>
+
+  <h3>Penerimaan dari pesanan pembelian</h3>
+  <p>Bila barang berasal dari pesanan pembelian, jangan membuat penerimaan dari nol. Buka pesanan itu di menu <span class="ui">Pesanan Pembelian</span>, klik <span class="ui">Terima barang</span>, lalu <span class="ui">Buat draf penerimaan</span>. Sistem mengisi barang dan sisa jumlah yang belum datang; Anda tinggal menyesuaikan jumlah yang benar-benar tiba, melengkapi nomor seri atau batch, lalu memposting. Pesanan yang baru datang sebagian berstatus <span class="ui">Diterima sebagian</span> dan masih bisa dibuatkan penerimaan lagi.</p>
+  <div class="callout rule"><b>Aturan</b>Jumlah yang diterima tidak boleh melebihi sisa pesanan. Pesanan hanya bisa diterima bila berstatus <span class="ui">Disetujui</span> atau <span class="ui">Diterima sebagian</span>, dan tidak boleh ada draf penerimaan lain yang belum diposting untuk pesanan yang sama.</div>
+
+  <div class="callout"><b>Yang terjadi saat posting</b>Stok barang bertambah di gudang yang dipilih; harga pokok rata-rata barang dihitung ulang; nomor seri atau batch dibuat; jumlah diterima di pesanan pembelian diperbarui; dan jurnal otomatis tercatat: <i>Persediaan barang dagang</i> bertambah, lawannya <i>Barang diterima belum ditagih</i>. Jurnal ini baru &ldquo;ditutup&rdquo; saat tagihan pemasok dicatat (Bab 6).</div>
+
+  <h2>Penyesuaian Stok (Opname)</h2>
+  <p>Bila jumlah di sistem berbeda dari jumlah fisik di rak, misalnya karena barang rusak, hilang, atau salah catat, perbaikilah lewat <span class="ui">Penyesuaian Stok (Opname)</span>. Jangan mengubah stok dengan cara lain: seluruh koreksi harus meninggalkan jejak dokumen.</p>
+
+  <figure class="fig half"><img src="../shots/s5-penyesuaian-daftar.jpg"><figcaption>Daftar penyesuaian stok. Nomor 1 menandai kolom status.</figcaption></figure>
+  <ol class="marks"><li>Kolom <span class="ui">Status</span>: <span class="ui">Draf</span> belum mengubah stok, <span class="ui">Diposting</span> sudah.</li></ol>
+
+  <ol class="steps">
+    <li>Buka <span class="ui">Penyesuaian Stok (Opname)</span> dan klik <span class="ui">Buat penyesuaian</span>.</li>
+    <li>Pilih <span class="ui">Gudang</span> dan <span class="ui">Tanggal</span>.</li>
+    <li>Isi <span class="ui">Alasan</span> yang jelas, mis. hasil opname akhir tahun atau barang rusak.</li>
+    <li>Pada <span class="ui">Selisih stok</span>, pilih <span class="ui">Barang</span>, lalu isi <span class="ui">Selisih (+ lebih / - kurang)</span>. Isi <span class="ui">-3</span> bila fisik kurang tiga dari catatan; isi <span class="ui">3</span> bila lebih tiga.</li>
+    <li>Untuk barang berbatch, pilih juga <span class="ui">Batch</span>.</li>
+    <li>Klik <span class="ui">Simpan draf</span>, periksa, lalu klik <span class="ui">Posting</span>.</li>
+  </ol>
+  <figure class="fig half"><img src="../shots/s5-penyesuaian-form.jpg"><figcaption>Formulir penyesuaian stok.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Alasan</span>: wajib diisi, agar pemeriksa tahu mengapa stok berubah.</li>
+    <li><span class="ui">Barang</span> yang selisih.</li>
+    <li><span class="ui">Batch</span>: wajib untuk barang berbatch.</li>
+    <li><span class="ui">Selisih (+ lebih / - kurang)</span>: angka plus menambah stok, angka minus mengurangi.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Selisih tidak boleh nol, dan pengurangan tidak boleh melebihi stok yang ada. Barang bernomor seri tidak muncul di sini; nomor seri bertambah lewat penerimaan barang dan keluar lewat surat jalan atau retur pembelian. Dokumen yang sudah diposting terkunci.</div>
+  <figure class="fig narrow"><img src="../shots/s5-penyesuaian-detail.jpg"><figcaption>Penyesuaian yang sudah diposting.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Status</span> <span class="ui">Diposting</span>.</li>
+    <li><span class="ui">Alasan</span> yang dicatat pembuatnya.</li>
+    <li>Bagian <span class="ui">Selisih stok</span>: barang dan jumlah yang dikoreksi (angka merah berarti stok dikurangi).</li>
+  </ol>
+  <div class="callout"><b>Yang terjadi saat posting</b>Stok bertambah atau berkurang, dan jurnal otomatis dibuat sebesar selisih dikalikan harga pokok rata-rata barang, dengan lawan akun <i>Selisih persediaan (penyesuaian stok)</i>. Penyesuaian tidak mengubah harga pokok rata-rata.</div>
+
+  <h2>Pergerakan Stok (kartu stok)</h2>
+  <p><span class="ui">Pergerakan Stok</span> adalah buku besar stok: setiap barang masuk, keluar, dan penyesuaian ditulis sebagai satu baris. Halaman ini hanya untuk dibaca; tidak ada yang bisa diubah atau dihapus dari sini, dan memang tidak ada jalan lain untuk mengubah baris lama. Stok sebuah barang adalah jumlah seluruh barisnya.</p>
+  <figure class="fig half"><img src="../shots/s5-pergerakan.jpg"><figcaption>Pergerakan stok. Gunakan saringan untuk mempersempit.</figcaption></figure>
+  <ol class="marks">
+    <li>Pencarian barang. Di sebelahnya ada saringan <span class="ui">Barang</span> dan <span class="ui">Gudang</span>.</li>
+    <li>Saringan <span class="ui">Jenis</span>: <span class="ui">Barang masuk</span>, <span class="ui">Pengiriman</span>, <span class="ui">Penyesuaian</span>, atau <span class="ui">Retur</span>.</li>
+    <li>Kolom <span class="ui">Jumlah</span>: hijau bertanda plus untuk masuk, merah bertanda minus untuk keluar.</li>
+    <li>Kolom <span class="ui">Dokumen</span>: nomor dokumen sumber, mis. penerimaan (GR), surat jalan (SJ), atau retur. Kolom <span class="ui">Batch</span>, <span class="ui">No. seri</span>, dan <span class="ui">Oleh</span> melengkapinya.</li>
+  </ol>
+  <div class="callout tip"><b>Tips</b>Untuk menelusuri selisih stok, saring satu barang lalu baca baris demi baris dari yang terbaru. Riwayat yang sama juga ada di halaman masing-masing barang pada bagian <span class="ui">Riwayat stok</span>.</div>
+
+  <h2>Surat Jalan</h2>
+  <p><span class="ui">Surat Jalan</span> mencatat pengiriman barang dari gudang ke pelanggan. Surat jalan selalu dibuat dari <b>pesanan penjualan</b> (Bab 3); stok baru berkurang saat surat jalan <span class="ui">Dikirim</span>, bukan saat dibuat.</p>
+  <figure class="fig half"><img src="../shots/s5-sj-daftar.jpg"><figcaption>Daftar surat jalan.</figcaption></figure>
+  <ol class="marks">
+    <li>Tombol <span class="ui">Buat surat jalan</span>.</li>
+    <li>Kolom <span class="ui">Status</span>: <span class="ui">Draf</span> atau <span class="ui">Terkirim</span>.</li>
+    <li>Ikon cetak untuk mengunduh surat jalan dalam bentuk PDF.</li>
+  </ol>
+
+  <h3>Membuat dan mengirim surat jalan</h3>
+  <ol class="steps">
+    <li>Buka pesanan penjualan yang sudah <span class="ui">Dikonfirmasi</span> lalu klik <span class="ui">Buat surat jalan</span>; atau buka <span class="ui">Surat Jalan</span> dan klik <span class="ui">Buat surat jalan</span> lalu pilih <span class="ui">Pesanan</span>. Hanya pesanan berstatus <span class="ui">Dikonfirmasi</span> atau <span class="ui">Terkirim sebagian</span> yang muncul.</li>
+    <li>Pilih <span class="ui">Gudang asal</span> dan isi <span class="ui">Tanggal kirim</span>.</li>
+    <li>Isi data pengantaran: <span class="ui">Ekspedisi / pengirim</span>, <span class="ui">No. kendaraan</span>, dan <span class="ui">Pengemudi</span>. Kolom <span class="ui">Diterima oleh (nama penerima)</span> diisi setelah barang sampai.</li>
+    <li>Pada <span class="ui">Barang dikirim</span>, jumlah terisi otomatis sebesar sisa pesanan. Ubah <span class="ui">Jumlah kirim</span> bila barang dikirim bertahap.</li>
+    <li>Barang berbatch: biarkan kolom batch kosong agar sistem memakai <span class="ui">Otomatis (FEFO)</span>, atau pilih batch tertentu.</li>
+    <li>Barang bernomor seri: ketik <span class="ui">Nomor seri yang dikirim</span> satu per unit, tekan Enter setiap nomor.</li>
+    <li>Klik <span class="ui">Simpan</span> untuk menyimpan sebagai draf.</li>
+    <li>Saat barang berangkat, klik <span class="ui">Kirim</span> (di daftar atau di halaman surat jalan) dan konfirmasi.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>FEFO berarti batch dengan tanggal kedaluwarsa paling dekat dikeluarkan lebih dulu. Barang bernomor seri wajib menyebut nomor serinya, dan stok dicek per gudang: pengiriman ditolak bila stok di gudang asal tidak cukup. Baris jasa pada surat jalan tidak memengaruhi stok.</div>
+  <div class="callout warn"><b>Perhatian</b><span class="ui">Kirim</span> tidak bisa dibatalkan. Pastikan gudang, jumlah, dan nomor seri sudah benar. Draf masih bisa diubah lewat <span class="ui">Ubah</span> atau dihapus lewat <span class="ui">Hapus</span>.</div>
+
+  <h3>Yang terjadi saat surat jalan dikirim</h3>
+  <ul>
+    <li>Stok keluar dari gudang asal dan tercatat di <span class="ui">Pergerakan Stok</span> sebagai <span class="ui">Pengiriman</span>.</li>
+    <li>Nomor seri yang dikirim berstatus <span class="ui">Terjual</span>, tercatat atas nama pelanggan, dan mulai berlaku garansi: tanggal kirim ditambah masa garansi barang.</li>
+    <li>Jumlah terkirim di pesanan penjualan bertambah. Status pesanan menjadi <span class="ui">Terkirim sebagian</span> atau <span class="ui">Terkirim semua</span>, dan menjadi <span class="ui">Selesai</span> setelah seluruhnya difakturkan.</li>
+    <li>Jurnal harga pokok penjualan otomatis tercatat (lihat bagian nilai persediaan).</li>
+  </ul>
+
+  <figure class="fig"><img src="../shots/s5-sj-detail.jpg"><figcaption>Surat jalan yang sudah terkirim.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Surat jalan PDF</span>: dokumen yang dibawa kurir.</li>
+    <li><span class="ui">Cetak BAST</span>: berita acara serah terima, untuk ditandatangani penerima.</li>
+    <li>Tautan ke <span class="ui">Pesanan</span> penjualan asal.</li>
+  </ol>
+  <p>Setelah terkirim, bagi yang berhak mengelola faktur akan ada tombol <span class="ui">Buat faktur</span> yang membuat faktur dari barang yang baru dikirim (Bab 3). Pesanan penjualan yang sudah ada pengirimannya tidak bisa dibatalkan.</p>
+  <div class="callout"><b>Catatan</b>Di bagian <span class="ui">Barang dikirim</span>, baris jasa (mis. kalibrasi) ikut tercantum di surat jalan tetapi tidak mengurangi stok.</div>
+
+  <h2>Nilai persediaan dan harga pokok</h2>
+  <p>Sistem memakai metode <b>harga rata-rata bergerak</b> (<i>moving average</i>). Setiap kali ada penerimaan barang dengan harga beli, harga pokok rata-rata barang dihitung ulang:</p>
+  <p style="text-align:center"><b>harga pokok baru = (stok lama × harga pokok lama + jumlah masuk × harga beli) ÷ (stok lama + jumlah masuk)</b></p>
+  <p>Contoh: stok 4 unit berharga pokok Rp 100.000 dan Anda menerima 6 unit dengan harga beli Rp 150.000. Harga pokok baru = (4 × 100.000 + 6 × 150.000) ÷ 10 = Rp 130.000. Barang yang dikirim dikeluarkan pada harga pokok rata-rata saat itu. Tidak ada metode FIFO atau LIFO.</p>
+  <div class="callout rule"><b>Aturan</b>Penerimaan dengan harga beli nol tidak mengubah harga pokok rata-rata. Penyesuaian stok tidak mengubahnya juga.</div>
+  <table class="tbl">
+    <tr><th>Kejadian</th><th>Jurnal otomatis</th></tr>
+    <tr><td>Penerimaan barang diposting</td><td>Debit Persediaan barang dagang, kredit Barang diterima belum ditagih (jumlah × harga beli)</td></tr>
+    <tr><td>Surat jalan dikirim</td><td>Debit Harga pokok penjualan, kredit Persediaan (jumlah × harga pokok rata-rata)</td></tr>
+    <tr><td>Penyesuaian stok diposting</td><td>Persediaan dan Selisih persediaan (penyesuaian stok), sebesar selisih × harga pokok rata-rata</td></tr>
+  </table>
+  <p>Angka <span class="ui">Nilai persediaan</span> di dasbor, yaitu harga pokok rata-rata dikalikan stok seluruh barang, hanya terlihat oleh peran yang berhak melihat harga beli. Jurnal tidak dibuat untuk dokumen yang tanggalnya sebelum tanggal mulai pembukuan (lihat Bab 7).</p>
+
+  <h2>Peringatan stok di dasbor</h2>
+  <p>Staf gudang melihat peringatan di bagian <span class="ui">Perlu tindakan Anda</span> pada dasbor.</p>
+  <figure class="fig half"><img src="../shots/s5-dasbor-gudang.jpg"><figcaption>Dasbor staf gudang.</figcaption></figure>
+  <ol class="marks"><li><span class="ui">Stok di bawah minimum</span>: menampilkan jumlah barang yang stoknya kurang dari minimum beserta tiga nama pertama. Klik untuk membuka daftar barang yang sudah tersaring.</li></ol>
+  <p>Dua peringatan lain muncul bila ada: <span class="ui">Batch kedaluwarsa</span> dan <span class="ui">Izin edar berakhir</span>. Keduanya memakai batas hari yang sama, bawaannya 90 hari, yang bisa diubah di Aturan Penjualan (Bab 3) pada <span class="ui">Peringatan kedaluwarsa barang dan izin edar (hari)</span>, antara 7 sampai 365 hari.</p>
+
+  <h2>Gudang di HP</h2>
+  <p>Staf gudang bisa menerima barang, mengirim, dan mengecek stok langsung dari HP lewat menu <span class="ui">Gudang</span>. Cara membuka aplikasi HP dijelaskan di Bab 2.</p>
+  <div class="phones cap-num">
+    <figure><img src="../shots/m-gudang.jpg"><figcaption>Beranda Gudang</figcaption></figure>
+    <figure><img src="../shots/m-gudang-terima.jpg"><figcaption>Penerimaan barang</figcaption></figure>
+    <figure><img src="../shots/m-gudang-cek.jpg"><figcaption>Cek stok</figcaption></figure>
+  </div>
+  <ul>
+    <li><b>Beranda Gudang</b>: kolom cari (nama, SKU, atau nomor seri) dan tiga kartu: <span class="ui">Penerimaan barang</span>, <span class="ui">Pengiriman</span>, <span class="ui">Cek stok</span>, masing-masing dengan jumlah yang menunggu.</li>
+    <li><b>Penerimaan barang</b>: pesanan pembelian yang menunggu barang ada di <span class="ui">Pesanan menunggu barang</span>. Ketuk <span class="ui">Terima barang</span>, isi <span class="ui">Jumlah diterima</span>, nomor batch dan kedaluwarsa, atau pindai nomor seri, lalu posting. Harga beli tidak ditampilkan di HP.</li>
+    <li><b>Pengiriman</b>: tab <span class="ui">Menunggu</span> dan <span class="ui">Terkirim</span>. Ketuk <span class="ui">Kirim barang</span> pada surat jalan yang berstatus draf. Surat jalan harus dibuat lebih dulu di komputer.</li>
+    <li><b>Cek stok</b>: cari barang dan lihat stok per gudang. Bagian <span class="ui">Di bawah stok minimum</span> menampilkan barang yang perlu dipesan.</li>
+  </ul>
+
+  <h2>Pertanyaan yang sering muncul</h2>
+  <h3>Stok di sistem tidak sama dengan stok di rak. Apa yang harus dilakukan?</h3>
+  <p>Lakukan opname, lalu catat selisihnya di <span class="ui">Penyesuaian Stok (Opname)</span> dengan alasan yang jelas. Telusuri dahulu di <span class="ui">Pergerakan Stok</span> bila Anda curiga ada penerimaan atau pengiriman yang terlewat.</p>
+  <h3>Penerimaan sudah diposting tetapi jumlahnya salah. Bisakah diubah?</h3>
+  <p>Tidak. Dokumen yang diposting terkunci. Koreksi selisih jumlahnya lewat penyesuaian stok. Untuk salah harga beli, minta bagian keuangan memeriksa saat tagihan pemasok dicatat.</p>
+  <h3>Mengapa saya tidak bisa menghapus barang atau gudang?</h3>
+  <p>Karena riwayat stok dan dokumen lama memakainya. Matikan pilihan <span class="ui">Aktif</span> pada barang agar tidak muncul untuk transaksi baru.</p>
+  <h3>Pesanan penjualan tidak muncul saat membuat surat jalan.</h3>
+  <p>Hanya pesanan berstatus <span class="ui">Dikonfirmasi</span> atau <span class="ui">Terkirim sebagian</span> yang bisa dikirim. Periksa status pesanannya di Bab 3.</p>
+  <h3>Pelacakan stok barang ingin diubah dari tanpa pelacakan ke nomor seri.</h3>
+  <p>Tidak bisa bila barang itu sudah punya pergerakan stok. Hubungi admin sistem sebelum mencoba solusi lain.</p>
+</section>

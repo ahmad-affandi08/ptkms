@@ -1,0 +1,190 @@
+<section class="bab" data-no="9">
+  <div class="bab-head">
+    <span class="no">Bab 9</span>
+    <h1>Penggajian</h1>
+    <p class="lead">Menyusun komponen dan gaji karyawan, menghitung gaji bulanan lengkap dengan BPJS dan PPh 21, menyetujui, membayar, dan membagikan slip gaji.</p>
+    <div class="in"><span>Komponen Gaji</span><span>Gaji Karyawan</span><span>Periode Gaji</span><span>Slip Gaji</span><span>Laporan PPh 21 &amp; BPJS</span><span>Aturan Penggajian</span></div>
+  </div>
+
+  <h2>Gambaran penggajian</h2>
+  <p>Penggajian dijalankan <b>satu periode per bulan</b>. SDM menyiapkan dan menghitung, Keuangan atau Direktur menyetujui lalu menandai dibayar, dan karyawan menerima slip gajinya di aplikasi. Semua angka diambil dari data yang sudah ada: gaji dan tunjangan di <span class="ui">Gaji Karyawan</span>, hari alfa dan lembur dari <span class="ui">Rekap Absensi</span>, cicilan dari <span class="ui">Pinjaman Karyawan</span>.</p>
+
+  <table class="tbl">
+    <tr><th>Pekerjaan</th><th>Menu</th><th>Hak yang dibutuhkan</th><th>Peran bawaan</th></tr>
+    <tr><td>Mengatur komponen, gaji karyawan, membuat dan menghitung periode, menambah penyesuaian</td><td><span class="ui">Komponen Gaji</span>, <span class="ui">Gaji Karyawan</span>, <span class="ui">Periode Gaji</span></td><td><span class="ui">gaji.kelola</span></td><td>SDM, Direktur</td></tr>
+    <tr><td>Menyetujui, menandai dibayar, mengunduh berkas transfer bank</td><td><span class="ui">Periode Gaji</span></td><td><span class="ui">gaji.setujui</span></td><td>Keuangan, Direktur</td></tr>
+    <tr><td>Melihat gaji, slip semua karyawan, dan laporan pajak</td><td><span class="ui">Periode Gaji</span>, <span class="ui">Laporan PPh 21 &amp; BPJS</span></td><td><span class="ui">gaji.lihat</span></td><td>SDM, Keuangan, Direktur</td></tr>
+    <tr><td>Mengubah tarif, batas upah, dan aturan hitung</td><td><span class="ui">Aturan Penggajian</span></td><td><span class="ui">gaji.pengaturan</span></td><td>Direktur</td></tr>
+    <tr><td>Melihat slip sendiri</td><td><span class="ui">Slip Gaji Saya</span></td><td>Akun karyawan</td><td>Semua karyawan</td></tr>
+  </table>
+
+  <h3>Alur satu bulan</h3>
+  <div class="flow"><div>Draf<small>periode dibuat</small></div><div>Sudah dihitung<small>SDM</small></div><div>Disetujui<small>Keuangan / Direktur</small></div><div>Dibayar<small>tanggal bayar dicatat</small></div></div>
+  <div class="callout rule"><b>Aturan</b>Orang yang membuat periode <b>tidak dapat menyetujuinya sendiri</b>; persetujuan harus dari Keuangan atau Direktur. Periode yang sudah <span class="ui">Disetujui</span> terkunci: angkanya tidak bisa diubah. Koreksi dilakukan lewat jurnal pembalik di Akuntansi dan lewat penyesuaian di bulan berikutnya.</div>
+
+  <!-- ===================== KOMPONEN ===================== -->
+  <h2>Komponen Gaji</h2>
+  <p>Komponen adalah jenis tunjangan tetap yang bisa dipasang pada gaji karyawan, misalnya Tunjangan Jabatan, Transport, dan Makan. Buka <span class="ui">Penggajian › Komponen Gaji</span>, klik tombol tambah, lalu isi <span class="ui">Kode</span> dan <span class="ui">Nama</span>. Ada tiga pilihan penting:</p>
+  <p>Pilihan pada dialog komponen: <span class="ui">Upah tetap</span> (ikut dasar BPJS, lembur, dan potongan alfa), <span class="ui">Kena pajak</span> (ikut penghasilan bruto PPh 21), dan <span class="ui">Aktif</span> (hanya komponen aktif yang bisa dipasang).</p>
+  <div class="callout tip"><b>Tips</b>Tunjangan yang berubah-ubah (misalnya tunjangan lapangan) cukup dibuat sebagai komponen yang bukan Upah tetap, sehingga tidak menaikkan iuran BPJS, lembur, dan potongan alfa.</div>
+
+  <!-- ===================== GAJI KARYAWAN ===================== -->
+  <h2>Gaji Karyawan</h2>
+  <p>Setiap karyawan aktif perlu punya data gaji sebelum bisa masuk periode. Buka <span class="ui">Penggajian › Gaji Karyawan</span>.</p>
+  <figure class="fig narrow"><img src="../shots/gaji-karyawan.jpg"><figcaption>Daftar gaji karyawan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Tunjangan</span>: total tunjangan tetap per bulan.</li>
+    <li><span class="ui">PTKP</span>: status pajak, misalnya TK/0 atau K/2.</li>
+    <li><span class="ui">BPJS</span>: program yang diikuti.</li>
+  </ol>
+  <p>Karyawan yang belum punya data gaji ditandai <span class="ui">Belum diisi</span> dan tombolnya berupa tanda tambah (+). Klik ikon pensil atau tanda tambah untuk mengisi.</p>
+
+  <h3>Mengisi gaji karyawan</h3>
+  <ol class="steps">
+    <li>Klik ikon pada baris karyawan.</li>
+    <li>Isi <span class="ui">Gaji pokok per bulan</span>, pilih <span class="ui">Status PTKP</span> (status pada awal tahun pajak), dan tentukan <span class="ui">PPh 21 ditanggung</span>.</li>
+    <li>Di <span class="ui">Tunjangan tetap</span>, klik <span class="ui">Tambah tunjangan</span>, pilih komponen dan isi <span class="ui">Jumlah per bulan</span>.</li>
+    <li>Di bagian <span class="ui">BPJS</span>, nyalakan program yang diikuti: BPJS Kesehatan, Jaminan Hari Tua (JHT), Jaminan Pensiun (JP), Jaminan Kecelakaan Kerja (JKK), dan Jaminan Kematian (JKM). <span class="ui">Tarif JKK khusus (%)</span> dikosongkan bila memakai tarif umum.</li>
+    <li>Klik <span class="ui">Simpan</span>.</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/gaji-kompensasi.jpg"><figcaption>Formulir gaji karyawan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Gaji pokok per bulan</span>.</li>
+    <li><span class="ui">Status PTKP</span> (menentukan kategori TER).</li>
+    <li><span class="ui">PPh 21 ditanggung</span>: karyawan atau perusahaan.</li>
+    <li>Tunjangan tetap bulanan.</li>
+    <li>Program BPJS.</li>
+  </ol>
+
+  <h3>Saldo awal pajak tahun berjalan</h3>
+  <p>Di bagian bawah formulir ada <span class="ui">Saldo awal pajak tahun berjalan</span>. Bagian ini <b>hanya</b> untuk karyawan yang gajinya sudah diproses di luar aplikasi pada tahun yang sama (misalnya aplikasi mulai dipakai di tengah tahun). Isi <span class="ui">Tahun</span>, <span class="ui">Bulan yang sudah dipotong</span>, <span class="ui">Penghasilan bruto kumulatif</span>, <span class="ui">Iuran JHT + JP pegawai kumulatif</span>, dan <span class="ui">PPh 21 yang sudah dipotong</span> dari bukti potong atau rekap lama, lalu klik <span class="ui">Simpan saldo awal</span>.</p>
+  <div class="callout warn"><b>Perhatian</b>Tanpa saldo awal, periode terakhir pajak (Desember, atau bulan karyawan berhenti) diberi tanda dan <b>tidak bisa disetujui</b>, karena PPh 21 setahun tidak dapat dihitung ulang. Untuk karyawan yang baru mulai di aplikasi pada awal tahun, simpan saldo awal dengan semua angka 0.</div>
+
+  <!-- ===================== ATURAN ===================== -->
+  <h2>Aturan Penggajian</h2>
+  <p><b>Dapat dikerjakan oleh:</b> Direktur (hak <span class="ui">gaji.pengaturan</span>). Halaman ini menyimpan tarif dan batas yang berubah menurut peraturan. Perubahan berlaku pada perhitungan berikutnya; slip yang sudah dihitung baru berubah setelah periodenya dihitung ulang.</p>
+  <figure class="fig narrow"><img src="../shots/gaji-aturan.jpg"><figcaption>Aturan Penggajian.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">BPJS Kesehatan</span>: iuran 4% perusahaan, 1% karyawan, batas upah Rp12.000.000.</li>
+    <li><span class="ui">Batas upah JP</span> (bawaan Rp11.086.300 sejak Maret 2026): naik tiap Maret, jadi perbarui di sini dari surat BPJS Ketenagakerjaan.</li>
+    <li><span class="ui">Pembagi upah sejam</span> (bawaan 173), dipakai untuk lembur.</li>
+    <li><span class="ui">Potong gaji otomatis untuk hari alfa</span>.</li>
+    <li><span class="ui">Tanggal gaji</span> (1 sampai 28): tanggal bayar bawaan periode baru. Di sebelahnya <span class="ui">Pembulatan gaji bersih ke bawah (Rp)</span>.</li>
+  </ol>
+  <div class="callout warn"><b>Perhatian</b>Kotak <span class="ui">Perlu diperhatikan</span> di halaman ini menyebut dasar angka bawaan: Perpres 82/2018 jo. 64/2020 (BPJS Kesehatan), PP 44, 45, dan 46/2015 (BPJS Ketenagakerjaan), dan Permenaker 6/2016 (THR). Batas upah JP berubah tiap Maret dan harus Anda perbarui sendiri di sini. Tabel TER dan PTKP berasal dari peraturan pemerintah dan tidak dapat diubah di sini.</div>
+
+  <!-- ===================== PERIODE ===================== -->
+  <h2>Menjalankan periode gaji</h2>
+
+  <h3>Langkah 1. Membuat periode</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Penggajian › Periode Gaji</span>, klik <span class="ui">Buat periode</span>.</li>
+    <li>Pilih <span class="ui">Tahun</span> dan <span class="ui">Bulan</span>. <span class="ui">Judul</span> boleh dikosongkan.</li>
+    <li>Simpan. Tanggal bayar terisi sesuai <span class="ui">Tanggal gaji</span> di Aturan Penggajian.</li>
+  </ol>
+
+  <h3>Langkah 2. Menambah penyesuaian dan THR</h3>
+  <p>Sebelum menghitung, masukkan hal-hal sekali jalan untuk bulan itu di bagian <span class="ui">Penyesuaian</span>: <span class="ui">Tambah penghasilan</span> (misalnya bonus) atau <span class="ui">Tambah potongan</span>. Setiap penyesuaian punya penanda kena pajak atau tidak. Cicilan pinjaman masuk otomatis sebagai penyesuaian bertipe <span class="ui">Kasbon / cicilan pinjaman</span>.</p>
+  <p>Untuk bulan hari raya klik <span class="ui">Isi THR</span> dan isi <span class="ui">Tanggal hari raya</span>; THR terisi otomatis untuk semua karyawan.</p>
+  <div class="callout rule"><b>Aturan</b>THR: karyawan yang sudah bekerja 12 bulan atau lebih menerima 1 bulan upah; yang kurang dari itu menerima sebanyak jumlah bulan kerja dibagi 12 dikali upah sebulan.</div>
+
+  <h3>Langkah 3. Menghitung dan memeriksa</h3>
+  <ol class="steps">
+    <li>Buka periode (klik barisnya di daftar), lalu klik <span class="ui">Hitung gaji</span>. Bila sudah pernah dihitung, tombolnya <span class="ui">Hitung ulang</span>.</li>
+    <li>Periksa tabel <span class="ui">Slip gaji</span>: penghasilan tunai, BPJS pegawai, PPh 21, potongan lain, dan gaji bersih setiap karyawan. Klik nama karyawan untuk melihat rincian slipnya.</li>
+    <li>Bila ada yang salah (data gaji, absensi, penyesuaian), betulkan di sumbernya lalu klik <span class="ui">Hitung ulang</span>.</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/gaji-periode-detail.jpg"><figcaption>Detail periode gaji yang sudah dihitung.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Hitung ulang</span> (atau <span class="ui">Hitung gaji</span> pada periode baru).</li>
+    <li><span class="ui">Isi THR</span>. Di sebelahnya <span class="ui">Unduh rekap CSV</span> dan <span class="ui">Hapus</span> (hanya periode yang masih bisa diubah).</li>
+    <li><span class="ui">Alur periode</span>: tahap Draf, Dihitung, Disetujui, dan Dibayar beserta siapa dan kapan.</li>
+    <li>Tabel <span class="ui">Slip gaji</span> semua karyawan.</li>
+    <li><span class="ui">Tambah penghasilan</span> (dan <span class="ui">Tambah potongan</span>) pada bagian <span class="ui">Penyesuaian</span>.</li>
+  </ol>
+  <div class="callout tip"><b>Tips</b>Periksa dulu <span class="ui">Rekap Absensi</span> bulan itu (Bab 8): alfa dan lembur diambil dari sana. Menghitung ulang aman diulang kapan saja selama periode belum disetujui.</div>
+
+  <h3>Langkah 4. Menyetujui</h3>
+  <p><b>Dapat dikerjakan oleh:</b> Keuangan atau Direktur.</p>
+  <ol class="steps">
+    <li>Buka periode yang berstatus <span class="ui">Sudah dihitung</span>.</li>
+    <li>Periksa ringkasan di bagian atas (jumlah karyawan, penghasilan tunai, BPJS perusahaan, PPh 21, gaji bersih).</li>
+    <li>Klik <span class="ui">Setujui</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Persetujuan ditolak bila ada slip dengan masalah yang menghalangi (misalnya saldo awal pajak belum diisi untuk bulan terakhir pajak, atau gaji bersih negatif) atau bila data berubah setelah dihitung; dalam hal itu aplikasi meminta <span class="ui">Hitung ulang</span> dulu. Saat disetujui: (1) jurnal gaji otomatis terbentuk di Akuntansi bertanggal akhir bulan, (2) cicilan pinjaman dicatat terbayar, (3) slip terlihat oleh karyawan dan mereka menerima notifikasi "Slip gaji terbit".</div>
+
+  <h3>Langkah 5. Membayar</h3>
+  <ol class="steps">
+    <li>Setelah periode <span class="ui">Disetujui</span>, klik <span class="ui">Berkas transfer bank</span> untuk mengunduh berkas transfer massal (hanya karyawan dengan gaji bersih lebih dari nol).</li>
+    <li>Bayarkan lewat bank, lalu klik <span class="ui">Tandai dibayar</span> dan isi <span class="ui">Tanggal bayar</span>.</li>
+  </ol>
+  <div class="callout rule"><b>Aturan</b>Tanggal bayar tidak boleh sebelum bulan periode. Saat ditandai dibayar, jurnal pembayaran terbentuk (utang gaji berkurang, kas atau bank berkurang) pada tanggal bayar. Berkas bank dan rekap tetap berformat CSV karena memang dipakai untuk diunggah ke bank.</div>
+
+  <!-- ===================== RUMUS ===================== -->
+  <h2>Bagaimana gaji dihitung</h2>
+  <p>Anda tidak perlu menghitung sendiri, tetapi memahami urutannya membantu saat angka tampak aneh.</p>
+  <table class="tbl">
+    <tr><th>Unsur</th><th>Cara hitung</th></tr>
+    <tr><td>Gaji pokok dan tunjangan</td><td>Dari <span class="ui">Gaji Karyawan</span>. Karyawan yang masuk atau berhenti di tengah bulan dihitung proporsional menurut hari kerja.</td></tr>
+    <tr><td>Potongan alfa</td><td>Upah tetap dibagi jumlah hari kerja bulan itu, dikali jumlah hari alfa di Rekap Absensi. Dapat dimatikan di Aturan Penggajian.</td></tr>
+    <tr><td>Lembur</td><td>Jam setara (dari lembur yang disetujui) dikali upah tetap dibagi 173. Hari kerja: 1,5 kali untuk jam pertama, lalu 2 kali. Hari libur: 2, 3, lalu 4 kali.</td></tr>
+    <tr><td>Penyesuaian</td><td>Bonus, THR, kasbon, dan potongan lain; masing-masing bisa kena pajak atau tidak.</td></tr>
+    <tr><td>BPJS Kesehatan</td><td>Perusahaan 4% dan karyawan 1% dari upah, dengan batas upah Rp12.000.000.</td></tr>
+    <tr><td>BPJS Ketenagakerjaan</td><td>JHT: perusahaan 3,7%, karyawan 2%. JP: perusahaan 2%, karyawan 1%, dengan batas upah JP. JKK 0,24% dan JKM 0,30% ditanggung perusahaan.</td></tr>
+    <tr><td>PPh 21</td><td>Bulanan memakai tarif efektif rata-rata (TER) kategori A, B, atau C menurut status PTKP. Di Desember atau bulan karyawan berhenti, pajak setahun dihitung ulang dengan tarif progresif Pasal 17 dan dikurangi yang sudah dipotong.</td></tr>
+    <tr><td>Potongan pinjaman</td><td>Cicilan bulan itu. Dikurangi otomatis bila gaji bersih akan negatif.</td></tr>
+  </table>
+  <div class="callout rule"><b>Aturan</b>Karyawan tanpa NIK atau NPWP yang sah dikenai PPh 21 sebesar 120% dari tarif normal. Bila PPh 21 <b>ditanggung perusahaan</b>, pajak itu dihitung sebagai "Tunjangan PPh 21" (gross-up) sehingga gaji bersih karyawan tidak berkurang. Iuran perusahaan (BPJS, JKK, JKM) tampil di slip sebagai informasi dan bukan potongan.</div>
+
+  <h3>Jurnal otomatis</h3>
+  <p>Penggajian terhubung ke Akuntansi sehingga Anda tidak perlu mengetik jurnal. Saat periode disetujui, terbentuk satu jurnal bertanggal akhir bulan: beban gaji (6000) di sisi debit; utang gaji dan BPJS (2300, senilai gaji bersih ditambah BPJS pegawai dan perusahaan), utang PPh 21 (2210), dan piutang karyawan (1210, untuk cicilan pinjaman) di sisi kredit. Saat ditandai dibayar, utang gaji (2300) didebit dan bank (1100) dikredit. Nomor akun dapat diatur di <span class="ui">Keuangan &amp; Akuntansi › Aturan Akuntansi</span>.</p>
+
+  <!-- ===================== SLIP ===================== -->
+  <h2>Slip gaji</h2>
+  <p>Slip hanya terlihat oleh karyawan setelah periodenya <span class="ui">Disetujui</span>. Karyawan hanya dapat melihat slipnya sendiri; pemegang hak <span class="ui">gaji.lihat</span> dapat melihat semua.</p>
+  <h3>Melihat dan mengunduh slip di komputer</h3>
+  <ol class="steps">
+    <li>Buka <span class="ui">Slip Gaji Saya</span>.</li>
+    <li>Klik bulan yang ingin dilihat.</li>
+    <li>Klik <span class="ui">Unduh PDF</span> untuk menyimpan atau mencetak.</li>
+  </ol>
+  <figure class="fig narrow"><img src="../shots/gaji-slip.jpg"><figcaption>Slip gaji seorang karyawan.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Unduh PDF</span>.</li>
+    <li>Bagian <span class="ui">Penghasilan</span>, di sebelahnya <span class="ui">Potongan</span>.</li>
+    <li><span class="ui">Gaji bersih</span>, ditulis juga dengan huruf pada baris <span class="ui">Terbilang</span>.</li>
+    <li><span class="ui">Perhitungan PPh 21</span>: metode, kategori TER, penghasilan bruto kena pajak, dan tarif. Di atasnya <span class="ui">Iuran perusahaan (bukan potongan)</span>.</li>
+  </ol>
+
+  <h3>Slip di aplikasi HP</h3>
+  <p>Di aplikasi HP, buka slip lewat tab <span class="ui">Saya</span>. Pilih bulan di bagian atas, ketuk ikon mata untuk menampilkan atau menyembunyikan nominal gaji bersih, dan ketuk <span class="ui">Unduh slip PDF</span> untuk menyimpan.</p>
+  <div class="phones cap-num"><figure><img src="../shots/gaji-slip-mobile.jpg"><figcaption>Slip gaji di HP</figcaption></figure></div>
+  <div class="callout tip"><b>Tips</b>Peringatan perhitungan pada slip (misalnya saldo awal belum diisi) hanya terlihat oleh pemegang hak <span class="ui">gaji.lihat</span>, bukan oleh karyawan.</div>
+
+  <!-- ===================== LAPORAN ===================== -->
+  <h2>Laporan PPh 21 dan BPJS</h2>
+  <p>Menu <span class="ui">Penggajian › Laporan PPh 21 &amp; BPJS</span> mengumpulkan angka untuk mengisi bukti potong 1721-A1, SPT Masa, dan setoran BPJS. <b>Dapat dikerjakan oleh:</b> pemegang hak <span class="ui">gaji.lihat</span> (SDM, Keuangan, Direktur).</p>
+  <div class="callout warn"><b>Perhatian</b>Laporan ini adalah <b>data untuk mengisi</b> e-Bupot atau Coretax, bukan berkas unggah resmi. NIK dan NPWP karyawan hanya tampil bagi pemegang hak <span class="ui">karyawan.data-sensitif</span>.</div>
+  <figure class="fig narrow"><img src="../shots/gaji-pph21.jpg"><figcaption>Laporan PPh 21, tab PPh 21.</figcaption></figure>
+  <ol class="marks">
+    <li><span class="ui">Unduh CSV</span> (di sebelahnya <span class="ui">Cetak</span>).</li>
+    <li>Pilihan laporan: <span class="ui">PPh 21</span>, <span class="ui">SPT Masa</span>, atau <span class="ui">BPJS</span>, ditambah pilihan tahun.</li>
+    <li>Ikon <span class="ui">Bukti potong</span> pada tiap baris: ringkasan A1 dalam PDF.</li>
+  </ol>
+  <p>Kolom pada tab <span class="ui">PPh 21</span>: <span class="ui">Bulan terpotong</span>, <span class="ui">Penghasilan bruto setahun</span>, <span class="ui">PPh 21 dipotong setahun</span>, <span class="ui">Metode terakhir</span>, dan <span class="ui">Status</span>. Status <span class="ui">Belum final</span> berarti masa pajak terakhir belum dihitung, sehingga ringkasan A1 ditandai PERKIRAAN.</p>
+  <p>Tab <span class="ui">SPT Masa</span> menampilkan angka per bulan (pilih bulannya) beserta tenggat: PPh 21 umumnya disetor paling lambat tanggal 15 dan SPT Masa dilaporkan paling lambat tanggal 20 bulan berikutnya. Tab <span class="ui">BPJS</span> menampilkan iuran per program untuk satu bulan, yaitu bagian perusahaan ditambah bagian karyawan yang harus disetor. Keduanya punya tombol <span class="ui">Unduh CSV</span>.</p>
+
+  <div class="callout tip"><b>Tips</b>Berkas CSV dari laporan sengaja tetap berformat CSV agar mudah dibuka di Excel dan dipakai untuk menyalin ke e-Bupot atau portal BPJS.</div>
+
+  <h2>Pertanyaan yang sering muncul</h2>
+  <h3>Karyawan baru tidak muncul di periode gaji.</h3>
+  <p>Periksa bahwa ia berstatus Aktif dan sudah punya data gaji di <span class="ui">Gaji Karyawan</span> (tidak bertanda <span class="ui">Belum diisi</span>), lalu klik <span class="ui">Hitung ulang</span>.</p>
+  <h3>Tombol Setujui tidak ada, atau persetujuan ditolak.</h3>
+  <p>Pembuat periode tidak boleh menyetujuinya; minta Keuangan atau Direktur. Bila ditolak karena masalah slip, buka tabel slip untuk melihat penyebabnya (biasanya saldo awal pajak belum diisi atau gaji bersih negatif).</p>
+  <h3>PPh 21 pada slip bertanda minus.</h3>
+  <p>Pada periode perhitungan ulang akhir tahun, PPh 21 yang sudah dipotong bulan-bulan sebelumnya bisa lebih besar dari pajak setahun, sehingga hasilnya lebih bayar. Periksa saldo awal pajak dan status PTKP.</p>
+  <h3>Gaji sudah disetujui tetapi ada yang salah.</h3>
+  <p>Periode yang disetujui terkunci. Koreksi dengan jurnal pembalik di Akuntansi, dan masukkan selisihnya sebagai penyesuaian di periode bulan berikutnya.</p>
+  <h3>Karyawan tidak melihat slipnya.</h3>
+  <p>Slip baru terlihat setelah periode disetujui, dan hanya bila akun login terhubung ke data karyawan yang sama.</p>
+</section>
