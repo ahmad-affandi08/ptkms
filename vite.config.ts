@@ -37,6 +37,7 @@ export default defineConfig({
     lint: {
         ignorePatterns: [
             'vendor/**',
+            'docs/manual/**',
             'node_modules/**',
             'public/**',
             'bootstrap/ssr/**',
@@ -61,6 +62,7 @@ export default defineConfig({
         ignorePatterns: [
             '.github/**',
             'composer.json',
+            'docs/manual/**',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],
