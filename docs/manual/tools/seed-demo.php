@@ -26,7 +26,7 @@ foreach (['DB_HOST' => '127.0.0.1', 'DB_PORT' => '3308'] as $k => $v) {
     }
 }
 // Berkas yang dibuat (foto, tanda tangan, PDF sementara) tidak boleh masuk storage/ proyek.
-$store = getenv('LARAVEL_STORAGE_PATH') ?: '/tmp/claude-1000/s/430550739262/scratchpad/manual-storage';
+$store = getenv('LARAVEL_STORAGE_PATH') ?: sys_get_temp_dir().'/manual-storage';
 foreach (['framework/cache', 'framework/sessions', 'framework/views', 'logs', 'app/private', 'app/public'] as $d) {
     is_dir("$store/$d") || mkdir("$store/$d", 0775, true);
 }

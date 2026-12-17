@@ -57,22 +57,7 @@ docs/manual/
 
 Sudah ada ±160 tangkapan di `shots/` (desktop 1360 px @1.5x; HP 390 px @2x), diambil dari data demo. Daftar: `ls docs/manual/shots`. Lihat dengan Read (itu gambar). Beberapa halaman mungkin 404 atau menampilkan layar kosong karena akun/ID tidak cocok (mis. `absen-saya`, `retur-jual-baru`): ambil ulang.
 
-**Mengambil/mengulang tangkapan dengan nomor merah** (dianjurkan untuk gambar utama; beri nama baru agar tidak menimpa milik bab lain, mis. `pelanggan-bertanda.jpg`):
-
-1. Tulis berkas JSON, misalnya `/tmp/claude-1000/s/430550739262/scratchpad/<nama-anda>.json`:
-```json
-{"shots":[
- {"name":"pelanggan-bertanda","user":"sales.demo@contoh.test","url":"/admin/customers",
-  "marks":[{"text":"Cari","n":1},{"text":"Tambah pelanggan","n":2},{"selector":"table th:nth-child(2)","n":3}]}
-]}
-```
-Kolom: `name`, `user` (email login, atau `anon` tanpa login), `url` (path), `mobile:true` untuk tampilan HP (390×844), `height` (tinggi layar desktop, bawaan 850; naikkan agar halaman panjang masuk semua), `wait` (ms), `steps` (daftar JavaScript yang dijalankan setelah halaman dimuat, mis. klik tombol untuk membuka dialog/tab: `"[...document.querySelectorAll('button')].find(b=>b.innerText.includes('Tambah')).click()"`), `stepWait` (ms antar langkah), `hide` (selektor CSS yang disembunyikan), `marks` (penanda: `text` = teks elemen (bagian teks cukup) atau `selector` CSS, `n` = nomor, `nth` = urutan bila ada beberapa yang cocok).
-2. Jalankan: `OUT=/home/ahmadaffandi/Projects/Pribadi/PROJECT/ptkms/docs/manual/shots PORT=<port unik 9340-9399> node /tmp/claude-1000/s/430550739262/scratchpad/shot.mjs /tmp/claude-1000/s/430550739262/scratchpad/<nama-anda>.json [nama-shot…]`. Skrip membuka Chrome sendiri, login, memotret, dan menutupnya. Keluaran: `ok nama` atau `! TIDAK KETEMU` bila penanda tidak menemukan elemen.
-3. Lihat hasilnya dengan Read; perbaiki penanda sampai tepat.
-
-Aplikasi demo berjalan di `http://127.0.0.1:8010` (sudah hidup, DB demo `manual` di MySQL port 3308). **Hanya baca: jangan kirim formulir, jangan klik Simpan/Setujui/Hapus/Kirim**, boleh membuka dialog/tab/menu untuk dipotret lalu tidak menyimpannya. Bila perlu keadaan data tertentu, cari record yang sudah ada dengan status itu (lihat tabelnya di layar daftar).
-
-Akun login demo (kata sandi semua `demo-12345`): admin.demo (Direktur, tanpa data karyawan), direktur.demo, manajer.demo, sales.demo, teknisi.demo, teknisi2.demo, gudang.demo, keuangan.demo, sdm.demo, karyawan.demo (semuanya `@contoh.test`). Halaman "milik saya" (absen, cuti, slip) butuh akun yang punya data karyawan (bukan admin.demo).
+**Mengambil atau mengulang tangkapan layar** dengan nomor merah: lihat `tools/README.md` (menyalakan lingkungan demo, format JSON, akun demo, dan spesifikasi yang sudah ada di `tools/specs/`). Jangan mengirim formulir, jangan menekan Simpan, Setujui, Hapus, atau Kirim saat memotret.
 
 ## Pratinjau dan pemeriksaan
 

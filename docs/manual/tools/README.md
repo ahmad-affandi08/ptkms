@@ -10,7 +10,7 @@ MySQL demo sudah berjalan di `127.0.0.1:3308` (user `root`, sandi kosong) dan mi
 Server aplikasi (latar belakang, port 8010). Folder penyimpanan dialihkan supaya `storage/` proyek tidak terkena:
 
 ```
-S=/tmp/claude-1000/s/430550739262/scratchpad/manual-storage
+S=/tmp/manual-storage
 mkdir -p $S/framework/{cache/data,sessions,views} $S/logs $S/app/{private,public}
 LARAVEL_STORAGE_PATH=$S MAIL_MAILER=log PHP_CLI_SERVER_WORKERS=4 \
 DB_HOST=127.0.0.1 DB_PORT=3308 DB_DATABASE=manual DB_USERNAME=root DB_PASSWORD= \
