@@ -460,6 +460,21 @@ class MobilePersetujuanTest extends TestCase
         $this->assertSame(['approved', $director->id], [$big->fresh()->status, $big->fresh()->approved_by]);
     }
 
+    public function test_a_managers_own_quotation_is_not_in_their_feed_but_in_their_peers(): void
+    {
+        $manager = $this->user(Access::MANAJER);
+        $peer = $this->user(Access::MANAJER);
+        $own = Quotation::create(['customer_id' => $this->customer()->id, 'owner_id' => $manager->id]);
+        $own->lines()->create(['description' => 'USG 4D', 'qty' => 1, 'unit' => 'unit', 'unit_price' => 1000000, 'discount_pct' => 8, 'tax_rate' => 0]);
+        $own->refresh()->submit($manager);
+
+        $this->assertSame('pending_approval', $own->status);
+        $this->assertSame([], $this->keys($manager));
+        $this->assertSame(['quotation-'.$own->id], $this->keys($peer));
+        $this->decide($manager, 'quotation', $own->id)->assertSessionHas('error');
+        $this->assertSame('pending_approval', $own->fresh()->status);
+    }
+
     public function test_a_foreign_currency_document_shows_its_own_currency(): void
     {
         $manager = $this->user(Access::MANAJER);

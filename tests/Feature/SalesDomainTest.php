@@ -217,7 +217,20 @@ class SalesDomainTest extends TestCase
 
         $own = $this->quote($customer, [$line(8)], $manager);
         $own->submit($manager);
-        $this->assertSame('approved', $own->status, 'manajer berwenang atas diskon sampai batasnya sendiri');
+        $this->assertSame('pending_approval', $own->status, 'manajer tidak menyetujui diskon penawarannya sendiri');
+        $this->assertFalse($own->canDecideBy($manager));
+        try {
+            $own->approve($manager);
+            $this->fail('Persetujuan sendiri harus ditolak.');
+        } catch (DomainException $e) {
+            $this->assertSame('Penawaran buatan sendiri harus disetujui orang lain.', $e->getMessage());
+        }
+        $own->approve($this->user(Access::MANAJER));
+        $this->assertSame('approved', $own->status, 'manajer lain boleh menyetujuinya');
+
+        $freeOwn = $this->quote($customer, [$line(12)], $director);
+        $freeOwn->submit($director);
+        $this->assertSame('approved', $freeOwn->status, 'diskon bebas boleh menyetujui sendiri');
     }
 
     public function test_totals_are_computed_from_lines_with_discount_and_ppn(): void

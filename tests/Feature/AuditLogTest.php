@@ -123,16 +123,21 @@ class AuditLogTest extends TestCase
     public function test_a_deleted_inquiry_stays_readable_in_the_log_in_indonesian(): void
     {
         $this->actingAs(User::factory()->withRole(Access::DIREKTUR)->create(['is_active' => true]));
-        $inquiry = Inquiry::create(['name' => 'Budi', 'email' => 'budi@example.test', 'topic' => 'service', 'message' => 'Monitor mati', 'status' => 'new']);
+        $inquiry = Inquiry::create(['name' => 'Budi', 'email' => 'budi@example.test', 'phone' => '0811000111', 'topic' => 'service', 'message' => 'Monitor mati', 'status' => 'new', 'ip' => '203.0.113.9']);
         $inquiry->update(['status' => 'done']);
         $inquiry->delete();
 
         $deleted = Activity::where('subject_type', 'inquiry')->where('event', 'deleted')->sole();
-        $this->assertSame('budi@example.test', $deleted->properties['old']['email']);
+        // Data pribadi pengunjung tidak ikut tersimpan di log, baik saat dibuat, diubah, maupun dihapus.
+        $this->assertSame('service', $deleted->properties['old']['topic']);
+        $stored = Activity::where('subject_type', 'inquiry')->get()->toJson();
+        foreach (['Monitor mati', '203.0.113.9', 'budi@example.test', '0811000111'] as $secret) {
+            $this->assertStringNotContainsString($secret, $stored);
+        }
 
         $this->get('/admin/activity-log')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->where('table.data', fn ($rows) => collect($rows)->contains(fn ($r) => $r['id'] === $deleted->id
-                && $r['description'] === 'Dihapus' && $r['subject_name'] === 'Budi' && in_array('Pesan: Monitor mati', $r['changes'], true))
+                && $r['description'] === 'Dihapus' && $r['subject_name'] === 'Budi' && in_array('Keperluan: service', $r['changes'], true) && ! str_contains(json_encode($r['changes']), 'Monitor'))
                 && collect($rows)->contains(fn ($r) => $r['event'] === 'updated' && in_array('Status: new → done', $r['changes'], true)))
             ->where('filterOptions.event.password_reset', 'Sandi diatur ulang'));
     }

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Accounting\AccountingServiceProvider;
 use App\Domain\Accounting\Support\Chart;
+use App\Domain\Accounting\Support\Ledger;
 use App\Domain\Accounting\Support\Vat;
 use App\Domain\Purchasing\Models\PurchaseReturn;
 use App\Domain\Purchasing\Models\Supplier;
@@ -98,6 +99,41 @@ class VatReportTest extends TestCase
         $this->assertSame(330000.0 - 22000 + 176000, $result['totals']['output_vat']);
         $this->assertSame(66000.0 - 5500, $result['totals']['input_vat']);
         $this->assertSame(2, $result['missing_tax_invoice']); // retur tidak punya faktur pajak sendiri
+    }
+
+    public function test_a_document_voided_in_a_later_month_stays_in_its_month_and_the_void_is_a_negative_row_matching_the_ledger(): void
+    {
+        $customer = Customer::create(['name' => 'RS Maju']);
+        $supplier = Supplier::create(['name' => 'PT Alkes']);
+        $invoice = Invoice::unguarded(fn () => Invoice::create([
+            'number' => 'INV-V', 'customer_id' => $customer->id, 'invoice_date' => '2026-10-10', 'due_date' => '2026-10-10', 'status' => 'issued', 'tax_invoice_no' => '010.000-26.00000003',
+            'subtotal' => 1000000, 'tax_total' => 110000, 'total' => 1110000,
+        ]));
+        $bill = SupplierBill::unguarded(fn () => SupplierBill::create([
+            'number' => 'B-V', 'supplier_invoice_no' => 'S-V', 'supplier_id' => $supplier->id, 'bill_date' => '2026-10-12', 'due_date' => '2026-10-12', 'status' => 'open',
+            'subtotal' => 500000, 'tax_total' => 55000, 'total' => 555000,
+        ]));
+        $bill->lines()->create(['description' => 'Jasa', 'qty' => 1, 'unit_price' => 500000, 'tax_rate' => 11, 'line_total' => 500000]);
+        Ledger::invoice($invoice);
+        Ledger::bill($bill);
+
+        $this->travelTo('2026-11-05');
+        $invoice->void('Salah ketik');
+        $bill->void('Salah ketik');
+
+        $october = Vat::month(CarbonImmutable::parse('2026-10-15'));
+        $this->assertSame(['INV-V'], array_column($october['output'], 'number'));
+        $this->assertSame(['B-V'], array_column($october['input'], 'number'));
+        $this->assertSame([110000.0, 55000.0], [$october['totals']['output_vat'], $october['totals']['input_vat']]);
+        $this->assertSame([0.0, 0.0], [$october['ledger']['output_diff'], $october['ledger']['input_diff']]);
+
+        $november = Vat::month(CarbonImmutable::parse('2026-11-15'));
+        $this->assertSame(['INV-V'], array_column($november['output'], 'number'));
+        $this->assertSame([-1000000.0, -110000.0, '010.000-26.00000003', 'Pembatalan'], [$november['output'][0]['base'], $november['output'][0]['vat'], $november['output'][0]['tax_invoice_no'], $november['output'][0]['note']]);
+        $this->assertSame([-55000.0], array_column($november['input'], 'vat'));
+        $this->assertSame([-110000.0, -55000.0], [$november['totals']['output_vat'], $november['totals']['input_vat']]);
+        $this->assertSame([0.0, 0.0], [$november['ledger']['output_diff'], $november['ledger']['input_diff']]);
+        $this->assertSame(0, $november['missing_tax_invoice']);
     }
 
     public function test_the_screen_and_export_need_the_accounting_view_permission(): void

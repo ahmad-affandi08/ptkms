@@ -120,6 +120,108 @@ class SalesFlowTest extends TestCase
         $this->assertSame(['PO-77', 'accepted'], [$order->customer_po_no, $quote->fresh()->status]);
     }
 
+    /** @return array<string, mixed> */
+    private function orderPayload(Customer $customer, array $line = [], array $extra = []): array
+    {
+        return [
+            'customer_id' => $customer->id, 'order_date' => today()->toDateString(), 'customer_po_no' => 'PO-TLP-1',
+            'lines' => [['description' => 'Probe USG', 'qty' => 2, 'unit' => 'unit', 'unit_price' => 1000000, 'discount_pct' => 0, 'tax_rate' => 11, ...$line]],
+            ...$extra,
+        ];
+    }
+
+    public function test_a_direct_order_has_no_quotation_and_still_ships_and_invoices(): void
+    {
+        $sales = $this->user(Access::SALES);
+        $keeper = $this->user(Access::GUDANG);
+        $finance = $this->user(Access::KEUANGAN);
+        $customer = $this->customer($sales);
+        $customer->update(['address' => 'Jl. Merdeka 1']);
+        $wh = Warehouse::create(['code' => 'GD1', 'name' => 'Gudang Utama', 'is_default' => true]);
+        $item = Item::create(['sku' => 'PRB-1', 'name' => 'Probe', 'sell_price' => 1000000, 'avg_cost' => 500000, 'unit' => 'unit']);
+        $receipt = StockReceipt::create(['number' => 'GR-1', 'warehouse_id' => $wh->id, 'received_on' => today()]);
+        $receipt->lines()->create(['item_id' => $item->id, 'qty' => 5, 'unit_cost' => 500000]);
+        $receipt->post($keeper);
+
+        $this->actingAs($sales)->get(route('admin.sales.sales-orders.index'))->assertInertia(fn (Assert $page) => $page->where('urls.create', route('admin.sales.sales-orders.create')));
+        $this->get(route('admin.sales.sales-orders.create'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('admin/sales/sales-orders/form')->has('options.customers', 1));
+
+        $this->post(route('admin.sales.sales-orders.store'), $this->orderPayload($customer, ['item_id' => $item->id, 'discount_pct' => 3]))->assertSessionHasNoErrors()->assertRedirect();
+        $order = SalesOrder::firstOrFail();
+        $this->assertSame([null, 'confirmed', $sales->id, 'PO-TLP-1', 'Jl. Merdeka 1'], [$order->quotation_id, $order->status, $order->owner_id, $order->customer_po_no, $order->delivery_address]);
+        $this->assertSame(2153400.0, $order->total, '2 x 1 jt, diskon 3%, PPN 11%');
+
+        $this->get(route('admin.sales.sales-orders.show', $order))->assertOk()->assertInertia(fn (Assert $page) => $page->where('order.quotation', null)->has('lines', 1));
+
+        $this->actingAs($keeper);
+        $this->post(route('admin.sales.delivery-orders.store'), [
+            'sales_order_id' => $order->id, 'warehouse_id' => $wh->id, 'delivery_date' => today()->toDateString(),
+            'lines' => [['sales_order_line_id' => $order->lines()->first()->id, 'qty' => 2, 'serials' => []]],
+        ])->assertSessionHasNoErrors();
+        $delivery = DeliveryOrder::firstOrFail();
+        $this->post(route('admin.sales.delivery-orders.ship', $delivery))->assertSessionHas('success');
+        foreach (['delivery', 'bast'] as $type) {
+            $this->get(route('documents.pdf', ['type' => $type, 'id' => $delivery->id]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        }
+
+        $this->actingAs($finance)->post(route('admin.sales.delivery-orders.invoice', $delivery->fresh()))->assertRedirect();
+        $this->assertSame($order->total, Invoice::firstOrFail()->total);
+    }
+
+    public function test_a_direct_order_is_validated_permissioned_and_keeps_the_discount_limits(): void
+    {
+        $sales = $this->user(Access::SALES);
+        $customer = $this->customer($sales);
+        $other = $this->customer($this->user(Access::SALES), 'RS Lain');
+        $item = Item::create(['sku' => 'PRB-1', 'name' => 'Probe', 'sell_price' => 1000000, 'avg_cost' => 900000, 'unit' => 'unit']);
+        $store = route('admin.sales.sales-orders.store');
+
+        $this->actingAs($sales);
+        $this->post($store, [])->assertSessionHasErrors(['customer_id', 'order_date', 'lines']);
+        $this->post($store, $this->orderPayload($other))->assertSessionHasErrors('customer_id');
+        $this->post($store, $this->orderPayload($customer, ['qty' => 0]))->assertSessionHasErrors('lines.0.qty');
+        $this->post($store, $this->orderPayload($customer, ['discount_pct' => 8]))->assertSessionHasErrors('lines', 'diskon manajer tidak lolos tanpa penawaran');
+        $this->post($store, $this->orderPayload($customer, ['item_id' => $item->id, 'unit_price' => 800000]))->assertSessionHasErrors('lines', 'di bawah harga pokok');
+        $this->assertSame(0, SalesOrder::count());
+
+        $this->post($store, $this->orderPayload($customer, ['discount_pct' => 5]))->assertSessionHasNoErrors();
+        $this->assertSame(1, SalesOrder::count());
+
+        $director = $this->user(Access::DIREKTUR);
+        $this->actingAs($director)->post($store, $this->orderPayload($this->customer($director, 'RS Direktur'), ['discount_pct' => 12]))->assertSessionHasNoErrors();
+        $this->assertSame(2, SalesOrder::count());
+
+        $keeper = $this->user(Access::GUDANG);
+        $this->actingAs($keeper)->get(route('admin.sales.sales-orders.create'))->assertForbidden();
+        $this->post($store, $this->orderPayload($customer))->assertForbidden();
+        $this->get(route('admin.sales.sales-orders.index'))->assertInertia(fn (Assert $page) => $page->where('urls.create', null));
+    }
+
+    public function test_a_manager_creates_quotations_but_a_second_person_approves_their_discount(): void
+    {
+        $manager = $this->user(Access::MANAJER);
+        $peer = $this->user(Access::MANAJER);
+        $customer = $this->customer($manager);
+
+        $this->actingAs($manager)->post(route('admin.sales.quotations.store'), [
+            'customer_id' => $customer->id, 'quote_date' => today()->toDateString(), 'valid_until' => today()->addDays(30)->toDateString(),
+            'lines' => [['description' => 'USG', 'qty' => 1, 'unit' => 'unit', 'unit_price' => 1000000, 'discount_pct' => 8, 'tax_rate' => 0]],
+        ])->assertSessionHasNoErrors();
+        $quote = Quotation::firstOrFail();
+
+        $this->post(route('admin.sales.quotations.submit', $quote));
+        $this->assertSame('pending_approval', $quote->fresh()->status);
+        $this->assertCount(1, $peer->notifications, 'manajer lain diberi tahu, pembuatnya tidak');
+        $this->assertCount(0, $manager->notifications);
+
+        $this->post(route('admin.sales.quotations.approve', $quote))->assertSessionHas('error', 'Penawaran buatan sendiri harus disetujui orang lain.');
+        $this->assertSame('pending_approval', $quote->fresh()->status);
+
+        $this->actingAs($peer);
+        $this->post(route('admin.sales.quotations.approve', $quote))->assertSessionHas('success');
+        $this->assertSame('approved', $quote->fresh()->status);
+    }
+
     public function test_only_people_with_rights_over_the_quotation_can_print_or_open_it(): void
     {
         $sales = $this->user(Access::SALES);

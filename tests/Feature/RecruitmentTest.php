@@ -39,8 +39,11 @@ class RecruitmentTest extends TestCase
     {
         $office = WorkLocation::create(['name' => 'Kantor Pusat', 'latitude' => -6.2, 'longitude' => 106.8]);
         $hr = $this->actingAs($this->hr());
-        $hr->post(route('admin.hr.recruitment.store'), ['title' => 'Teknisi Alkes', 'headcount' => 2])->assertSessionHasNoErrors();
+        $boss = Employee::factory()->create(['full_name' => 'Ir. Atasan']);
+        $hr->post(route('admin.hr.recruitment.store'), ['title' => 'Teknisi Alkes', 'headcount' => 2, 'supervisor_id' => $boss->id])->assertSessionHasNoErrors();
+        $hr->post(route('admin.hr.recruitment.store'), ['title' => 'X', 'headcount' => 1, 'supervisor_id' => 99999])->assertSessionHasErrors('supervisor_id');
         $opening = JobOpening::sole();
+        $this->assertSame($boss->id, $opening->supervisor_id);
         $hr->post(route('admin.hr.recruitment.candidates.store', $opening), ['name' => 'Budi Santoso', 'phone' => '0812', 'expected_salary' => 6000000])->assertSessionHasNoErrors();
         $candidate = Candidate::sole();
         $this->assertSame('applied', $candidate->stage);
@@ -58,6 +61,7 @@ class RecruitmentTest extends TestCase
         $employee = Employee::where('full_name', 'Budi Santoso')->sole();
         $this->assertSame(['Teknisi Alkes', 'probation', '2027-01-04'], [$employee->job_title, $employee->employment_status, $employee->join_date?->toDateString()]);
         $this->assertSame(count(OnboardingTask::TEMPLATE), $employee->onboardingTasks()->count());
+        $this->assertSame($boss->id, $employee->manager_id); // atasan dari lowongan ikut ke data karyawan
         // Jadwal bawaan dan satu-satunya lokasi aktif langsung terisi supaya bisa absen di hari pertama.
         $this->assertSame([WorkSchedule::default()?->id, $office->id], [$employee->work_schedule_id, $employee->work_location_id]);
         $this->assertTrue($employee->onboardingTasks()->where('title', 'like', 'Buat akun login%')->exists());

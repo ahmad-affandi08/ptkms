@@ -75,6 +75,7 @@ type Props = {
         use_credit: boolean;
         return: boolean;
         tax_no: boolean;
+        take_tax_no: boolean;
         void: boolean;
         pay: boolean;
     };
@@ -86,6 +87,7 @@ type Props = {
         update: string;
         void: string;
         pay: string;
+        take_tax_no: string;
     };
 };
 
@@ -284,6 +286,18 @@ export default function InvoiceShow({
                             newTab
                             icon="printer"
                         />
+                        {actions.take_tax_no && (
+                            <ActionButton
+                                label="Ambil nomor faktur pajak"
+                                url={urls.take_tax_no}
+                                icon="id"
+                                confirm={{
+                                    message:
+                                        'Nomor seri berikutnya dipakai untuk faktur ini dan tidak bisa dikembalikan, meskipun faktur nanti dibatalkan.',
+                                    confirmLabel: 'Ambil nomor',
+                                }}
+                            />
+                        )}
                         {actions.tax_no && (
                             <ActionButton
                                 label="No. faktur pajak"
@@ -295,7 +309,7 @@ export default function InvoiceShow({
                                         name: 'tax_invoice_no',
                                         label: 'No. faktur pajak',
                                         description:
-                                            'Diisi manual dari e-Faktur/Coretax.',
+                                            'Boleh diisi manual dari e-Faktur/Coretax. Tidak boleh sama dengan faktur lain.',
                                         defaultValue: i.tax_invoice_no ?? '',
                                     },
                                     {

@@ -115,13 +115,22 @@ class Quotation extends Model
     /** none = bebas; manager = melewati batas sales; director = melewati batas manajer atau di bawah harga pokok. */
     public function requiredLevel(): string
     {
-        $max = $this->maxDiscount();
+        return self::levelFor($this->maxDiscount(), $this->belowCost());
+    }
 
+    public static function levelFor(float $maxDiscount, bool $belowCost): string
+    {
         return match (true) {
-            $this->belowCost() || $max > (float) SalesSettings::get('discount_manager_max') => 'director',
-            $max > (float) SalesSettings::get('discount_sales_max') => 'manager',
+            $belowCost || $maxDiscount > (float) SalesSettings::get('discount_manager_max') => 'director',
+            $maxDiscount > (float) SalesSettings::get('discount_sales_max') => 'manager',
             default => 'none',
         };
+    }
+
+    /** Pembuat hanya boleh menyetujui sendiri bila tidak ada yang perlu disetujui, atau ia memegang diskon bebas; manajer harus disetujui orang lain. */
+    public static function selfApprovable(User $user, string $level): bool
+    {
+        return $level === 'none' || $user->can('penjualan.diskon-bebas');
     }
 
     public static function canApproveLevel(User $user, string $level): bool
@@ -133,14 +142,14 @@ class Quotation extends Model
         };
     }
 
-    /** Memeriksa batas diskon; yang berwenang menyetujui sendiri, selainnya menunggu atasan. */
+    /** Memeriksa batas diskon; yang bebas diskon menyetujui sendiri, selainnya (termasuk manajer atas penawarannya) menunggu orang lain. */
     public function submit(User $by): void
     {
         ($this->status === 'draft' && $this->lines()->exists()) || throw new DomainException('Penawaran harus berstatus draf dan punya minimal satu baris.');
         $this->lines()->where('qty', '<=', 0)->exists() && throw new DomainException('Jumlah tiap baris harus lebih dari nol.');
 
         $level = $this->requiredLevel();
-        $ok = self::canApproveLevel($by, $level);
+        $ok = self::selfApprovable($by, $level);
         $this->update([
             'approval_level' => $level, 'status' => $ok ? 'approved' : 'pending_approval',
             'approved_by' => $ok && $level !== 'none' ? $by->id : null, 'approved_at' => $ok && $level !== 'none' ? now() : null, 'approval_note' => null,
@@ -156,6 +165,7 @@ class Quotation extends Model
 
     public function approve(User $by, ?string $note = null): void
     {
+        $this->owner_id === $by->id && throw new DomainException('Penawaran buatan sendiri harus disetujui orang lain.');
         $this->canDecideBy($by) || throw new DomainException('Anda tidak berwenang menyetujui penawaran ini.');
         $this->update(['status' => 'approved', 'approved_by' => $by->id, 'approved_at' => now(), 'approval_note' => $note]);
         Bell::send($this->owner, 'Penawaran disetujui', "{$this->number} disetujui oleh {$by->name}.", route('admin.sales.quotations.show', $this));

@@ -22,6 +22,12 @@ class JobOpening extends Model
         return $this->belongsTo(Department::class);
     }
 
+    /** @return BelongsTo<Employee, $this> */
+    public function supervisor(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'supervisor_id');
+    }
+
     /** @return HasMany<Candidate, $this> */
     public function candidates(): HasMany
     {

@@ -40,7 +40,7 @@ Route::middleware($any(Sales::QUOTATION_ACCESS))->group(function () {
 });
 
 Route::middleware($any(Sales::ORDER_ACCESS))->group(function () {
-    Route::resource('sales-orders', SalesOrderController::class)->only(['index', 'show', 'update'])->parameters(['sales-orders' => 'order']);
+    Route::resource('sales-orders', SalesOrderController::class)->only(['index', 'create', 'store', 'show', 'update'])->parameters(['sales-orders' => 'order']);
     Route::post('sales-orders/{order}/cancel', [SalesOrderController::class, 'cancel'])->name('sales-orders.cancel');
 });
 
@@ -52,6 +52,7 @@ Route::middleware($any(Sales::DELIVERY_ACCESS))->group(function () {
 
 Route::middleware($any(Sales::INVOICE_ACCESS))->group(function () {
     Route::resource('invoices', InvoiceController::class)->only(['index', 'show', 'update']);
+    Route::post('invoices/{invoice}/tax-number', [InvoiceController::class, 'takeTaxNumber'])->name('invoices.tax-number');
     Route::post('invoices/{invoice}/void', [InvoiceController::class, 'void'])->name('invoices.void');
     Route::post('invoices/{invoice}/payments', [InvoiceController::class, 'pay'])->name('invoices.payments.store');
     Route::post('invoices/{invoice}/use-credit', [InvoiceController::class, 'useCredit'])->name('invoices.use-credit');

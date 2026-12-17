@@ -18,6 +18,7 @@ type Row = {
     base: number;
     vat: number;
     url: string;
+    note: string | null;
 };
 
 type Props = {
@@ -75,12 +76,17 @@ function RowsTable({
                     </Table.Tr>
                 )}
                 {rows.map((r) => (
-                    <Table.Tr key={r.number}>
+                    <Table.Tr key={`${r.number}-${r.note}`}>
                         <Table.Td>
                             <DateText value={r.date} />
                         </Table.Td>
                         <Table.Td>
                             <Link href={r.url}>{r.number}</Link>
+                            {r.note && (
+                                <Text span size="xs" c="dimmed" ml={6}>
+                                    {r.note}
+                                </Text>
+                            )}
                         </Table.Td>
                         <Table.Td>
                             {r.tax_invoice_no ?? (
@@ -140,7 +146,7 @@ export default function VatIndex({
             <PageHeader
                 printable
                 title="Rekap PPN"
-                description="Bahan SPT Masa PPN: PPN keluaran dari faktur penjualan terbit dan PPN masukan dari tagihan pemasok yang sudah dibukukan, dikurangi retur pada masanya, dalam rupiah. Pelaporan resmi tetap lewat e-Faktur/Coretax."
+                description="Bahan SPT Masa PPN: PPN keluaran dari faktur penjualan terbit dan PPN masukan dari tagihan pemasok yang sudah dibukukan, dikurangi retur pada masanya, dalam rupiah. Dokumen yang dibatalkan tetap tampil pada masa terbitnya dan pembatalannya tampil sebagai baris negatif pada masa jurnal pembaliknya (tanggal dibatalkan). Pelaporan resmi tetap lewat e-Faktur/Coretax."
                 actions={<ExportButtons url={urls.export} />}
             />
             <div className="mb-3 flex items-end gap-3 print:hidden">

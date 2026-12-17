@@ -184,7 +184,8 @@ class SalesScreensTest extends TestCase
         $this->actingAs($sales)->get(route('admin.sales.quotations.create', ['customer_id' => $customer->id]))->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('admin/sales/quotations/form')->where('defaults.customer_id', $customer->id)->where('options.items.0.cost', null)
             ->where('rules.discount_sales_max', fn ($v) => (float) $v === 5.0)->has('options.customers', 1));
-        $this->actingAs($manager)->get(route('admin.sales.quotations.create'))->assertForbidden();
+        $this->actingAs($this->user(Access::KEUANGAN))->get(route('admin.sales.quotations.create'))->assertForbidden();
+        $this->actingAs($manager)->get(route('admin.sales.quotations.create'))->assertOk();
         $this->actingAs($this->user('', 'penjualan.kelola', 'harga-beli.lihat'))->get(route('admin.sales.quotations.create'))->assertInertia(fn (Assert $page) => $page->where('options.items.0.cost', fn ($v) => (float) $v === 60.0));
     }
 
@@ -377,5 +378,77 @@ class SalesScreensTest extends TestCase
         $this->put(route('admin.sales.settings.update'), [...$valid, 'discount_manager_max' => 3])->assertSessionHasErrors('discount_manager_max');
         $this->put(route('admin.sales.settings.update'), $valid)->assertSessionHas('success');
         $this->assertSame(7, Setting::get('sales')['discount_sales_max']);
+    }
+
+    public function test_tax_invoice_numbers_come_from_the_configured_serial_range_without_gaps_or_reuse(): void
+    {
+        $sales = $this->user(Access::SALES);
+        $finance = $this->user(Access::KEUANGAN);
+        $director = $this->user(Access::DIREKTUR);
+        [, , $first] = $this->shippedAndInvoiced($sales, $finance);
+        $second = tap($first->replicate(['number', 'tax_invoice_no']))->save();
+        $third = tap($first->replicate(['number', 'tax_invoice_no']))->save();
+        $route = fn (Invoice $i) => route('admin.sales.invoices.tax-number', $i);
+        $settings = ['discount_sales_max' => 5, 'discount_manager_max' => 10, 'ppn_rate' => 11, 'quote_valid_days' => 30, 'expiry_alert_days' => 90];
+        $range = ['tax_serial_prefix' => '010.000-26.', 'tax_serial_start' => 101, 'tax_serial_end' => 102];
+
+        // Rentang belum diatur: tombol tidak ada dan pengambilan ditolak.
+        $this->actingAs($finance)->get(route('admin.sales.invoices.show', $first))->assertInertia(fn (Assert $page) => $page->where('actions.take_tax_no', false));
+        $this->post($route($first))->assertSessionHas('error');
+
+        // Validasi pengaturan: awalan, urutan, dan semuanya-atau-tidak-sama-sekali.
+        $this->actingAs($director);
+        $this->put(route('admin.sales.settings.update'), [...$settings, ...$range, 'tax_serial_prefix' => '010-26'])->assertSessionHasErrors('tax_serial_prefix');
+        $this->put(route('admin.sales.settings.update'), [...$settings, ...$range, 'tax_serial_end' => 100])->assertSessionHasErrors('tax_serial_end');
+        $this->put(route('admin.sales.settings.update'), [...$settings, 'tax_serial_prefix' => '010.000-26.'])->assertSessionHasErrors(['tax_serial_start', 'tax_serial_end']);
+        $this->put(route('admin.sales.settings.update'), [...$settings, ...$range])->assertSessionHasNoErrors();
+        $this->get(route('admin.sales.settings.edit'))->assertInertia(fn (Assert $page) => $page->where('tax_serial.next', 101)->where('tax_serial.remaining', 2));
+
+        // Hanya yang berhak mengelola faktur yang boleh mengambil nomor.
+        $this->actingAs($this->user('', 'penjualan.lihat-semua'))->post($route($first))->assertForbidden();
+
+        $this->actingAs($finance)->get(route('admin.sales.invoices.show', $first))->assertInertia(fn (Assert $page) => $page->where('actions.take_tax_no', true));
+        $this->post($route($first))->assertSessionHas('success');
+        $this->assertSame('010.000-26.00000101', $first->fresh()->tax_invoice_no);
+        $this->post($route($first))->assertSessionHas('error'); // sudah bernomor
+        $this->get(route('admin.sales.invoices.show', $first))->assertInertia(fn (Assert $page) => $page->where('actions.take_tax_no', false));
+
+        // Faktur yang dibatalkan tetap memegang nomornya; penunjuk tidak mundur.
+        $this->post(route('admin.sales.invoices.void', $first), ['reason' => 'Salah'])->assertSessionHas('success');
+        $this->post($route($second))->assertSessionHas('success');
+        $this->assertSame('010.000-26.00000102', $second->fresh()->tax_invoice_no);
+        $this->assertSame('010.000-26.00000101', $first->fresh()->tax_invoice_no);
+
+        // Habis.
+        $this->post($route($third))->assertSessionHas('error', 'Nomor seri faktur pajak habis. Minta rentang baru ke KPP lalu isi di Aturan Penjualan.');
+        $this->assertNull($third->fresh()->tax_invoice_no);
+
+        // Memperpanjang nomor akhir melanjutkan, bukan mengulang; nomor ketikan manual dilewati dan tidak boleh kembar.
+        $this->actingAs($director)->put(route('admin.sales.settings.update'), [...$settings, ...$range, 'tax_serial_end' => 110]);
+        $this->assertSame(103, Setting::get('sales')['tax_serial_next']);
+        $this->actingAs($finance)->put(route('admin.sales.invoices.update', $third), ['tax_invoice_no' => '010.000-26.00000102'])->assertSessionHasErrors('tax_invoice_no');
+        $this->put(route('admin.sales.invoices.update', $third), ['tax_invoice_no' => '010.000-26.00000103'])->assertSessionHas('success');
+        $this->put(route('admin.sales.invoices.update', $third), ['tax_invoice_no' => '010.000-26.00000103'])->assertSessionHas('success'); // diri sendiri boleh
+        $fourth = tap($first->replicate(['number', 'tax_invoice_no']))->save();
+        $this->post($route($fourth))->assertSessionHas('success');
+        $this->assertSame('010.000-26.00000104', $fourth->fresh()->tax_invoice_no); // 103 sudah terpakai: dilewati
+
+        // Rentang baru (awalan/nomor awal berubah) memulai dari nomor awal.
+        $this->actingAs($director)->put(route('admin.sales.settings.update'), [...$settings, 'tax_serial_prefix' => '010.000-27.', 'tax_serial_start' => 1, 'tax_serial_end' => 5]);
+        $this->assertSame(1, Setting::get('sales')['tax_serial_next']);
+    }
+
+    public function test_tax_invoice_numbers_are_not_assigned_to_invoices_without_ppn(): void
+    {
+        $sales = $this->user(Access::SALES);
+        $finance = $this->user(Access::KEUANGAN);
+        [, , $invoice] = $this->shippedAndInvoiced($sales, $finance);
+        Setting::put(['tax_serial_prefix' => '010.000-26.', 'tax_serial_start' => 1, 'tax_serial_end' => 9], 'sales');
+        $invoice->update(['tax_total' => 0]);
+
+        $this->actingAs($finance)->get(route('admin.sales.invoices.show', $invoice))->assertInertia(fn (Assert $page) => $page->where('actions.take_tax_no', false));
+        $this->post(route('admin.sales.invoices.tax-number', $invoice))->assertSessionHas('error');
+        $this->assertNull($invoice->fresh()->tax_invoice_no);
+        $this->assertNull(Setting::get('sales')['tax_serial_next'] ?? null);
     }
 }

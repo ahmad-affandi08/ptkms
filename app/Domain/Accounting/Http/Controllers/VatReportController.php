@@ -34,7 +34,7 @@ class VatReportController extends Controller
         foreach ([['Pajak keluaran', 'Total keluaran', $data['output'], 'output'], ['Pajak masukan', 'Total masukan', $data['input'], 'input']] as [$label, $totalLabel, $list, $key]) {
             $lines[] = ['type' => 'group', 'cells' => [$label]];
             foreach ($list as $r) {
-                $lines[] = ['cells' => [$r['date'], $r['number'], $r['tax_invoice_no'], $r['party'], $r['npwp'], $r['base'], $r['vat']]];
+                $lines[] = ['cells' => [$r['date'], $r['number'].($r['note'] ? " ({$r['note']})" : ''), $r['tax_invoice_no'], $r['party'], $r['npwp'], $r['base'], $r['vat']]];
             }
             $lines[] = ['type' => 'total', 'cells' => ['', '', '', $totalLabel, '', $data['totals'][$key.'_base'], $data['totals'][$key.'_vat']]];
         }

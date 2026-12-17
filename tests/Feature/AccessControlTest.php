@@ -43,6 +43,23 @@ class AccessControlTest extends TestCase
         return $user;
     }
 
+    public function test_the_manajer_migration_adds_penjualan_kelola_once(): void
+    {
+        Access::sync();
+        $role = Role::findByName(Access::MANAJER);
+        $this->assertTrue($role->hasPermissionTo('penjualan.kelola'), 'bawaan baru');
+
+        $role->revokePermissionTo('penjualan.kelola');
+        $migration = require database_path('migrations/2026_12_31_130000_give_manajer_penjualan_kelola.php');
+        $migration->up();
+        $migration->up();
+        $this->assertTrue(Role::findByName(Access::MANAJER)->fresh()->hasPermissionTo('penjualan.kelola'));
+        $this->assertSame(1, $role->permissions()->where('name', 'penjualan.kelola')->count());
+
+        $migration->down();
+        $this->assertFalse(Role::findByName(Access::MANAJER)->fresh()->hasPermissionTo('penjualan.kelola'));
+    }
+
     public function test_sync_is_repeatable_and_never_overwrites_what_was_edited_in_the_dashboard(): void
     {
         Access::sync();

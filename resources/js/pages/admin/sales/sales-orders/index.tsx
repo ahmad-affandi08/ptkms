@@ -1,4 +1,5 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
+import { Button } from '@mantine/core';
 import {
     DataTable,
     DateText,
@@ -26,9 +27,11 @@ type Row = {
 export default function SalesOrdersIndex({
     table,
     filterOptions,
+    urls,
 }: {
     table: Paginated<Row>;
     filterOptions: { status: Record<string, string> };
+    urls: { create: string | null };
 }) {
     const columns: Column<Row>[] = [
         {
@@ -71,7 +74,14 @@ export default function SalesOrdersIndex({
             <Head title="Pesanan Penjualan" />
             <PageHeader
                 title="Pesanan Penjualan"
-                description="Dibuat dari penawaran yang diterima pelanggan (Penawaran › Diterima pelanggan)."
+                description="Dibuat dari penawaran yang diterima pelanggan (Penawaran › Diterima pelanggan), atau langsung bila pelanggan memesan tanpa penawaran."
+                actions={
+                    urls.create && (
+                        <Button component={Link} href={urls.create}>
+                            Buat pesanan
+                        </Button>
+                    )
+                }
             />
             <DataTable
                 table={table}

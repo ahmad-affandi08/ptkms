@@ -53,7 +53,7 @@ class QuotationRequest extends FormRequest
         $data = parent::validated();
         $currency = (string) ($data['currency'] ?? '') ?: Fx::BASE;
         $data['currency'] = $currency;
-        $data['exchange_rate'] = Fx::resolve($currency, CarbonImmutable::parse($data['quote_date']), $data['exchange_rate'] ?? null);
+        $data['exchange_rate'] = Fx::resolve($currency, CarbonImmutable::parse($data['quote_date'] ?? $data['order_date']), $data['exchange_rate'] ?? null);
 
         return $key === null ? $data : data_get($data, $key, $default);
     }

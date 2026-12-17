@@ -20,14 +20,15 @@ class RecruitmentController extends Controller
     public function index(Request $request): Response
     {
         return Inertia::render('admin/hr/recruitment/index', [
-            'table' => Table::make(JobOpening::query()->with('department')->withCount(['candidates', 'candidates as active_count' => fn ($q) => $q->whereNotIn('stage', ['hired', 'rejected'])]), $request)
+            'table' => Table::make(JobOpening::query()->with(['department', 'supervisor'])->withCount(['candidates', 'candidates as active_count' => fn ($q) => $q->whereNotIn('stage', ['hired', 'rejected'])]), $request)
                 ->search(['title'])->sortable(['id', 'title'])->defaultSort('id', 'desc')
                 ->map(fn (JobOpening $o) => [
-                    'id' => $o->id, 'title' => $o->title, 'department_id' => $o->department_id, 'department' => $o->department?->name, 'headcount' => $o->headcount,
+                    'id' => $o->id, 'title' => $o->title, 'department_id' => $o->department_id, 'department' => $o->department?->name, 'supervisor_id' => $o->supervisor_id, 'supervisor' => $o->supervisor?->full_name, 'headcount' => $o->headcount,
                     'description' => $o->description, 'status' => $o->status, 'candidates' => $o->candidates_count, 'active' => $o->getAttribute('active_count'),
                     'candidates_url' => route('admin.hr.recruitment.candidates.index', $o), 'update_url' => route('admin.hr.recruitment.update', $o), 'toggle_url' => route('admin.hr.recruitment.toggle', $o),
                 ]),
             'departments' => Department::orderBy('name')->get(['id', 'name'])->map(fn (Department $d) => ['value' => (string) $d->id, 'label' => $d->name])->all(),
+            'supervisors' => Employee::active()->orderBy('full_name')->pluck('full_name', 'id')->map(fn ($name, $id) => ['value' => (string) $id, 'label' => $name])->values()->all(),
             'urls' => ['store' => route('admin.hr.recruitment.store')],
         ]);
     }
@@ -113,8 +114,8 @@ class RecruitmentController extends Controller
     private function data(Request $request): array
     {
         return $request->validate([
-            'title' => ['required', 'string', 'max:150'], 'department_id' => ['nullable', 'integer', 'exists:departments,id'], 'headcount' => ['required', 'integer', 'between:1,50'],
+            'title' => ['required', 'string', 'max:150'], 'department_id' => ['nullable', 'integer', 'exists:departments,id'], 'supervisor_id' => ['nullable', 'integer', 'exists:employees,id'], 'headcount' => ['required', 'integer', 'between:1,50'],
             'description' => ['nullable', 'string', 'max:5000'],
-        ], [], ['title' => 'nama posisi', 'department_id' => 'departemen', 'headcount' => 'jumlah dibutuhkan', 'description' => 'deskripsi']);
+        ], [], ['title' => 'nama posisi', 'department_id' => 'departemen', 'supervisor_id' => 'atasan langsung', 'headcount' => 'jumlah dibutuhkan', 'description' => 'deskripsi']);
     }
 }

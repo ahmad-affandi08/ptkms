@@ -86,10 +86,10 @@ class Candidate extends Model
             $fresh->stage === 'offer' || throw new DomainException('Kandidat harus berada di tahap Penawaran untuk diterima.');
             array_key_exists($employmentStatus, Employee::EMPLOYMENT) || throw new DomainException('Status kepegawaian tidak dikenal.');
 
-            // Jadwal bawaan dan lokasi bila hanya ada satu yang aktif; atasan dan akun login dilengkapi lewat daftar onboarding.
+            // Jadwal bawaan dan lokasi bila hanya ada satu yang aktif; atasan diambil dari lowongan (bila diisi); akun login dilengkapi lewat daftar onboarding.
             $locations = WorkLocation::where('is_active', true)->limit(2)->pluck('id');
             $employee = Employee::create([
-                'full_name' => $fresh->name, 'phone' => $fresh->phone, 'personal_email' => $fresh->email, 'department_id' => $fresh->opening->department_id,
+                'full_name' => $fresh->name, 'phone' => $fresh->phone, 'personal_email' => $fresh->email, 'department_id' => $fresh->opening->department_id, 'manager_id' => $fresh->opening->supervisor_id,
                 'job_title' => $fresh->opening->title, 'employment_status' => $employmentStatus, 'join_date' => $joinDate->toDateString(),
                 'work_schedule_id' => WorkSchedule::default()?->id, 'work_location_id' => $locations->count() === 1 ? $locations->first() : null,
                 'notes' => "Direkrut dari lowongan {$fresh->opening->title}.",

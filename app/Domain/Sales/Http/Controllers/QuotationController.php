@@ -4,7 +4,6 @@ namespace App\Domain\Sales\Http\Controllers;
 
 use App\Admin\Table;
 use App\Domain\Accounting\Support\Fx;
-use App\Domain\Inventory\Models\Item;
 use App\Domain\Sales\Http\Requests\QuotationRequest;
 use App\Domain\Sales\Models\Customer;
 use App\Domain\Sales\Models\CustomerContact;
@@ -226,7 +225,6 @@ class QuotationController extends SalesController
         $customers = Customer::visibleTo($user)->orderBy('name')->get(['id', 'name']);
         $ids = $customers->pluck('id');
         $ppn = (float) SalesSettings::get('ppn_rate');
-        $showCost = $user->can('harga-beli.lihat');
 
         return Inertia::render('admin/sales/quotations/form', [
             'quotation' => $quotation ? [
@@ -246,10 +244,7 @@ class QuotationController extends SalesController
                 'contacts' => CustomerContact::whereIn('customer_id', $ids)->orderBy('name')->get()->groupBy('customer_id')->map(fn ($g) => $g->map(fn (CustomerContact $c) => ['value' => (string) $c->id, 'label' => $c->name])->values()),
                 'opportunities' => Opportunity::visibleTo($user)->whereIn('customer_id', $ids)->where(fn ($q) => $q->whereNotIn('stage', ['won', 'lost'])->when($quotation?->opportunity_id, fn ($w) => $w->orWhere('id', $quotation?->opportunity_id)))
                     ->orderBy('title')->get()->groupBy('customer_id')->map(fn ($g) => $g->map(fn (Opportunity $o) => ['value' => (string) $o->id, 'label' => $o->title])->values()),
-                'items' => Item::where('is_active', true)->with('brand')->orderBy('name')->get()->map(fn (Item $i) => [
-                    'value' => (string) $i->id, 'label' => $i->name, 'description' => trim(implode(' ', array_filter([$i->name, $i->brand?->name, $i->model]))), 'unit' => $i->unit,
-                    'price' => $i->sell_price, 'tax_rate' => $i->tax_exempt ? 0 : $ppn, 'cost' => $showCost ? $i->avg_cost : null,
-                ])->values(),
+                'items' => $this->itemOptions($user),
             ],
             'rules' => ['discount_sales_max' => (float) SalesSettings::get('discount_sales_max'), 'discount_manager_max' => (float) SalesSettings::get('discount_manager_max')],
             'urls' => [

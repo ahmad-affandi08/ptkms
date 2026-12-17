@@ -20,6 +20,8 @@ type Row = {
     title: string;
     department_id: number | null;
     department: string | null;
+    supervisor_id: number | null;
+    supervisor: string | null;
     headcount: number;
     description: string | null;
     status: 'open' | 'closed';
@@ -41,16 +43,19 @@ function OpeningModal({
     row,
     storeUrl,
     departments,
+    supervisors,
     onClose,
 }: {
     row: Row | null;
     storeUrl: string;
     departments: Option[];
+    supervisors: Option[];
     onClose: () => void;
 }) {
     const form = useForm({
         title: row?.title ?? '',
         department_id: row?.department_id ? String(row.department_id) : '',
+        supervisor_id: row?.supervisor_id ? String(row.supervisor_id) : '',
         headcount: row?.headcount ?? 1,
         description: row?.description ?? '',
     });
@@ -79,6 +84,14 @@ function OpeningModal({
                 options={departments}
                 clearable
             />
+            <SelectField
+                form={form}
+                name="supervisor_id"
+                label="Atasan langsung"
+                description="Menjadi atasan karyawan yang diterima dari lowongan ini."
+                options={supervisors}
+                clearable
+            />
             <NumberField
                 form={form}
                 name="headcount"
@@ -101,10 +114,12 @@ function OpeningModal({
 export default function Recruitment({
     table,
     departments,
+    supervisors,
     urls,
 }: {
     table: Paginated<Row>;
     departments: Option[];
+    supervisors: Option[];
     urls: { store: string };
 }) {
     const [editing, setEditing] = useState<Row | 'new' | null>(null);
@@ -124,7 +139,11 @@ export default function Recruitment({
                         {r.title}
                     </Text>
                     <Text size="xs" c="dimmed">
-                        {[r.department, `butuh ${r.headcount} orang`]
+                        {[
+                            r.department,
+                            `butuh ${r.headcount} orang`,
+                            r.supervisor && `atasan ${r.supervisor}`,
+                        ]
                             .filter(Boolean)
                             .join(' · ')}
                     </Text>
@@ -199,6 +218,7 @@ export default function Recruitment({
                     row={editing === 'new' ? null : editing}
                     storeUrl={urls.store}
                     departments={departments}
+                    supervisors={supervisors}
                     onClose={() => setEditing(null)}
                 />
             )}

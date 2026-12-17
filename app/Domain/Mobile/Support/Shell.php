@@ -63,8 +63,8 @@ final class Shell
         $has = fn (string $key) => $allowed[$key] && Route::has($routes[$key]);
 
         $keep = array_values(array_filter(['home', 'absen', 'saya'], $has));
-        // Yang hanya memantau prospek tim (Manajer) mendahulukan Pengajuan miliknya; Prospek tetap ada di jalan pintas Beranda.
-        $sales = $user->can('penjualan.kelola') ? ['prospek', 'ajuan'] : ['ajuan', 'prospek'];
+        // Manajer mendahulukan Pengajuan miliknya; Prospek tetap ada di jalan pintas Beranda.
+        $sales = $user->hasRole(Access::MANAJER) ? ['ajuan', 'prospek'] : ['prospek', 'ajuan'];
         $optional = array_values(array_filter(['servis', 'persetujuan', 'gudang', ...$sales], $has));
         $chosen = [...$keep, ...array_slice($optional, 0, self::MAX_TABS - count($keep))];
 

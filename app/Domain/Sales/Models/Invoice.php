@@ -4,6 +4,7 @@ namespace App\Domain\Sales\Models;
 
 use App\Domain\Accounting\Support\Fx;
 use App\Domain\Accounting\Support\Ledger;
+use App\Domain\Sales\Support\SalesSettings;
 use App\Models\Concerns\Audited;
 use App\Models\Concerns\HasCurrency;
 use App\Models\Concerns\LocksRow;
@@ -189,6 +190,18 @@ class Invoice extends Model
             $this->update(['status' => 'void', 'void_reason' => $reason]);
             Ledger::invoiceVoid($this);
             $this->order?->refreshStatus();
+        });
+    }
+
+    /** Ambil nomor faktur pajak berikutnya dari rentang NSFP (Aturan Penjualan). Perubahan tercatat di log audit lewat trait Audited. */
+    public function assignTaxNumber(): string
+    {
+        return DB::transaction(function () {
+            $this->lockFresh();
+            ($this->status === 'issued' && $this->tax_total > 0 && blank($this->tax_invoice_no)) || throw new DomainException('Faktur ini tidak bisa diberi nomor faktur pajak.');
+            $this->update(['tax_invoice_no' => $number = SalesSettings::takeTaxSerial()]);
+
+            return $number;
         });
     }
 

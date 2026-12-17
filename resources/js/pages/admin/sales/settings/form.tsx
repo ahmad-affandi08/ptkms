@@ -1,10 +1,11 @@
 import { Head, useForm } from '@inertiajs/react';
-import { Button, Group, SimpleGrid } from '@mantine/core';
+import { Alert, Button, Group, SimpleGrid, Text } from '@mantine/core';
 import {
     NumberField,
     PageHeader,
     Section,
     TextareaField,
+    TextField,
 } from '@/admin/components';
 
 type Settings = {
@@ -15,13 +16,23 @@ type Settings = {
     expiry_alert_days: number;
     terms: string;
     payment_info: string;
+    tax_serial_prefix: string | null;
+    tax_serial_start: number | null;
+    tax_serial_end: number | null;
 };
 
 export default function SalesSettings({
     settings,
+    tax_serial,
     urls,
 }: {
     settings: Settings;
+    tax_serial: {
+        prefix: string;
+        next: number | null;
+        end: number;
+        remaining: number;
+    } | null;
     urls: { submit: string };
 }) {
     const form = useForm({
@@ -32,6 +43,9 @@ export default function SalesSettings({
         expiry_alert_days: settings.expiry_alert_days as number | '',
         terms: settings.terms ?? '',
         payment_info: settings.payment_info ?? '',
+        tax_serial_prefix: settings.tax_serial_prefix ?? '',
+        tax_serial_start: (settings.tax_serial_start ?? '') as number | '',
+        tax_serial_end: (settings.tax_serial_end ?? '') as number | '',
     });
 
     return (
@@ -121,6 +135,49 @@ export default function SalesSettings({
                             />
                         </div>
                     </SimpleGrid>
+                </Section>
+                <Section title="Nomor seri faktur pajak">
+                    <SimpleGrid cols={{ base: 1, md: 3 }}>
+                        <TextField
+                            form={form}
+                            name="tax_serial_prefix"
+                            label="Awalan"
+                            placeholder="010.000-26."
+                            description="Kode transaksi, kode cabang, dan tahun dari DJP."
+                        />
+                        <NumberField
+                            form={form}
+                            name="tax_serial_start"
+                            label="Nomor awal"
+                            min={1}
+                            max={99999999}
+                            allowDecimal={false}
+                            thousandSeparator=""
+                            description="Mengganti awalan atau nomor awal memulai ulang dari nomor awal."
+                        />
+                        <NumberField
+                            form={form}
+                            name="tax_serial_end"
+                            label="Nomor akhir"
+                            min={1}
+                            max={99999999}
+                            allowDecimal={false}
+                            thousandSeparator=""
+                        />
+                    </SimpleGrid>
+                    <Text size="sm" c="dimmed" mt="sm">
+                        {tax_serial
+                            ? tax_serial.next
+                                ? `Nomor berikutnya: ${tax_serial.prefix}${String(tax_serial.next).padStart(8, '0')} (sisa ${tax_serial.remaining}).`
+                                : 'Nomor seri habis.'
+                            : 'Kosongkan semua bila nomor faktur pajak diisi manual.'}
+                    </Text>
+                    {tax_serial && tax_serial.remaining < 10 && (
+                        <Alert color="orange" mt="sm">
+                            Sisa nomor seri faktur pajak kurang dari 10. Minta
+                            rentang baru ke KPP lalu isi di sini.
+                        </Alert>
+                    )}
                 </Section>
                 <Group justify="flex-end">
                     <Button type="submit" loading={form.processing}>

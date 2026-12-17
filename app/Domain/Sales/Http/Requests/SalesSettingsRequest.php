@@ -22,6 +22,9 @@ class SalesSettingsRequest extends FormRequest
             'expiry_alert_days' => ['required', 'integer', 'between:7,365'],
             'terms' => ['nullable', 'string', 'max:5000'],
             'payment_info' => ['nullable', 'string', 'max:2000'],
+            'tax_serial_prefix' => ['nullable', 'regex:/^\d{3}\.\d{3}-\d{2}\.$/', 'required_with:tax_serial_start,tax_serial_end'],
+            'tax_serial_start' => ['nullable', 'integer', 'between:1,99999999', 'required_with:tax_serial_prefix,tax_serial_end'],
+            'tax_serial_end' => ['nullable', 'integer', 'between:1,99999999', 'gte:tax_serial_start', 'required_with:tax_serial_prefix,tax_serial_start'],
         ];
     }
 
@@ -30,6 +33,7 @@ class SalesSettingsRequest extends FormRequest
         return [
             'discount_sales_max' => 'diskon tertinggi tanpa persetujuan', 'discount_manager_max' => 'diskon tertinggi manajer', 'ppn_rate' => 'PPN bawaan',
             'quote_valid_days' => 'masa berlaku penawaran', 'expiry_alert_days' => 'peringatan kedaluwarsa',
+            'tax_serial_prefix' => 'awalan nomor seri', 'tax_serial_start' => 'nomor awal', 'tax_serial_end' => 'nomor akhir',
         ];
     }
 }

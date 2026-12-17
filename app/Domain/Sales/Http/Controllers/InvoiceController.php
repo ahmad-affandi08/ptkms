@@ -11,6 +11,7 @@ use App\Domain\Sales\Models\InvoiceLine;
 use App\Domain\Sales\Models\InvoicePayment;
 use App\Domain\Sales\Models\SalesOrder;
 use App\Domain\Sales\Models\SalesReturn;
+use App\Domain\Sales\Support\SalesSettings;
 use App\Support\Biz;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
@@ -77,10 +78,10 @@ class InvoiceController extends SalesController
             'returns' => $i->returns->map(fn ($r) => ['id' => $r->id, 'number' => $r->number, 'date' => $r->return_date->toDateString(), 'total' => $r->total, 'url' => route('admin.sales.sales-returns.show', $r)])->values(),
             'accounts' => $manage ? Account::usable()->where('is_bank', true)->get()->mapWithKeys(fn (Account $a) => [$a->id => $a->label()])->all() : [],
             'credit_available' => SalesReturn::customerCredit($i->customer_id, $i->currency),
-            'actions' => ['use_credit' => $issued && $manage && $i->outstanding() > 0 && SalesReturn::customerCredit($i->customer_id, $i->currency) > 0, 'return' => $issued && $manage, 'tax_no' => $issued && $manage, 'void' => $issued && $i->paid_total <= 0 && $manage, 'pay' => $issued && $manage && $i->outstanding() > 0],
+            'actions' => ['use_credit' => $issued && $manage && $i->outstanding() > 0 && SalesReturn::customerCredit($i->customer_id, $i->currency) > 0, 'return' => $issued && $manage, 'tax_no' => $issued && $manage, 'take_tax_no' => $issued && $manage && $i->tax_total > 0 && blank($i->tax_invoice_no) && SalesSettings::taxSerial() !== null, 'void' => $issued && $i->paid_total <= 0 && $manage, 'pay' => $issued && $manage && $i->outstanding() > 0],
             'urls' => [
                 'index' => route('admin.sales.invoices.index'), 'pdf' => route('documents.pdf', ['type' => 'invoice', 'id' => $i->id]),
-                'use_credit' => route('admin.sales.invoices.use-credit', $i), 'return' => route('admin.sales.sales-returns.create', ['invoice' => $i->id]), 'update' => route('admin.sales.invoices.update', $i), 'void' => route('admin.sales.invoices.void', $i), 'pay' => route('admin.sales.invoices.payments.store', $i),
+                'use_credit' => route('admin.sales.invoices.use-credit', $i), 'return' => route('admin.sales.sales-returns.create', ['invoice' => $i->id]), 'update' => route('admin.sales.invoices.update', $i), 'void' => route('admin.sales.invoices.void', $i), 'take_tax_no' => route('admin.sales.invoices.tax-number', $i), 'pay' => route('admin.sales.invoices.payments.store', $i),
             ],
         ]);
     }
@@ -90,9 +91,17 @@ class InvoiceController extends SalesController
     {
         $i = Invoice::visibleTo($request->user())->findOrFail($invoice);
         $this->abortUnless($i->status === 'issued' && $request->user()->can('faktur.kelola'));
-        $i->update($request->validate(['tax_invoice_no' => ['nullable', 'string', 'max:255'], 'notes' => ['nullable', 'string', 'max:2000']]));
+        $i->update($request->validate(['tax_invoice_no' => ['nullable', 'string', 'max:255', Rule::unique('invoices', 'tax_invoice_no')->ignore($i->id)], 'notes' => ['nullable', 'string', 'max:2000']]));
 
         return back()->with('success', 'Faktur disimpan.');
+    }
+
+    public function takeTaxNumber(Request $request, string $invoice): RedirectResponse
+    {
+        $i = Invoice::visibleTo($request->user())->findOrFail($invoice);
+        $this->abortUnless($request->user()->can('faktur.kelola'));
+
+        return back()->with('success', 'Nomor faktur pajak '.$i->assignTaxNumber().' dipakai.');
     }
 
     public function void(Request $request, string $invoice): RedirectResponse
